@@ -35,3 +35,9 @@ Everything the organizers asked for, with evidence. Tick a row when the evidence
 | S4 | Demo video link | Video URL. Kit ready (VTF-09): [script](../video/script.md), [shot list](../video/shot_list.md), screen segments, `scripts/make_video.sh` (placeholder build proven); waits on the founder's desk shots and voice-over and Phase 2's S1 and S2 | [ ] |
 | S5 | Slides on the mandatory template | [docs/slides/vtf_slides.pptx](../slides/vtf_slides.pptx) and [PDF](../slides/vtf_slides.pdf), built on the organizers' exported template; waits on Phase 2's three results, the team name and leader, and a share link | [ ] |
 | S6 | Prototype brief and technologies used (form text) | [docs/submission.md](../submission.md): challenge, short brief (398 characters), long brief (about 1,530 plus two Phase 2 sentences), technologies, every link | [x] |
+
+## Improvement sprint evidence
+
+| ID | Criterion | Evidence | Done |
+| --- | --- | --- | --- |
+| I1 | Explain why errors matter in the real application (P31) | [robot_cost.md](../reports/improvements/robot_cost.md) and [chart](../media/robot_cost.png): a robot following the Claude models we tested makes 25 to 27 wrong grasps in 100 picks, 39 to 64 on trap tasks; README section "What a wrong answer costs a robot" | [x] |
