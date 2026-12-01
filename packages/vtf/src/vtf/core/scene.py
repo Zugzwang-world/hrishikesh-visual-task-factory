@@ -20,7 +20,7 @@ Conventions (see also `vtf.core.geometry`):
   dimensions conventions hold as for primitives. `vtf.core.assets.object_mesh` builds that mesh.
 """
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -378,3 +378,8 @@ class RunInfo(_Model):
     n: int
     generator_version: str
     scenes: dict[str, int] = Field(description="scene_id -> per-scene seed.")
+    hunt: dict[str, Any] | None = Field(
+        default=None,
+        exclude_if=lambda v: v is None,  # absent unless written by vtf hunt: run.json unchanged
+        description="vtf hunt: candidates screened, --keep, and each scene's candidate index.",
+    )
