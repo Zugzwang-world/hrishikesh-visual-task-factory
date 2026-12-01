@@ -289,6 +289,9 @@ def compile_questions(
             continue
         ids = {o.id for o in scene.objects}
         slots = {k: proposer.name(v) if v in ids else str(v) for k, v in params.items()}
+        # the proposer's own slots when it offers the same question (a zone's label, not its id)
+        slots = next((c[2] for c in queues.get(PROGRAMS[program].family, [])
+                      if c[0] == program and c[1] == params), slots)  # fmt: skip
         if propose((program, params, slots)):
             accepted += 1
     if pins:
