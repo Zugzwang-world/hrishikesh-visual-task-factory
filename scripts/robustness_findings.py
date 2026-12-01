@@ -1010,6 +1010,37 @@ def risk_cards(
     return cards
 
 
+ROBOT_COST = Path(__file__).resolve().parents[1] / "docs/reports/improvements/robot_cost.json"
+
+
+def robot_row(keys: list[str]) -> list[str]:
+    """Improvement sprint VTF-10: a 'Robot consequence' row from robot_cost.json, when it exists
+    (scripts/robot_cost.py)."""
+    if not ROBOT_COST.is_file():
+        return []
+    data = json.loads(ROBOT_COST.read_text())
+    settings, view = data.get("settings", {}), data.get("view", "all_tasks")
+
+    def cell(key: str) -> str:
+        s = settings.get(key)
+        if not s:
+            return "–"
+        near, free = s["nearest_to_gripper"][view], s["free_space"][view]["all"]
+        return (
+            f"Sent to the object nearest the gripper: {near['all']['wrong_grasp']['per_100']:.0f} "
+            f"wrong grasps in 100 ({near['trap']['wrong_grasp']['per_100']:.0f} on traps). "
+            f"Placing in a gap: {free['collision']['per_100']:.0f} collisions and "
+            f"{free['missed_placement']['per_100']:.0f} missed placements in 100"
+            + (" (tasks the audit found sound)" if view == "audit_sound" else "")
+        )
+
+    return [
+        "| **Robot consequence** ([how](../improvements/robot_cost.md)) | "
+        + " | ".join(cell(k) for k in keys)
+        + " |"
+    ]
+
+
 def risk_cards_md(cards: dict, n_tasks: int) -> str:
     keys = list(cards)
     head = "| | " + " | ".join(f"**{cards[k]['label']}**" for k in keys) + " |"
@@ -1105,6 +1136,7 @@ def risk_cards_md(cards: dict, n_tasks: int) -> str:
                 else "–"
             ),
         ),
+        *robot_row(keys),
         row("Example 1", lambda c: ex_cell(c, 1)),
         row("Example 2", lambda c: ex_cell(c, 2)),
         row("Mitigation", lambda c: c["mitigation"]),
@@ -1439,7 +1471,8 @@ def main() -> None:
     findings["verdicts_robustness"] = bp_verdicts(bp) + twin_verdicts(tf)
     findings_path.write_text(json.dumps(findings, indent=2) + "\n")
     chart_rel = "../../media/shortcut_conflict_accuracy.png"
-    (out_dir / "findings.md").write_text(sf.markdown(findings, run, chart_rel))
+    findings_md = sf.with_improvements(sf.markdown(findings, run, chart_rel))
+    (out_dir / "findings.md").write_text(findings_md)
     (out_dir / "risk_cards.md").write_text(risk_cards_md(cards, len(common)))
     bp_chart(bp, media / "breaking_point.png", len(common))
     if tf["models"]:

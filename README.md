@@ -23,6 +23,12 @@ Why it matters: a robot that trusts the 2D impression grasps the wrong object or
 
 Supporting findings: breaking-point curves and counterfactual twins (see [findings.md](docs/reports/v1/findings.md)).<!--ph:README_HUMAN--><!--/ph--><!--ph:README_REAL--><!--/ph-->
 
+## What a wrong answer costs a robot
+
+![What a wrong answer costs a robot: wrong grasps and collisions per 100 decisions](docs/media/robot_cost.png)
+
+The same answers, turned into what a robot acting on them would do, by rule. Sent to pick the object nearest its gripper, a robot following the Claude models we tested closes on the wrong object 25 to 27 times in 100, and 39 to 64 times in 100 on the trap tasks; 64 of those 77 wrong grasps go to the object nearest in the image. Placing an item in a gap, it would cause a collision 2 to 9 times in 100 and turn down a placement that fits 5 to 9 times in 100. These rates count only the tasks the founder's blind audit found sound. Definitions and every number, with 95% scene intervals: [robot_cost.md](docs/reports/improvements/robot_cost.md).
+
 ## See it
 
 - **Task Explorer:** [vtf-task-explorer.vercel.app](https://vtf-task-explorer.vercel.app). Rotate the 3D scene, switch cameras, read each question with its true answer and every model's answer. The [conflict gallery](https://vtf-task-explorer.vercel.app/?view=gallery) shows 12 scenes where every model took the shortcut, with the true object in blue and the shortcut object in orange.

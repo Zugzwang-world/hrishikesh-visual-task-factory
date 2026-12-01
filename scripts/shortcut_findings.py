@@ -1112,6 +1112,36 @@ def gallery(models: dict[str, list[dict]], tasks: dict[str, dict], n: int = 12) 
     return picked
 
 
+IMPROVEMENTS = Path(__file__).resolve().parents[1] / "docs/reports/improvements"
+
+
+def improvement_sections(nxt: int) -> tuple[list[str], int]:
+    """Improvement sprint VTF-10: one numbered section for every JSON file in
+    docs/reports/improvements/ that holds a findings_section ({title, text, order?})."""
+    found = []
+    for path in sorted(IMPROVEMENTS.glob("*.json")) if IMPROVEMENTS.is_dir() else []:
+        sec = json.loads(path.read_text()).get("findings_section")
+        if isinstance(sec, dict) and sec.get("title") and sec.get("text"):
+            found.append((sec.get("order", 100), path.name, sec))
+    lines: list[str] = []
+    for _, _, sec in sorted(found, key=lambda t: (t[0], t[1])):
+        lines += ["", f"## {nxt}. {sec['title']}", "", sec["text"]]
+        nxt += 1
+    return lines, nxt
+
+
+def with_improvements(md: str) -> str:
+    """Insert the improvement sections after the last numbered section, before '## Cost'."""
+    import re  # local: keeps this hook clear of the module's import block
+
+    heads = [int(n) for n in re.findall(r"^## (\d+)\. ", md, flags=re.MULTILINE)]
+    lines, _ = improvement_sections(max(heads, default=0) + 1)
+    if not lines or "\n## Cost\n" not in md:
+        return md
+    before, after = md.split("\n## Cost\n", 1)
+    return before.rstrip("\n") + "\n" + "\n".join(lines) + "\n\n## Cost\n" + after
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -1240,7 +1270,7 @@ def main() -> None:
         chart_rel = str(Path(os.path.relpath(chart_png.resolve(), out_dir.resolve())))
     except ValueError:
         chart_rel = str(chart_png)
-    (out_dir / "findings.md").write_text(markdown(strip(out), run, chart_rel))
+    (out_dir / "findings.md").write_text(with_improvements(markdown(strip(out), run, chart_rel)))
     n_spatial = sum(1 for t in common if tasks[t]["conflict"] is not None)
     chart(summaries, Path(args.media) / "shortcut_conflict_accuracy.png", n_spatial)
     print(json.dumps(strip({k: v for k, v in out.items() if k != "models"}), indent=1)[:3000])
