@@ -11,11 +11,14 @@
 #                 candidates covered
 #   2 prediction  scripts/hunt_prediction.py into $RUN/logs/hunt_prediction.json (the Coordinator
 #                 commits it to docs/reports/improvements/ before the first batch)
-#   3 go          waits for $RUN/logs/GO, or GO_AT, whichever is first
+#   3 go          waits for $RUN/logs/GO, or GO_AT, whichever is first (the founder gave the go
+#                 on 1 Dec at about 19:50: render as soon as the screen is done and Blender is free)
 #   4 batches     render (--no-gltf) and validate, each one hold of the Blender lock; 25 scenes a
-#                 batch, 10 while Docker Desktop or Chrome is running. Stops: the lock's disk floor
-#                 (exit 3); swap grown > 3 GB in a batch -> wait 15 min, three waits in a row end
-#                 the run. Whatever is validated is the split.
+#                 batch, 10 while Docker Desktop or Chrome is running. The lock's disk floor
+#                 (exit 3) or swap grown > 3 GB in a batch never ends the run: it waits in
+#                 15-minute steps for swap to shrink and resumes (founder, 1 Dec). The render ends
+#                 when every scene is rendered and validated, or at RENDER_END; whatever is
+#                 validated then is the split.
 #   5 collect     collect, vtf balance, vtf baseline (G5), sha256 of manifest and rejection log
 #   6 answers     scripts/hunt_ask.py (pilot, projection, the chosen tasks, cut-off)
 set -u
@@ -26,6 +29,7 @@ RECIPE=${HUNT_RECIPE:-recipes/v1.yaml}
 HUNT_ARGS=(--seed 2 --candidates 2000 --keep 120 --workers ${HUNT_WORKERS:-5})  # mesh caches are dropped per candidate, about 1 to 2 GB a process
 HUNT_STOP=${HUNT_STOP:-"2026-12-01 21:30"}
 GO_AT=${GO_AT:-"2026-12-01 23:30"}
+RENDER_END=${RENDER_END:-"2026-12-03 06:00"}
 CUTOFF=${CUTOFF:-"2026-12-03 12:00"}
 BUDGET=${BUDGET:-20}
 export VTF_EVAL_CACHE=$MAIN/out/cache/eval_cache.sqlite
@@ -41,6 +45,8 @@ mark() { date '+%Y-%m-%d %H:%M:%S' >"$MARK/$1"; }
 epoch() { date -j -f '%Y-%m-%d %H:%M' "$1" +%s; }
 swap_mb() { sysctl -n vm.swapusage | awk '{for(i=1;i<=NF;i++) if($i=="used") {v=$(i+2); sub(/M/,"",v); print int(v)}}'; }
 free_gb() { df -g "$MAIN/out/" | awk 'NR==2{print $4}'; }
+# 10 scenes a batch while Chrome or Docker Desktop is running, 25 once both are closed (checked
+# before every batch)
 busy_apps() { pgrep -xq "Docker Desktop" || pgrep -fq "com.docker.backend" || pgrep -xq "Google Chrome"; }
 counts() {
   uv run python - "$RUN" <<'EOF2'
@@ -57,6 +63,16 @@ log "chain start (pid $$, code $(git -C "$CODE" rev-parse --short HEAD))"
 caffeinate -ims -w $$ &
 
 # 1 hunt ---------------------------------------------------------------------------------------
+if ! done_ hunt && pgrep -f "vtf hunt --recipe .* --out $RUN" >/dev/null; then
+  # a restarted chain adopts the screen an earlier chain started, rather than screening again
+  log "step 1 hunt: a screen for $RUN is already running; waiting for it to finish"
+  while pgrep -f "vtf hunt --recipe .* --out $RUN" >/dev/null; do sleep 30; done
+  if [[ -f $RUN/hunt_summary.json && -f $RUN/pinned_questions.json ]]; then
+    mark hunt; log "step 1 hunt: done (the running screen finished: $(tail -1 "$LOGS/hunt.log"))"
+  else
+    log "step 1 hunt: the running screen left no summary; chain stops"; exit 1
+  fi
+fi
 if ! done_ hunt; then
   log "step 1 hunt: $RECIPE ${HUNT_ARGS[*]} --stop-at '$HUNT_STOP'"
   if uv run vtf hunt --recipe "$RECIPE" "${HUNT_ARGS[@]}" --out "$RUN" --stop-at "$HUNT_STOP" \
@@ -86,10 +102,12 @@ if ! done_ go; then
 fi
 
 # 4 batches ------------------------------------------------------------------------------------
+past_end() { (( $(date +%s) >= $(epoch "$RENDER_END") )); }
+pause() { log "step 4: $1; waiting 15 minutes for swap to shrink (disk $(free_gb) GB, swap $(swap_mb) MB)"; sleep 900; }
 if ! done_ batches; then
-  waits=0
   batch=0
   while true; do
+    if past_end; then log "step 4: $RENDER_END reached; going on with what is validated"; break; fi
     read total rendered <<<"$(counts)"
     if (( rendered >= total )); then log "step 4: all $total scenes rendered"; break; fi
     if busy_apps; then n=10; else n=25; fi
@@ -99,26 +117,27 @@ if ! done_ batches; then
     scripts/blender_lock.sh "hunt-render-$batch" -- uv run vtf render "$RUN" --no-gltf --limit "$n" \
       >>"$LOGS/render.log" 2>&1
     st=$?
-    if (( st == 3 )); then log "step 4: disk floor at render; the run ends here"; break; fi
+    if (( st == 3 )); then pause "disk floor at render"; continue; fi
     (( st != 0 )) && log "step 4 batch $batch: render exit $st (failed scenes are logged; going on)"
     scripts/blender_lock.sh "hunt-validate-$batch" -- uv run vtf validate "$RUN" \
       >>"$LOGS/validate.log" 2>&1
     st=$?
-    if (( st == 3 )); then log "step 4: disk floor at validate; the run ends here"; break; fi
+    if (( st == 3 )); then pause "disk floor at validate"; continue; fi
     (( st != 0 )) && log "step 4 batch $batch: validate exit $st"
     read total after_r <<<"$(counts)"
-    if (( after_r == rendered )); then log "step 4: no new scene rendered in batch $batch; the run ends here"; break; fi
+    if (( after_r == rendered )); then log "step 4: no new scene rendered in batch $batch; the render ends here"; break; fi
     after=$(swap_mb)
     grew=$((after - before))
     log "step 4 batch $batch: done; swap ${after} MB (grew ${grew} MB)"
-    if (( grew > 3072 )); then
-      waits=$((waits + 1))
-      if (( waits >= 3 )); then log "step 4: swap grew in three batches in a row; the run ends here"; break; fi
-      log "step 4: swap grew by more than 3 GB; waiting 15 minutes ($waits of 3)"
-      sleep 900
-    else
-      waits=0
-    fi
+    if (( grew > 3072 )); then pause "swap grew by more than 3 GB in batch $batch"; fi
+  done
+  # the last batch's validation may have been refused at the floor: validate what is rendered
+  until past_end; do
+    scripts/blender_lock.sh "hunt-validate-final" -- uv run vtf validate "$RUN" >>"$LOGS/validate.log" 2>&1
+    st=$?
+    if (( st == 3 )); then pause "disk floor at the final validate"; continue; fi
+    log "step 4: final validate exit $st"
+    break
   done
   mark batches
 fi
