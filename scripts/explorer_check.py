@@ -3,25 +3,28 @@
 (NOW.md, VTF-08 Phase 2 step 7). Report only: it changes nothing.
 
     uv run --with playwright==1.64.0 python scripts/explorer_check.py out/explorer_check
+    VTF_EXPLORER=http://localhost:3123 uv run --with playwright==1.64.0 \
+        python scripts/explorer_check.py out/explorer_local --explorer-only   # a local build
 
 At 1440 x 900 and 390 x 844 (touch): the first screen and its verified panel, the conflict
 gallery, the scene_0103 trap card, a drag on the 3D view (one-finger touch on the phone), the
 three cameras and the gate evidence, each as a screenshot in <out>/<size>/; then the GitHub repo
 and the Hugging Face dataset. <out>/report.json has load times, console errors, failed requests,
-text under 11 px, horizontal overflow, leftover placeholders and dead links. GitHub rate-limits a
+text under 12 px, horizontal overflow, leftover placeholders and dead links. GitHub rate-limits a
 burst of link checks (429, 503): re-check those slowly before calling a link dead. A WebGL canvas
 reads back blank, so judge the 3D drag by the before and after screenshots, not changed_*.
 """
 
 import asyncio
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 from playwright.async_api import Page, async_playwright
 
-EXPLORER = "https://vtf-task-explorer.vercel.app"
+EXPLORER = os.environ.get("VTF_EXPLORER", "https://vtf-task-explorer.vercel.app").rstrip("/")
 GITHUB = "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory"
 HF = "https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory"
 SIZES = {
@@ -56,7 +59,7 @@ LAYOUT_JS = """() => {
     const el = n.parentElement; if (seen.has(el)) continue; seen.add(el);
     const r = el.getBoundingClientRect(); if (r.width === 0) continue;
     const fs = parseFloat(getComputedStyle(el).fontSize);
-    if (fs < 11) small.push(fs + 'px: ' + t.slice(0, 50));
+    if (fs < 12) small.push(fs + 'px: ' + t.slice(0, 50));
   }
   const truncated = [];
   for (const el of document.querySelectorAll('body *')) {
@@ -317,8 +320,9 @@ async def main() -> None:
         browser = await p.chromium.launch(headless=True, args=LAUNCH_ARGS)
         for size in SIZES:
             report[f"explorer_{size}"] = await explorer(browser, size, out)
-            report[f"github_{size}"] = await site(browser, size, GITHUB, "github", out)
-            report[f"hf_{size}"] = await site(browser, size, HF, "hf", out)
+            if "--explorer-only" not in sys.argv:
+                report[f"github_{size}"] = await site(browser, size, GITHUB, "github", out)
+                report[f"hf_{size}"] = await site(browser, size, HF, "hf", out)
         await browser.close()
     (out / "report.json").write_text(json.dumps(report, indent=1, default=str))
     print("wrote", out / "report.json")

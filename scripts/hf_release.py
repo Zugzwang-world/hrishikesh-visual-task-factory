@@ -188,6 +188,10 @@ uv run vtf verify-showcase out/v1              # 3 scenes: once on the GPU, twic
 
 `vtf verify` found a renderer bug after the freeze. Scenes were rendered in batches, one Blender process per batch, and after each render the export of the 3D-viewer model (`scene.glb`) swapped the scene's object materials for simplified ones in place, on asset meshes the process keeps for later scenes. So an object already drawn by an earlier scene in the same process shows its base-colour texture at 256 px without normal, roughness or metal maps (a brass pot looks matte, a printed label blurs). This can affect 248 of the 261 scenes. Geometry, masks, depth and every answer are unaffected: they come from the scene file and the data passes. v1 stays as frozen; details in {GITHUB}/blob/main/docs/reports/v1/verify_showcase.md.
 
+## Known issues: two bugs found by the blind audit
+
+The founder's blind audit of 150 tasks ({GITHUB}/blob/main/docs/reports/v1/human_vs_models.md) found two bugs. Both are fixed at the source for new runs (programs 0.4.0, validate 0.3.0); v1 stays as frozen, so this dataset keeps them. **Free space**, 69 tasks: v1 said no whenever another object entered the corridor between the two named objects, even when the item fitted beside it (under the fixed rule 55 become yes, 14 near ties). **Visibility (G3)**, 206 tasks: the visible share was measured inside the frame only, so an object mostly outside the picture counted as visible. The task ids are in {GITHUB}/blob/main/docs/reports/v1/audit_robustness.json (patterns `blocker_leaves_room` and `frame_cut`); with them left out, the shortcut gap is 24 to 28 points instead of 24 to 26.
+
 ## Frozen hashes
 
 Dataset v1 was frozen on 24 Nov 2026 at {frozen["scenes_in_v1"]} (code {frozen["code_commit"].split()[0]}, Blender {frozen["versions"]["blender"]}, recipe `{frozen["recipe"]}`, run seed {frozen["run_seed"]}).

@@ -19,6 +19,7 @@ and the task packages, and writes:
 4. Does thinking help: the conflict gap for Opus high vs xhigh, and across Haiku, Sonnet, Opus.
 
 Usage: uv run python scripts/shortcut_findings.py --run <out/v1> [--out docs/reports/v1]
+       [--gallery-only]   (replace only the Explorer gallery in an existing findings.json)
 """
 
 import argparse
@@ -1200,22 +1201,64 @@ def robustness_sections(out: dict[str, Any]) -> tuple[list[str], int]:
     return markdown_sections(out, 5)
 
 
-def gallery(models: dict[str, list[dict]], tasks: dict[str, dict], n: int = 12) -> list[dict]:
-    """Conflict tasks where the most models picked the shortcut; one per scene, spread over
-    families and cameras."""
+AUDIT_ROBUSTNESS = Path(__file__).resolve().parents[1] / "docs/reports/v1/audit_robustness.json"
+
+
+def audit_sets(path: Path = AUDIT_ROBUSTNESS) -> tuple[set[str], set[str]]:
+    """(bug, caught): the v1 tasks the audit's two bugs touch (patterns of kind "bug": free
+    space and frame cut), and every v1 task any audit pattern catches (619). Empty when
+    scripts/audit_robustness.py has not run."""
+    if not path.is_file():
+        return set(), set()
+    pats = json.loads(path.read_text())["patterns"]
+    bug = {t for p in pats.values() if p["kind"] == "bug" for t in p["task_ids"]}
+    caught = {t for p in pats.values() for t in p["task_ids"]}
+    return bug, caught
+
+
+def gallery(
+    models: dict[str, list[dict]],
+    tasks: dict[str, dict],
+    n: int = 12,
+    bug: set[str] = frozenset(),
+    caught: set[str] = frozenset(),
+) -> list[dict]:
+    """Conflict tasks where the most models picked the shortcut; one per scene, at most three
+    per family. A pick the audit's bugs touch is dropped (its v1 truth can be wrong), and the
+    free places are refilled by the same rule from tasks no audit pattern catches (founder,
+    1 Dec). Listed in rank order."""
     votes: dict[str, list[str]] = defaultdict(list)
     for key, rows in models.items():
         for r in rows:
             if r["shortcut"]:
                 votes[r["task_id"]].append(key)
     ranked = sorted(votes.items(), key=lambda kv: (-len(kv[1]), kv[0]))
-    picked, scenes, fam_count = [], set(), Counter()
+
+    def walk(start: list[str], eligible) -> list[str]:
+        picked = list(start)
+        scenes = {tasks[t]["scene_id"] for t in picked}
+        fam_count = Counter(tasks[t]["family"] for t in picked)
+        for tid, _ in ranked:
+            if len(picked) >= n:
+                break
+            info = tasks[tid]
+            if tid in picked or not eligible(tid):
+                continue
+            if info["scene_id"] in scenes or fam_count[info["family"]] >= 3:
+                continue
+            picked.append(tid)
+            scenes.add(info["scene_id"])
+            fam_count[info["family"]] += 1
+        return picked
+
+    first = walk([], lambda t: True)
+    final = set(walk([t for t in first if t not in bug], lambda t: t not in caught))
+    out = []
     for tid, keys in ranked:
-        info = tasks[tid]
-        if info["scene_id"] in scenes or fam_count[info["family"]] >= 3:
+        if tid not in final:
             continue
-        task = info["task"]
-        picked.append(
+        info, task = tasks[tid], tasks[tid]["task"]
+        out.append(
             {
                 "task_id": tid,
                 "scene_id": info["scene_id"],
@@ -1227,11 +1270,7 @@ def gallery(models: dict[str, list[dict]], tasks: dict[str, dict], n: int = 12) 
                 "models_taking_shortcut": keys,
             }
         )
-        scenes.add(info["scene_id"])
-        fam_count[info["family"]] += 1
-        if len(picked) >= n:
-            break
-    return picked
+    return out
 
 
 IMPROVEMENTS = Path(__file__).resolve().parents[1] / "docs/reports/improvements"
@@ -1269,6 +1308,11 @@ def main() -> None:
     ap.add_argument("--run", required=True)
     ap.add_argument("--out", default="docs/reports/v1")
     ap.add_argument("--media", default="docs/media")
+    ap.add_argument(
+        "--gallery-only",
+        action="store_true",
+        help="recompute only the gallery and replace it in the existing findings.json",
+    )
     args = ap.parse_args()
     run = Path(args.run).resolve()
     task_set = json.loads((run / "sweep" / "task_set.json").read_text())
@@ -1282,6 +1326,15 @@ def main() -> None:
         rows = load_model(run, key, tasks)
         if rows:
             rows_by[key] = rows
+    if args.gallery_only:
+        path = Path(args.out) / "findings.json"
+        prev = json.loads(path.read_text())
+        bug, caught = audit_sets()
+        prev["gallery"] = gallery(rows_by, tasks, bug=bug, caught=caught)
+        path.write_text(json.dumps(strip(prev), indent=2) + "\n")
+        for e in prev["gallery"]:
+            print(f"{e['task_id']} {e['scene_id']} {e['family']} {e['camera']}: {e['truth']}")
+        return
     # common task set: the tasks every present model answered in the sweep files
     common = set.intersection(*(set(r["task_id"] for r in rs) for rs in rows_by.values()))
     out: dict[str, Any] = {
@@ -1378,7 +1431,8 @@ def main() -> None:
     out["spatial_common"] = sum(1 for t in common if tasks[t]["conflict"] is not None)
     out["verdicts"] = verdicts(out)
     out["survives"] = {m["key"]: survives(m) for m in summaries}
-    out["gallery"] = gallery({k: v for k, v in rows_by.items()}, tasks)
+    bug, caught = audit_sets()
+    out["gallery"] = gallery({k: v for k, v in rows_by.items()}, tasks, bug=bug, caught=caught)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)

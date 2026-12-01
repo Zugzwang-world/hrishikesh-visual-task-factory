@@ -1,4 +1,6 @@
 :root {
+  /* Smallest text (tags, labels, gate evidence): 12 px, 13 px on a phone. */
+  --fs-small: 0.8rem;
   --bg: #f4f3ef;
   --panel: #ffffff;
   --panel-2: #faf9f6;
@@ -153,7 +155,7 @@ pre {
   border-radius: 999px;
   background: var(--shortcut);
   color: var(--on-shortcut);
-  font-size: 0.75rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   text-align: center;
 }
@@ -252,7 +254,7 @@ pre {
 }
 
 .scene-meta {
-  font-size: 0.76rem;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 
@@ -351,7 +353,7 @@ pre {
   border-radius: 6px;
   background: rgba(20, 20, 18, 0.62);
   color: #fff;
-  font-size: 0.75rem;
+  font-size: var(--fs-small);
   pointer-events: none;
   backdrop-filter: blur(4px);
 }
@@ -425,7 +427,7 @@ pre {
   border-radius: 5px;
   background: rgba(20, 20, 18, 0.8);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
@@ -513,7 +515,7 @@ pre {
   border-radius: 5px;
   background: rgba(20, 20, 18, 0.66);
   color: #fff;
-  font: 500 11px/1.4 var(--sans);
+  font: 500 12px/1.4 var(--sans);
   visibility: hidden;
   will-change: transform;
 }
@@ -714,7 +716,7 @@ pre {
   padding: 2px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   color: var(--ink-2);
   text-transform: none;
 }
@@ -780,7 +782,7 @@ pre {
 }
 
 .answer-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-small);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 700;
@@ -807,7 +809,7 @@ pre {
 
 .section-title {
   margin: 16px 0 6px;
-  font-size: 0.74rem;
+  font-size: var(--fs-small);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
@@ -851,7 +853,7 @@ pre {
   border-radius: 4px;
   background: var(--warn-soft);
   color: var(--warn);
-  font-size: 0.7rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   vertical-align: 1px;
 }
@@ -964,7 +966,7 @@ pre {
 }
 
 .gate-status {
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -989,7 +991,7 @@ pre {
   gap: 2px 12px;
   margin-top: 3px;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-small);
 }
 
 .kv .k {
@@ -1002,7 +1004,7 @@ pre {
 
 .gate-details {
   margin-top: 3px;
-  font-size: 0.75rem;
+  font-size: var(--fs-small);
 }
 
 .gate-details summary {
@@ -1018,7 +1020,7 @@ pre {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: var(--fs-small);
   line-height: 1.35;
 }
 
@@ -1030,7 +1032,7 @@ pre {
   padding-top: 10px;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 
@@ -1143,7 +1145,7 @@ pre {
   white-space: nowrap;
   padding: 0 5px;
   border-radius: 4px;
-  font-size: 0.68rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   line-height: 1.5;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -1173,7 +1175,7 @@ pre {
   border-radius: 5px;
   background: rgba(20, 20, 18, 0.66);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: var(--fs-small);
 }
 
 .g-body {
@@ -1210,7 +1212,7 @@ pre {
 .g-row dt {
   flex: 0 0 auto;
   min-width: 6.2em;
-  font-size: 0.7rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1311,12 +1313,29 @@ pre {
 }
 
 @media (max-width: 560px) {
+  :root {
+    --fs-small: 0.867rem;
+  }
   .app {
     padding: 12px 12px 32px;
   }
+  /* One scrolling row of model chips, so the first scene image is near the top. */
+  .model-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -12px;
+    padding: 0 12px 2px;
+    scrollbar-width: none;
+    flex: 0 0 calc(100% + 24px);
+    min-width: 0;
+  }
   .model-chip {
+    flex: none;
     padding: 4px 9px;
     font-size: 0.8rem;
+  }
+  .header {
+    margin-bottom: 10px;
   }
   .seg button {
     padding: 6px 9px;
@@ -1365,6 +1384,21 @@ pre {
   font-size: 0.98rem;
 }
 
+.verify:not([open]) summary::after {
+  content: "Show the seven gates ›";
+  color: var(--truth-ink);
+  font-weight: 550;
+  font-size: 0.88rem;
+}
+
+.verify-audit {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
 .verify-sub {
   color: var(--muted);
   font-size: 0.88rem;
@@ -1382,6 +1416,7 @@ pre {
 .verify-grid li {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-content: start;
   column-gap: 8px;
   font-size: 0.86rem;
   line-height: 1.35;
@@ -1402,7 +1437,7 @@ pre {
   grid-row: span 2;
   align-self: start;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 6px;

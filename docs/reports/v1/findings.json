@@ -3624,36 +3624,6 @@
       ]
     },
     {
-      "task_id": "t1eb4ff4013c3c6a9",
-      "scene_id": "scene_0180",
-      "family": "free_space",
-      "camera": "overhead",
-      "question": "Would the bowl fit on the table in the gap between the pliers and the box?",
-      "truth": "no",
-      "shortcut_answer": true,
-      "models_taking_shortcut": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5",
-        "claude-opus-5-5",
-        "claude-opus-5-5-xhigh"
-      ]
-    },
-    {
-      "task_id": "t1f7b3e4b01527393",
-      "scene_id": "scene_0193",
-      "family": "free_space",
-      "camera": "front",
-      "question": "Is there room to place the ball on the table between the lemon and the pot?",
-      "truth": "no",
-      "shortcut_answer": true,
-      "models_taking_shortcut": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5",
-        "claude-opus-5-5",
-        "claude-opus-5-5-xhigh"
-      ]
-    },
-    {
       "task_id": "t205c9777edd278f3",
       "scene_id": "scene_0194",
       "family": "relation",
@@ -3661,21 +3631,6 @@
       "question": "From the camera's view, looking directly to the left of the baseball, which object is closest to it?",
       "truth": "jug",
       "shortcut_answer": "can",
-      "models_taking_shortcut": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5",
-        "claude-opus-5-5",
-        "claude-opus-5-5-xhigh"
-      ]
-    },
-    {
-      "task_id": "t2532095c22dc23ec",
-      "scene_id": "scene_0285",
-      "family": "free_space",
-      "camera": "overhead",
-      "question": "Is there room to place the block on the table between the blue can and the purple bottle?",
-      "truth": "no",
-      "shortcut_answer": true,
       "models_taking_shortcut": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5",
@@ -3756,6 +3711,47 @@
         "claude-sonnet-5-5",
         "claude-opus-5-5",
         "claude-opus-5-5-xhigh"
+      ]
+    },
+    {
+      "task_id": "te8778add6d19594e",
+      "scene_id": "scene_0214",
+      "family": "relation",
+      "camera": "front",
+      "question": "From the camera's view, which object is the nearest one directly to the left of the yellow ball?",
+      "truth": "can",
+      "shortcut_answer": "pliers",
+      "models_taking_shortcut": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+        "claude-opus-5-5-xhigh"
+      ]
+    },
+    {
+      "task_id": "t0c8203cdf5af676f",
+      "scene_id": "scene_0261",
+      "family": "occlusion",
+      "camera": "front",
+      "question": "From the camera's view, which object is partly hidden by the bowl? If several are, name the one it hides most.",
+      "truth": "tape",
+      "shortcut_answer": "blue cube",
+      "models_taking_shortcut": [
+        "claude-opus-5-5",
+        "claude-opus-5-5-xhigh"
+      ]
+    },
+    {
+      "task_id": "t111fc8853f067a54",
+      "scene_id": "scene_0090",
+      "family": "occlusion",
+      "camera": "overhead",
+      "question": "From the camera's view, which object does the large jug block from view the most?",
+      "truth": "red screwdriver",
+      "shortcut_answer": "rock",
+      "models_taking_shortcut": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
       ]
     }
   ],

@@ -177,15 +177,18 @@ const REPO = "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/b
 const CHECKS: { gate: string; title: string; body: string }[] = [
   { gate: "G1", title: "Truth from the scene file", body: "Every answer is computed by a program on the 3D scene file. 3,653 of 3,653 candidates." },
   { gate: "G2", title: "A second, independent answer", body: "Recomputed from the rendered mask and depth pixels; tasks where the two disagree are thrown out. 95.4% agree." },
-  { gate: "G3–G4", title: "Enough evidence, no near-ties", body: "Everything the answer needs is visible (99.5%), and no answer hangs on a near-tie (99.9%)." },
+  { gate: "G3–G4", title: "Enough evidence, no near-ties", body: "Everything the answer needs is visible (99.5%), and no answer hangs on a near-tie (99.9%). Known issue: v1's G3 ignored the part of an object outside the picture (206 tasks, 6.5%); fixed for new runs." },
   { gate: "G5", title: "The image is needed", body: "Answers rebalanced so guessing fails: with no image, Claude Sonnet scores 15%, below a prior-only guess (25%)." },
   { gate: "G6", title: "Counterfactual twins", body: "Move one object and re-render: 484 of 484 twins changed their answer as the program said." },
   { gate: "G7", title: "Rebuild byte for byte", body: "Scene files and answers rebuild identically from the seed; masks and depth exactly; vtf verify re-renders and compares." },
 ];
 
 function VerifyPanel() {
+  // Open on wide screens; on a phone it starts closed so the first scene image is near the top.
+  // Rendered only in the browser (after the index loads), so reading the width here is safe.
+  const [open, setOpen] = useState(() => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
   return (
-    <details className="verify" open>
+    <details className="verify" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
         <span className="verify-title">How it&apos;s verified</span>
         <span className="verify-sub">No model and no human writes an answer. Seven gates check every task; it ships only if they all pass.</span>
@@ -204,7 +207,13 @@ function VerifyPanel() {
         <a href={`${REPO}/docs/reports/v1/findings.md`} target="_blank" rel="noreferrer">Findings</a>
         <a href={`${REPO}/docs/reports/v1/risk_cards.md`} target="_blank" rel="noreferrer">Risk cards</a>
         <a href={`${REPO}/docs/reports/v1/verify_showcase.md`} target="_blank" rel="noreferrer">vtf verify showcase</a>
-        <span className="muted">Still to come: the founder&apos;s 150-task blind audit and the physical-twin photos (G8).</span>
+        <a href={`${REPO}/docs/reports/v1/human_vs_models.md`} target="_blank" rel="noreferrer">Blind audit</a>
+      </p>
+      <p className="verify-audit">
+        <b>Founder&apos;s blind audit:</b> 130 of 150 tasks answered with no answers shown, 73% right, against 54 to 66% for
+        the four Claude settings on the same tasks. It found two bugs, fixed for new runs and kept in frozen v1 as known
+        issues: the frame cut under G3, and free space said no where the item fits beside the object in the way (69
+        tasks, none in the gallery). Still to come: the physical-twin photos (G8).
       </p>
     </details>
   );
