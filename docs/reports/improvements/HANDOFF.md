@@ -16,7 +16,7 @@ What the freeze and the presentation work from. One entry per lane, written when
 
 ## Lane B: hunt mode
 
-- **Name and status:** merged (command f54dda9 and eaefd3c; prediction f80a080, committed at 21:31:28 on 1 Dec, before the first render batch at 21:31:47; report, chart, sheet and pack in the commit after this entry's).
+- **Name and status:** merged (command f54dda9 and eaefd3c; prediction f80a080, committed at 21:31:28 on 1 Dec, before the first render batch at 21:31:47; report, chart, sheet, stills and pack status f34618c; --export-only 4391af5).
 - **In one sentence:** Ask the factory for the tasks a model fails: hunt mode picks scenes by geometry alone, ships 3.4 times as many trap tasks per scene as v1, and predicted the Claude models' trap accuracy before a single scene was rendered.
 - **Chart:** docs/media/hunt_mode.png (and .svg); hard-case sheet docs/media/hunt_hard_cases.jpg; Explorer stills docs/media/improvements/ (hard cases and a hard scene at 1440 x 900, hard cases and the v1 view at 390 x 844).
 - **Section:** README "Hunt mode: ask the factory for the tasks a model fails"; full report docs/reports/improvements/hunt.md; numbers docs/reports/improvements/hunt.json, the prediction hunt_prediction.json, the pack's status hunt_pack.json. After the freeze regenerates the v1 reports, a numbered section in docs/reports/v1/findings.md (from hunt.json's findings_section).

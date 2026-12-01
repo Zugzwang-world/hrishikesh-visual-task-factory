@@ -1,12 +1,12 @@
 # Improvement sprint VTF-10
 
-Started 1 Dec 2026, 15:33 IST. Unattended. Three lanes, additive only: frozen v1 and every published number stay as they are. HANDOFF.md in this folder is what the freeze works from.
+Started 1 Dec 2026, 15:33 IST; wrapped up 2 Dec, 00:15 IST. Unattended. Three lanes, additive only: frozen v1 and every published number stay as they are. HANDOFF.md in this folder is what the freeze works from.
 
 ## Status per lane
 
 | Lane | Improvement | Status |
 | --- | --- | --- |
-| A | What a wrong answer costs a robot | merged (74e0c97) |
+| A | What a wrong answer costs a robot | merged (74e0c97, d389346) |
 | B | Hunt mode: the factory makes the tasks the models fail | merged: hard split, answers, report, chart, sheet, Explorer pack |
 | C | Rerun on GitHub's machines | merged; green on the first run |
 
@@ -54,6 +54,7 @@ One line each, with the reason.
 - 23:28 to 23:58 All 120 scenes rendered and validated by 23:28 (96 past the settle check; G1 100%, G2 95.2%, G3 80.9%, G4 100%, G6 100%); 1,076 tasks shipped after balance, 570 traps. G5 baseline: Sonnet without the image 20% against a 21% prior. The pilot (100 tasks per setting, $0.83) projected $8.95 for every task, under $20, so every shipped task was asked once: 1,076 of 1,076 back from each setting by 23:58 on 1 Dec, $9.03 in all.
 - 00:05 Hunt report on the real split. Yield 4.8 against 1.4 trap tasks per rendered scene (3.4 against 0.8 audit-sound). The audit's eight rules flag 222 of the hard split's 1,076 tasks; the two bug rules flag none. Like for like: overall Haiku 42% (v1 52%), Sonnet 54% (64%), Opus 60% (68%); traps 32% (28%), 44% (43%), 51% (50%). Predicted against observed trap accuracy, all inside the pre-registered interval: Haiku 30 and 32%, Sonnet 45 and 45%, Opus 52 and 52%. 12 hard cases from 40 that qualify.
 - 00:10 Explorer pack: 12 of 12 hard-case scenes rendered alone with a clean scene.glb, settled scene byte-identical, manifest.jsonl unchanged; pack 8.3 MB with compressed glTF. Added --export-only to scripts/hunt_pack.py so the freeze re-exports without Blender. Built web/ locally and took the four stills with Playwright at 1440 x 900 and 390 x 844; no console errors beyond the local server's missing favicon.
+- 00:15 (2 Dec) Wrap-up, early: all three lanes merged and every deliverable in, so nothing waits for the 3 Dec cut-offs. Freeze step 1 tested into a scratch folder (only the two new findings sections and the risk-card row differ; findings.json and the charts byte-identical), step 2 run locally (both packs), full suite 303 passed. Removed the sprint's scratch (the stand-in run with fake answers, the review scratch, the glTF scratch) and the publishing worktree; the frozen run worktree .claude/worktrees/run-v1-hard stays, as run-v1 does. The chain's caffeinate ended with the chain at 23:58; the session's keep-awake is released at the end of this turn.
 
 ## Costs
 
@@ -68,4 +69,4 @@ Cap for the sprint: $25; Lane B's own cap $20. Lanes A and C made no model calls
 
 ## Asks
 
-- Keep the Mac plugged in until the hunt answers are back (3 Dec, noon at the latest): on 1 Dec it ran down to 1% battery and slept for 49 minutes mid-render.
+- None open. (Resolved: the Mac was plugged back in at 23:11 on 1 Dec, and every hunt answer was back by 23:58.)
