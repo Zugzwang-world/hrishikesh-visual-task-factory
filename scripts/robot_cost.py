@@ -404,6 +404,7 @@ def chart(out: dict, out_png: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
+    matplotlib.rcParams["svg.hashsalt"] = "robot_cost"  # same SVG on every run
     import matplotlib.pyplot as plt
 
     blue, orange = "#2a78d6", "#eb6834"  # the headline chart's validated pair
@@ -479,7 +480,7 @@ def chart(out: dict, out_png: Path) -> None:
     fig.tight_layout(rect=(0.0, 0, 1, 0.86))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png, facecolor=bg)
-    fig.savefig(out_png.with_suffix(".svg"), facecolor=bg)
+    fig.savefig(out_png.with_suffix(".svg"), facecolor=bg, metadata={"Date": None})
     plt.close(fig)
 
 
