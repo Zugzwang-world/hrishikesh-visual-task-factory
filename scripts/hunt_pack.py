@@ -32,8 +32,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from vtf.core.layout import GLTF, SETTLED_SCENE, RunLayout
-from vtf.package.explorer import export_explorer
+from vtf.core.layout import GLTF, SETTLED_SCENE
+from vtf.package.explorer import _scene_layout, export_explorer
 from vtf.render.bridge import RENDER_SCRIPT, find_blender
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +48,7 @@ def sha256(path: Path) -> str:
 def scene_glb(run: Path, scene_id: str, scratch: Path, device: str, blender: str) -> dict:
     """Render one scene alone into scratch; copy scene.glb into the run only if the settled scene
     is byte-identical to the run's."""
-    lay = RunLayout(run)
+    lay = _scene_layout(run, scene_id)  # a G6 twin lives under <run>/twins/
     rdir = lay.render_dir(scene_id)
     run_settled = rdir / SETTLED_SCENE
     out = scratch / scene_id
@@ -63,6 +63,8 @@ def scene_glb(run: Path, scene_id: str, scratch: Path, device: str, blender: str
     st: dict[str, Any] = {"scene_id": scene_id, "blender_exit": proc.returncode,
                           "log": str(log.relative_to(ROOT) if log.is_relative_to(ROOT) else log)}
     new_settled = out / SETTLED_SCENE
+    if proc.returncode == 3:
+        return {**st, "ok": False, "why": "the Blender lock refused: below the disk floor"}
     if proc.returncode != 0 or not new_settled.is_file():
         return {**st, "ok": False, "why": "render failed (see log)"}
     same = new_settled.read_bytes() == run_settled.read_bytes()
