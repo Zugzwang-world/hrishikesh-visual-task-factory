@@ -82,13 +82,13 @@ def _layout(run: RunLayout, label: str, sid: str) -> Layout:
 def load_layouts(selection: dict, twins_run: Path) -> list[Layout]:
     """L01.. from the selection's scene_ids in `twins_run`, then the hero layouts H1.. (brief
     VTF-08: front-spot layouts built to show the 2D-shortcut trap) from their own digital-twin
-    run, selection["hero"]["twins_run"]."""
+    run, selection["hero"]["twins_run"], or a layout's own "twins_run" (the backup re-pick)."""
     run = RunLayout(twins_run)
     out = [_layout(run, layout_label(i), sid) for i, sid in enumerate(selection["scene_ids"])]
     hero = selection.get("hero") or {}
-    if hero.get("layouts"):
-        hrun = RunLayout(Path(hero["twins_run"]))
-        out += [_layout(hrun, h["label"], h["scene_id"]) for h in hero["layouts"]]
+    for h in hero.get("layouts") or []:
+        hrun = RunLayout(Path(h.get("twins_run", hero["twins_run"])))
+        out.append(_layout(hrun, h["label"], h["scene_id"]))
     return out
 
 

@@ -40,6 +40,7 @@ class LayoutCard:
     skip: str = ""  # why this layout is not photographed ("" = photograph it)
     sheet: str = "layouts.pdf"
     hero: bool = False  # hero layout: HERO_SHOTS front photos instead of one per spot
+    twins_run: str = "out/twins"  # the digital-twin run holding scene_id
 
     @property
     def photo_names(self) -> list[str]:
@@ -65,11 +66,15 @@ def hero_cards(selection: dict) -> list[LayoutCard]:
     """H1.. from selection["hero"]: the sampled layouts (what the sheets show), sheet page i + 2
     of hero_layouts.pdf."""
     hero = selection.get("hero") or {}
-    lay = RunLayout(Path(hero.get("sampled_run", "out/twins_hero")))
+    sampled = hero.get("sampled_run", "out/twins_hero")
+    twins = hero.get("twins_run", "out/twins_hero_digital")
+    # a layout may name its own runs (the backup re-pick, OPEN 22); else the hero block's
     return [
         LayoutCard(h["label"], h["scene_id"], i + 2,
-                   _objects(read_scene(lay.scene_file(h["sampled_scene_id"]))),
-                   sheet=HERO_SHEETS, hero=True)  # fmt: skip
+                   _objects(read_scene(RunLayout(Path(h.get("sampled_run", sampled)))
+                                       .scene_file(h["sampled_scene_id"]))),
+                   sheet=HERO_SHEETS, hero=True,
+                   twins_run=h.get("twins_run", twins))  # fmt: skip
         for i, h in enumerate(hero.get("layouts") or [])
     ]
 
@@ -234,8 +239,7 @@ def write_markdown(path: Path, cards: list[LayoutCard]) -> Path:
     lines += ["", "## Layout to scene file", "",
               "| Layout | Sheet page | Scene file |", "| --- | --- | --- |"]  # fmt: skip
     lines += [f"| {c.label} | {c.sheet} {c.sheet_page} | "
-              + (f"out/twins_hero_digital/scenes/{c.scene_id}/scene.json |" if c.hero
-                 else f"out/twins/scenes/{c.scene_id}/scene.json |")
+              + f"{c.twins_run}/scenes/{c.scene_id}/scene.json |"
               for c in cards]  # fmt: skip
     lines.append("")
     path = Path(path)

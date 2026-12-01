@@ -61,23 +61,21 @@ Positions are in cm from the middle of the mat: x to the right, y toward the bac
 
 Photos: three from the front spot (on it, 3 cm left, 3 cm right) (names optional; if you name them: H1_front_1.jpg, H1_front_2.jpg, H1_front_3.jpg).
 
-### H2: hero_layouts.pdf page 3 (hero_0062)
+### H2: hero_layouts.pdf page 3 (hero_2366)
 
-1. purple bottle at (+9.8, -5.3)
-2. white tape at (-12.0, -3.1)
-3. green lime at (-12.1, +6.0)
-4. brown onion at (+8.8, +4.5)
-5. brown kiwi at (-3.7, -1.5)
+1. green lime at (-11.5, -4.1)
+2. brown kiwi at (+0.1, -3.9)
+3. white tape at (-12.0, +6.1)
+4. brown onion at (+10.3, +4.7)
 
 Photos: three from the front spot (on it, 3 cm left, 3 cm right) (names optional; if you name them: H2_front_1.jpg, H2_front_2.jpg, H2_front_3.jpg).
 
-### H3: hero_layouts.pdf page 4 (hero_0232)
+### H3: hero_layouts.pdf page 4 (hero_1019)
 
-1. green lime at (-0.7, -5.6)
-2. brown kiwi at (-8.1, +2.4)
-3. white tape at (-13.0, -6.7)
-4. yellow lemon at (+7.9, +4.2)
-5. brown onion at (+10.0, -4.6)
+1. white tape at (+8.3, +6.8)
+2. brown kiwi at (-6.7, +1.2)
+3. brown onion at (+9.1, -1.7)
+4. green lime at (-1.1, -5.4)
 
 Photos: three from the front spot (on it, 3 cm left, 3 cm right) (names optional; if you name them: H3_front_1.jpg, H3_front_2.jpg, H3_front_3.jpg).
 
@@ -186,8 +184,8 @@ Photos: front, overhead, side (names optional; if you name them: L12_front.jpg, 
 | Layout | Sheet page | Scene file |
 | --- | --- | --- |
 | H1 | hero_layouts.pdf 2 | out/twins_hero_digital/scenes/hero_0297/scene.json |
-| H2 | hero_layouts.pdf 3 | out/twins_hero_digital/scenes/hero_0062/scene.json |
-| H3 | hero_layouts.pdf 4 | out/twins_hero_digital/scenes/hero_0232/scene.json |
+| H2 | hero_layouts.pdf 3 | out/twins_hero_kit_digital/scenes/hero_2366/scene.json |
+| H3 | hero_layouts.pdf 4 | out/twins_hero_kit_digital/scenes/hero_1019/scene.json |
 | L01 | layouts.pdf 2 | out/twins/scenes/scene_0001/scene.json |
 | L02 | layouts.pdf 3 | out/twins/scenes/scene_0006/scene.json |
 | L03 | layouts.pdf 4 | out/twins/scenes/scene_0008/scene.json |

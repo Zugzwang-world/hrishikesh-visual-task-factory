@@ -537,13 +537,15 @@ def make_layouts(
     buildable_only: bool = True,
     scene_ids: list[str] | None = None,
     quantities: dict[str, int] | None = None,
+    runs: dict[str, Path] | None = None,
 ) -> Path:
     """`vtf twin layouts`: cover page plus one layout page per scene of the run.
 
     With `buildable_only`, scenes that need more copies of an asset than the shopping list buys
     (or an asset not on it) are skipped and listed on the cover; `limit` counts kept scenes.
     `scene_ids` (a selection, docs/twins/selection.json) prints only those scenes, in that order,
-    and `quantities` replaces the full shopping list's.
+    and `quantities` replaces the full shopping list's. `runs` (scene id -> run folder) takes a
+    scene from another run than `run_dir` (hero layouts from two rounds).
     """
     run = RunLayout(run_dir)
     all_ids = list(scene_ids) if scene_ids else run.scene_ids()
@@ -553,15 +555,18 @@ def make_layouts(
         quantities = {it.asset_id: it.quantity for it in build_shopping_list()}
     scenes: list[tuple[SceneSpec, bool]] = []
     skipped: list[tuple[str, str]] = []
+    names: list[str] = []  # each kept scene's run folder name, printed on its page
     for sid in all_ids:
         if limit and len(scenes) >= limit:
             break
-        scene, settled = load_layout_scene(run, sid)
+        src = Path(runs[sid]) if runs and sid in runs else Path(run_dir)
+        scene, settled = load_layout_scene(RunLayout(src), sid)
         why = shortfall(scene, quantities) if buildable_only else ""
         if why:
             skipped.append((sid, why))
         else:
             scenes.append((scene, settled))
+            names.append(src.name)
     if not scenes:
         raise ValueError(f"no scene in {run.scenes_dir} can be built from the shopping list")
     spec = default_mat_spec()
@@ -573,8 +578,8 @@ def make_layouts(
     run_name = Path(run_dir).name
     _draw_cover(c, run_name, scenes, skipped)
     c.showPage()
-    for scene, settled in scenes:
-        _draw_scene_page(c, scene, settled, spec, run_name)
+    for (scene, settled), name in zip(scenes, names, strict=True):
+        _draw_scene_page(c, scene, settled, spec, name)
         c.showPage()
     c.save()
     print(

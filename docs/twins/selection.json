@@ -398,56 +398,75 @@
               "b": "obj_01"
             }
           }
-        ]
+        ],
+        "sampled_run": "out/twins_hero",
+        "twins_run": "out/twins_hero_digital"
       },
       {
         "label": "H2",
-        "scene_id": "hero_0062",
-        "sampled_scene_id": "scene_0062",
+        "scene_id": "hero_2366",
+        "sampled_scene_id": "scene_2366",
+        "sampled_run": "out/twins_hero_kit",
+        "twins_run": "out/twins_hero_kit_digital",
         "fooled_both": [
-          "t138102b779fe3538"
+          "te36de7d00c78b7bf"
         ],
         "fooled_any": [
-          "t138102b779fe3538"
+          "te36de7d00c78b7bf",
+          "taaf725cff9352fc7"
         ],
         "pinned": [
           {
             "program": "room_between",
             "params": {
-              "item": "obj_01",
-              "a": "obj_00",
-              "b": "obj_02"
+              "a": "obj_01",
+              "b": "obj_02",
+              "item": "obj_00"
             }
           }
+        ],
+        "trap_spare_m": [
+          0.0123
         ]
       },
       {
         "label": "H3",
-        "scene_id": "hero_0232",
-        "sampled_scene_id": "scene_0232",
+        "scene_id": "hero_1019",
+        "sampled_scene_id": "scene_1019",
+        "sampled_run": "out/twins_hero_kit",
+        "twins_run": "out/twins_hero_kit_digital",
         "fooled_both": [
-          "t4eb87915fd81e8f7"
+          "t4b742655d7d3eb7b"
         ],
         "fooled_any": [
-          "t4eb87915fd81e8f7"
+          "t4b742655d7d3eb7b"
         ],
         "pinned": [
           {
             "program": "room_between",
             "params": {
-              "item": "obj_01",
-              "a": "obj_02",
-              "b": "obj_03"
+              "a": "obj_00",
+              "b": "obj_03",
+              "item": "obj_02"
             }
           }
+        ],
+        "trap_spare_m": [
+          0.0094
         ]
       }
     ],
     "film": "H1",
     "fallback": null,
-    "new_pieces": {
-      "bleach_bottle": 1,
-      "lemon": 1
+    "new_pieces": {},
+    "repick": {
+      "recipe": "recipes/hero_twin_kit.yaml",
+      "sampled_run": "out/twins_hero_kit",
+      "twins_run": "out/twins_hero_kit_digital",
+      "kept": [
+        "H1"
+      ],
+      "clean_only": true
     }
   }
 }
