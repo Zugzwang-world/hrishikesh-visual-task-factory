@@ -86,4 +86,5 @@ uv run vtf eval out/v1dev --model claude-sonnet-5-5 --sample 100
 uv run vtf dataset-report out/v1dev      # static HTML report
 uv run vtf verify out/v1dev --sample 5 --device cpu
 uv run vtf run --recipe recipes/v1.yaml --n 500 --seed 1 --out out/v1   # resumable scale run in batches
+uv run vtf hunt --recipe recipes/v1.yaml --seed 2 --candidates 2000 --keep 120 --out out/v1_hard   # screen candidates for 2D-shortcut traps (geometry only), keep the richest as a run
 ```

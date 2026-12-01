@@ -30,6 +30,20 @@ Supporting findings: breaking-point curves and counterfactual twins (see [findin
 
 The same answers, turned into what a robot acting on them would do, by rule. Sent to pick the object nearest its gripper, a robot following the Claude models we tested closes on the wrong object 25 to 27 times in 100, and 39 to 64 times in 100 on the trap tasks; 64 of those 77 wrong grasps go to the object nearest in the image. Placing an item in a gap, it would cause a collision 2 to 9 times in 100 and turn down a placement that fits 5 to 9 times in 100. These rates count only the tasks the founder's blind audit found sound. Definitions and every number, with 95% scene intervals: [robot_cost.md](docs/reports/improvements/robot_cost.md).
 
+## Hunt mode: ask the factory for the tasks a model fails
+
+```bash
+uv run vtf hunt --recipe recipes/v1.yaml --seed 2 --candidates 2000 --keep 120 --out out/v1_hard
+```
+
+Hunt mode samples candidate scenes from the unchanged v1 recipe, checks every camera of every candidate on the exact mesh ray cast for questions where the 2D shortcut conflicts with the 3D truth, keeps the scenes richest in those traps, and renders and gates them like v1. It chooses scenes by geometry alone and never reads a model's answer. The hard split it made (120 scenes kept from 1,844 candidates, 1,076 tasks shipped) holds 3.4 times as many trap tasks per rendered scene as v1 (4.8 against 1.4). On the tasks the founder's audit found sound, the like-for-like comparison, the Claude models we tested score 8 to 10 points lower overall than on v1, and on its nearest-to-gripper traps they are right only 3 to 6% of the time. Their trap accuracy was predicted from v1 and committed before the first scene was rendered, and landed inside the prediction's interval for all three settings (Sonnet 5.5: 45% predicted, 45% observed).
+
+![Hunt mode: trap tasks per rendered scene, and accuracy on v1 and the hard split](docs/media/hunt_mode.png)
+
+![Hard cases: tasks every Claude model we tested got wrong the 2D way](docs/media/hunt_hard_cases.jpg)
+
+Full report: [hunt.md](docs/reports/improvements/hunt.md). To try it in a few minutes with no Blender and no key: `uv run vtf hunt --recipe recipes/quick.yaml --candidates 200 --keep 5 --out out/quick_hunt`.
+
 ## See it
 
 - **Task Explorer:** [vtf-task-explorer.vercel.app](https://vtf-task-explorer.vercel.app). Rotate the 3D scene, switch cameras, read each question with its true answer and every model's answer. The [conflict gallery](https://vtf-task-explorer.vercel.app/?view=gallery) shows 12 scenes where every model took the shortcut, with the true object in blue and the shortcut object in orange.

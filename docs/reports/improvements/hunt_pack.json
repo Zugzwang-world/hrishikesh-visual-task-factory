@@ -1,0 +1,166 @@
+{
+  "run": "out/v1_hard",
+  "cases": 12,
+  "scenes": [
+    "scene_0015",
+    "scene_0040",
+    "scene_0073",
+    "scene_0081",
+    "scene_0048",
+    "scene_0009",
+    "scene_0041",
+    "scene_0058",
+    "scene_0077",
+    "scene_0024",
+    "scene_0045",
+    "scene_0007"
+  ],
+  "manifest_sha256_before": "c05877dd2d70ef26f75369fd5770dd0b2a923d4caf52076b774215b19fb9323b",
+  "three_d": [
+    {
+      "scene_id": "scene_0015",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0015.log",
+      "settled_sha256_run": "12f1612e77048c60dc3fb09fd06711654c0569f1cafd4b49c517255e315a29a5",
+      "settled_sha256_alone": "12f1612e77048c60dc3fb09fd06711654c0569f1cafd4b49c517255e315a29a5",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 672600,
+      "glb_sha256": "18440b6984f6c1f563fcf92b0488a257c19298e720f09172e25ec60c21998bb6"
+    },
+    {
+      "scene_id": "scene_0040",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0040.log",
+      "settled_sha256_run": "46b5decd09231fddc340a0b68ce04decc027de055b6acd05e2ca2228c7fb837f",
+      "settled_sha256_alone": "46b5decd09231fddc340a0b68ce04decc027de055b6acd05e2ca2228c7fb837f",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 674656,
+      "glb_sha256": "13a8c1b147d849179038ba77218eeb7231267986dc108e7be555934f29fec71c"
+    },
+    {
+      "scene_id": "scene_0073",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0073.log",
+      "settled_sha256_run": "b52684a08d84d2aef98c49ff31c8a19cd88a263b833cc0a14a9fdc23662e9cc1",
+      "settled_sha256_alone": "b52684a08d84d2aef98c49ff31c8a19cd88a263b833cc0a14a9fdc23662e9cc1",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 875640,
+      "glb_sha256": "c47d060d6d29962dba01388649b0015b61f4bd9c002d06e6daad724cc5bd3082"
+    },
+    {
+      "scene_id": "scene_0081",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0081.log",
+      "settled_sha256_run": "a3de1c5bb7ece6542b6219162a3b4f56c61d25e6ccc4ab53ddde337d71955b79",
+      "settled_sha256_alone": "a3de1c5bb7ece6542b6219162a3b4f56c61d25e6ccc4ab53ddde337d71955b79",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 693628,
+      "glb_sha256": "91c4f94b233fbcb02e4c7ebc48c826c7d0e8049e6c4ef9e6d6b0cf2accff179b"
+    },
+    {
+      "scene_id": "scene_0048",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0048.log",
+      "settled_sha256_run": "674292a77fb05627a3e645e0d1708cba796b7ff2f5c5880eb7a85e43d95302b7",
+      "settled_sha256_alone": "674292a77fb05627a3e645e0d1708cba796b7ff2f5c5880eb7a85e43d95302b7",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 734540,
+      "glb_sha256": "b1d0f0721247877291431f2b7f52f7afe68a2bd60be302a1ff4f13dc9bae082f"
+    },
+    {
+      "scene_id": "scene_0009",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0009.log",
+      "settled_sha256_run": "057d4037d622286f475dcc7f55e11d6e989767f1ae8dd9a6046c3658cf403d33",
+      "settled_sha256_alone": "057d4037d622286f475dcc7f55e11d6e989767f1ae8dd9a6046c3658cf403d33",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 811016,
+      "glb_sha256": "f7e2484ed63ece9188b0a8e6e005639f05b2b3a6f6a52a6ef5a8bcc0f0f2ff3b"
+    },
+    {
+      "scene_id": "scene_0041",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0041.log",
+      "settled_sha256_run": "77fde05a96ea1db04d5de28c1258b71dadf0c975eaf014eee5b988e90cca2495",
+      "settled_sha256_alone": "77fde05a96ea1db04d5de28c1258b71dadf0c975eaf014eee5b988e90cca2495",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 883640,
+      "glb_sha256": "dd9d005adde06bac6dd2f58c84b6f018c0a4c3a7f242082017ab4b875e1c2457"
+    },
+    {
+      "scene_id": "scene_0058",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0058.log",
+      "settled_sha256_run": "8961337be389b624fb8bf8b4f026bbb08701a14a1f1a1baf8828c7e6ffa94638",
+      "settled_sha256_alone": "8961337be389b624fb8bf8b4f026bbb08701a14a1f1a1baf8828c7e6ffa94638",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 859640,
+      "glb_sha256": "8dcb9f18f7aee5790633dac8bbd33baaa7e009e0dcf5f645755ca2710cb57ca5"
+    },
+    {
+      "scene_id": "scene_0077",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0077.log",
+      "settled_sha256_run": "ca7a3f36a879e9031f0378a6afd5f76198dc47ab12e98c3de877708838fe47a2",
+      "settled_sha256_alone": "ca7a3f36a879e9031f0378a6afd5f76198dc47ab12e98c3de877708838fe47a2",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 535292,
+      "glb_sha256": "69d5a5079dafcaddf30329995f0a86550b1faa99ff3bae1f631674b82009411c"
+    },
+    {
+      "scene_id": "scene_0024",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0024.log",
+      "settled_sha256_run": "14f84ca3d7527d61156964cc9204e360a540832901c5c8cd560ea45042672539",
+      "settled_sha256_alone": "14f84ca3d7527d61156964cc9204e360a540832901c5c8cd560ea45042672539",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 915796,
+      "glb_sha256": "975c4d3790dc4abbb0a8ccb997185a057eb120947ffbfea0b67afda5baaa915f"
+    },
+    {
+      "scene_id": "scene_0045",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0045.log",
+      "settled_sha256_run": "b866f12985d9a500fd95fdfa03701cc4a0d5113d719d2594b89b970ed24174a6",
+      "settled_sha256_alone": "b866f12985d9a500fd95fdfa03701cc4a0d5113d719d2594b89b970ed24174a6",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 790244,
+      "glb_sha256": "ef48e963aedd7e1c15bb75be0f76fecb24643852d7d6f2b1f5fbab2ad38ae6d9"
+    },
+    {
+      "scene_id": "scene_0007",
+      "blender_exit": 0,
+      "log": "out/hunt_glb_scratch/v1_hard/scene_0007.log",
+      "settled_sha256_run": "1f67b3346e6a57a8a72c5de05f21137eed0c101811b99ed0ff811c4aea25822a",
+      "settled_sha256_alone": "1f67b3346e6a57a8a72c5de05f21137eed0c101811b99ed0ff811c4aea25822a",
+      "settled_identical": true,
+      "ok": true,
+      "glb_bytes": 894104,
+      "glb_sha256": "a8678ea3a9be76be96b388e4cc36f75945e66690b626421c10edae9f46d0b892"
+    }
+  ],
+  "manifest_sha256_after": "c05877dd2d70ef26f75369fd5770dd0b2a923d4caf52076b774215b19fb9323b",
+  "manifest_unchanged": true,
+  "three_d_summary": "12 of 12 scenes with a clean scene.glb",
+  "pack": {
+    "folder": "web/public/data_hard",
+    "url": "?pack=hard",
+    "scenes": 12,
+    "gallery": 12,
+    "gallery_skipped": [],
+    "with_glb": 12,
+    "glb_compressed": 12,
+    "bytes": 8276268
+  }
+}

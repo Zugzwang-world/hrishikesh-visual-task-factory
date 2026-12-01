@@ -7,7 +7,7 @@ Started 1 Dec 2026, 15:33 IST. Unattended. Three lanes, additive only: frozen v1
 | Lane | Improvement | Status |
 | --- | --- | --- |
 | A | What a wrong answer costs a robot | merged (74e0c97) |
-| B | Hunt mode: the factory makes the tasks the models fail | command, report and pack code merged; hard split rendering (from 21:31) |
+| B | Hunt mode: the factory makes the tasks the models fail | merged: hard split, answers, report, chart, sheet, Explorer pack |
 | C | Rerun on GitHub's machines | merged; green on the first run |
 
 ## Decisions
@@ -51,14 +51,20 @@ One line each, with the reason.
 - 21:31 Prediction committed to main by the watcher (f80a080, 21:31:28) before the first batch (21:31:47). Like-for-like (v1 minus the 619, over front to back, nearest, occlusion and relation; free space and reachability left out for too few sound v1 traps): Haiku 30% (22 to 37), Sonnet 45% (36 to 53), Opus 52% (44 to 60) on traps. On all of v1: Haiku 32%, Sonnet 44%, Opus 46%.
 - 21:31 Render started: batches of 10 while Chrome is open; 33 GB free, swap 8.2 GB once the screen's processes ended.
 - 23:16 The Mac ran on battery, reached 1% and slept from 22:22 to 23:11 (pmset: "Low Power Sleep ... Using Batt (Charge:1%)"), until power came back; caffeinate cannot hold off a low-battery sleep. The chain resumed by itself: batch 10 rendered after the wake (10 ok). 100 of 120 scenes rendered by 23:16, batches of 10 (Chrome open), 25 GB free, swap 7 GB, no waits so far.
+- 23:28 to 23:58 All 120 scenes rendered and validated by 23:28 (96 past the settle check; G1 100%, G2 95.2%, G3 80.9%, G4 100%, G6 100%); 1,076 tasks shipped after balance, 570 traps. G5 baseline: Sonnet without the image 20% against a 21% prior. The pilot (100 tasks per setting, $0.83) projected $8.95 for every task, under $20, so every shipped task was asked once: 1,076 of 1,076 back from each setting by 23:58 on 1 Dec, $9.03 in all.
+- 00:05 Hunt report on the real split. Yield 4.8 against 1.4 trap tasks per rendered scene (3.4 against 0.8 audit-sound). The audit's eight rules flag 222 of the hard split's 1,076 tasks; the two bug rules flag none. Like for like: overall Haiku 42% (v1 52%), Sonnet 54% (64%), Opus 60% (68%); traps 32% (28%), 44% (43%), 51% (50%). Predicted against observed trap accuracy, all inside the pre-registered interval: Haiku 30 and 32%, Sonnet 45 and 45%, Opus 52 and 52%. 12 hard cases from 40 that qualify.
+- 00:10 Explorer pack: 12 of 12 hard-case scenes rendered alone with a clean scene.glb, settled scene byte-identical, manifest.jsonl unchanged; pack 8.3 MB with compressed glTF. Added --export-only to scripts/hunt_pack.py so the freeze re-exports without Blender. Built web/ locally and took the four stills with Playwright at 1440 x 900 and 390 x 844; no console errors beyond the local server's missing favicon.
 
 ## Costs
 
 | When | What | USD |
 | --- | --- | --- |
-| | Model calls so far | 0.00 |
+| 1 Dec, 23:28 | G5 blind baseline on the hard split: 176 standard Sonnet 5.5 calls, no image | 0.17 |
+| 1 Dec, 23:29 to 23:34 | Pilot: 100 tasks x Haiku, Sonnet, Opus 5.5 at high, Message Batches | 0.83 |
+| 1 Dec, 23:34 to 23:58 | The rest of the hard split, 976 tasks x the same three (the pilot's answers came from the cache) | 8.20 |
+| | **Sprint total** | **9.20** |
 
-Cap for the sprint: $25. Lane B alone stops at $20 (then every trap task plus a seeded sample of the rest).
+Cap for the sprint: $25; Lane B's own cap $20. Lanes A and C made no model calls.
 
 ## Asks
 

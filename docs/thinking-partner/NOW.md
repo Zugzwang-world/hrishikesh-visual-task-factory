@@ -6,10 +6,9 @@
 
 ## Improvement sprint (VTF-10)
 
-- Merged: robot cost (wrong grasps 25 to 27 in 100, 39 to 64 on traps; README section, risk-card row and findings section after the freeze regenerates), the rerun workflow (green; Linux matches the Mac except masks and depth), and the `vtf hunt` command.
-- Running: the hard split out/v1_hard (screen now, render from 23:30 IST, answers by 12:00 IST on 3 Dec); report, chart, sheet and Explorer pack follow.
-- Sprint's own model spend so far: $0.00 (cap $25).
-- What the freeze needs: [docs/reports/improvements/HANDOFF.md](../reports/improvements/HANDOFF.md); decisions and Asks in [SPRINT.md](../reports/improvements/SPRINT.md).
+- Merged, all three lanes: robot cost (25 to 27 wrong grasps in 100, 39 to 64 on traps), the rerun on GitHub (green; Linux matches the Mac except masks and depth), and hunt mode (hard split of 1,076 tasks: 3.4 times as many traps per scene, nearest-to-gripper traps right 3 to 6%, trap accuracy predicted before rendering). CI is green again.
+- Sprint's own model spend: $9.20 (cap $25), all in lane B.
+- What the freeze needs, in order: [docs/reports/improvements/HANDOFF.md](../reports/improvements/HANDOFF.md) ("For the freeze": regenerate v1 reports, export both Explorer packs, deploy, start the rerun workflow); decisions and Asks in [SPRINT.md](../reports/improvements/SPRINT.md).
 
 ## Decisions in force
 

@@ -16,13 +16,15 @@ What the freeze and the presentation work from. One entry per lane, written when
 
 ## Lane B: hunt mode
 
-- **Name and status:** in progress.
-- **In one sentence:**
-- **Chart:**
-- **Section:**
-- **Slide line:**
-- **Video caption:**
-- **Links:**
+- **Name and status:** merged (command f54dda9 and eaefd3c; prediction f80a080, committed at 21:31:28 on 1 Dec, before the first render batch at 21:31:47; report, chart, sheet and pack in the commit after this entry's).
+- **In one sentence:** Ask the factory for the tasks a model fails: hunt mode picks scenes by geometry alone, ships 3.4 times as many trap tasks per scene as v1, and predicted the Claude models' trap accuracy before a single scene was rendered.
+- **Chart:** docs/media/hunt_mode.png (and .svg); hard-case sheet docs/media/hunt_hard_cases.jpg; Explorer stills docs/media/improvements/ (hard cases and a hard scene at 1440 x 900, hard cases and the v1 view at 390 x 844).
+- **Section:** README "Hunt mode: ask the factory for the tasks a model fails"; full report docs/reports/improvements/hunt.md; numbers docs/reports/improvements/hunt.json, the prediction hunt_prediction.json, the pack's status hunt_pack.json. After the freeze regenerates the v1 reports, a numbered section in docs/reports/v1/findings.md (from hunt.json's findings_section).
+- **Numbers a judge will hear (all in hunt.json):** 1,844 candidates screened, 120 scenes kept, 96 past the settle check, 1,076 tasks shipped, 570 of them traps. 4.8 trap tasks per rendered scene against 1.4 in v1 (3.4 times). Like for like (tasks no audit rule flags, on both splits): overall Haiku 42% (v1 52%), Sonnet 54% (64%), Opus 60% (68%); on traps 32% (28%), 44% (43%), 51% (50%). Nearest-to-the-gripper traps: right 3 to 6% of the time. Predicted against observed trap accuracy: Haiku 30% and 32%, Sonnet 45% and 45%, Opus 52% and 52%, all inside the pre-registered interval. Quote free space only on audit-sound tasks.
+- **Slide lines:** slide 6: Hunt mode: ask the factory for the tasks a model fails; it chooses scenes by geometry alone and ships 3.4 times as many trap tasks per scene. Slide 7: On the hard split's nearest-to-gripper traps the Claude models we tested are right 3 to 6% of the time, and their trap accuracy was predicted before rendering (Sonnet 45% predicted, 45% observed).
+- **Video caption:** Ask the factory for the tasks a model fails. It predicted the score before rendering a single scene.
+- **Links:** hunt.md sections 5 (accuracy, B is like for like) and 6 (predicted against observed); rerun the split: `uv run vtf hunt --recipe recipes/v1.yaml --seed 2 --candidates 1844 --keep 120 --out out/v1_hard`, then scripts/hunt_chain.sh steps 4 to 6 (render, validate, balance, baseline, ask), then `uv run python scripts/hunt_report.py --run out/v1_hard`; quick try without Blender or a key: `uv run vtf hunt --recipe recipes/quick.yaml --candidates 200 --keep 5 --out out/quick_hunt`; Explorer https://vtf-task-explorer.vercel.app/?pack=hard (live after the freeze exports both packs and deploys).
+- **Run record:** out/v1_hard, code on main (pipeline unchanged from eaefd3c), programs 0.4.0, validate 0.3.0; manifest.jsonl sha256 c05877dd2d70ef26f75369fd5770dd0b2a923d4caf52076b774215b19fb9323b, rejected.jsonl 8209f9d6ada984c8db9334e835c827356deca130d3539aae55a388c3a7dff5eb (unchanged by the 3D step). 12 of 12 hard-case scenes have a checked scene.glb.
 
 ## Lane C: rerun on GitHub's machines
 
@@ -48,10 +50,16 @@ What the freeze and the presentation work from. One entry per lane, written when
 
 ## For the freeze
 
-The exact commands, in order. Each one that neither deploys nor uploads was run by the sprint.
+The exact commands, in order, from the repo root of the release checkout (with out/ and assets/cache linked to the main checkout's). Each one that neither deploys nor uploads was run by the sprint on 2 Dec.
 
-1. Regenerate the v1 reports, so the hooks show: to come.
-2. Export the v1 Explorer pack, then the hard pack: to come.
-3. Deploy: to come.
-4. Start the rerun workflow on the release commit: to come.
-5. Can scripts/hf_release.py package out/v1_hard as it is: to come.
+1. Regenerate the v1 reports, so the hooks show (the robot-cost section and the hunt-mode section in findings.md, the Robot consequence row in risk_cards.md):
+   - `uv run python scripts/robot_cost.py --run out/v1` (reads docs/reports/v1/audit_robustness.json; rerun it after anything that changes that file)
+   - `uv run python scripts/shortcut_findings.py --run out/v1`
+   - `uv run python scripts/robustness_findings.py --run out/v1`
+   - Run into a scratch folder (`--out <dir> --media <dir>`, with findings.json copied there first), they differ from docs/reports/v1 only by the two new sections and the new row.
+2. Export the v1 Explorer pack, then the hard pack (both folders are gitignored, so both must be on disk before the deploy; web/node_modules installed so the glTF files are compressed):
+   - the v1 command in web/README.md, "Rebuild the sample" (`uv run vtf export out/v1 --format explorer --out web/public/data --scenes 6 --results ... --gallery docs/reports/v1/findings.json`)
+   - `uv run python scripts/hunt_pack.py --run out/v1_hard --export-only` (no Blender; the checked scene.glb files are already in out/v1_hard; writes web/public/data_hard, 8.3 MB)
+3. Deploy the web app as the freeze usually does (not run by the sprint). Check https://vtf-task-explorer.vercel.app/?pack=hard and its Hard cases tab.
+4. Start the rerun workflow on the release commit: `gh workflow run rerun.yml --ref main` (or `--ref <tag>` for a tag), then the badge and the run's summary are current. If code that changes the quickstart's output landed after 7101949, remake docs/reports/improvements/rerun_reference.json first (rerun.md says how), or the Mac comparison reports differences that are only the code's.
+5. scripts/hf_release.py cannot package out/v1_hard as it is: it refuses a run without FROZEN.json, expects sweep/task_set.json, writes the v1 data card, and clears its --out folder first (the default is v1's release folder). Publishing the hard split on Hugging Face would need a FROZEN.json for it and a card of its own; the sprint changed nothing there.
