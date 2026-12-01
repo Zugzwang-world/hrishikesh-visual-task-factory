@@ -21,7 +21,13 @@ const SceneView3D = dynamic(() => import("./SceneView3D"), {
   loading: () => <div className="canvas-wrap canvas-loading">Loading 3D view…</div>,
 });
 
-const DATA = "/data";
+// Data packs: the v1 sample in /data, and with ?pack=hard the hunt-mode hard cases in /data_hard
+// (written by scripts/hunt_pack.py beside the v1 pack, which the v1 export never clears).
+type Pack = "v1" | "hard";
+const PACK: Pack =
+  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pack") === "hard" ? "hard" : "v1";
+const HARD_DATA = "/data_hard";
+const DATA = PACK === "hard" ? HARD_DATA : "/data";
 const RIGS = ["overhead", "front", "gripper"];
 const SHOWN_GATES = ["G1", "G2", "G3", "G4", "G5", "G6", "G7"];
 
@@ -112,10 +118,17 @@ function writeUrl(changes: Record<string, string | null>) {
 
 // ---------------------------------------------------------------- header and scene strip
 
-function Header({ index, view, setView }: { index: ExplorerIndex; view: View; setView: (v: View) => void }) {
+function switchPack(pack: Pack) {
+  window.location.href = `${window.location.pathname}${pack === "hard" ? "?pack=hard&view=gallery" : ""}`;
+}
+
+function Header({ index, view, setView, hardPack }: {
+  index: ExplorerIndex; view: View; setView: (v: View) => void; hardPack: boolean;
+}) {
   const s = index.source;
   const shownTasks = index.scenes.reduce((a, b) => a + b.n_tasks, 0);
   const nGallery = index.gallery?.length ?? 0;
+  const galleryName = PACK === "hard" ? "Hard cases" : "Conflict gallery";
   return (
     <header className="header">
       <div className="brand">
@@ -138,14 +151,18 @@ function Header({ index, view, setView }: { index: ExplorerIndex; view: View; se
           </div>
         ))}
       </div>
-      {nGallery > 0 && (
+      {(nGallery > 0 || hardPack || PACK === "hard") && (
         <nav className="view-tabs seg" aria-label="View">
           <button className={view === "scenes" ? "on" : ""} aria-pressed={view === "scenes"} onClick={() => setView("scenes")}>
             Scenes
           </button>
-          <button className={view === "gallery" ? "on" : ""} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>
-            Conflict gallery <span className="count">{nGallery}</span>
-          </button>
+          {nGallery > 0 && (
+            <button className={view === "gallery" ? "on" : ""} aria-pressed={view === "gallery"} onClick={() => setView("gallery")}>
+              {galleryName} <span className="count">{nGallery}</span>
+            </button>
+          )}
+          {PACK === "v1" && hardPack && <button onClick={() => switchPack("hard")}>Hard cases</button>}
+          {PACK === "hard" && <button onClick={() => switchPack("v1")}>Back to v1</button>}
         </nav>
       )}
     </header>
@@ -190,6 +207,21 @@ function VerifyPanel() {
         <span className="muted">Still to come: the founder&apos;s 150-task blind audit and the physical-twin photos (G8).</span>
       </p>
     </details>
+  );
+}
+
+function HardPackNote({ run }: { run: string }) {
+  return (
+    <section className="verify">
+      <p className="verify-sub">
+        The hard split <b>{run}</b>: <code>vtf hunt</code> screened candidate scenes by geometry alone (it never
+        reads a model&apos;s answer), kept the ones richest in 2D-shortcut traps, and ran them through the same gates G1
+        to G7 as v1. These are the trap tasks where every Claude model we tested gave the 2D-shortcut answer.{" "}
+        <a href={`${REPO}/docs/reports/improvements/hunt.md`} target="_blank" rel="noreferrer">
+          Hunt mode report
+        </a>
+      </p>
+    </section>
   );
 }
 
@@ -538,11 +570,19 @@ function Gallery({ index, onOpen }: { index: ExplorerIndex; onOpen: (g: GalleryI
   return (
     <section className="gallery" aria-labelledby="gallery-title">
       <div className="gallery-intro">
-        <h2 id="gallery-title">Conflict gallery</h2>
-        <p>
-          Questions where a 2D shortcut (what looks nearest, lowest or closest in the picture) gives a different
-          answer from the 3D truth, and models took the shortcut. Open one to see it from every camera and in 3D.
-        </p>
+        <h2 id="gallery-title">{PACK === "hard" ? "Hard cases" : "Conflict gallery"}</h2>
+        {PACK === "hard" ? (
+          <p>
+            Hunt mode asked the factory for scenes full of 2D-shortcut traps. In each of these, every Claude model we
+            tested gave the answer the picture suggests instead of the 3D truth. Open one to see it from every camera
+            and in 3D.
+          </p>
+        ) : (
+          <p>
+            Questions where a 2D shortcut (what looks nearest, lowest or closest in the picture) gives a different
+            answer from the 3D truth, and models took the shortcut. Open one to see it from every camera and in 3D.
+          </p>
+        )}
         <Legend roles={["truth", "shortcut"]} />
       </div>
       <ul className="gallery-grid">
@@ -571,6 +611,15 @@ export default function Explorer() {
   const [useGltf, setUseGltf] = useState(true);
   const [gltfFailed, setGltfFailed] = useState(false);
   const [pendingTask, setPendingTask] = useState<number | null>(null);
+  const [hardPack, setHardPack] = useState(false);
+
+  // The "Hard cases" tab shows only when the hard pack exists.
+  useEffect(() => {
+    if (PACK === "hard") return;
+    fetch(`${HARD_DATA}/index.json`, { method: "HEAD" })
+      .then((r) => setHardPack(r.ok))
+      .catch(() => setHardPack(false));
+  }, []);
 
   useEffect(() => {
     fetch(`${DATA}/index.json`)
@@ -693,8 +742,8 @@ export default function Explorer() {
 
   return (
     <main className="app">
-      <Header index={index} view={view} setView={setView} />
-      <VerifyPanel />
+      <Header index={index} view={view} setView={setView} hardPack={hardPack} />
+      {PACK === "hard" ? <HardPackNote run={index.source.run} /> : <VerifyPanel />}
 
       {view === "gallery" ? (
         <Gallery index={index} onOpen={openGallery} />
