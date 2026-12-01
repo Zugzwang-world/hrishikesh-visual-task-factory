@@ -1,0 +1,148 @@
+name: rerun
+
+# Rerun the quickstart on a GitHub-hosted Linux machine, with no API key: fetch the CC0 assets,
+# render 7 scenes in Blender on the CPU, gate the tasks, score the fake oracle, then rebuild two
+# scenes from their seeds and compare every hash. Started by hand: Actions, rerun, Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: "5.3.0"
+  BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+  BLENDER_DIR: ${{ github.workspace }}/.blender
+
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+
+      - name: System libraries for headless Blender
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 \
+            libxkbcommon0 libsm6 libice6 libepoxy0 libgomp1
+
+      - name: Blender cache
+        id: blender-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.BLENDER_DIR }}
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+
+      - name: Download the official Blender build
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$BLENDER_DIR"
+          curl -fL --retry 3 -o blender.tar.xz \
+            "https://download.blender.org/release/Blender5.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          echo "$BLENDER_SHA256  blender.tar.xz" | sha256sum -c -
+          tar -xJf blender.tar.xz -C "$BLENDER_DIR" --strip-components=1
+          rm blender.tar.xz
+
+      - name: Check Blender starts
+        run: |
+          ldd "$BLENDER_DIR/blender" | grep "not found" && exit 1 || true
+          "$BLENDER_DIR/blender" -b --factory-startup --version | head -3
+
+      - run: uv sync --locked
+
+      - name: Quickstart (CPU, no API key)
+        env:
+          VTF_BLENDER: ${{ env.BLENDER_DIR }}/blender
+        run: |
+          set -o pipefail
+          uv run vtf quickstart --device cpu 2>&1 | tee quickstart.log
+
+      - name: The fake oracle must score 100%
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          r = json.load(open("out/quick/quickstart.json"))["eval"]["fake-oracle"]
+          print(f"fake-oracle: {r['accuracy']:.0%} of {r['n']} tasks")
+          sys.exit(0 if r["accuracy"] == 1.0 else 1)
+          PY
+
+      - name: Verify (re-sample and re-render 2 scenes on the CPU)
+        env:
+          VTF_BLENDER: ${{ env.BLENDER_DIR }}/blender
+        run: |
+          set -o pipefail
+          uv run vtf verify out/quick --sample 2 --device cpu 2>&1 | tee verify.log
+          python3 - <<'PY'
+          import json, sys
+          r = json.load(open("out/quick/verify/verify_report.json"))
+          print("truth_ok:", r["truth_ok"])
+          sys.exit(0 if r["truth_ok"] else 1)
+          PY
+
+      - name: Mac against Linux (report only)
+        if: always()
+        continue-on-error: true
+        run: |
+          uv run python scripts/rerun_compare.py out/quick 2>&1 | tee compare.log
+          uv run python scripts/rerun_compare.py out/quick --markdown > compare.md
+
+      - name: Job summary
+        if: always()
+        continue-on-error: true
+        run: |
+          {
+            echo "## Quickstart rerun on GitHub's Linux machine"
+            echo
+            echo "Commit \`${GITHUB_SHA::7}\`, Blender ${BLENDER_VERSION} on the CPU, no API key."
+            echo
+            python3 - <<'PY'
+          import json, os
+          try:
+              r = json.load(open("out/quick/quickstart.json"))
+          except OSError:
+              print("The quickstart did not finish; see the step log.")
+          else:
+              rates = ", ".join(f"{g} {v:.0%}" for g, v in r["gate_pass_rates"].items() if v is not None)
+              ev = "; ".join(f"{m} {e['accuracy']:.0%} of {e['n']}" for m, e in r["eval"].items())
+              s = r["seconds"]
+              print("### Counts")
+              print()
+              print(f"- {r['scenes']} scenes, {r['images']} images, {r['tasks']} tasks in "
+                    f"{len(r['families'])} families, plus {r['twin_tasks']} twin tasks; "
+                    f"{r['rejected']} candidate questions rejected with reasons")
+              print(f"- Gate pass rates: {rates}")
+              print(f"- Evaluation: {ev}")
+              print(f"- Time: {s['total'] / 60:.1f} min in the quickstart "
+                    f"(assets {s['assets']} s, generate, render and validate "
+                    f"{s['generate_render_validate']} s)")
+          PY
+            echo
+            echo "### Verify (2 scenes rebuilt from their seeds, re-rendered on the CPU)"
+            echo
+            echo '```'
+            grep -E '^(verify:|  scene_)' verify.log 2>/dev/null || echo "verify did not run"
+            echo '```'
+            echo
+            echo "### Linux against the Mac"
+            echo
+            cat compare.md 2>/dev/null || echo "The comparison did not run."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report, contact sheet, manifest and rejection log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quickstart-rerun
+          if-no-files-found: warn
+          path: |
+            out/quick/report/
+            out/quick/manifest.jsonl
+            out/quick/rejected.jsonl
+            out/quick/quickstart.json
+            out/quick/validate_report.json
+            out/quick/verify/verify_report.json
+            quickstart.log
+            verify.log
+            compare.log
