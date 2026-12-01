@@ -53,6 +53,7 @@ LABELS = {k: (lab, eff) for k, lab, eff in sf.MODELS}
 NEAREST = "nearest_to_gripper"
 N_CASES = 12
 NO_REPLY = "no reply"
+SWEEP = "sweep"  # <run>/sweep/<model>/results.jsonl: the folder shortcut_findings.load_model reads
 QUALITY_LEVELS = ("clean", "mild", "harsh", "cctv")
 BLUE, ORANGE = "#2a78d6", "#eb6834"  # the headline chart's validated pair
 INK, MUTED, GRID, BG = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -209,14 +210,16 @@ def funnel(run: Path, rendered: int | None = None, generated: int | None = None)
 # --- answers ----------------------------------------------------------------------------------
 
 
-def answer_rows(run: Path, sweep: str) -> tuple[dict[str, list[dict]], dict[str, Any], dict]:
-    """Rows per setting on the tasks every setting answered by the cut-off, the counts, and the
-    task infos (shortcut_findings' loaders)."""
-    present = [k for k in SETTINGS if (run / sweep / k / "results.jsonl").is_file()]
-    counts: dict[str, Any] = {"settings": present, "per_setting": {}}
+def answer_rows(run: Path) -> tuple[dict[str, list[dict]], dict[str, Any], dict]:
+    """Rows per setting on the tasks every setting with results answered by the cut-off, the
+    counts, and the task infos (shortcut_findings' loaders). A setting with no results file is
+    listed under missing_settings."""
+    present = [k for k in SETTINGS if (run / SWEEP / k / "results.jsonl").is_file()]
+    counts: dict[str, Any] = {"settings": present, "per_setting": {},
+                              "missing_settings": [k for k in SETTINGS if k not in present]}
     if not present:
         return {}, counts, {}
-    raw = {k: list(read_jsonl(run / sweep / k / "results.jsonl")) for k in present}
+    raw = {k: list(read_jsonl(run / SWEEP / k / "results.jsonl")) for k in present}
     asked = sorted({r["task_id"] for rs in raw.values() for r in rs})
     tasks = sf.load_tasks(run, asked)
     answered = {}
@@ -227,7 +230,7 @@ def answer_rows(run: Path, sweep: str) -> tuple[dict[str, list[dict]], dict[str,
                                     "no_reply": len(rs) - len(got)}  # fmt: skip
     common = set.intersection(*answered.values()) if answered else set()
     counts["asked"] = len(asked)
-    counts["asked_ids"] = asked
+    counts["scored_ids"] = sorted(common)
     counts["answered_by_every_setting"] = len(common)
     rows_by = {}
     for k in present:
@@ -235,14 +238,23 @@ def answer_rows(run: Path, sweep: str) -> tuple[dict[str, list[dict]], dict[str,
     return rows_by, counts, tasks
 
 
-def sampling_weights(run: Path, asked_ids: set[str]) -> dict[str, float]:
-    """Inverse sampling weight per stratum (trap / not a trap), so 'overall' stands for every
-    shipped task when hunt_ask.py asked every trap but only a sample of the rest; 1.0 when every
-    shipped task was asked. Answers missing at the cut-off do not change the weights."""
+def every_setting(ans: dict) -> str:
+    """'every setting', or which settings when one has no results."""
+    if not ans.get("missing_settings"):
+        return "every setting"
+    return "every setting with results (" + ", ".join(
+        LABELS[k][0] for k in ans["settings"]) + ")"
+
+
+def sampling_weights(run: Path, scored_ids: set[str]) -> dict[str, float]:
+    """Weight per stratum (trap / not a trap) = shipped tasks / scored tasks (those every setting
+    answered), so 'overall' stands for every shipped task when hunt_ask.py asked every trap but
+    only a sample of the rest, or replies were missing at the cut-off; 1.0 when every shipped
+    task was scored."""
     rows = manifest_rows(run)
     shipped = Counter(r.shortcut_conflict is True for r in rows)
-    asked = Counter(r.shortcut_conflict is True for r in rows if r.task_id in asked_ids)
-    return {str(s): (shipped[s] / asked[s] if asked[s] else 0.0) for s in (True, False)}
+    scored = Counter(r.shortcut_conflict is True for r in rows if r.task_id in scored_ids)
+    return {str(s): (shipped[s] / scored[s] if scored[s] else 0.0) for s in (True, False)}
 
 
 def weighted_overall(boot: sf.SceneBoot, rows: list[dict], w: dict[str, float]) -> dict:
@@ -271,13 +283,13 @@ def v1_side(findings: dict, key: str) -> dict[str, Any] | None:
     }  # fmt: skip
 
 
-def accuracy(run: Path, rows_by: dict, asked: set[str], findings: dict,
+def accuracy(run: Path, rows_by: dict, scored: set[str], findings: dict,
              prediction: dict | None) -> dict:  # fmt: skip
     if not rows_by:
         return {}
     scenes = sorted({r["cluster"] for rs in rows_by.values() for r in rs})
     boot = sf.SceneBoot(scenes)
-    w = sampling_weights(run, asked)
+    w = sampling_weights(run, scored)
     out: dict[str, Any] = {"scenes": len(scenes), "sampling_weights": w, "settings": {}}
     for key, rows in rows_by.items():
         acc = sf.accuracy_table(boot, rows)
@@ -611,6 +623,10 @@ def headline(out: dict) -> list[str]:
                 f"(v1 {p((vv.get('shortcut_conflicts') or {}).get('accuracy'))})"
             )
         lines.append("Accuracy on the hard split: " + "; ".join(parts) + ".")
+        missing = out["answers"].get("missing_settings") or []
+        if missing:
+            lines.append("No results yet for " + ", ".join(
+                f"{LABELS[k][0]} {LABELS[k][1]}" for k in missing) + ".")
         preds = [e["prediction"] for e in acc.values() if e.get("prediction")]
         if preds:
             inside = sum(bool(x["observed_inside_predicted_interval"]) for x in preds)
@@ -791,16 +807,27 @@ def markdown(out: dict, chart_rel: str, sheet_rel: str) -> str:
         L += [
             f"Asked once, condition none (the task's own question), effort high, through "
             f"scripts/hunt_ask.py: {plan.get('choice', 'see plan.json')}. "
-            f"{ans['asked']:,} tasks asked; {ans['answered_by_every_setting']:,} answered by every "
-            f"setting by the cut-off ({ans.get('cutoff') or '–'}), and only those are scored. "
+            f"{ans['asked']:,} tasks asked; {ans['answered_by_every_setting']:,} answered by "
+            f"{every_setting(ans)} by the cut-off ({ans.get('cutoff') or '–'}), and only those "
+            "are scored. "
             + "; ".join(f"{LABELS[k][0]} {c['answered']:,} of {c['asked']:,} back"
                         for k, c in ans["per_setting"].items()) + ".",
         ]  # fmt: skip
+        if ans.get("missing_settings"):
+            L += ["", "No results for " + ", ".join(f"{LABELS[k][0]} {LABELS[k][1]}"
+                  for k in ans["missing_settings"]) + "; this section covers the other "
+                  "settings only."]  # fmt: skip
         w = out["accuracy"]["sampling_weights"]
         if abs(w["True"] - 1) > 1e-9 or abs(w["False"] - 1) > 1e-9:
-            L += ["", "Only a sample of the non-trap tasks was asked, so 'overall' weights each "
-                  "stratum back to its shipped share (trap tasks x"
-                  f"{w['True']:.2f}, the rest x{w['False']:.2f})."]  # fmt: skip
+            why = []
+            if (plan.get("choice") or "").startswith("every trap"):
+                why.append("hunt_ask.py asked every trap task but only a sample of the rest")
+            if any(c["no_reply"] for c in ans["per_setting"].values()):
+                why.append("some replies were missing at the cut-off")
+            L += ["", "The scored tasks are not every shipped task ("
+                  + ("; ".join(why) or "see plan.json") + "), so 'overall' weights each "
+                  "stratum back to its shipped share: trap tasks x"
+                  f"{w['True']:.2f}, the rest x{w['False']:.2f}."]  # fmt: skip
         L += [
             "",
             "| Setting | Split | Overall | Shortcut agrees | Shortcut conflicts (traps) | "
@@ -867,8 +894,13 @@ def markdown(out: dict, chart_rel: str, sheet_rel: str) -> str:
             L += ["No prediction file was found."]
     cases = out["gallery"]
     L += ["", "## 6. Hard cases", ""]
+    missing = out["answers"].get("missing_settings") or []
     if not acc:
         L += ["Pending the answers."]
+    elif missing:
+        L += ["Hard cases need the answers of all three settings; there are no results yet for "
+              + ", ".join(f"{LABELS[k][0]} {LABELS[k][1]}" for k in missing)
+              + ", so none are shown."]  # fmt: skip
     else:
         n_every = out["hard_cases"]["tasks_all_settings_took_shortcut"]
         short = (f" Only {len(cases)} qualify, so the sheet shows {len(cases)}."
@@ -937,8 +969,8 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     if v1_yield["shipped_traps"] != frozen["tasks"]["by_shortcut_conflict"]["True"]:
         raise SystemExit("v1's manifest does not match FROZEN.json's trap count")
     hunt_info = (read_json(run / "run.json") or {}).get("hunt") or {}
-    rows_by, counts, tasks = answer_rows(run, args.sweep)
-    plan = read_json(run / args.sweep / "plan.json")
+    rows_by, counts, tasks = answer_rows(run)
+    plan = read_json(run / SWEEP / "plan.json")
     counts.update(plan=plan, cutoff=(plan or {}).get("cutoff"))
     out: dict[str, Any] = {
         "run": rel(run),
@@ -954,7 +986,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "scene_mix": {"v1": scene_mix(v1, v1_ids), "v1_hard": scene_mix(run, hard_ids)},
         "versions": {"v1": frozen["versions"], "v1_hard": task_versions(run)},
         "answers": counts,
-        "accuracy": accuracy(run, rows_by, set(counts.pop("asked_ids", [])), findings,
+        "accuracy": accuracy(run, rows_by, set(counts.pop("scored_ids", [])), findings,
                              prediction),
         "prediction_timing": prediction_timing(pred_path, run / "logs" / "chain.log"),
         "bootstrap": {"resamples": sf.B, "unit": "scene", "seed": sf.SEED},
@@ -972,7 +1004,6 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="out/v1_hard")
     ap.add_argument("--v1", default="out/v1")
-    ap.add_argument("--sweep", default="sweep", help="answers folder under the run")
     ap.add_argument("--findings", default=str(ROOT / "docs/reports/v1/findings.json"))
     ap.add_argument("--frozen", default=str(ROOT / "docs/reports/v1/FROZEN.json"))
     ap.add_argument("--prediction",
