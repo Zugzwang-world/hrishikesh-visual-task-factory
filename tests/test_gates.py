@@ -275,6 +275,15 @@ def test_room_between_program_fits_beside_a_blocker() -> None:
     assert full.answer is False and decision["reason"] == "blocked"
     assert "obj_03" in full.evidence_object_ids
     assert run([a, b, item]).answer is True
+    # review: two round objects 5 cm apart never "fit" a 6 cm item, however much room the
+    # convex hull of the pair has at its outer edge (spot is capped at the straight gap)
+    from vtf.core.program import ProgramReject
+
+    ra = obj(0, "cylinder", (0.12, 0.12, 0.08), -0.085, 0.0, "red")
+    rb = obj(1, "cylinder", (0.12, 0.12, 0.08), 0.085, 0.0, "blue")
+    with pytest.raises(ProgramReject) as rej:
+        run([ra, rb, item])
+    assert rej.value.reason == "near_tie_gap"
 
 
 def test_g2_gripper_center() -> None:

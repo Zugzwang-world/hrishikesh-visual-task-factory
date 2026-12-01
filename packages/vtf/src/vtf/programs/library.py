@@ -19,6 +19,7 @@ from vtf.core.program import FAMILIES, PROGRAM_FAMILY, ProgramReject, ProgramRes
 from vtf.core.scene import CameraSpec, SceneObject, SceneSpec, Zone
 from vtf.core.vocab import NONE_ANSWER, TABLE_ANSWER, full_name, noun_class, plural
 from vtf.programs.geometry import (
+    FIT_STEP_M,
     RESTING_TOL_M,
     SceneGeom,
     clear_spot,
@@ -823,17 +824,21 @@ def room_between(ctx: Ctx, params: dict[str, Any]) -> ProgramResult:
                 borderline.append({"object_id": o.id, "penetration_m": _r(pen)})
     # Where could the item go? Its clearest spot between a and b, that is inside the convex hull
     # of their two footprints together, clear of every other footprint (a and b included), in
-    # "gap" units (twice the clearance). Between two facing boxes with nothing else nearby it
-    # equals the plain gap, so the rule is v0.3's: yes with 2 cm to spare over the item's
-    # largest width, no with 1.5 cm short of its smallest, a near tie in between.
+    # "gap" units (twice the clearance), capped at the straight gap: the room between a and b is
+    # never more than the gap between them (the hull's outer edge would let round objects
+    # "fit" an item wider than their gap). With nothing else nearby spot equals gap, so the rule
+    # is v0.3's: yes with 2 cm to spare over the item's largest width, no with 1.5 cm short of
+    # its smallest, a near tie in between. The "no" test allows for the search grid's error.
     others = [ctx.sg.geom[o.id].hull for o in ctx.sg.objects if o.id != item.id]
-    spot, at = gap, None
+    spot, at, spot_hi = gap, None, gap
     if _below(w_min - gap, FREE_NO_M):
-        spot, at = clear_spot(ga.hull, gb.hull, others)
-        spot = 2 * spot
-    if not _below(w_min - spot, FREE_NO_M):
-        answer, margin = False, w_min - spot
-        reason = "gap" if not _below(w_min - gap, FREE_NO_M) else "blocked"
+        clear, at = clear_spot(ga.hull, gb.hull, others)
+        spot = min(2 * clear, gap)
+        spot_hi = min(spot + FIT_STEP_M * math.sqrt(2), gap)  # the grid can miss this much
+    if not _below(w_min - spot_hi, FREE_NO_M):
+        answer, margin = False, w_min - spot_hi
+        crowded = blockers or borderline
+        reason = "blocked" if crowded and _below(w_min - gap, FREE_NO_M) else "gap"
     elif not _below(spot - w_max, FREE_YES_M):
         answer, margin = True, spot - w_max
         reason = "fits_beside_blocker" if blockers else "gap"
@@ -870,7 +875,10 @@ def room_between(ctx: Ctx, params: dict[str, Any]) -> ProgramResult:
         {"step": "shortcut", "rule": "pixel gap vs item's image width", "gap_px": _r(gap_px, 3),
          "width_px": _r(width_px, 3), "answer": heur},
     ]  # fmt: skip
+    # a "no" can rest on a borderline object too, so it must be visible (G3) like a blocker
     evidence = [item.id, a.id, b.id] + [bk["object_id"] for bk in blockers]
+    if not answer:
+        evidence += [bk["object_id"] for bk in borderline]
     diff = ctx.difficulty(evidence, target=item.id, gap_cm=_r(gap * 100, 2),
                           width_cm=_r(w_max * 100, 2), blocked=bool(blockers), scale=ref["kind"])
     return _result("bool", answer, evidence, trace, diff, answer_text="yes" if answer else "no",

@@ -385,15 +385,15 @@ def _clear_gap(a_xy, b_xy, clouds) -> float:
     both = np.vstack([a_xy, b_xy])
     try:
         eq = ConvexHull(both).equations  # rows (nx, ny, c): n . p + c <= 0 inside
-    except QhullError:
-        return 0.0
+    except QhullError as exc:
+        raise Undecided("degenerate_region") from exc
     lo, hi = both.min(axis=0), both.max(axis=0)
     xs = np.arange(lo[0], hi[0] + FIT_STEP_M / 2, FIT_STEP_M)
     ys = np.arange(lo[1], hi[1] + FIT_STEP_M / 2, FIT_STEP_M)
     pts = np.stack(np.meshgrid(xs, ys), axis=-1).reshape(-1, 2)
     pts = pts[(pts @ eq[:, :2].T + eq[:, 2]).max(axis=1) <= 1e-12]
     if not len(pts):
-        return 0.0
+        raise Undecided("degenerate_region")
     return 2 * float(cKDTree(np.vstack(clouds)).query(pts)[0].max())
 
 
@@ -430,7 +430,7 @@ def r_room_between(route, params, truth_trace=None):
               "blockers": blockers}  # fmt: skip
     if gap <= width - FREE_SPACE_NO_M:
         return False, detail
-    spot = _clear_gap(pa_all[:, :2], pb_all[:, :2], clouds)
+    spot = min(_clear_gap(pa_all[:, :2], pb_all[:, :2], clouds), gap)  # never more than the gap
     detail["spot_gap_m"] = _r(spot)
     if spot >= width + FREE_SPACE_YES_M:
         return True, detail
