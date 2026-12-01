@@ -57,11 +57,18 @@ PINNED_FILE = "pinned_questions.json"  # <run>/: scene_id -> [{program, params}]
 
 def pinned_questions(run_root: Path, scene_id: str) -> list[dict]:
     """A run's pinned questions for one scene (brief VTF-08: the hero layouts' trap questions),
-    proposed before the seeded draw on every camera of that scene."""
+    proposed before the seeded draw on every camera of that scene; a pin with a `camera` (vtf
+    hunt) only on that camera."""
     path = Path(run_root) / PINNED_FILE
     if not path.is_file():
         return []
     return list(json.loads(path.read_text()).get(scene_id, []))
+
+
+def camera_pins(pinned: list[dict], camera_id: str) -> list[dict]:
+    """The pins asked on one camera: those without a camera, and those naming this one."""
+    return [{k: v for k, v in p.items() if k != "camera"} for p in pinned
+            if p.get("camera", camera_id) == camera_id]  # fmt: skip
 GATES = ("G1", "G2", "G3", "G4", "G7")  # per question at validate time; G6 comes from twins
 ALL_GATES = ("G1", "G2", "G3", "G4", "G6", "G7")
 SCENE_VALIDATE_DIR = "validate"
@@ -429,7 +436,8 @@ def validate_scene(
                     )
                 )
                 continue
-            extra = {"pinned": pinned} if pinned else {}  # runs without pins: the call as before
+            cam_pins = camera_pins(pinned, cam_out.camera_id)
+            extra = {"pinned": cam_pins} if cam_pins else {}  # no pins: the call as before
             questions = compile_questions(
                 settled, cam_out.camera_id, question_seed(settled, cam_out.camera_id), **extra
             )
