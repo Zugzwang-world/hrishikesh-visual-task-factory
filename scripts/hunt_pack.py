@@ -21,7 +21,8 @@ before and after; the pack's scenes, cases and size.
 
 Usage (after scripts/hunt_report.py):
   uv run python scripts/hunt_pack.py --run out/v1_hard
-  uv run python scripts/hunt_pack.py --run out/v1_hard --no-3d      # images only
+  uv run python scripts/hunt_pack.py --run out/v1_hard --no-3d        # images only
+  uv run python scripts/hunt_pack.py --run out/v1_hard --export-only  # pack again, no Blender
 """
 
 import argparse
@@ -116,7 +117,13 @@ def main() -> None:
     ap.add_argument("--device", default="gpu")
     ap.add_argument("--blender", default=None)
     ap.add_argument("--no-3d", dest="three_d", action="store_false")
+    ap.add_argument("--export-only", action="store_true",
+                    help="re-export only (no Blender), keeping the 3D status of an earlier "
+                    "full run; its checked scene.glb files are in the run")  # fmt: skip
     args = ap.parse_args()
+    prev = json.loads(Path(args.status).read_text()) if Path(args.status).is_file() else {}
+    if args.export_only:
+        args.three_d = False
     run = Path(args.run).resolve()
     out = Path(args.out).resolve()
     v1_pack = (ROOT / "web/public/data").resolve()
@@ -145,9 +152,12 @@ def main() -> None:
     status["manifest_unchanged"] = after == before
     if after != before:
         raise SystemExit("manifest.jsonl changed during the 3D step; stopping before the export")
+    if args.export_only:
+        status["three_d"] = prev.get("three_d", [])
     ok = sum(s["ok"] for s in status["three_d"])
     status["three_d_summary"] = (
-        "3D step not run (--no-3d); a scene keeps a scene.glb only if an earlier run of this "
+        prev.get("three_d_summary", "no earlier 3D step") if args.export_only
+        else "3D step not run (--no-3d); a scene keeps a scene.glb only if an earlier run of this "
         "step checked and copied it" if not args.three_d
         else f"{ok} of {len(scenes)} scenes with a clean scene.glb"
         + ("" if ok == len(scenes) else "; the others ship with images only")
