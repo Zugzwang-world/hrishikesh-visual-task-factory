@@ -418,5 +418,28 @@ def twin(
     )  # fmt: skip
 
 
+@app.command()
+def hunt(
+    recipe: Path = typer.Option(..., help="Recipe YAML, e.g. recipes/v1.yaml (unchanged)."),
+    seed: int = typer.Option(1, help="Run seed; candidate i gets derive_seed(seed, i)."),
+    candidates: int = typer.Option(2000, help="Candidate scenes to sample and screen."),
+    keep: int = typer.Option(120, help="Scenes to keep, best first."),
+    out: Path = typer.Option(..., help="Run folder to write, e.g. out/v1_hard."),
+    workers: int = typer.Option(None, help="Screening processes (default: CPU count - 2)."),
+    stop_at: str = typer.Option(
+        None, help="Local time 'YYYY-MM-DD HH:MM': stop screening then, at a candidate prefix."
+    ),
+    min_candidates: int = typer.Option(
+        1, help="Write nothing if fewer candidates than this were screened."
+    ),
+) -> None:
+    """Hunt mode: screen many candidate scenes without Blender for 2D-shortcut traps (geometry
+    only, no model answers) and write the richest as a run folder with the traps pinned."""
+    _lane("hunt", "vtf.hunt", "hunt")(
+        recipe=recipe, seed=seed, candidates=candidates, keep=keep, out=out, workers=workers,
+        stop_at=stop_at, min_candidates=min_candidates,
+    )  # fmt: skip
+
+
 if __name__ == "__main__":
     app()
