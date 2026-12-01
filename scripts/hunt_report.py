@@ -18,6 +18,13 @@ numbers (docs/reports/v1/findings.json and FROZEN.json, never retyped), and writ
 Hunt mode chooses scenes by geometry alone (the mesh ray cast of the scene file) and never reads a
 model's answer; the answers below were asked once, after the split was fixed.
 
+Two comparisons with v1. The hard split is validated on programs 0.4.0 and validate 0.3.0, which
+fix the two bugs the founder's blind audit found; frozen v1 is not. A: all of v1 against all of
+the hard split. B (like for like): each split without the tasks the audit's eight rules flag
+(scripts/audit_robustness.py: on v1 read from docs/reports/v1/audit_robustness.json, on the hard
+split run here, the frame-share ray cast cached in <run>/logs/audit_frame_share.json). Free space
+is quoted only in B. The chart's right panel, the findings section and the hard cases use B.
+
 Intervals are 95%, from the same scene bootstrap as findings.json (2,000 resamples of whole
 scenes; a G6 twin counts with the scene it was made from).
 
@@ -107,12 +114,15 @@ def scene_mix(run: Path, ids: list[str]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def traps_per_scene(run: Path, ids: list[str]) -> dict[str, Any]:
+def traps_per_scene(run: Path, ids: list[str], drop: set[str] | None = None) -> dict[str, Any]:
     """Shipped trap tasks (shortcut_conflict true, after balance) per rendered scene, with a 95%
-    scene-bootstrap interval; G6 twin tasks count with their scene."""
+    scene-bootstrap interval; G6 twin tasks count with their scene. Tasks in `drop` (the audit's
+    flagged tasks, for the audit-sound view) are left out."""
     per = Counter()
     shipped = 0
     for row in manifest_rows(run):
+        if drop and row.task_id in drop:
+            continue
         shipped += 1
         if row.shortcut_conflict is True:
             per[sf.base_scene(row.scene_id)] += 1
@@ -207,6 +217,77 @@ def funnel(run: Path, rendered: int | None = None, generated: int | None = None)
     }  # fmt: skip
 
 
+# --- the audit's rules on both splits ---------------------------------------------------------
+
+AUDIT = ROOT / "docs/reports/v1/audit_robustness.json"
+FRAME_CACHE = "audit_frame_share.json"  # under <run>/logs/: the hard split's frame-share cache
+
+
+def v1_flags(audit: dict) -> dict[str, Any]:
+    """The v1 tasks the audit's eight rules flag, read from audit_robustness.json."""
+    by_rule = {n: set(p["task_ids"]) for n, p in audit["patterns"].items()}
+    return {"by_rule": by_rule, "union": set().union(*by_rule.values()),
+            "kind": {n: p["kind"] for n, p in audit["patterns"].items()}}  # fmt: skip
+
+
+def hard_flags(run: Path) -> dict[str, Any]:
+    """The same eight rules (scripts/audit_robustness.py) on every shipped task of the hard split.
+    The frame-share ray cast is cached in <run>/logs/audit_frame_share.json."""
+    import audit_robustness as ar
+
+    from vtf.core.io import read_task
+
+    lay = RunLayout(run)
+    tasks = {r.task_id: read_task(run / r.path) for r in manifest_rows(run)}
+    cache = run / "logs" / FRAME_CACHE
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    ar.FRAME_SHARE = cache  # frame_shares() reads and writes this module path
+    shares = ar.frame_shares(lay, tasks)
+    by_rule: dict[str, set[str]] = {n: set() for n in ar.PATTERNS}
+    as_written: set[str] = set()
+    for tid, task in tasks.items():
+        c = ar.Ctx(lay, task, shares)
+        if ar.frame_cut(c):
+            as_written.add(tid)
+        # validate 0.3.0's G3 visible_fraction already includes the in-frame share of a cut
+        # object (its evidence carries in_frame_share); count that share once, not twice
+        g3 = task.gates["G3"]
+        objs = (g3.evidence if hasattr(g3, "evidence") else g3["evidence"]).get("objects", {})
+        c.shares = {o: (1.0 if "in_frame_share" in objs.get(o, {}) else v)
+                    for o, v in c.shares.items()}  # fmt: skip
+        for name, (_, _, rule) in ar.PATTERNS.items():
+            if rule(c):
+                by_rule[name].add(tid)
+    return {"by_rule": by_rule, "union": set().union(*by_rule.values()),
+            "kind": {n: k for n, (k, _, _) in ar.PATTERNS.items()},
+            "frame_share_cache": f"out/{run.name}/logs/{FRAME_CACHE}",
+            "frame_cut_as_written": len(as_written)}  # fmt: skip
+
+
+def flags_block(v1f: dict, hf: dict, v1_manifest: dict, hard_manifest: dict) -> dict[str, Any]:
+    def side(f: dict, man: dict) -> dict:
+        return {"flagged": len(f["union"]),
+                "flagged_traps": sum(1 for t in f["union"] if man.get(t) is True),
+                "tasks": len(man),
+                "by_rule": {n: len(s) for n, s in f["by_rule"].items()}}  # fmt: skip
+
+    return {
+        "why": "the hard split is validated on programs 0.4.0 and validate 0.3.0, which fix the "
+        "two bugs the founder's blind audit found; frozen v1 was validated before them",
+        "rules": {n: k for n, k in hf["kind"].items()},
+        "v1": {**side(v1f, v1_manifest), "file": rel(AUDIT)},
+        "v1_hard": {**side(hf, hard_manifest), "frame_share_cache": hf["frame_share_cache"],
+                    "frame_cut_as_written": hf.get("frame_cut_as_written"),
+                    "frame_cut_note": "validate 0.3.0's G3 visible fraction already includes the "
+                    "in-frame share of a cut object, so the rule counts that share once; "
+                    "frame_cut_as_written multiplies it in a second time"},  # fmt: skip
+    }
+
+
+def manifest_conflict(run: Path) -> dict[str, bool | None]:
+    return {r.task_id: r.shortcut_conflict for r in manifest_rows(run)}
+
+
 # --- answers ----------------------------------------------------------------------------------
 
 
@@ -230,7 +311,6 @@ def answer_rows(run: Path) -> tuple[dict[str, list[dict]], dict[str, Any], dict]
                                     "no_reply": len(rs) - len(got)}  # fmt: skip
     common = set.intersection(*answered.values()) if answered else set()
     counts["asked"] = len(asked)
-    counts["scored_ids"] = sorted(common)
     counts["answered_by_every_setting"] = len(common)
     rows_by = {}
     for k in present:
@@ -246,14 +326,13 @@ def every_setting(ans: dict) -> str:
         LABELS[k][0] for k in ans["settings"]) + ")"
 
 
-def sampling_weights(run: Path, scored_ids: set[str]) -> dict[str, float]:
+def sampling_weights(manifest: dict[str, bool | None], scored_ids: set[str]) -> dict[str, float]:
     """Weight per stratum (trap / not a trap) = shipped tasks / scored tasks (those every setting
-    answered), so 'overall' stands for every shipped task when hunt_ask.py asked every trap but
-    only a sample of the rest, or replies were missing at the cut-off; 1.0 when every shipped
-    task was scored."""
-    rows = manifest_rows(run)
-    shipped = Counter(r.shortcut_conflict is True for r in rows)
-    scored = Counter(r.shortcut_conflict is True for r in rows if r.task_id in scored_ids)
+    answered), within the view's tasks, so 'overall' stands for every shipped task of the view
+    when hunt_ask.py asked every trap but only a sample of the rest, or replies were missing at
+    the cut-off; 1.0 when every shipped task was scored."""
+    shipped = Counter(c is True for c in manifest.values())
+    scored = Counter(manifest[t] is True for t in scored_ids if t in manifest)
     return {str(s): (shipped[s] / scored[s] if scored[s] else 0.0) for s in (True, False)}
 
 
@@ -268,63 +347,57 @@ def weighted_overall(boot: sf.SceneBoot, rows: list[dict], w: dict[str, float]) 
             "ci95": sf.ci(draws), "_draws": draws}  # fmt: skip
 
 
-def v1_side(findings: dict, key: str) -> dict[str, Any] | None:
-    m = (findings.get("models") or {}).get(key)
-    if not m:
-        return None
-    a = m["acc"]
+def side_from_table(acc: dict, overall: dict | None = None) -> dict[str, Any]:
     return {
-        "overall": a["overall"],
-        "shortcut_agrees": a["by_conflict"]["no_conflict"],
-        "shortcut_conflicts": a["by_conflict"]["conflict"],
-        "gap": a["gap"],
-        "trap_by_family": {k.split("|")[0]: v for k, v in a["by_family_conflict"].items()
+        "overall": overall or acc["overall"],
+        "shortcut_agrees": acc["by_conflict"]["no_conflict"],
+        "shortcut_conflicts": acc["by_conflict"]["conflict"],
+        "gap": acc["gap"],
+        "trap_by_family": {k.split("|")[0]: v for k, v in acc["by_family_conflict"].items()
                            if k.endswith("|conflict")},
     }  # fmt: skip
 
 
-def recombined(v1: Path, prediction: dict, rows_by: dict) -> dict[str, Any]:
-    """The prediction's per-family v1 trap accuracies (its by_family, kept exactly), recombined
-    with the family mix of the traps actually scored on the hard split, with a 95% interval from
-    the same v1 scene bootstrap as scripts/hunt_prediction.py. A scored family the prediction has
-    no v1 number for is listed, never filled in; the weights then cover the other families."""
-    import hunt_prediction as hp
+def v1_side(findings: dict, key: str) -> dict[str, Any] | None:
+    m = (findings.get("models") or {}).get(key)
+    return side_from_table(m["acc"]) if m else None
 
-    first = next(iter(rows_by.values()))
-    mix = Counter(r["family"] for r in first if r["conflict"] is True)
-    total = sum(mix.values())
-    ids = json.loads((v1 / "sweep" / "task_set.json").read_text())["task_ids"]
-    tasks = sf.load_tasks(v1, ids)
-    boot = sf.SceneBoot(sorted({t["cluster"] for t in tasks.values()}))
-    out: dict[str, Any] = {
-        "scored_traps": total,
-        "scored_trap_mix": {f: round(n / total, 4) for f, n in sorted(mix.items())},
-        "pinned_mix": (prediction.get("hard_split") or {}).get("family_mix"),
-        "settings": {},
-    }
-    for key in rows_by:
-        pred = (prediction.get("settings") or {}).get(key)
-        if not pred:
-            continue
-        by = pred.get("by_family") or {}
-        used = {f: n for f, n in mix.items() if f in by and by[f].get("v1_accuracy") is not None}
-        missing = {f: n for f, n in mix.items() if f not in used}
-        covered = sum(used.values())
-        rows = hp.trap_rows(v1, key, tasks)
-        point, draws = 0.0, np.zeros(sf.B)
-        for f, n in sorted(used.items()):
-            fr = [r for r in rows if r["family"] == f]
-            _, d = boot.ratio(boot.sums(fr, lambda r: r["correct"]), boot.sums(fr, lambda r: 1))
-            point += n / covered * by[f]["v1_accuracy"]
-            draws += n / covered * d
-        out["settings"][key] = {
-            "recombined_trap_accuracy": round(point, 4) if covered else None,
-            "ci95": sf.ci(draws) if covered else None,
-            "weights": {f: round(n / covered, 4) for f, n in sorted(used.items())},
-            "families_without_a_v1_number": dict(sorted(missing.items())),
-            "scored_traps_left_out": sum(missing.values()),
-        }
-    return out
+
+class V1:
+    """Frozen v1's headline answers (the same tasks, scene bootstrap and settings as findings.json
+    and audit_robustness.json), for the audit-sound side and the recombined predictions."""
+
+    def __init__(self, v1: Path) -> None:
+        self.run = v1
+        ids = json.loads((v1 / "sweep" / "task_set.json").read_text())["task_ids"]
+        self.tasks = sf.load_tasks(v1, ids)
+        self.boot = sf.SceneBoot(sorted({t["cluster"] for t in self.tasks.values()}))
+        rows_by = {k: rs for k, _, _ in sf.MODELS if (rs := sf.load_model(v1, k, self.tasks))}
+        common = set.intersection(*(set(r["task_id"] for r in rs) for rs in rows_by.values()))
+        self.rows = {k: [r for r in rs if r["task_id"] in common] for k, rs in rows_by.items()}
+        self._traps: dict[str, list[dict]] = {}
+
+    def sound(self, key: str, drop: set[str], audit: dict) -> dict[str, Any]:
+        """v1 minus the flagged tasks; checked against audit_robustness.json's all_patterns."""
+        acc = sf.accuracy_table(self.boot, [r for r in self.rows[key] if r["task_id"] not in drop])
+        ref = audit["all_patterns"]["gap_without"].get(key)
+        if ref:
+            mine = (acc["by_conflict"]["no_conflict"]["accuracy"],
+                    acc["by_conflict"]["conflict"]["accuracy"], acc["gap"]["points"])
+            theirs = (ref["no_conflict"]["accuracy"], ref["conflict"]["accuracy"],
+                      ref["gap"]["points"])  # fmt: skip
+            if any(abs(a - b) > 1e-4 for a, b in zip(mine, theirs, strict=True)):
+                raise SystemExit(f"v1 audit-sound {key}: {mine} differs from "
+                                 f"audit_robustness.json {theirs}")  # fmt: skip
+        return {**side_from_table(acc), "agrees_with_audit_robustness": bool(ref)}
+
+    def trap_rows(self, key: str) -> list[dict]:
+        """v1 trap rows as scripts/hunt_prediction.py uses them (free space scale-stated)."""
+        import hunt_prediction as hp
+
+        if key not in self._traps:
+            self._traps[key] = hp.trap_rows(self.run, key, self.tasks)
+        return self._traps[key]
 
 
 def compare(obs: dict, value: float | None, ci95: list[float] | None) -> dict[str, Any]:
@@ -336,55 +409,86 @@ def compare(obs: dict, value: float | None, ci95: list[float] | None) -> dict[st
     }  # fmt: skip
 
 
-def accuracy(run: Path, rows_by: dict, scored: set[str], findings: dict,
-             prediction: dict | None, v1: Path | None = None) -> dict:  # fmt: skip
-    if not rows_by:
-        return {}
+def prediction_view(pred: dict, rows: list[dict], boot: sf.SceneBoot, v1: V1, key: str,
+                    v1_drop: set[str]) -> dict[str, Any]:  # fmt: skip
+    """Observed trap accuracy over the prediction's families_used, against the pre-registered
+    number (as committed) and against the same per-family v1 accuracies recombined with the
+    scored traps' family mix over those families (v1 scene bootstrap, as hunt_prediction.py)."""
+    by = pred.get("by_family") or {}
+    used = list(pred.get("families_used") or by)
+    traps = [r for r in rows if r["conflict"] is True]
+    mix = Counter(r["family"] for r in traps)
+    obs = sf.acc_stat(boot, [r for r in traps if r["family"] in used])
+    out_of = {f: n for f, n in sorted(mix.items()) if f not in used}
+    have = {f: n for f, n in mix.items() if f in used and by.get(f, {}).get("v1_accuracy")
+            is not None}  # fmt: skip
+    covered = sum(have.values())
+    point, draws = 0.0, np.zeros(sf.B)
+    vrows = [r for r in v1.trap_rows(key) if r["task_id"] not in v1_drop]
+    for f, n in sorted(have.items()):
+        fr = [r for r in vrows if r["family"] == f]
+        num, den = v1.boot.sums(fr, lambda r: r["correct"]), v1.boot.sums(fr, lambda r: 1)
+        _, d = v1.boot.ratio(num, den)
+        point += n / covered * by[f]["v1_accuracy"]
+        draws += n / covered * d
+    rec_ci = sf.ci(draws) if covered else None
+    rec_pt = round(point, 4) if covered else None
+    c1 = compare(obs, pred["predicted_trap_accuracy"], pred["ci95"])
+    c2 = compare(obs, rec_pt, rec_ci)
+    return {
+        "families_used": used,
+        "families_left_out_of_prediction": pred.get("families_left_out") or {},
+        "observed_traps_outside_families_used": out_of,
+        "predicted_trap_accuracy": pred["predicted_trap_accuracy"],  # as committed
+        "predicted_ci95": pred["ci95"],
+        "observed_trap_accuracy": obs["accuracy"],
+        "observed_ci95": obs["ci95"],
+        "observed_traps": obs["n"],
+        "observed_minus_predicted": c1["observed_minus"],
+        "observed_inside_predicted_interval": c1["observed_inside_interval"],
+        "recombined": {
+            "scored_trap_mix": {f: round(n / covered, 4) for f, n in sorted(have.items())}
+            if covered else {},
+            "recombined_trap_accuracy": rec_pt,
+            "ci95": rec_ci,
+            "observed_minus_recombined": c2["observed_minus"],
+            "observed_inside_recombined_interval": c2["observed_inside_interval"],
+        },
+    }  # fmt: skip
+
+
+def accuracy_view(rows_by: dict, manifest: dict, drop: set[str], v1_sides: dict,
+                  pred_settings: dict | None, v1: V1, v1_drop: set[str]) -> dict:  # fmt: skip
+    rows_by = {k: [r for r in rs if r["task_id"] not in drop] for k, rs in rows_by.items()}
+    scored = {r["task_id"] for r in next(iter(rows_by.values()))}
     scenes = sorted({r["cluster"] for rs in rows_by.values() for r in rs})
     boot = sf.SceneBoot(scenes)
-    w = sampling_weights(run, scored)
-    out: dict[str, Any] = {"scenes": len(scenes), "sampling_weights": w, "settings": {}}
+    w = sampling_weights({t: c for t, c in manifest.items() if t not in drop}, scored)
+    out: dict[str, Any] = {"scored_tasks": len(scored), "scenes": len(scenes),
+                           "sampling_weights": w, "settings": {}}  # fmt: skip
     for key, rows in rows_by.items():
         acc = sf.accuracy_table(boot, rows)
-        overall = weighted_overall(boot, rows, w)
+        hard = side_from_table(acc, weighted_overall(boot, rows, w))
+        hard.update(overall_unweighted=acc["overall"], capture=sf.capture(boot, rows),
+                    unparseable=acc["unparseable"])  # fmt: skip
         lab, eff = LABELS[key]
-        hard = {
-            "overall": overall,
-            "overall_unweighted": acc["overall"],
-            "shortcut_agrees": acc["by_conflict"]["no_conflict"],
-            "shortcut_conflicts": acc["by_conflict"]["conflict"],
-            "gap": acc["gap"],
-            "trap_by_family": {k.split("|")[0]: v for k, v in acc["by_family_conflict"].items()
-                               if k.endswith("|conflict")},
-            "capture": sf.capture(boot, rows),
-            "unparseable": acc["unparseable"],
-        }  # fmt: skip
-        entry: dict[str, Any] = {"label": lab, "effort": eff, "v1_hard": hard,
-                                 "v1": v1_side(findings, key)}  # fmt: skip
-        pred = ((prediction or {}).get("settings") or {}).get(key)
+        entry: dict[str, Any] = {"label": lab, "effort": eff, "v1": v1_sides.get(key),
+                                 "v1_hard": hard}  # fmt: skip
+        pred = (pred_settings or {}).get(key)
         if pred:
-            obs = hard["shortcut_conflicts"]
-            c1 = compare(obs, pred["predicted_trap_accuracy"], pred["ci95"])
-            entry["prediction"] = {
-                "predicted_trap_accuracy": pred["predicted_trap_accuracy"],  # as committed
-                "predicted_ci95": pred["ci95"],
-                "observed_trap_accuracy": obs["accuracy"],
-                "observed_ci95": obs["ci95"],
-                "observed_minus_predicted": c1["observed_minus"],
-                "observed_inside_predicted_interval": c1["observed_inside_interval"],
-            }
+            entry["prediction"] = prediction_view(pred, rows, boot, v1, key, v1_drop)
         out["settings"][key] = entry
-    if prediction and v1 is not None and any(e.get("prediction") for e in out["settings"].values()):
-        rec = recombined(v1, prediction, rows_by)
-        out["prediction_recombined"] = {k: v for k, v in rec.items() if k != "settings"}
-        for key, r in rec["settings"].items():
-            e = out["settings"][key]["prediction"]
-            c2 = compare(out["settings"][key]["v1_hard"]["shortcut_conflicts"],
-                         r["recombined_trap_accuracy"], r["ci95"])  # fmt: skip
-            e["recombined"] = {**r, "observed_minus_recombined": c2["observed_minus"],
-                               "observed_inside_recombined_interval":
-                                   c2["observed_inside_interval"]}  # fmt: skip
     return out
+
+
+def predictions(prediction: dict | None) -> tuple[dict | None, dict | None]:
+    """(like-for-like 'settings', 'all_v1' settings); an older file without all_v1 is all of
+    v1, with no like-for-like prediction."""
+    if not prediction:
+        return None, None
+    if "all_v1" in prediction:
+        return prediction.get("settings"), prediction["all_v1"].get("settings")
+    return None, prediction.get("settings")
 
 
 # --- hard cases -------------------------------------------------------------------------------
@@ -548,44 +652,50 @@ def chart(out: dict, out_png: Path) -> None:
     import matplotlib.pyplot as plt
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5.8), dpi=200,
-                                   gridspec_kw={"width_ratios": [1, 2.2]})  # fmt: skip
+                                   gridspec_kw={"width_ratios": [1.15, 2.2]})  # fmt: skip
     fig.patch.set_facecolor(BG)
     y = out["yield"]
-    series = (("v1", y["v1"], BLUE, "o", "v1 (seeded draw)"),
-              ("hunt", y["v1_hard"], ORANGE, "^", "Hard split (hunt mode)"))  # fmt: skip
     top = 0.0
-    for i, (_, s, col, mk, _name) in enumerate(series):
-        v, c = s["traps_per_rendered_scene"], s["ci95"]
-        if v is None:
-            continue
-        if c:
-            ax1.plot([i, i], c, color=col, lw=2, solid_capstyle="round", zorder=2)
-            top = max(top, c[1])
-        top = max(top, v)
-        ax1.scatter(i, v, s=110, marker=mk, color=col, edgecolor=BG, linewidth=2, zorder=3)
-        ax1.annotate(f"{v:.1f}", (i, c[1] if c else v), textcoords="offset points",
-                     xytext=(0, 6), ha="center", fontsize=10, color=INK)  # fmt: skip
+    off = 0.17
+    for i, (all_, sound, col, mk) in enumerate(((y["v1"], y["v1_sound"], BLUE, "o"),
+                                                (y["v1_hard"], y["v1_hard_sound"], ORANGE, "^"))):
+        for dx, s, face, name in ((-off, all_, col, "All tasks"),
+                                  (off, sound, BG, "Audit-sound tasks")):  # fmt: skip
+            v, c = s["traps_per_rendered_scene"], s["ci95"]
+            if v is None:
+                continue
+            if c:
+                ax1.plot([i + dx] * 2, c, color=col, lw=2, solid_capstyle="round", zorder=2)
+                top = max(top, c[1])
+            top = max(top, v)
+            ax1.scatter(i + dx, v, s=95, marker=mk, color=face, edgecolor=col, linewidth=2,
+                        zorder=3, label=name if i == 0 else None)  # fmt: skip
+            ax1.annotate(f"{v:.1f}", (i + dx, c[1] if c else v), textcoords="offset points",
+                         xytext=(0, 6), ha="center", fontsize=9.5, color=INK)  # fmt: skip
     ax1.set_xticks([0, 1], ["v1\nseeded draw", "Hard split\nhunt mode"], fontsize=10, color=INK)
     ax1.set_xlim(-0.6, 1.6)
     ax1.set_ylim(0, max(1.0, top * 1.25))
     ax1.set_title("Trap tasks per rendered scene", loc="left", fontsize=11.5, color=INK, pad=34)
     ax1.tick_params(axis="y", labelsize=10, labelcolor=MUTED)
+    leg1 = ax1.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False,
+                      fontsize=9, labelcolor=INK, handletextpad=0.3, borderaxespad=0.2,
+                      columnspacing=1.0)  # fmt: skip
+    for h in leg1.legend_handles:
+        h.set_sizes([50])
+        h.set_edgecolor(MUTED)
+    leg1.legend_handles[0].set_facecolor(MUTED)
 
-    acc = out.get("accuracy", {}).get("settings", {})
+    acc = (out.get("accuracy", {}).get("sound") or {}).get("settings", {})
     keys = [k for k in SETTINGS if k in acc]
     xs = np.arange(len(keys))
-    off = 0.14
     for dx, side, col, mk, name in ((-off, "v1", BLUE, "o", "v1"),
                                     (off, "v1_hard", ORANGE, "^", "Hard split")):  # fmt: skip
         for i, k in enumerate(keys):
             s = acc[k].get(side)
-            if not s:
+            if not s or s["overall"].get("accuracy") is None:
                 continue
-            st = s["overall"]
-            if st.get("accuracy") is None:
-                continue
-            v = st["accuracy"] * 100
-            c = st.get("ci95")
+            v = s["overall"]["accuracy"] * 100
+            c = s["overall"].get("ci95")
             if c:
                 ax2.plot([xs[i] + dx] * 2, [c[0] * 100, c[1] * 100], color=col, lw=2,
                          solid_capstyle="round", zorder=2)  # fmt: skip
@@ -609,8 +719,8 @@ def chart(out: dict, out_png: Path) -> None:
     ax2.set_ylim(0, 105)
     ax2.set_yticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)], fontsize=10,
                    color=MUTED)  # fmt: skip
-    ax2.set_title("Accuracy per setting, every answered task", loc="left", fontsize=11.5,
-                  color=INK, pad=34)  # fmt: skip
+    ax2.set_title("Accuracy per setting, audit-sound tasks (like for like)", loc="left",
+                  fontsize=11.5, color=INK, pad=34)  # fmt: skip
     for ax in (ax1, ax2):
         ax.set_facecolor(BG)
         ax.grid(axis="y", color=GRID, lw=1)
@@ -622,8 +732,9 @@ def chart(out: dict, out_png: Path) -> None:
     fig.text(0.015, 0.968, "Hunt mode: ask the factory for the tasks a model fails", ha="left",
              va="top", fontsize=14, color=INK, fontweight="bold")  # fmt: skip
     fig.text(0.015, 0.922, "Scenes chosen by geometry alone (no model answer is read), then "
-             "rendered and gated like v1. The Claude models we tested, effort high.\nBars are "
-             "95% intervals from a bootstrap over scenes.", ha="left", va="top", fontsize=10,
+             "rendered and gated like v1. Audit-sound: no task the founder's audit rules flag, on "
+             "either split.\nThe Claude models we tested, effort high. Bars are 95% intervals "
+             "from a bootstrap over scenes.", ha="left", va="top", fontsize=10,
              color=MUTED)  # fmt: skip
     fig.tight_layout(rect=(0.0, 0, 1, 0.86))
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -657,8 +768,39 @@ def gap_cell(g: dict | None) -> str:
     return f"{g['points'] * 100:.0f}" + (f" ({c[0] * 100:.0f} to {c[1] * 100:.0f})" if c else "")
 
 
+def view(out: dict, name: str) -> dict:
+    return (out.get("accuracy") or {}).get(name) or {}
+
+
+def acc_parts(settings: dict, free_space: bool) -> str:
+    parts = []
+    for e in settings.values():
+        hh, vv = e["v1_hard"], e.get("v1") or {}
+        parts.append(
+            f"{e['label']} {e['effort']} {p(hh['overall']['accuracy'])} overall "
+            f"(v1 {p((vv.get('overall') or {}).get('accuracy'))}), "
+            f"{p(hh['shortcut_conflicts']['accuracy'])} on traps "
+            f"(v1 {p((vv.get('shortcut_conflicts') or {}).get('accuracy'))})"
+        )
+    return "; ".join(parts)
+
+
+def pred_line(preds: dict, acc: dict, what: str) -> str:
+    inside = sum(bool(x["observed_inside_predicted_interval"]) for x in preds.values())
+    r_in = sum(bool(x["recombined"]["observed_inside_recombined_interval"])
+               for x in preds.values())  # fmt: skip
+    return (
+        f"{what}: observed trap accuracy is inside the pre-registered 95% interval for {inside} "
+        f"of {len(preds)} settings ("
+        + "; ".join(f"{acc[k]['label']} predicted {p(x['predicted_trap_accuracy'])}, observed "
+                    f"{p(x['observed_trap_accuracy'])}" for k, x in preds.items())
+        + f"), and inside the interval of the same v1 family accuracies on the scored traps' "
+        f"family mix for {r_in} of {len(preds)}"
+    )  # fmt: skip
+
+
 def headline(out: dict) -> list[str]:
-    y = out["yield"]
+    y, fl = out["yield"], out.get("audit_rules") or {}
     v, h = y["v1"], y["v1_hard"]
     lines = [
         "Hunt mode chooses scenes by geometry alone, from the mesh ray cast of each candidate's "
@@ -667,44 +809,34 @@ def headline(out: dict) -> list[str]:
     ]
     if h["traps_per_rendered_scene"] is not None:
         ratio = h["traps_per_rendered_scene"] / v["traps_per_rendered_scene"]
+        vs, hs = y["v1_sound"], y["v1_hard_sound"]
         lines.append(
             f"Yield: {h['traps_per_rendered_scene']:.1f} shipped trap tasks per rendered scene on "
             f"the hard split{ci_txt(h['ci95'])}, against {v['traps_per_rendered_scene']:.1f} in "
-            f"v1{ci_txt(v['ci95'])}: {ratio:.1f} times as many."
+            f"v1{ci_txt(v['ci95'])}: {ratio:.1f} times as many. Counting only audit-sound traps: "
+            f"{hs['traps_per_rendered_scene']:.1f} against {vs['traps_per_rendered_scene']:.1f}."
         )
-    acc = out.get("accuracy", {}).get("settings", {})
-    if acc:
-        parts = []
-        for e in acc.values():
-            hh, vv = e["v1_hard"], e.get("v1") or {}
-            parts.append(
-                f"{e['label']} {e['effort']} {p(hh['overall']['accuracy'])} overall "
-                f"(v1 {p((vv.get('overall') or {}).get('accuracy'))}), "
-                f"{p(hh['shortcut_conflicts']['accuracy'])} on traps "
-                f"(v1 {p((vv.get('shortcut_conflicts') or {}).get('accuracy'))})"
-            )
-        lines.append("Accuracy on the hard split: " + "; ".join(parts) + ".")
+    if fl:
+        lines.append(
+            f"The founder's blind audit found eight repeated causes, written as rules; they flag "
+            f"{fl['v1']['flagged']} of v1's {fl['v1']['tasks']:,} tasks and "
+            f"{fl['v1_hard']['flagged']} of the hard split's {fl['v1_hard']['tasks']:,}. The "
+            "hard split is validated on programs 0.4.0 and validate 0.3.0, which fix the two "
+            "bugs; frozen v1 is not. So the like-for-like comparison is B: both splits without "
+            "their flagged tasks."
+        )
+    a, b = view(out, "all").get("settings", {}), view(out, "sound").get("settings", {})
+    if b:
+        lines.append("Like for like (B, audit-sound tasks): " + acc_parts(b, True) + ".")
+        lines.append("All tasks (A): " + acc_parts(a, False) + ".")
         missing = out["answers"].get("missing_settings") or []
         if missing:
             lines.append("No results yet for " + ", ".join(
                 f"{LABELS[k][0]} {LABELS[k][1]}" for k in missing) + ".")
-        preds = {k: e["prediction"] for k, e in acc.items() if e.get("prediction")}
-        if preds:
-            inside = sum(bool(x["observed_inside_predicted_interval"]) for x in preds.values())
-            line = (
-                f"{pred_when(out['prediction_timing'])}. Observed trap accuracy falls inside the "
-                f"pre-registered 95% interval for {inside} of {len(preds)} settings ("
-                + "; ".join(f"{acc[k]['label']} predicted {p(x['predicted_trap_accuracy'])}, "
-                            f"observed {p(x['observed_trap_accuracy'])}"
-                            for k, x in preds.items()) + ")"
-            )  # fmt: skip
-            rec = [x["recombined"] for x in preds.values() if x.get("recombined")]
-            if rec:
-                r_in = sum(bool(r["observed_inside_recombined_interval"]) for r in rec)
-                line += (f", and inside the interval of the same v1 family accuracies "
-                         f"recombined with the scored traps' family mix for {r_in} of "
-                         f"{len(rec)}")  # fmt: skip
-            lines.append(line + ".")
+        pb = {k: e["prediction"] for k, e in b.items() if e.get("prediction")}
+        if pb:
+            lines.append(pred_when(out["prediction_timing"]) + ". "
+                         + pred_line(pb, b, "Like-for-like prediction (B)") + ".")
     else:
         lines.append("The answers are not in yet.")
     return lines
@@ -736,25 +868,33 @@ def pred_when(pt: dict) -> str:
     return f"Prediction timing not settled ({times})"
 
 
-def mix_sentence(rec: dict, one: dict) -> str:
-    """The pinned and the scored trap mixes, compared from the numbers."""
-    pinned, scored = rec.get("pinned_mix") or {}, rec.get("scored_trap_mix") or {}
+def mix_sentence(pinned: dict, x: dict) -> str:
+    """The pinned mix the prediction used and the scored traps' mix, over the prediction's
+    families, compared from the numbers; families outside them stated."""
+    scored = x["recombined"]["scored_trap_mix"]
+    used = x["families_used"]
+    pin = {f: pinned.get(f, 0) for f in used}
+    tot = sum(pin.values()) or 1
+    pin = {f: v / tot for f, v in pin.items()}
+    fams = sorted(set(pin) | set(scored))
     if not scored:
-        return ""
-    fams = sorted(set(pinned) | set(scored))
-    tvd = 0.5 * sum(abs(pinned.get(f, 0) - scored.get(f, 0)) for f in fams)
+        return "No scored traps fall in the prediction's families."
+    tvd = 0.5 * sum(abs(pin.get(f, 0) - scored.get(f, 0)) for f in fams)
 
     def mix(m: dict) -> str:
         return ", ".join(f"{sf.fam(f)} {m.get(f, 0) * 100:.0f}%" for f in fams)
 
-    text = (f"The pre-registered number weights v1's families by the pinned traps ({mix(pinned)}); "
-            f"the {rec.get('scored_traps')} scored traps are {mix(scored)}: "
+    text = (f"Over the prediction's families, the pre-registered number weights v1 by the pinned "
+            f"traps ({mix(pin)}); the {x['observed_traps']} scored traps there are {mix(scored)}: "
             f"{tvd * 100:.0f}% of the weight sits in different families.")  # fmt: skip
-    miss = one.get("families_without_a_v1_number") or {}
-    if miss:
-        names = ", ".join(f"{sf.fam(f)} ({n})" for f, n in miss.items())
-        text += (f" {names}: {sum(miss.values())} scored traps in families the prediction has "
-                 "no v1 number for, so the recombined number covers the other families only.")
+    left = x.get("families_left_out_of_prediction") or {}
+    if left:
+        text += (" Left out of the prediction for having fewer than 5 sound v1 traps: "
+                 + ", ".join(f"{sf.fam(f)} ({n} v1 traps)" for f, n in left.items()) + ".")
+    outside = x.get("observed_traps_outside_families_used") or {}
+    if outside:
+        text += (" Scored traps outside the prediction's families, not compared: "
+                 + ", ".join(f"{sf.fam(f)} {n}" for f, n in outside.items()) + ".")
     return text
 
 
@@ -764,7 +904,7 @@ def ci_txt(c: list[float] | None) -> str:
 
 def findings_section(out: dict) -> dict[str, Any]:
     y = out["yield"]
-    acc = out.get("accuracy", {}).get("settings", {})
+    b = view(out, "sound").get("settings", {})
     text = (
         "`vtf hunt` samples many candidate scenes from the unchanged v1 recipe, screens every "
         "camera on the exact mesh ray cast for questions where the 2D shortcut conflicts with "
@@ -774,18 +914,24 @@ def findings_section(out: dict) -> dict[str, Any]:
     if y["v1_hard"]["traps_per_rendered_scene"] is not None:
         text += (
             f"The hard split ships {y['v1_hard']['traps_per_rendered_scene']:.1f} trap tasks per "
-            f"rendered scene against {y['v1']['traps_per_rendered_scene']:.1f} in v1. "
+            f"rendered scene against {y['v1']['traps_per_rendered_scene']:.1f} in v1 "
+            f"({y['v1_hard_sound']['traps_per_rendered_scene']:.1f} against "
+            f"{y['v1_sound']['traps_per_rendered_scene']:.1f} counting only tasks the audit's "
+            "rules do not flag). "
         )
-    if acc:
-        text += "On it, the Claude models we tested score " + ", ".join(
-            f"{e['label']} {p(e['v1_hard']['overall']['accuracy'])} "
-            f"(v1 {p((e.get('v1') or {}).get('overall', {}).get('accuracy'))})"
-            for e in acc.values()
-        ) + " overall, and " + ", ".join(
-            f"{e['label']} {p(e['v1_hard']['shortcut_conflicts']['accuracy'])}"
-            for e in acc.values()
-        ) + " on the traps. "
-    text += ("Details, the hard cases and the prediction made before the first render: "
+    if b:
+        text += (
+            "Like for like, on the tasks the founder's blind-audit rules do not flag on either "
+            "split (the hard split already has the two bugs fixed), the Claude models we tested "
+            "score " + ", ".join(
+                f"{e['label']} {p(e['v1_hard']['overall']['accuracy'])} "
+                f"(v1 {p((e.get('v1') or {}).get('overall', {}).get('accuracy'))})"
+                for e in b.values()) + " overall, and " + ", ".join(
+                f"{e['label']} {p(e['v1_hard']['shortcut_conflicts']['accuracy'])} "
+                f"(v1 {p((e.get('v1') or {}).get('shortcut_conflicts', {}).get('accuracy'))})"
+                for e in b.values()) + " on the traps. "
+        )  # fmt: skip
+    text += ("Details, all tasks beside the like-for-like view, the hard cases and the prediction: "
              "[hunt.md](../improvements/hunt.md).")
     return {"order": 2, "title": "Hunt mode: ask the factory for the tasks a model fails",
             "text": text}  # fmt: skip
@@ -888,32 +1034,69 @@ def markdown(out: dict, chart_rel: str, sheet_rel: str) -> str:
               f"sha256: manifest.jsonl `{out['hashes']['manifest.jsonl']}`, rejected.jsonl "
               f"`{out['hashes']['rejected.jsonl']}`."]  # fmt: skip
     vm, hm = out["scene_mix"]["v1"], out["scene_mix"]["v1_hard"]
+    fl = out.get("audit_rules") or {}
     L += [
         "",
-        "## 3. Yield",
+        "## 3. The audit's rules on both splits",
+        "",
+        "The founder's blind audit found eight repeated causes of wrong or unclear tasks "
+        "([audit_robustness.md](../v1/audit_robustness.md)); scripts/audit_robustness.py writes "
+        "each as a rule on the task and scene files. Two are bugs that programs 0.4.0 and "
+        "validate 0.3.0 fix (frame cut, free space with a blocker that leaves room); the hard "
+        "split is validated on those versions, frozen v1 before them. The same rules run here on "
+        "every shipped task of both splits (v1's counts read from audit_robustness.json).",
+        "",
+        "| Rule | Kind | v1 tasks flagged | Hard split tasks flagged |",
+        "| --- | --- | --- | --- |",
+    ]
+    for name, kind in (fl.get("rules") or {}).items():
+        L.append(f"| {name.replace('_', ' ')} | {kind} | {fl['v1']['by_rule'].get(name, 0)} | "
+                 f"{fl['v1_hard']['by_rule'].get(name, 0)} |")  # fmt: skip
+    if fl:
+        L += [
+            f"| **Any rule** | | **{fl['v1']['flagged']}** of {fl['v1']['tasks']:,} "
+            f"({fl['v1']['flagged_traps']} traps) | **{fl['v1_hard']['flagged']}** of "
+            f"{fl['v1_hard']['tasks']:,} ({fl['v1_hard']['flagged_traps']} traps) |",
+            "",
+            "Frame cut on the hard split: validate 0.3.0's G3 already counts the part of an "
+            "object outside the picture, so the rule takes that share once (taken twice, as the "
+            f"rule is written for v1, it would flag {fl['v1_hard'].get('frame_cut_as_written')}).",
+            "",
+            "Everything below is shown twice. **A**: all of v1 against all of the hard split. "
+            "**B**: each split without the tasks any rule flags. B is the like-for-like "
+            "comparison, because v1 still carries the two bugs the hard split was validated "
+            "without; free-space numbers are quoted only in B, as in "
+            "[robot_cost.md](robot_cost.md).",
+        ]
+    ys = (y["v1"], y["v1_hard"], y["v1_sound"], y["v1_hard_sound"])
+    L += [
+        "",
+        "## 4. Yield",
         "",
         "Shipped trap tasks (shortcut_conflict true, after balance, twins counted with their "
         "scene) per rendered scene. Busier scenes are harder by themselves, so the object count "
         "and the camera-quality mix sit beside it.",
         "",
-        "| | v1 | Hard split |",
-        "| --- | --- | --- |",
-        f"| Rendered scenes | {y['v1']['rendered_scenes']} | {y['v1_hard']['rendered_scenes']} |",
-        f"| Shipped tasks | {y['v1']['shipped_tasks']:,} | {y['v1_hard']['shipped_tasks']:,} |",
-        f"| Shipped trap tasks | {y['v1']['shipped_traps']} | {y['v1_hard']['shipped_traps']} |",
-        f"| Trap tasks per rendered scene | {tps(y['v1'])} | {tps(y['v1_hard'])} |",
-        f"| Scenes with a shipped trap | {y['v1']['scenes_with_a_trap']} | "
-        f"{y['v1_hard']['scenes_with_a_trap']} |",
-        f"| Mean objects per scene | {vm['mean_objects']} | {hm['mean_objects']} |",
+        "| | v1 (A) | Hard split (A) | v1 (B) | Hard split (B) |",
+        "| --- | --- | --- | --- | --- |",
+        f"| Rendered scenes | {y['v1']['rendered_scenes']} | {y['v1_hard']['rendered_scenes']} | "
+        f"{y['v1']['rendered_scenes']} | {y['v1_hard']['rendered_scenes']} |",
+        "| Shipped tasks | " + " | ".join(f"{s['shipped_tasks']:,}" for s in ys) + " |",
+        "| Shipped trap tasks | " + " | ".join(str(s["shipped_traps"]) for s in ys) + " |",
+        "| Trap tasks per rendered scene | " + " | ".join(tps(s) for s in ys) + " |",
+        "| Scenes with a shipped trap | " + " | ".join(str(s["scenes_with_a_trap"]) for s in ys)
+        + " |",
+        f"| Mean objects per scene | {vm['mean_objects']} | {hm['mean_objects']} | | |",
         "| Cameras clean / mild / harsh / CCTV | "
         + " / ".join(p(vm["camera_quality"][lv]) for lv in QUALITY_LEVELS) + " | "
-        + " / ".join(p(hm["camera_quality"][lv]) for lv in QUALITY_LEVELS) + " |",
+        + " / ".join(p(hm["camera_quality"][lv]) for lv in QUALITY_LEVELS) + " | | |",
         "",
-        "## 4. Accuracy",
+        "## 5. Accuracy",
         "",
     ]  # fmt: skip
     ans = out["answers"]
-    acc = out.get("accuracy", {}).get("settings", {})
+    va, vb = view(out, "all"), view(out, "sound")
+    acc = vb.get("settings", {})
     plan = ans.get("plan") or {}
     if not acc:
         L += ["The answers are not in yet."]
@@ -923,97 +1106,127 @@ def markdown(out: dict, chart_rel: str, sheet_rel: str) -> str:
             f"scripts/hunt_ask.py: {plan.get('choice', 'see plan.json')}. "
             f"{ans['asked']:,} tasks asked; {ans['answered_by_every_setting']:,} answered by "
             f"{every_setting(ans)} by the cut-off ({ans.get('cutoff') or '–'}), and only those "
-            "are scored. "
+            f"are scored (A: {va['scored_tasks']:,}; B: {vb['scored_tasks']:,}). "
             + "; ".join(f"{LABELS[k][0]} {c['answered']:,} of {c['asked']:,} back"
-                        for k, c in ans["per_setting"].items()) + ".",
+                        for k, c in ans["per_setting"].items()) + ". v1's side of A is "
+            "findings.json; v1's side of B is the same answers without the 619 flagged tasks, "
+            "and agrees with audit_robustness.json's numbers for every pattern together.",
         ]  # fmt: skip
         if ans.get("missing_settings"):
             L += ["", "No results for " + ", ".join(f"{LABELS[k][0]} {LABELS[k][1]}"
                   for k in ans["missing_settings"]) + "; this section covers the other "
                   "settings only."]  # fmt: skip
-        w = out["accuracy"]["sampling_weights"]
-        if abs(w["True"] - 1) > 1e-9 or abs(w["False"] - 1) > 1e-9:
-            why = []
-            if (plan.get("choice") or "").startswith("every trap"):
-                why.append("hunt_ask.py asked every trap task but only a sample of the rest")
-            if any(c["no_reply"] for c in ans["per_setting"].values()):
-                why.append("some replies were missing at the cut-off")
-            L += ["", "The scored tasks are not every shipped task ("
-                  + ("; ".join(why) or "see plan.json") + "), so 'overall' weights each "
-                  "stratum back to its shipped share: trap tasks x"
-                  f"{w['True']:.2f}, the rest x{w['False']:.2f}."]  # fmt: skip
-        L += [
-            "",
-            "| Setting | Split | Overall | Shortcut agrees | Shortcut conflicts (traps) | "
-            "Gap, points |",
-            "| --- | --- | --- | --- | --- | --- |",
-        ]
-        for e in acc.values():
-            name = f"{e['label']} {e['effort']}"
-            for split, s in (("v1", e.get("v1")), ("hard split", e["v1_hard"])):
-                if not s:
-                    continue
-                L.append(f"| {name} | {split} | {cell(s['overall'])} | "
-                         f"{cell(s['shortcut_agrees'])} | {cell(s['shortcut_conflicts'])} | "
-                         f"{gap_cell(s['gap'])} |")  # fmt: skip
-        fams = sorted({f for e in acc.values() for f in e["v1_hard"]["trap_by_family"]})
-        L += [
-            "",
-            "Trap accuracy by family, hard split (v1 in brackets):",
-            "",
-            "| Family | " + " | ".join(f"{e['label']} {e['effort']}" for e in acc.values()) + " |",
-            "| --- | " + " | ".join("---" for _ in acc) + " |",
-        ]
-        for fm in fams:
-            row = []
-            for e in acc.values():
-                h = e["v1_hard"]["trap_by_family"].get(fm)
-                v = ((e.get("v1") or {}).get("trap_by_family") or {}).get(fm)
-                txt = "–" if not h or not h["n"] else f"{h['accuracy'] * 100:.0f}% (n {h['n']})"
-                if v and v.get("n"):
-                    txt += f" [{v['accuracy'] * 100:.0f}%]"
-                row.append(txt)
-            L.append(f"| {sf.fam(fm)} | " + " | ".join(row) + " |")
+        for tag, v in (("A", va), ("B", vb)):
+            w = v["sampling_weights"]
+            if abs(w["True"] - 1) > 1e-9 or abs(w["False"] - 1) > 1e-9:
+                why = []
+                if (plan.get("choice") or "").startswith("every trap"):
+                    why.append("hunt_ask.py asked every trap task but only a sample of the rest")
+                if any(c["no_reply"] for c in ans["per_setting"].values()):
+                    why.append("some replies were missing at the cut-off")
+                L += ["", f"{tag}: the scored tasks are not every shipped task ("
+                      + ("; ".join(why) or "see plan.json") + "), so 'overall' weights each "
+                      "stratum back to its shipped share: trap tasks x"
+                      f"{w['True']:.2f}, the rest x{w['False']:.2f}."]  # fmt: skip
+        for tag, v, title in (("B", vb, "B. Audit-sound tasks: the like-for-like comparison"),
+                              ("A", va, "A. All tasks")):  # fmt: skip
+            L += [
+                "",
+                f"### {title}",
+                "",
+                "| Setting | Split | Overall | Shortcut agrees | Shortcut conflicts (traps) | "
+                "Gap, points |",
+                "| --- | --- | --- | --- | --- | --- |",
+            ]
+            for e in v["settings"].values():
+                name = f"{e['label']} {e['effort']}"
+                for split, s in (("v1", e.get("v1")), ("hard split", e["v1_hard"])):
+                    if s:
+                        L.append(f"| {name} | {split} | {cell(s['overall'])} | "
+                                 f"{cell(s['shortcut_agrees'])} | "
+                                 f"{cell(s['shortcut_conflicts'])} | "
+                                 f"{gap_cell(s['gap'])} |")  # fmt: skip
+            es = list(v["settings"].values())
+            fams = sorted({f for e in es for f in e["v1_hard"]["trap_by_family"]}
+                          | {f for e in es for f in ((e.get("v1") or {}).get("trap_by_family")
+                                                     or {})})  # fmt: skip
+            if tag == "A":
+                fams = [f for f in fams if f != "free_space"]
+            L += [
+                "",
+                f"Trap accuracy by family, hard split (v1 in brackets), {tag}"
+                + (" (free space is not quoted here; see B):" if tag == "A" else ":"),
+                "",
+                "| Family | " + " | ".join(f"{e['label']} {e['effort']}"
+                                         for e in v["settings"].values()) + " |",
+                "| --- | " + " | ".join("---" for _ in v["settings"]) + " |",
+            ]  # fmt: skip
+            for fm in fams:
+                row = []
+                for e in v["settings"].values():
+                    h = e["v1_hard"]["trap_by_family"].get(fm)
+                    o = ((e.get("v1") or {}).get("trap_by_family") or {}).get(fm)
+                    txt = "–" if not h or not h["n"] else f"{h['accuracy'] * 100:.0f}% (n {h['n']})"
+                    if o and o.get("n"):
+                        txt += f" [{o['accuracy'] * 100:.0f}%]"
+                    row.append(txt)
+                L.append(f"| {sf.fam(fm)} | " + " | ".join(row) + " |")
         pt = out["prediction_timing"]
-        preds = {k: e["prediction"] for k, e in acc.items() if e.get("prediction")}
-        L += ["", "## 5. Predicted against observed", ""]
-        if preds:
+        L += ["", "## 6. Predicted against observed", ""]
+        if any(e.get("prediction") for v in (va, vb) for e in v["settings"].values()):
             when = (f"committed {pt['committed_at']} ({pt['commit']})" if pt.get("committed_at")
                     else f"made {pt.get('made_at')}, not committed")  # fmt: skip
             batch = pt.get("first_batch_at") or "not in the chain log"
             L += [
-                "scripts/hunt_prediction.py wrote a prediction "
+                "scripts/hunt_prediction.py wrote two predictions "
                 f"([{Path(pt['file']).name}]({Path(pt['file']).name})): per setting, v1's "
                 "accuracy on its trap tasks, family by family, reweighted to the family mix of "
-                "the traps hunt mode pinned, with free space from v1's scale-stated answers. "
-                f"{pred_when(pt)}: prediction {when}; first render batch {batch}. The "
-                "pre-registered number is kept exactly as written. Beside it, the same per-family "
-                "v1 accuracies are recombined with the family mix of the traps actually scored, "
-                "with an interval from the same v1 scene bootstrap.",
-                "",
-                "| Setting | Pre-registered (pinned mix) | Recombined (scored mix) | Observed | "
-                "Observed minus pre-registered | Observed minus recombined | Inside pre-registered "
-                "interval | Inside recombined interval |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- |",
+                "the traps hunt mode pinned, with free space from v1's scale-stated answers; "
+                "once on v1 without the 619 flagged tasks (like for like, compared with B; a "
+                "family with fewer than 5 sound v1 traps is left out and the weights renormalised "
+                "over the rest) and once on all of v1 (compared with A). "
+                f"{pred_when(pt)}"
+                + (f": prediction {when}; first render batch {batch}. "
+                   if pred_when(pt).startswith("Predicted before") else ". ")
+                + "Each "
+                "pre-registered number is kept exactly as written and compared with the observed "
+                "trap accuracy over the same families. Beside it, the same per-family v1 "
+                "accuracies are recombined with the scored traps' family mix, with an interval "
+                "from the same v1 scene bootstrap.",
             ]
-            for k, x in preds.items():
-                r = x.get("recombined") or {}
-                L.append(
-                    f"| {LABELS[k][0]} {LABELS[k][1]} | "
-                    f"{p(x['predicted_trap_accuracy'], 1)}{ci_pts(x['predicted_ci95'])} | "
-                    f"{p(r.get('recombined_trap_accuracy'), 1)}{ci_pts(r.get('ci95'))} | "
-                    f"{p(x['observed_trap_accuracy'], 1)}{ci_pts(x['observed_ci95'])} | "
-                    f"{signed(x['observed_minus_predicted'])} | "
-                    f"{signed(r.get('observed_minus_recombined'))} | "
-                    f"{yes_no(x['observed_inside_predicted_interval'])} | "
-                    f"{yes_no(r.get('observed_inside_recombined_interval'))} |"
-                )
-            first = next(iter(preds.values())).get("recombined") or {}
-            L += ["", mix_sentence(out["accuracy"].get("prediction_recombined") or {}, first)]
+            pinned = (out.get("prediction_pinned_mix") or {})
+            for tag, v in (("B", vb), ("A", va)):
+                preds = {k: e["prediction"] for k, e in v["settings"].items()
+                         if e.get("prediction")}  # fmt: skip
+                if not preds:
+                    L += ["", f"{tag}: no prediction for this view in the file."]
+                    continue
+                L += [
+                    "",
+                    f"**{tag}** ({'like for like' if tag == 'B' else 'all tasks'}):",
+                    "",
+                    "| Setting | Pre-registered (pinned mix) | Recombined (scored mix) | "
+                    "Observed | Observed minus pre-registered | Observed minus recombined | "
+                    "Inside pre-registered interval | Inside recombined interval |",
+                    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+                ]
+                for k, x in preds.items():
+                    r = x["recombined"]
+                    L.append(
+                        f"| {LABELS[k][0]} {LABELS[k][1]} | "
+                        f"{p(x['predicted_trap_accuracy'], 1)}{ci_pts(x['predicted_ci95'])} | "
+                        f"{p(r['recombined_trap_accuracy'], 1)}{ci_pts(r['ci95'])} | "
+                        f"{p(x['observed_trap_accuracy'], 1)}{ci_pts(x['observed_ci95'])} | "
+                        f"{signed(x['observed_minus_predicted'])} | "
+                        f"{signed(r['observed_minus_recombined'])} | "
+                        f"{yes_no(x['observed_inside_predicted_interval'])} | "
+                        f"{yes_no(r['observed_inside_recombined_interval'])} |"
+                    )
+                L += ["", mix_sentence(pinned, next(iter(preds.values())))]
         else:
             L += ["No prediction file was found."]
     cases = out["gallery"]
-    L += ["", "## 6. Hard cases", ""]
+    L += ["", "## 7. Hard cases", ""]
     missing = out["answers"].get("missing_settings") or []
     if not acc:
         L += ["Pending the answers."]
@@ -1026,8 +1239,9 @@ def markdown(out: dict, chart_rel: str, sheet_rel: str) -> str:
         short = (f" Only {len(cases)} qualify, so the sheet shows {len(cases)}."
                  if len(cases) < N_CASES else "")  # fmt: skip
         L += [
-            f"{n_every} trap tasks were answered with the 2D-shortcut answer by all three "
-            f"settings. {len(cases)} are shown, one per scene and at most three per family, "
+            f"{n_every} trap tasks that no audit rule flags were answered with the 2D-shortcut "
+            f"answer by all three settings. {len(cases)} are shown, one per scene and at most "
+            "three per family, "
             "nearest to the gripper first (the rule of the v1 conflict gallery)." + short,
             "",
             f"![Hard cases]({sheet_rel})",
@@ -1081,6 +1295,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     run, v1 = Path(args.run).resolve(), Path(args.v1).resolve()
     findings = json.loads(Path(args.findings).read_text())
     frozen = json.loads(Path(args.frozen).read_text())
+    audit = json.loads(Path(args.audit).read_text())
     pred_path = Path(args.prediction)
     prediction = read_json(pred_path)
     v1_ids = v1_scene_ids(v1, frozen)
@@ -1088,6 +1303,12 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     v1_yield = traps_per_scene(v1, v1_ids)
     if v1_yield["shipped_traps"] != frozen["tasks"]["by_shortcut_conflict"]["True"]:
         raise SystemExit("v1's manifest does not match FROZEN.json's trap count")
+    v1f = v1_flags(audit)
+    has_manifest = (run / "manifest.jsonl").is_file()
+    hf = hard_flags(run) if has_manifest else {"by_rule": {}, "union": set(), "kind": {},
+                                               "frame_share_cache": None,
+                                               "frame_cut_as_written": None}  # fmt: skip
+    hard_man = manifest_conflict(run) if has_manifest else {}
     hunt_info = (read_json(run / "run.json") or {}).get("hunt") or {}
     rows_by, counts, tasks = answer_rows(run)
     plan = read_json(run / SWEEP / "plan.json")
@@ -1097,24 +1318,40 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "chosen_by": "scene geometry only (mesh ray cast of the scene file); no model answer is "
                      "read",
         "screen": screen_block(run),
-        "pinned_shipped": pinned_shipped(run) if (run / "manifest.jsonl").is_file() else None,
+        "pinned_shipped": pinned_shipped(run) if has_manifest else None,
         "funnel": funnel(run, rendered=len(hard_ids),
                          generated=len(RunLayout(run).scene_ids()) or hunt_info.get("keep")),
         "v1_gates": frozen["gates"],
         "hashes": {n: sha256(run / n) for n in ("manifest.jsonl", "rejected.jsonl")},
-        "yield": {"v1": v1_yield, "v1_hard": traps_per_scene(run, hard_ids)},
+        "audit_rules": flags_block(v1f, hf, manifest_conflict(v1), hard_man),
+        "yield": {"v1": v1_yield, "v1_hard": traps_per_scene(run, hard_ids),
+                  "v1_sound": traps_per_scene(v1, v1_ids, v1f["union"]),
+                  "v1_hard_sound": traps_per_scene(run, hard_ids, hf["union"])},
         "scene_mix": {"v1": scene_mix(v1, v1_ids), "v1_hard": scene_mix(run, hard_ids)},
         "versions": {"v1": frozen["versions"], "v1_hard": task_versions(run)},
         "answers": counts,
-        "accuracy": accuracy(run, rows_by, set(counts.pop("scored_ids", [])), findings,
-                             prediction, v1),
+        "accuracy": {},
+        "prediction_pinned_mix": ((prediction or {}).get("hard_split") or {}).get("family_mix"),
         "prediction_timing": prediction_timing(pred_path, run / "logs" / "chain.log"),
         "bootstrap": {"resamples": sf.B, "unit": "scene", "seed": sf.SEED},
     }  # fmt: skip
-    cases, n_every = hard_cases(rows_by, tasks)
+    if rows_by:
+        v1c = V1(v1)
+        like, all_v1 = predictions(prediction)
+        sides_a = {k: v1_side(findings, k) for k in rows_by}
+        sides_b = {k: v1c.sound(k, v1f["union"], audit) for k in rows_by}
+        out["accuracy"] = {
+            "all": accuracy_view(rows_by, hard_man, set(), sides_a, all_v1, v1c, set()),
+            "sound": accuracy_view(rows_by, hard_man, hf["union"], sides_b, like, v1c,
+                                   v1f["union"]),
+        }  # fmt: skip
+    sound_rows = {k: [r for r in rs if r["task_id"] not in hf["union"]]
+                  for k, rs in rows_by.items()}  # fmt: skip
+    cases, n_every = hard_cases(sound_rows, tasks)
     out["hard_cases"] = {"tasks_all_settings_took_shortcut": n_every, "shown": len(cases),
-                         "rule": "every setting gave the shortcut answer; one per scene, at most "
-                                 "three per family, nearest to the gripper first"}  # fmt: skip
+                         "rule": "a trap task no audit rule flags, where every setting gave the "
+                                 "shortcut answer; one per scene, at most three per family, "
+                                 "nearest to the gripper first"}  # fmt: skip
     out["gallery"] = cases
     out["findings_section"] = findings_section(out)
     return out
@@ -1126,6 +1363,7 @@ def main() -> None:
     ap.add_argument("--v1", default="out/v1")
     ap.add_argument("--findings", default=str(ROOT / "docs/reports/v1/findings.json"))
     ap.add_argument("--frozen", default=str(ROOT / "docs/reports/v1/FROZEN.json"))
+    ap.add_argument("--audit", default=str(AUDIT), help="the audit's rules on v1")
     ap.add_argument("--prediction",
                     default=str(ROOT / "docs/reports/improvements/hunt_prediction.json"))
     ap.add_argument("--out", default=str(ROOT / "docs/reports/improvements"))
