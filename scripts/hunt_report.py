@@ -283,8 +283,61 @@ def v1_side(findings: dict, key: str) -> dict[str, Any] | None:
     }  # fmt: skip
 
 
+def recombined(v1: Path, prediction: dict, rows_by: dict) -> dict[str, Any]:
+    """The prediction's per-family v1 trap accuracies (its by_family, kept exactly), recombined
+    with the family mix of the traps actually scored on the hard split, with a 95% interval from
+    the same v1 scene bootstrap as scripts/hunt_prediction.py. A scored family the prediction has
+    no v1 number for is listed, never filled in; the weights then cover the other families."""
+    import hunt_prediction as hp
+
+    first = next(iter(rows_by.values()))
+    mix = Counter(r["family"] for r in first if r["conflict"] is True)
+    total = sum(mix.values())
+    ids = json.loads((v1 / "sweep" / "task_set.json").read_text())["task_ids"]
+    tasks = sf.load_tasks(v1, ids)
+    boot = sf.SceneBoot(sorted({t["cluster"] for t in tasks.values()}))
+    out: dict[str, Any] = {
+        "scored_traps": total,
+        "scored_trap_mix": {f: round(n / total, 4) for f, n in sorted(mix.items())},
+        "pinned_mix": (prediction.get("hard_split") or {}).get("family_mix"),
+        "settings": {},
+    }
+    for key in rows_by:
+        pred = (prediction.get("settings") or {}).get(key)
+        if not pred:
+            continue
+        by = pred.get("by_family") or {}
+        used = {f: n for f, n in mix.items() if f in by and by[f].get("v1_accuracy") is not None}
+        missing = {f: n for f, n in mix.items() if f not in used}
+        covered = sum(used.values())
+        rows = hp.trap_rows(v1, key, tasks)
+        point, draws = 0.0, np.zeros(sf.B)
+        for f, n in sorted(used.items()):
+            fr = [r for r in rows if r["family"] == f]
+            _, d = boot.ratio(boot.sums(fr, lambda r: r["correct"]), boot.sums(fr, lambda r: 1))
+            point += n / covered * by[f]["v1_accuracy"]
+            draws += n / covered * d
+        out["settings"][key] = {
+            "recombined_trap_accuracy": round(point, 4) if covered else None,
+            "ci95": sf.ci(draws) if covered else None,
+            "weights": {f: round(n / covered, 4) for f, n in sorted(used.items())},
+            "families_without_a_v1_number": dict(sorted(missing.items())),
+            "scored_traps_left_out": sum(missing.values()),
+        }
+    return out
+
+
+def compare(obs: dict, value: float | None, ci95: list[float] | None) -> dict[str, Any]:
+    a = obs.get("accuracy")
+    return {
+        "observed_minus": None if a is None or value is None else round(a - value, 4),
+        "observed_inside_interval": None if a is None or not ci95
+        else bool(ci95[0] <= a <= ci95[1]),
+    }  # fmt: skip
+
+
 def accuracy(run: Path, rows_by: dict, scored: set[str], findings: dict,
-             prediction: dict | None) -> dict:  # fmt: skip
+             prediction: dict | None, v1: Path | None = None) -> dict:  # fmt: skip
     if not rows_by:
         return {}
     scenes = sorted({r["cluster"] for rs in rows_by.values() for r in rs})
@@ -311,18 +364,26 @@ def accuracy(run: Path, rows_by: dict, scored: set[str], findings: dict,
         pred = ((prediction or {}).get("settings") or {}).get(key)
         if pred:
             obs = hard["shortcut_conflicts"]
-            lo, hi = pred["ci95"] or (None, None)
+            c1 = compare(obs, pred["predicted_trap_accuracy"], pred["ci95"])
             entry["prediction"] = {
-                "predicted_trap_accuracy": pred["predicted_trap_accuracy"],
+                "predicted_trap_accuracy": pred["predicted_trap_accuracy"],  # as committed
                 "predicted_ci95": pred["ci95"],
                 "observed_trap_accuracy": obs["accuracy"],
                 "observed_ci95": obs["ci95"],
-                "observed_minus_predicted": None if obs["accuracy"] is None
-                else round(obs["accuracy"] - pred["predicted_trap_accuracy"], 4),
-                "observed_inside_predicted_interval": None if lo is None or obs["accuracy"] is None
-                else bool(lo <= obs["accuracy"] <= hi),
-            }  # fmt: skip
+                "observed_minus_predicted": c1["observed_minus"],
+                "observed_inside_predicted_interval": c1["observed_inside_interval"],
+            }
         out["settings"][key] = entry
+    if prediction and v1 is not None and any(e.get("prediction") for e in out["settings"].values()):
+        rec = recombined(v1, prediction, rows_by)
+        out["prediction_recombined"] = {k: v for k, v in rec.items() if k != "settings"}
+        for key, r in rec["settings"].items():
+            e = out["settings"][key]["prediction"]
+            c2 = compare(out["settings"][key]["v1_hard"]["shortcut_conflicts"],
+                         r["recombined_trap_accuracy"], r["ci95"])  # fmt: skip
+            e["recombined"] = {**r, "observed_minus_recombined": c2["observed_minus"],
+                               "observed_inside_recombined_interval":
+                                   c2["observed_inside_interval"]}  # fmt: skip
     return out
 
 
@@ -627,21 +688,74 @@ def headline(out: dict) -> list[str]:
         if missing:
             lines.append("No results yet for " + ", ".join(
                 f"{LABELS[k][0]} {LABELS[k][1]}" for k in missing) + ".")
-        preds = [e["prediction"] for e in acc.values() if e.get("prediction")]
+        preds = {k: e["prediction"] for k, e in acc.items() if e.get("prediction")}
         if preds:
-            inside = sum(bool(x["observed_inside_predicted_interval"]) for x in preds)
-            lines.append(
-                f"Predicted before the first render against observed trap accuracy: {inside} of "
-                f"{len(preds)} settings fall inside the predicted 95% interval ("
-                + "; ".join(
-                    f"{acc[k]['label']} predicted {p(e['prediction']['predicted_trap_accuracy'])}"
-                    f", observed {p(e['prediction']['observed_trap_accuracy'])}"
-                    for k, e in acc.items() if e.get("prediction"))
-                + ")."
+            inside = sum(bool(x["observed_inside_predicted_interval"]) for x in preds.values())
+            line = (
+                f"{pred_when(out['prediction_timing'])}. Observed trap accuracy falls inside the "
+                f"pre-registered 95% interval for {inside} of {len(preds)} settings ("
+                + "; ".join(f"{acc[k]['label']} predicted {p(x['predicted_trap_accuracy'])}, "
+                            f"observed {p(x['observed_trap_accuracy'])}"
+                            for k, x in preds.items()) + ")"
             )  # fmt: skip
+            rec = [x["recombined"] for x in preds.values() if x.get("recombined")]
+            if rec:
+                r_in = sum(bool(r["observed_inside_recombined_interval"]) for r in rec)
+                line += (f", and inside the interval of the same v1 family accuracies "
+                         f"recombined with the scored traps' family mix for {r_in} of "
+                         f"{len(rec)}")  # fmt: skip
+            lines.append(line + ".")
     else:
         lines.append("The answers are not in yet.")
     return lines
+
+
+def signed(x: float | None) -> str:
+    return "–" if x is None else f"{x * 100:+.1f}"
+
+
+def yes_no(x: bool | None) -> str:
+    return "–" if x is None else ("yes" if x else "no")
+
+
+def pred_when(pt: dict) -> str:
+    """Whether the prediction came before the first render batch, from the commit time, else
+    the time it was made; the times themselves when neither settles it."""
+    first = pt.get("first_batch_at")
+    before, basis = pt.get("made_before_first_batch"), "by its commit time"
+    if before is None and pt.get("made_at") and first:
+        before = dt.datetime.fromisoformat(pt["made_at"]) < dt.datetime.fromisoformat(first)
+        basis = "by the time it was made; it was not committed"
+    if before is True:
+        return f"Predicted before the first render batch ({basis})"
+    made = (f"committed {pt['committed_at']}" if pt.get("committed_at")
+            else f"made {pt.get('made_at') or 'at an unknown time'}")  # fmt: skip
+    times = f"prediction {made}; first render batch {first or 'not in the chain log'}"
+    if before is False:
+        return f"Not predicted before the first render batch ({times})"
+    return f"Prediction timing not settled ({times})"
+
+
+def mix_sentence(rec: dict, one: dict) -> str:
+    """The pinned and the scored trap mixes, compared from the numbers."""
+    pinned, scored = rec.get("pinned_mix") or {}, rec.get("scored_trap_mix") or {}
+    if not scored:
+        return ""
+    fams = sorted(set(pinned) | set(scored))
+    tvd = 0.5 * sum(abs(pinned.get(f, 0) - scored.get(f, 0)) for f in fams)
+
+    def mix(m: dict) -> str:
+        return ", ".join(f"{sf.fam(f)} {m.get(f, 0) * 100:.0f}%" for f in fams)
+
+    text = (f"The pre-registered number weights v1's families by the pinned traps ({mix(pinned)}); "
+            f"the {rec.get('scored_traps')} scored traps are {mix(scored)}: "
+            f"{tvd * 100:.0f}% of the weight sits in different families.")  # fmt: skip
+    miss = one.get("families_without_a_v1_number") or {}
+    if miss:
+        names = ", ".join(f"{sf.fam(f)} ({n})" for f, n in miss.items())
+        text += (f" {names}: {sum(miss.values())} scored traps in families the prediction has "
+                 "no v1 number for, so the recombined number covers the other families only.")
+    return text
 
 
 def ci_txt(c: list[float] | None) -> str:
@@ -868,28 +982,34 @@ def markdown(out: dict, chart_rel: str, sheet_rel: str) -> str:
                     else f"made {pt.get('made_at')}, not committed")  # fmt: skip
             batch = pt.get("first_batch_at") or "not in the chain log"
             L += [
-                "Before the first render batch, scripts/hunt_prediction.py wrote a prediction "
+                "scripts/hunt_prediction.py wrote a prediction "
                 f"([{Path(pt['file']).name}]({Path(pt['file']).name})): per setting, v1's "
                 "accuracy on its trap tasks, family by family, reweighted to the family mix of "
                 "the traps hunt mode pinned, with free space from v1's scale-stated answers. "
-                f"Prediction {when}; first render batch {batch}.",
+                f"{pred_when(pt)}: prediction {when}; first render batch {batch}. The "
+                "pre-registered number is kept exactly as written. Beside it, the same per-family "
+                "v1 accuracies are recombined with the family mix of the traps actually scored, "
+                "with an interval from the same v1 scene bootstrap.",
                 "",
-                "| Setting | Predicted trap accuracy | Observed trap accuracy | Observed minus "
-                "predicted | Inside the predicted interval |",
-                "| --- | --- | --- | --- | --- |",
+                "| Setting | Pre-registered (pinned mix) | Recombined (scored mix) | Observed | "
+                "Observed minus pre-registered | Observed minus recombined | Inside pre-registered "
+                "interval | Inside recombined interval |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- |",
             ]
             for k, x in preds.items():
-                inside = x["observed_inside_predicted_interval"]
+                r = x.get("recombined") or {}
                 L.append(
                     f"| {LABELS[k][0]} {LABELS[k][1]} | "
                     f"{p(x['predicted_trap_accuracy'], 1)}{ci_pts(x['predicted_ci95'])} | "
+                    f"{p(r.get('recombined_trap_accuracy'), 1)}{ci_pts(r.get('ci95'))} | "
                     f"{p(x['observed_trap_accuracy'], 1)}{ci_pts(x['observed_ci95'])} | "
-                    f"{x['observed_minus_predicted'] * 100:+.1f} | "
-                    f"{'yes' if inside else 'no' if inside is not None else '–'} |"
+                    f"{signed(x['observed_minus_predicted'])} | "
+                    f"{signed(r.get('observed_minus_recombined'))} | "
+                    f"{yes_no(x['observed_inside_predicted_interval'])} | "
+                    f"{yes_no(r.get('observed_inside_recombined_interval'))} |"
                 )
-            L += ["", "The observed traps are every shipped trap task (pinned, seeded draw and "
-                  "twins), whose family mix differs a little from the pinned mix the prediction "
-                  "used."]  # fmt: skip
+            first = next(iter(preds.values())).get("recombined") or {}
+            L += ["", mix_sentence(out["accuracy"].get("prediction_recombined") or {}, first)]
         else:
             L += ["No prediction file was found."]
     cases = out["gallery"]
@@ -987,7 +1107,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "versions": {"v1": frozen["versions"], "v1_hard": task_versions(run)},
         "answers": counts,
         "accuracy": accuracy(run, rows_by, set(counts.pop("scored_ids", [])), findings,
-                             prediction),
+                             prediction, v1),
         "prediction_timing": prediction_timing(pred_path, run / "logs" / "chain.log"),
         "bootstrap": {"resamples": sf.B, "unit": "scene", "seed": sf.SEED},
     }  # fmt: skip
