@@ -37,6 +37,12 @@ Innodata reported record Q3 2026 revenue of $95.6M, up 53% year over year, in Ra
 
 ## New research
 
+### 1 Dec 2026: what the founder's blind audit taught us
+
+- A person answering blind scores 73% on v1's audited tasks (88% on the tasks without a factory bug or an ambiguity); the Claude models score 54 to 66% on the same tasks. A careful person also drops on shortcut-conflict tasks, but mostly on tasks that turned out ambiguous: on clear tasks the founder's gap is 8 points and the models' are 28 to 36.
+- Gates that agree with each other can still share a blind spot. G1 and G2 both used the same free-space rule (anything in the corridor means no), and G3 both rendered and measured visibility inside the frame; only a human reading the question literally exposed them. The audit's value was finding rules, not counting errors.
+- Wording matters as much as geometry: "centred within the zone", "directly to the left" with a 30-degree cone, "at the centre of the image", and two category names a person treats as one (can, tin). Asset colour words must match the render (a lime that renders yellow).
+
 ### 25 Nov 2026: what fools the models on a real-looking tabletop (VTF-08 Phase 1)
 
 - Stating the scale matters for some models: with "1 cm squares, bold lines every 10 cm" (or the reference object's size) in front of the question, Sonnet 5.5 gains 10 points on v1's 272 distance and free-space tasks (+20 on distance), Haiku 5.5 gains 5, Opus 5.5 at high and xhigh gains nothing (it already reads the scale). About a tenth of answers flip either way between two asks of the same task, whatever the sentence. docs/reports/v1/scale_stated.md.
