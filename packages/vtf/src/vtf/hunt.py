@@ -143,7 +143,22 @@ def screen_candidate(recipe_path: str, run_seed: int, index: int) -> dict[str, A
 
 
 def _screen_chunk(recipe_path: str, run_seed: int, indices: list[int]) -> list[dict]:
-    return [screen_candidate(recipe_path, run_seed, i) for i in indices]
+    rows = []
+    for i in indices:
+        rows.append(screen_candidate(recipe_path, run_seed, i))
+        _drop_mesh_caches()
+    return rows
+
+
+def _drop_mesh_caches() -> None:
+    """Empty the ray caster's per-asset mesh caches after each candidate. Every object gets its
+    own sampled scale, so across candidates the caches almost never hit, and full (128 meshes
+    with their intersectors) they hold about 4 GB per process. Results do not depend on them."""
+    from vtf.core.assets import _asset_local_mesh
+    from vtf.core.raycast import _mesh_intersector
+
+    _mesh_intersector.cache_clear()
+    _asset_local_mesh.cache_clear()
 
 
 def screen(
