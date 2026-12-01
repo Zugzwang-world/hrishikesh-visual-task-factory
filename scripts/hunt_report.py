@@ -45,7 +45,7 @@ import shortcut_findings as sf  # noqa: E402
 from vtf.core.io import read_index_png, read_jsonl  # noqa: E402
 from vtf.core.layout import RunLayout  # noqa: E402
 from vtf.eval.runner import manifest_rows  # noqa: E402
-from vtf.package.explorer import _nameables, highlight_ids  # noqa: E402
+from vtf.package.explorer import _nameables, _scene_layout, highlight_ids  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]
@@ -175,7 +175,7 @@ def funnel(run: Path, rendered: int | None = None, generated: int | None = None)
     compile_ = {k.split(":", 1)[1]: v for k, v in reasons.items() if k.startswith("compile:")}
     gate_rej = Counter()
     for k, v in reasons.items():
-        if not k.startswith("compile:"):
+        if re.match(r"G\d:", k):  # scene-level reasons (settle) are in scene_status
             gate_rej[k.split(":", 1)[0]] += v
     gates = rep.get("gates") or {}
     reached = (gates.get("G1") or {}).get("run")
@@ -227,6 +227,7 @@ def answer_rows(run: Path, sweep: str) -> tuple[dict[str, list[dict]], dict[str,
                                     "no_reply": len(rs) - len(got)}  # fmt: skip
     common = set.intersection(*answered.values()) if answered else set()
     counts["asked"] = len(asked)
+    counts["asked_ids"] = asked
     counts["answered_by_every_setting"] = len(common)
     rows_by = {}
     for k in present:
@@ -234,11 +235,13 @@ def answer_rows(run: Path, sweep: str) -> tuple[dict[str, list[dict]], dict[str,
     return rows_by, counts, tasks
 
 
-def sampling_weights(run: Path, rows: list[dict]) -> dict[str, float]:
+def sampling_weights(run: Path, asked_ids: set[str]) -> dict[str, float]:
     """Inverse sampling weight per stratum (trap / not a trap), so 'overall' stands for every
-    shipped task when only a sample of the non-trap tasks was asked; 1.0 when all were."""
-    shipped = Counter(row.shortcut_conflict is True for row in manifest_rows(run))
-    asked = Counter(r["conflict"] is True for r in rows)
+    shipped task when hunt_ask.py asked every trap but only a sample of the rest; 1.0 when every
+    shipped task was asked. Answers missing at the cut-off do not change the weights."""
+    rows = manifest_rows(run)
+    shipped = Counter(r.shortcut_conflict is True for r in rows)
+    asked = Counter(r.shortcut_conflict is True for r in rows if r.task_id in asked_ids)
     return {str(s): (shipped[s] / asked[s] if asked[s] else 0.0) for s in (True, False)}
 
 
@@ -268,12 +271,13 @@ def v1_side(findings: dict, key: str) -> dict[str, Any] | None:
     }  # fmt: skip
 
 
-def accuracy(run: Path, rows_by: dict, findings: dict, prediction: dict | None) -> dict:
+def accuracy(run: Path, rows_by: dict, asked: set[str], findings: dict,
+             prediction: dict | None) -> dict:  # fmt: skip
     if not rows_by:
         return {}
     scenes = sorted({r["cluster"] for rs in rows_by.values() for r in rs})
     boot = sf.SceneBoot(scenes)
-    w = sampling_weights(run, next(iter(rows_by.values())))
+    w = sampling_weights(run, asked)
     out: dict[str, Any] = {"scenes": len(scenes), "sampling_weights": w, "settings": {}}
     for key, rows in rows_by.items():
         acc = sf.accuracy_table(boot, rows)
@@ -324,8 +328,8 @@ def hard_cases(rows_by: dict, tasks: dict, n: int = N_CASES) -> tuple[list[dict]
     picked, scenes, fam_count = [], set(), Counter()
     for tid in order:
         info = tasks[tid]
-        if info["scene_id"] in scenes or fam_count[info["family"]] >= 3:
-            continue
+        if info["cluster"] in scenes or fam_count[info["family"]] >= 3:
+            continue  # one per scene: a G6 twin counts with the scene it was made from
         task = info["task"]
         picked.append({
             "task_id": tid,
@@ -338,7 +342,7 @@ def hard_cases(rows_by: dict, tasks: dict, n: int = N_CASES) -> tuple[list[dict]
             "models_taking_shortcut": list(SETTINGS),
             "answers": {k: took[k][tid]["parsed"] for k in SETTINGS},
         })  # fmt: skip
-        scenes.add(info["scene_id"])
+        scenes.add(info["cluster"])
         fam_count[info["family"]] += 1
         if len(picked) >= n:
             break
@@ -369,7 +373,6 @@ def sheet(run: Path, cases: list[dict], out_jpg: Path, cols: int = 3) -> None:
     orange (visible pixels of the object index pass), the question, the truth, every answer."""
     from PIL import Image, ImageDraw
 
-    lay = RunLayout(run)
     tw, th, pad, text_h = 640, 480, 18, 190
     head = 96
     rows_n = max(1, -(-len(cases) // cols))
@@ -388,7 +391,7 @@ def sheet(run: Path, cases: list[dict], out_jpg: Path, cols: int = 3) -> None:
         x0 = pad + (i % cols) * (tw + pad)
         y0 = head + (i // cols) * (th + text_h + pad)
         task = json.loads((run / "tasks" / c["task_id"] / "task.json").read_text())
-        rdir = lay.render_dir(c["scene_id"])
+        rdir = _scene_layout(run, c["scene_id"]).render_dir(c["scene_id"])
         settled = json.loads((rdir / "scene.settled.json").read_text())
         man = json.loads((rdir / "render_manifest.json").read_text())
         cam = next(x for x in man["cameras"] if x["camera_id"] == task["camera_id"])
@@ -404,9 +407,9 @@ def sheet(run: Path, cases: list[dict], out_jpg: Path, cols: int = 3) -> None:
                     img.paste(Image.new("RGB", img.size, colour), (0, 0), ring)
         img = img.resize((tw, th), Image.LANCZOS)
         canvas.paste(img, (x0, y0))
-        d.rectangle([x0, y0 + th - 26, x0 + 300, y0 + th], fill=BG)
-        d.text((x0 + 6, y0 + th - 23), f"{sf.fam(c['family'])} · {c['camera']} camera",
-               font=f_a, fill=INK)  # fmt: skip
+        tag = f"{sf.fam(c['family'])} · {c['camera']} camera"
+        d.rectangle([x0, y0 + th - 26, x0 + 12 + d.textlength(tag, font=f_a), y0 + th], fill=BG)
+        d.text((x0 + 6, y0 + th - 23), tag, font=f_a, fill=INK)
         ty = y0 + th + 8
         for line in textwrap.wrap(c["question"], 70)[:3]:
             d.text((x0, ty), line, font=f_q, fill=INK)
@@ -951,7 +954,8 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "scene_mix": {"v1": scene_mix(v1, v1_ids), "v1_hard": scene_mix(run, hard_ids)},
         "versions": {"v1": frozen["versions"], "v1_hard": task_versions(run)},
         "answers": counts,
-        "accuracy": accuracy(run, rows_by, findings, prediction),
+        "accuracy": accuracy(run, rows_by, set(counts.pop("asked_ids", [])), findings,
+                             prediction),
         "prediction_timing": prediction_timing(pred_path, run / "logs" / "chain.log"),
         "bootstrap": {"resamples": sf.B, "unit": "scene", "seed": sf.SEED},
     }  # fmt: skip

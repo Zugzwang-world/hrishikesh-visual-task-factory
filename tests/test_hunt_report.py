@@ -10,7 +10,8 @@ import hunt_report as hr  # noqa: E402
 
 def _info(scene: str, family: str) -> dict:
     task = SimpleNamespace(question="q", answer_text="a", shortcut_answer="s")
-    return {"scene_id": scene, "family": family, "camera": "front", "task": task}
+    return {"scene_id": scene, "cluster": scene.split("_twin_")[0], "family": family,
+            "camera": "front", "task": task}
 
 
 def test_hard_cases_rule() -> None:
