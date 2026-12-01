@@ -42,6 +42,10 @@ What the freeze and the presentation work from. One entry per lane, written when
   - docs/thinking-partner/CHECKLIST.md J1 and docs/reports/quickstart_check.md: "matches another checkout byte for byte in scene files, masks, depth" (two checkouts on the same Mac; true as written).
 - **Note:** the reference was made on 7101949 (programs 0.4.0). If code that changes the quickstart's output lands before the release, remake it (rerun.md says how), or the comparison will report differences that are only the code's.
 
+## CI
+
+- **CI is green again (sprint, 1 Dec):** in the ci workflow, the 35 tests that need the Poly Haven asset cache skip with a printed reason when the cache is missing (tests/conftest.py; only with the CI variable set and the cache missing, only for a missing-asset error). The local suite under scripts/blender_lock.sh still runs all 303, and the rerun workflow covers the full path on GitHub.
+
 ## For the freeze
 
 The exact commands, in order. Each one that neither deploys nor uploads was run by the sprint.
