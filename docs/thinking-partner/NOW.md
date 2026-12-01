@@ -4,6 +4,13 @@
 **Stage:** **Stage 5, demo pack, on frozen v1.** The founder's blind audit is scored, every miss is traced to its cause, two bugs are fixed for new runs, and the audit placeholder is filled everywhere. **The photo part of Phase 2 comes next.**
 **Deadline:** submissions close 6 Dec, 11:59 PM IST (organizers' page); our real deadline is the night of 5 Dec. The organizers' Ask Me Anything session is on 2 Dec.
 
+## Improvement sprint (VTF-10)
+
+- Merged: robot cost (wrong grasps 25 to 27 in 100, 39 to 64 on traps; README section, risk-card row and findings section after the freeze regenerates), the rerun workflow (green; Linux matches the Mac except masks and depth), and the `vtf hunt` command.
+- Running: the hard split out/v1_hard (screen now, render from 23:30 IST, answers by 12:00 IST on 3 Dec); report, chart, sheet and Explorer pack follow.
+- Sprint's own model spend so far: $0.00 (cap $25).
+- What the freeze needs: [docs/reports/improvements/HANDOFF.md](../reports/improvements/HANDOFF.md); decisions and Asks in [SPRINT.md](../reports/improvements/SPRINT.md).
+
 ## Decisions in force
 
 - Claude models only: Haiku 5.5 high, Sonnet 5.5 high, Opus 5.5 high and xhigh. Never Fable or Mythos. Findings speak only about the Claude models we tested.
