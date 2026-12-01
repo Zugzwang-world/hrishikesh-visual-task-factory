@@ -38,6 +38,8 @@ from vtf.render.bridge import RENDER_SCRIPT, find_blender
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]
+SWEEP = "sweep"  # <run>/sweep/<model>/, as scripts/hunt_report.py reads it
+NO_REPLY = "no reply"
 LOCK = ROOT / "scripts" / "blender_lock.sh"
 
 
@@ -80,6 +82,29 @@ def scene_glb(run: Path, scene_id: str, scratch: Path, device: str, blender: str
     return st
 
 
+def scored_results(run: Path, scratch: Path) -> list[Path]:
+    """Copies of <run>/sweep/<model>/ holding only the tasks every setting with results answered
+    by the cut-off (no "no reply" rows), so the Explorer's model chips count what hunt.md
+    scores. The folder name stays the model key, which the Explorer uses as the label."""
+    dirs = [run / SWEEP / k for k in SETTINGS if (run / SWEEP / k / "results.jsonl").is_file()]
+    if not dirs:
+        return []
+    rows = {d.name: [json.loads(x) for x in (d / "results.jsonl").read_text().splitlines()
+                     if x.strip()] for d in dirs}  # fmt: skip
+    common = set.intersection(*({r["task_id"] for r in rs if r.get("error") != NO_REPLY}
+                                for rs in rows.values()))  # fmt: skip
+    out = []
+    for d in dirs:
+        dst = scratch / "results" / d.name
+        dst.mkdir(parents=True, exist_ok=True)
+        keep = [r for r in rows[d.name] if r["task_id"] in common]
+        (dst / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in keep))
+        if (d / "summary.json").is_file():
+            shutil.copyfile(d / "summary.json", dst / "summary.json")
+        out.append(dst)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="out/v1_hard")
@@ -91,7 +116,6 @@ def main() -> None:
     ap.add_argument("--device", default="gpu")
     ap.add_argument("--blender", default=None)
     ap.add_argument("--no-3d", dest="three_d", action="store_false")
-    ap.add_argument("--sweep", default="sweep")
     args = ap.parse_args()
     run = Path(args.run).resolve()
     out = Path(args.out).resolve()
@@ -107,9 +131,9 @@ def main() -> None:
     status: dict[str, Any] = {"run": f"out/{run.name}", "cases": len(cases), "scenes": scenes,
                               "manifest_sha256_before": before, "three_d": []}  # fmt: skip
 
+    scratch = Path(args.scratch or ROOT / "out" / "hunt_glb_scratch" / run.name)
+    scratch.mkdir(parents=True, exist_ok=True)
     if args.three_d:
-        scratch = Path(args.scratch or ROOT / "out" / "hunt_glb_scratch" / run.name)
-        scratch.mkdir(parents=True, exist_ok=True)
         blender = find_blender(args.blender)
         for sid in scenes:
             st = scene_glb(run, sid, scratch, args.device, blender)
@@ -128,7 +152,7 @@ def main() -> None:
         + ("" if ok == len(scenes) else "; the others ship with images only")
     )
 
-    results = [run / args.sweep / k for k in SETTINGS if (run / args.sweep / k).is_dir()]
+    results = scored_results(run, scratch)
     node = shutil.which("node") is not None and (ROOT / "web/node_modules").is_dir()
     index = export_explorer(run, out, n_scenes=0, results_dirs=results or None,
                             gallery=Path(args.cases), compress_glbs=node)  # fmt: skip
