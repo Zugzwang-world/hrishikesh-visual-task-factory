@@ -60,7 +60,7 @@ caffeinate -ims -w $$ &
 if ! done_ hunt; then
   log "step 1 hunt: $RECIPE ${HUNT_ARGS[*]} --stop-at '$HUNT_STOP'"
   if uv run vtf hunt --recipe "$RECIPE" "${HUNT_ARGS[@]}" --out "$RUN" --stop-at "$HUNT_STOP" \
-      --min-covered 1000 >>"$LOGS/hunt.log" 2>&1; then
+      --min-candidates 1000 >>"$LOGS/hunt.log" 2>&1; then
     mark hunt; log "step 1 hunt: done"
   else
     log "step 1 hunt: FAILED (see hunt.log); chain stops"; exit 1
