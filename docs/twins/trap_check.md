@@ -50,6 +50,8 @@ In all: 20 layouts rendered, 97 tasks, 41 conflict tasks; both models gave the s
 
 H1 and H2 ask the same question with opposite truths, and both models get both wrong: on H1 they see no room where there is room, on H2 room where there is none.
 
+> **Update 1 Dec (founder audit, programs 0.4.0).** The audit showed that a free-space "no" because another object sits in the corridor is wrong when the item still fits beside that object. Re-run on programs 0.4.0: H1's trap question (truth yes, nothing in the way) is unchanged and is still the one to film. H1's kiwi question and H2's tape question become **yes**, so the models' "yes" there was right and they are no longer traps; H3's kiwi question becomes a near tie and would be rejected. `vtf twin register` runs today's programs, so photo tasks get the corrected answers automatically. Before relying on H2 or H3, re-pick replacement hero layouts with `scripts/hero_layouts.py` on programs 0.4.0.
+
 Front-spot renders (the digital twins the photos are checked against):
 
 | H1 (film) | H2 | H3 |

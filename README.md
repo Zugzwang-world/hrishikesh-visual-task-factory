@@ -21,7 +21,8 @@ On frozen dataset v1, every Claude model we tested loses about 25 points when th
 
 Why it matters: a robot that trusts the 2D impression grasps the wrong object or reaches into the wrong place. Full analysis: [docs/reports/v1/findings.md](docs/reports/v1/findings.md).
 
-Supporting findings: breaking-point curves and counterfactual twins (see [findings.md](docs/reports/v1/findings.md)).<!--ph:README_HUMAN--><!--/ph--><!--ph:README_REAL--><!--/ph-->
+Supporting findings: breaking-point curves and counterfactual twins (see [findings.md](docs/reports/v1/findings.md)).<!--ph:README_HUMAN-->
+- **Human baseline:** The founder, answering blind, got 95 of 130 tasks right (73%, 95% CI 65% to 80%); the Claude models we tested scored 54 to 66% on the same tasks. Where the 2D shortcut misleads (44 tasks): founder 66%, models 30 to 48%. On the 106 tasks without a factory bug or an ambiguity: founder 88%. ([human_vs_models.md](docs/reports/v1/human_vs_models.md))<!--/ph--><!--ph:README_REAL--><!--/ph-->
 
 ## What a wrong answer costs a robot
 
@@ -113,4 +114,4 @@ The full pipeline step by step, a scale run and the evaluation commands are in [
 | `web/` | Task Explorer (Next.js and three.js) |
 | `tests/` | `uv run pytest` |
 
-Limits, stated plainly: only Claude models have been evaluated so far; the founder's blind audit and the physical-twin photos (G8) are still being done. Re-rendered images are near-exact, not byte-identical: SSIM 0.998 or above on the GPU, and two CPU renders differ by a few colour levels in under 0.01% of pixels. `vtf verify` also caught a renderer bug: in v1, an object already drawn by an earlier scene in the same Blender process kept the simplified material of that scene's 3D-viewer export, which can affect 248 of 261 scenes (answers, masks and depth unaffected; see [verify_showcase.md](docs/reports/v1/verify_showcase.md)).
+Limits, stated plainly: only Claude models have been evaluated so far. The founder's blind audit is done ([VALIDATION.md](docs/VALIDATION.md#founder-blind-audit)); the physical-twin photos (G8) are still to come. The audit found two bugs, fixed for new runs (programs 0.4.0, validate 0.3.0) and kept in frozen v1: 69 free-space tasks answer no although the item fits beside the object in the way, and 206 tasks need an object that is mostly outside the picture. Leaving them out, and every other repeated cause the audit found, does not change the headline ([audit_robustness.md](docs/reports/v1/audit_robustness.md)). Re-rendered images are near-exact, not byte-identical: SSIM 0.998 or above on the GPU, and two CPU renders differ by a few colour levels in under 0.01% of pixels. `vtf verify` also caught a renderer bug: in v1, an object already drawn by an earlier scene in the same Blender process kept the simplified material of that scene's 3D-viewer export, which can affect 248 of 261 scenes (answers, masks and depth unaffected; see [verify_showcase.md](docs/reports/v1/verify_showcase.md)).

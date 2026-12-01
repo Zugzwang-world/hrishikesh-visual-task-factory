@@ -8,7 +8,7 @@ Depth over breadth. We ran four Claude settings (Haiku 5.5, Sonnet 5.5, Opus 5.5
 
 ### 2. Is the 2D-shortcut trap fair?
 
-Yes. The 3D answer is exact and visible: G3 requires the evidence in the image (99.5% pass), G4 rejects near-ties, and object names are unambiguous by rule. The shortcut flag is computed from the image geometry when a task is made, before any model runs; it is never tuned on model answers. The gap is not a harder subset: within the same family and camera, conflict tasks score 25 to 28 points lower, and a regression holding visibility, margin, clutter and camera quality fixed gives conflict odds ratios of 0.22 to 0.29. Distance questions state the grid's scale since programs 0.3.0. <!--ph:AUDIT-->{{AUDIT}}<!--/ph--> [findings.md, section 3](reports/v1/findings.md)
+Yes. The 3D answer is exact and visible: G3 requires the evidence in the image (99.5% pass), G4 rejects near-ties, and object names are unambiguous by rule. The shortcut flag is computed from the image geometry when a task is made, before any model runs; it is never tuned on model answers. The gap is not a harder subset: within the same family and camera, conflict tasks score 25 to 28 points lower, and a regression holding visibility, margin, clutter and camera quality fixed gives conflict odds ratios of 0.22 to 0.29. Distance questions state the grid's scale since programs 0.3.0. <!--ph:AUDIT-->The founder, answering blind, got 95 of 130 tasks right (73%, 95% CI 65% to 80%); the Claude models we tested scored 54 to 66% on the same tasks. Where the 2D shortcut misleads (44 tasks): founder 66%, models 30 to 48%. On the 106 tasks without a factory bug or an ambiguity: founder 88%.<!--/ph--> [findings.md, section 3](reports/v1/findings.md)
 
 ### 3. How is this different from CLEVR?
 
@@ -20,7 +20,7 @@ Then the factory measures that gap, which is its job. `vtf twin sim-to-real` sco
 
 ### 5. How repeatable is it?
 
-Every random draw comes from the seed, and a task ID is a content hash. A fresh clone runs the quickstart (7 scenes, 110 tasks on today's code) in about five minutes, most of it Blender and the first asset download, and matches another checkout byte for byte in scene files, masks, depth, task IDs and answers (checked at 4 min 15 s on the code of 25 Nov morning). `vtf verify` re-renders frozen v1 scenes: truth exact, images near-exact (GPU SSIM 0.998 to 0.9999). It even caught a renderer material bug, which we disclose. [quickstart_check.md](reports/quickstart_check.md), [verify_showcase.md](reports/v1/verify_showcase.md)
+Every random draw comes from the seed, and a task ID is a content hash. A fresh clone runs the quickstart (7 scenes, 103 tasks on today's code, programs 0.4.0) in about five minutes, most of it Blender and the first asset download, and matches another checkout byte for byte in scene files, masks, depth, task IDs and answers (checked at 4 min 15 s on the code of 25 Nov morning). `vtf verify` re-renders frozen v1 scenes: truth exact, images near-exact (GPU SSIM 0.998 to 0.9999). It even caught a renderer material bug, which we disclose. [quickstart_check.md](reports/quickstart_check.md), [verify_showcase.md](reports/v1/verify_showcase.md)
 
 ### 6. How would Innodata use it?
 
@@ -40,7 +40,7 @@ Subclass `Adapter` (one method: image, question and answer type in, raw text out
 
 ### 10. How do you know the answers are right?
 
-Twice, without AI. G1 runs the typed program on the settled scene file (100%); G2 recomputes the answer independently from the rendered object-index and depth pixels, and the 167 tasks where the two disagreed were rejected (95.4% agree). A fake oracle that echoes the truth scores 110 of 110 of the quickstart's tasks through the real scorer, which checks the checker. [VALIDATION.md](VALIDATION.md)
+Twice, without AI. G1 runs the typed program on the settled scene file (100%); G2 recomputes the answer independently from the rendered object-index and depth pixels, and the 167 tasks where the two disagreed were rejected (95.4% agree). A fake oracle that echoes the truth scores 103 of 103 of the quickstart's tasks through the real scorer, which checks the checker. [VALIDATION.md](VALIDATION.md)
 
 ### 11. Do the questions really need the image?
 
@@ -64,7 +64,7 @@ v1 is 300 rendered scenes (500 generated; the run stopped itself at the 20 GB di
 
 ### 16. What is the human baseline?
 
-<!--ph:AUDIT-->{{AUDIT}}<!--/ph--> How the audit works: 150 tasks stratified by family, camera and shortcut conflict, shown blind (no truth and no model answers on the page), scored by the same checker as the models; every disagreement is labelled our bug, ambiguous, or human error. [human_vs_models.md](reports/v1/human_vs_models.md)
+<!--ph:AUDIT-->The founder, answering blind, got 95 of 130 tasks right (73%, 95% CI 65% to 80%); the Claude models we tested scored 54 to 66% on the same tasks. Where the 2D shortcut misleads (44 tasks): founder 66%, models 30 to 48%. On the 106 tasks without a factory bug or an ambiguity: founder 88%.<!--/ph--> How the audit works: 150 tasks stratified by family, camera and shortcut conflict, shown blind (no truth and no model answers on the page), scored by the same checker as the models; every disagreement is labelled our bug, ambiguous, or human error. [human_vs_models.md](reports/v1/human_vs_models.md)
 
 ### 17. What are the limits?
 

@@ -124,18 +124,25 @@ def audit_numbers(path: Path = HUMAN) -> dict[str, str]:
     models = allsplit["models"]
     accs = {k: models[k]["accuracy"] for k, _ in MODELS if k in models and models[k]["accuracy"]}
     lo, hi = hu["ci95"] if hu.get("ci95") else (None, None)
-    ci = f" (95% CI {pct(lo)} to {pct(hi)})" if lo is not None else ""
+    ci = f", 95% CI {pct(lo)} to {pct(hi)}" if lo is not None else ""
     model_span = span(list(accs.values()), unit="%") if accs else "n/a"
-    conf = h["splits"].get("conflict", {}).get("human", {})
+    conf = h["splits"].get("conflict", {})
     conf_txt = ""
-    if conf.get("n") and conf.get("accuracy") is not None:
-        conf_txt = (f"; on the {conf['n']} tasks where the 2D shortcut misleads, "
-                    f"{conf['correct']} of {conf['n']} ({pct(conf['accuracy'])})")  # fmt: skip
+    if conf.get("human", {}).get("n") and conf["human"].get("accuracy") is not None:
+        c_accs = [conf["models"][k]["accuracy"] for k, _ in MODELS if k in conf.get("models", {})]
+        c_span = f", models {span(c_accs, unit='%')}" if c_accs else ""
+        conf_txt = (f" Where the 2D shortcut misleads ({conf['human']['n']} tasks): founder "
+                    f"{pct(conf['human']['accuracy'])}{c_span}.")  # fmt: skip
+    clear = h.get("splits_clear_tasks", {}).get("all", {}).get("human", {})
+    clear_txt = ""
+    if clear.get("n") and clear.get("accuracy") is not None:
+        clear_txt = (f" On the {clear['n']} tasks without a factory bug or an ambiguity: founder "
+                     f"{pct(clear['accuracy'])}.")  # fmt: skip
     return {
         "AUDIT": (
-            f"The founder, answering blind, got {hu['correct']} of {hu['n']} audited tasks "
-            f"right, {pct(hu['accuracy'])}{ci}{conf_txt}. The Claude models we tested scored "
-            f"{model_span} on the same tasks."
+            f"The founder, answering blind, got {hu['correct']} of {hu['n']} tasks right "
+            f"({pct(hu['accuracy'])}{ci}); the "
+            f"Claude models we tested scored {model_span} on the same tasks.{conf_txt}{clear_txt}"
         ),  # fmt: skip
         "AUDIT_SHORT": f"Human {pct(hu['accuracy'])} vs Claude models {model_span}",
         # the video's spoken line: claim "a person gets them right" only when the audit shows it

@@ -39,7 +39,7 @@ The video carries the story. The founder appears on camera at a real desk with t
    - The chart: every Claude model is about 25 points worse when the 2D cue misleads, and more thinking doesn't help.
    - Move one object and ask again: models get both versions right only 34% (Haiku) to 52% (Opus) of the time. They don't track the scene.
    - Hidden evidence (under 60% visible) costs 10 to 13 points, and a harsh camera costs Sonnet and Opus 12 to 16.
-   - A human gets these right: the founder's audit.
+   - A person does better, answering blind: 73% against 54 to 66% for the Claude models; 66% against 30 to 48% where the 2D cue misleads (the founder's audit, 1 Dec). Say "does better", not "gets them right".
 5. **Close at the desk:** "Robots will act on these answers. Our factory finds the failure before the robot does." Then: test, training data and verifiable rewards for robot learning, which is what Innodata's physical-AI business needs.
 
 Production notes for Run 3:
@@ -54,7 +54,7 @@ Production notes for Run 3:
 3. **The proof:** one chart.
    - The gap is about 25 points for every model, and thinking harder doesn't close it.
    - It survives the confound checks.
-   - A human gets these tasks right: the founder's blind audit.
+   - A person does better: the founder's blind audit, 73% against 54 to 66%, and 88% on the 106 tasks without a factory bug or an ambiguity.
 4. **The factory:** one recipe produces thousands of tasks, each passing gates G1 to G8, and the same command gives identical output.
 5. **Real world and close:** a real photo vs its render. The factory is a test, a source of training data and a verifiable reward for robot learning, which is what Innodata's physical-AI business needs.
 
@@ -64,4 +64,4 @@ Production notes for Run 3:
 - The real-photo result isn't in yet. Plan two endings:
   - same gap on real photos: "the failure is real"
   - different gap: "the factory measures the sim-to-real gap"
-- The human baseline comes from the founder's blind audit. Without it, say only that the answers are verified, not that "humans get it right".
+- The human baseline is the founder's blind audit (done 1 Dec): 73% overall, 66% on conflict tasks, 88% on the tasks a careful person can answer. It does not support "humans get it right"; say "a person does better" and give the numbers.

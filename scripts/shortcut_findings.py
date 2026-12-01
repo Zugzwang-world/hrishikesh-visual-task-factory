@@ -25,6 +25,7 @@ import argparse
 import json
 import math
 import os
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -779,6 +780,132 @@ def scale_section(nxt: int) -> tuple[list[str], int]:
     ], nxt + 1
 
 
+HUMAN = Path(__file__).resolve().parents[1] / "docs/reports/v1/human_vs_models.json"
+AUDIT_LABELS = Path(__file__).resolve().parents[1] / "docs/reports/v1/audit/labels.json"
+AUDIT_ROBUST = Path(__file__).resolve().parents[1] / "docs/reports/v1/audit_robustness.json"
+
+
+def human_section(nxt: int) -> list[str]:
+    """VTF-08 Phase 2: the founder's blind audit (scripts/audit_vs_models.py), the re-check of
+    every disagreement (docs/reports/v1/audit/labels.json) and the robustness of the headline to
+    the audit's patterns (scripts/audit_robustness.py)."""
+    head = [f"## {nxt}. Human comparison: the founder's blind audit", ""]
+    if not HUMAN.is_file():
+        return head + [
+            "Pending the founder's blind audit of the 150 audit tasks (all models answered "
+            "them). When the export is in, `uv run python scripts/audit_vs_models.py --run "
+            "out/v1 --answers <export.json>` scores it with the same scorer and writes "
+            "human_vs_models.md beside this file."
+        ]
+    h = json.loads(HUMAN.read_text())
+    sp = h["splits"]
+    keys = [k for k, _, _ in MODELS if k in sp["all"]["models"]]
+    lab = {k: f"{n} {e}" for k, n, e in MODELS}
+
+    def c(e: dict) -> str:
+        lo, hi = e["ci95"] or (None, None)
+        r = f" ({lo * 100:.0f}–{hi * 100:.0f})" if lo is not None else ""
+        return f"{e['accuracy'] * 100:.0f}%{r}"
+
+    def g(e: dict) -> str:
+        r = e["ci95"]
+        return f"{e['points'] * 100:.0f} ({r[0] * 100:.0f} to {r[1] * 100:.0f})" if r else "–"
+
+    views = [("splits", "Can't tell counts as wrong"),
+             ("splits_cant_tell_excluded", "Can't tell left out"),
+             ("splits_clear_tasks", "Clear tasks only")]  # fmt: skip
+    views = [(k, t) for k, t in views if k in h]
+    n_of = {k: h[k]["all"]["human"]["n"] for k, _ in views}
+    L = head + [
+        f"The founder answered {h['audited']} of the 150 blind audit tasks (drawn by family, "
+        "camera and shortcut conflict, from scenes never shown with answers) on a page with no "
+        "answers in it. Every answer is scored by the same scorer as the models, and every "
+        f"model answered all {h['audited']}, so each comparison is on exactly the same tasks. "
+        "Distance and free-space model answers are the scale-stated ones. Accuracy overall and "
+        "on the shortcut-conflict tasks, and the shortcut gap (no conflict minus conflict, "
+        "points), with 95% scene-bootstrap intervals, three ways: Can't tell counted as wrong "
+        f"(the scorer's rule, {n_of.get('splits')} tasks); Can't tell left out "
+        f"({n_of.get('splits_cant_tell_excluded')} tasks); and only the tasks a careful person "
+        "can answer, leaving out every audited task the re-check labelled our bug or ambiguous "
+        f"({n_of.get('splits_clear_tasks')} tasks; only the founder's misses were re-checked, "
+        "so this view flatters the founder). Details: [human_vs_models.md](human_vs_models.md).",
+        "",
+        "| Who | " + " | ".join(f"{t}: all / conflict / gap" for _, t in views) + " |",
+        "| --- | " + " | ".join("---" for _ in views) + " |",
+    ]
+    rows = [("Founder", lambda v, s: h[v][s]["human"], lambda v: h[v]["gap"]["human"])]
+    rows += [(lab[k], lambda v, s, k=k: h[v][s]["models"][k],
+              lambda v, k=k: h[v]["gap"]["models"][k]) for k in keys]  # fmt: skip
+    for name, acc, gap in rows:
+        L.append(
+            f"| {name} | "
+            + " | ".join(f"{c(acc(v, 'all'))} / {c(acc(v, 'conflict'))} / {g(gap(v))}"
+                         for v, _ in views)  # fmt: skip
+            + " |"
+        )
+    ct = h["cant_tell"]
+    L += [
+        "",
+        f"- Can't tell: {ct['n']} of {h['audited']} ({ct['rate'] * 100:.1f}%; {ct['conflict_n']} "
+        f"of them conflict tasks), plus {ct['flagged_with_answer']} answers flagged as unsure; "
+        f"{h['naming_nulls']['n']} more tasks were left blank with a note because no option "
+        "named the object the founder saw (naming problems, not scored).",
+    ]
+    if AUDIT_LABELS.is_file():
+        summ = json.loads(AUDIT_LABELS.read_text())["summary"]
+
+        def kind(k: str, what: str) -> str:
+            v = summ.get(k, {})
+            n = sum(v.values())
+            return (f"{n} {what}: {v.get('our_bug', 0)} our bug, {v.get('ambiguous', 0)} "
+                    f"ambiguous, {v.get('human_error', 0)} human error")  # fmt: skip
+
+        L.append(
+            "- Every disagreement was re-checked against the factory's own evidence (the G2 pixel "
+            "recount re-run on today's code, the mesh ray caster, the scene file, the "
+            "full-resolution render), never the founder's answer alone "
+            "([audit/labels.json](audit/labels.json)): "
+            + "; ".join([kind("wrong_answer", "wrong answers"), kind("cant_tell", "Can't tells"),
+                         kind("naming_null", "naming blanks"),
+                         kind("flagged_answer", "flagged answers (both right)")])  # fmt: skip
+            + ". No computed answer was changed because of a disagreement."
+        )
+    if AUDIT_ROBUST.is_file():
+        r = json.loads(AUDIT_ROBUST.read_text())
+        pf, pb = r["patterns"]["frame_cut"], r["patterns"]["blocker_leaves_room"]
+        a = r["all_patterns"]
+        gaps = ", ".join(f"{lab[k]} {g(a['gap_without'][k]['gap'])}" for k in keys)
+        L += [
+            "- Two bugs, fixed at the source for new runs; frozen v1 keeps them. Free space "
+            "(programs 0.4.0): v1 answered no whenever another object entered the corridor "
+            "between a and b, even when the item fitted beside it; "
+            f"{pb['v1_tasks']} v1 tasks ({pb['eval_tasks']} in the eval set, "
+            f"{pb['eval_conflict']} of them conflict tasks) now say yes or are near ties. "
+            "Visibility (validate 0.3.0): G3 measured the visible fraction inside the frame "
+            "only, so an object mostly outside the picture counted as fully visible; "
+            f"{pf['v1_tasks']} v1 tasks ({pf['eval_tasks']} in the eval set) need an object "
+            "below G3's threshold once the part outside the frame counts.",
+            "- Does the headline hold? Yes. Every repeated cause the audit found (the two bugs, "
+            "and the wording, naming and image patterns) is written as a rule that finds every "
+            f"v1 task sharing it: {a['v1_tasks']} of {r['v1_tasks']} tasks "
+            f"({a['v1_share'] * 100:.0f}%), {a['eval_tasks']} of the {r['eval_tasks']} the "
+            f"models answered. With all of them left out, the shortcut gap is {gaps} points "
+            "([audit_robustness.md](audit_robustness.md)).",
+        ]
+    clear = h.get("splits_clear_tasks")
+    if clear:
+        hg = clear["gap"]["human"]
+        bigger = [clear["gap"]["models"][k]["model_minus_human_gap"] * 100 for k in keys]
+        L.append(
+            f"- The founder drops too, on the conflict tasks with all {h['audited']} counted "
+            f"(gap {g(sp['gap']['human'])} points), but most of that drop sits on tasks the "
+            f"re-check found ambiguous or buggy: on the clear tasks the founder's gap is "
+            f"{g(hg)} and each model's is larger by {min(bigger):.0f} to {max(bigger):.0f} "
+            "points."
+        )
+    return L
+
+
 def markdown(out: dict[str, Any], run: Path, chart_rel: str) -> str:
     ms = list(out["models"].values())
     names = [f"{m['label']} {m['effort']}" for m in ms]
@@ -1015,12 +1142,7 @@ def markdown(out: dict[str, Any], run: Path, chart_rel: str) -> str:
     L += scale
     L += [
         "",
-        f"## {nxt}. Human comparison",
-        "",
-        "Pending the founder's blind audit of the 150 audit tasks (all models answered them). "
-        "When the export is in, `uv run python scripts/audit_vs_models.py --run out/v1 "
-        "--answers <export.json>` scores it with the same scorer and writes "
-        "human_vs_models.md beside this file.",
+        *human_section(nxt),
         "",
         "## Cost",
         "",
@@ -1062,7 +1184,7 @@ def markdown(out: dict[str, Any], run: Path, chart_rel: str) -> str:
         "fail, in which case only the matched comparison is reported.",
         "",
     ]
-    return "\n".join(L)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(L))  # one blank line between sections
 
 
 ROBUSTNESS_KEYS = ("breaking_point", "twin_flip", "risk_cards", "verdicts_robustness")

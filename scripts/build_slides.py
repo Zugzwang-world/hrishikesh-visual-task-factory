@@ -559,7 +559,7 @@ class Deck:
 
     def repeatability(self) -> None:
         s = self.page("Working, repeatable implementation", "One command gives a judge the same tasks",
-                      "Fresh clone, uv sync, vtf quickstart: about five minutes to 110 verified "
+                      "Fresh clone, uv sync, vtf quickstart: about five minutes to 103 verified "
                       "tasks. vtf verify re-renders and compares: truth exact, images near-exact.")  # fmt: skip
         self.rect(s, L, 1.55, 4.75, 2.45, fill=TERM_BG, radius=0.04)
         self.text(s, L + 0.15, 1.7, 4.5, 2.25, [
@@ -567,7 +567,7 @@ class Deck:
             "    Zugzwang-world/hrishikesh-visual-task-factory",
             "$ uv sync",
             "$ uv run vtf quickstart",
-            "  7 scenes, 21 images, 110 tasks, 12 families",
+            "  7 scenes, 21 images, 103 tasks, 12 families",
             "$ uv run vtf verify out/quick --sample 2",
             "  truth: exact   images: SSIM ≥ 0.998",
         ], size=10.5, color=RGBColor(0xE6, 0xE9, 0xEF), font=MONO, space=3, line=1.0)  # fmt: skip
@@ -605,7 +605,7 @@ class Deck:
                       accent=ORANGE if i == 2 else BLUE)  # fmt: skip
         self.text(s, L, 3.1, W, 0.75, [
             "**Cost:** every model call so far, about $46 (Message Batches, half price). Generating "
-            "tasks needs no API key: a fresh clone reaches 110 verified tasks in about five minutes "
+            "tasks needs no API key: a fresh clone reaches 103 verified tasks in about five minutes "
             "on a laptop.",
             "**Ready to extend:** another model provider is one adapter in the same harness; a new "
             "question family is a recipe and a program.",

@@ -96,7 +96,7 @@ One command gives a judge the same tasks.
 
 25
 00:02:12,250 --> 00:02:18,750
-}
+In my blind audit: human 73%, the Claude models we tested 54 to 66%.
 
 26
 00:02:19,250 --> 00:02:31,750
