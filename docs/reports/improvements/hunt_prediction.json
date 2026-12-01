@@ -1,0 +1,542 @@
+{
+  "made_at": "2026-12-01T21:31:13+05:30",
+  "what": "frozen v1's accuracy on trap tasks, family by family, reweighted to the family mix of the traps hunt mode pinned in the hard split; free space from the scale-stated answers. 'settings' is the like-for-like prediction (v1 minus the tasks the audit's eight rules flag); 'all_v1' uses every v1 trap task",
+  "hard_split": {
+    "run": "out/v1_hard",
+    "pinned_traps": 1080,
+    "by_family": {
+      "free_space": 253,
+      "front_to_back": 254,
+      "nearest_to_gripper": 170,
+      "occlusion": 81,
+      "reachability": 68,
+      "relation": 254
+    },
+    "family_mix": {
+      "free_space": 0.2343,
+      "front_to_back": 0.2352,
+      "nearest_to_gripper": 0.1574,
+      "occlusion": 0.075,
+      "reachability": 0.063,
+      "relation": 0.2352
+    },
+    "pinned_questions_sha256": "1c1470f0f3f49c0b4da0d73790e3a93a476a43b08693c1fdab9d50c2b7d63cf4"
+  },
+  "v1": {
+    "run": "out/v1",
+    "answers": "sweep (free space: sweep_scale)",
+    "bootstrap": {
+      "resamples": 2000,
+      "unit": "scene",
+      "seed": 20261124
+    }
+  },
+  "audit": {
+    "file": "docs/reports/v1/audit_robustness.json",
+    "rules": 8,
+    "v1_tasks_flagged": 619,
+    "why": "the hard split is validated on programs 0.4.0 and validate 0.3.0, which fix the two bugs the founder's blind audit found; frozen v1 was validated before them"
+  },
+  "min_v1_traps_per_family": 5,
+  "settings": {
+    "claude-haiku-5-5": {
+      "label": "Haiku 5.5",
+      "effort": "high",
+      "predicted_trap_accuracy": 0.2965,
+      "ci95": [
+        0.2244,
+        0.3733
+      ],
+      "families_used": [
+        "front_to_back",
+        "nearest_to_gripper",
+        "occlusion",
+        "relation"
+      ],
+      "families_left_out": {
+        "free_space": 1,
+        "reachability": 2
+      },
+      "pinned_share_covered": 0.7028,
+      "v1_trap_accuracy_unweighted": 0.2778,
+      "by_family": {
+        "free_space": {
+          "v1_trap_tasks": 1,
+          "v1_accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "pinned_share": 0.2343,
+          "weight": 0.0
+        },
+        "front_to_back": {
+          "v1_trap_tasks": 37,
+          "v1_accuracy": 0.4865,
+          "ci95": [
+            0.3256,
+            0.6452
+          ],
+          "pinned_share": 0.2352,
+          "weight": 0.3347
+        },
+        "nearest_to_gripper": {
+          "v1_trap_tasks": 35,
+          "v1_accuracy": 0.0286,
+          "ci95": [
+            0.0,
+            0.0938
+          ],
+          "pinned_share": 0.1574,
+          "weight": 0.224
+        },
+        "occlusion": {
+          "v1_trap_tasks": 9,
+          "v1_accuracy": 0.2222,
+          "ci95": [
+            0.0,
+            0.5385
+          ],
+          "pinned_share": 0.075,
+          "weight": 0.1067
+        },
+        "reachability": {
+          "v1_trap_tasks": 2,
+          "v1_accuracy": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "pinned_share": 0.063,
+          "weight": 0.0
+        },
+        "relation": {
+          "v1_trap_tasks": 42,
+          "v1_accuracy": 0.3095,
+          "ci95": [
+            0.1778,
+            0.45
+          ],
+          "pinned_share": 0.2352,
+          "weight": 0.3347
+        }
+      }
+    },
+    "claude-sonnet-5-5": {
+      "label": "Sonnet 5.5",
+      "effort": "high",
+      "predicted_trap_accuracy": 0.4469,
+      "ci95": [
+        0.3612,
+        0.5308
+      ],
+      "families_used": [
+        "front_to_back",
+        "nearest_to_gripper",
+        "occlusion",
+        "relation"
+      ],
+      "families_left_out": {
+        "free_space": 1,
+        "reachability": 2
+      },
+      "pinned_share_covered": 0.7028,
+      "v1_trap_accuracy_unweighted": 0.4286,
+      "by_family": {
+        "free_space": {
+          "v1_trap_tasks": 1,
+          "v1_accuracy": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "pinned_share": 0.2343,
+          "weight": 0.0
+        },
+        "front_to_back": {
+          "v1_trap_tasks": 37,
+          "v1_accuracy": 0.6216,
+          "ci95": [
+            0.4634,
+            0.7838
+          ],
+          "pinned_share": 0.2352,
+          "weight": 0.3347
+        },
+        "nearest_to_gripper": {
+          "v1_trap_tasks": 35,
+          "v1_accuracy": 0.1429,
+          "ci95": [
+            0.0323,
+            0.2703
+          ],
+          "pinned_share": 0.1574,
+          "weight": 0.224
+        },
+        "occlusion": {
+          "v1_trap_tasks": 9,
+          "v1_accuracy": 0.4444,
+          "ci95": [
+            0.1111,
+            0.8
+          ],
+          "pinned_share": 0.075,
+          "weight": 0.1067
+        },
+        "reachability": {
+          "v1_trap_tasks": 2,
+          "v1_accuracy": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "pinned_share": 0.063,
+          "weight": 0.0
+        },
+        "relation": {
+          "v1_trap_tasks": 42,
+          "v1_accuracy": 0.4762,
+          "ci95": [
+            0.3125,
+            0.6364
+          ],
+          "pinned_share": 0.2352,
+          "weight": 0.3347
+        }
+      }
+    },
+    "claude-opus-5-5": {
+      "label": "Opus 5.5",
+      "effort": "high",
+      "predicted_trap_accuracy": 0.519,
+      "ci95": [
+        0.4363,
+        0.6018
+      ],
+      "families_used": [
+        "front_to_back",
+        "nearest_to_gripper",
+        "occlusion",
+        "relation"
+      ],
+      "families_left_out": {
+        "free_space": 1,
+        "reachability": 2
+      },
+      "pinned_share_covered": 0.7028,
+      "v1_trap_accuracy_unweighted": 0.5,
+      "by_family": {
+        "free_space": {
+          "v1_trap_tasks": 1,
+          "v1_accuracy": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "pinned_share": 0.2343,
+          "weight": 0.0
+        },
+        "front_to_back": {
+          "v1_trap_tasks": 37,
+          "v1_accuracy": 0.7297,
+          "ci95": [
+            0.587,
+            0.875
+          ],
+          "pinned_share": 0.2352,
+          "weight": 0.3347
+        },
+        "nearest_to_gripper": {
+          "v1_trap_tasks": 35,
+          "v1_accuracy": 0.1429,
+          "ci95": [
+            0.0323,
+            0.2759
+          ],
+          "pinned_share": 0.1574,
+          "weight": 0.224
+        },
+        "occlusion": {
+          "v1_trap_tasks": 9,
+          "v1_accuracy": 0.3333,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "pinned_share": 0.075,
+          "weight": 0.1067
+        },
+        "reachability": {
+          "v1_trap_tasks": 2,
+          "v1_accuracy": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "pinned_share": 0.063,
+          "weight": 0.0
+        },
+        "relation": {
+          "v1_trap_tasks": 42,
+          "v1_accuracy": 0.619,
+          "ci95": [
+            0.4651,
+            0.7647
+          ],
+          "pinned_share": 0.2352,
+          "weight": 0.3347
+        }
+      }
+    }
+  },
+  "all_v1": {
+    "settings": {
+      "claude-haiku-5-5": {
+        "label": "Haiku 5.5",
+        "effort": "high",
+        "predicted_trap_accuracy": 0.3158,
+        "ci95": [
+          0.2621,
+          0.3753
+        ],
+        "families_used": [
+          "free_space",
+          "front_to_back",
+          "nearest_to_gripper",
+          "occlusion",
+          "reachability",
+          "relation"
+        ],
+        "families_left_out": {},
+        "pinned_share_covered": 1.0001,
+        "v1_trap_accuracy_unweighted": 0.2949,
+        "by_family": {
+          "free_space": {
+            "v1_trap_tasks": 46,
+            "v1_accuracy": 0.413,
+            "ci95": [
+              0.2667,
+              0.5625
+            ],
+            "pinned_share": 0.2343,
+            "weight": 0.2343
+          },
+          "front_to_back": {
+            "v1_trap_tasks": 46,
+            "v1_accuracy": 0.5652,
+            "ci95": [
+              0.425,
+              0.7073
+            ],
+            "pinned_share": 0.2352,
+            "weight": 0.2352
+          },
+          "nearest_to_gripper": {
+            "v1_trap_tasks": 43,
+            "v1_accuracy": 0.0233,
+            "ci95": [
+              0.0,
+              0.0769
+            ],
+            "pinned_share": 0.1574,
+            "weight": 0.1574
+          },
+          "occlusion": {
+            "v1_trap_tasks": 13,
+            "v1_accuracy": 0.2308,
+            "ci95": [
+              0.0,
+              0.5
+            ],
+            "pinned_share": 0.075,
+            "weight": 0.075
+          },
+          "reachability": {
+            "v1_trap_tasks": 10,
+            "v1_accuracy": 0.1,
+            "ci95": [
+              0.0,
+              0.4
+            ],
+            "pinned_share": 0.063,
+            "weight": 0.063
+          },
+          "relation": {
+            "v1_trap_tasks": 76,
+            "v1_accuracy": 0.25,
+            "ci95": [
+              0.1548,
+              0.35
+            ],
+            "pinned_share": 0.2352,
+            "weight": 0.2352
+          }
+        }
+      },
+      "claude-sonnet-5-5": {
+        "label": "Sonnet 5.5",
+        "effort": "high",
+        "predicted_trap_accuracy": 0.4409,
+        "ci95": [
+          0.3779,
+          0.5024
+        ],
+        "families_used": [
+          "free_space",
+          "front_to_back",
+          "nearest_to_gripper",
+          "occlusion",
+          "reachability",
+          "relation"
+        ],
+        "families_left_out": {},
+        "pinned_share_covered": 1.0001,
+        "v1_trap_accuracy_unweighted": 0.4316,
+        "by_family": {
+          "free_space": {
+            "v1_trap_tasks": 46,
+            "v1_accuracy": 0.4565,
+            "ci95": [
+              0.3077,
+              0.6087
+            ],
+            "pinned_share": 0.2343,
+            "weight": 0.2343
+          },
+          "front_to_back": {
+            "v1_trap_tasks": 46,
+            "v1_accuracy": 0.6522,
+            "ci95": [
+              0.5106,
+              0.7885
+            ],
+            "pinned_share": 0.2352,
+            "weight": 0.2352
+          },
+          "nearest_to_gripper": {
+            "v1_trap_tasks": 43,
+            "v1_accuracy": 0.1395,
+            "ci95": [
+              0.0444,
+              0.2593
+            ],
+            "pinned_share": 0.1574,
+            "weight": 0.1574
+          },
+          "occlusion": {
+            "v1_trap_tasks": 13,
+            "v1_accuracy": 0.4615,
+            "ci95": [
+              0.1818,
+              0.75
+            ],
+            "pinned_share": 0.075,
+            "weight": 0.075
+          },
+          "reachability": {
+            "v1_trap_tasks": 10,
+            "v1_accuracy": 0.2,
+            "ci95": [
+              0.0,
+              0.5
+            ],
+            "pinned_share": 0.063,
+            "weight": 0.063
+          },
+          "relation": {
+            "v1_trap_tasks": 76,
+            "v1_accuracy": 0.4737,
+            "ci95": [
+              0.3606,
+              0.5811
+            ],
+            "pinned_share": 0.2352,
+            "weight": 0.2352
+          }
+        }
+      },
+      "claude-opus-5-5": {
+        "label": "Opus 5.5",
+        "effort": "high",
+        "predicted_trap_accuracy": 0.4615,
+        "ci95": [
+          0.401,
+          0.5181
+        ],
+        "families_used": [
+          "free_space",
+          "front_to_back",
+          "nearest_to_gripper",
+          "occlusion",
+          "reachability",
+          "relation"
+        ],
+        "families_left_out": {},
+        "pinned_share_covered": 1.0001,
+        "v1_trap_accuracy_unweighted": 0.4573,
+        "by_family": {
+          "free_space": {
+            "v1_trap_tasks": 46,
+            "v1_accuracy": 0.413,
+            "ci95": [
+              0.2647,
+              0.5532
+            ],
+            "pinned_share": 0.2343,
+            "weight": 0.2343
+          },
+          "front_to_back": {
+            "v1_trap_tasks": 46,
+            "v1_accuracy": 0.7391,
+            "ci95": [
+              0.6111,
+              0.8611
+            ],
+            "pinned_share": 0.2352,
+            "weight": 0.2352
+          },
+          "nearest_to_gripper": {
+            "v1_trap_tasks": 43,
+            "v1_accuracy": 0.1628,
+            "ci95": [
+              0.0556,
+              0.2857
+            ],
+            "pinned_share": 0.1574,
+            "weight": 0.1574
+          },
+          "occlusion": {
+            "v1_trap_tasks": 13,
+            "v1_accuracy": 0.3846,
+            "ci95": [
+              0.1248,
+              0.6667
+            ],
+            "pinned_share": 0.075,
+            "weight": 0.075
+          },
+          "reachability": {
+            "v1_trap_tasks": 10,
+            "v1_accuracy": 0.2,
+            "ci95": [
+              0.0,
+              0.5
+            ],
+            "pinned_share": 0.063,
+            "weight": 0.063
+          },
+          "relation": {
+            "v1_trap_tasks": 76,
+            "v1_accuracy": 0.5263,
+            "ci95": [
+              0.4154,
+              0.6364
+            ],
+            "pinned_share": 0.2352,
+            "weight": 0.2352
+          }
+        }
+      }
+    }
+  }
+}
