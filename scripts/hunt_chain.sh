@@ -11,6 +11,7 @@
 #                 candidates covered
 #   2 prediction  scripts/hunt_prediction.py into $RUN/logs/hunt_prediction.json (the Coordinator
 #                 commits it to docs/reports/improvements/ before the first batch)
+#   2b            waits up to 30 minutes for that prediction to be on origin/main
 #   3 go          waits for $RUN/logs/GO, or GO_AT, whichever is first (the founder gave the go
 #                 on 1 Dec at about 19:50: render as soon as the screen is done and Blender is free)
 #   4 batches     render (--no-gltf) and validate, each one hold of the Blender lock; 25 scenes a
@@ -91,6 +92,21 @@ if ! done_ prediction; then
   else
     log "step 2 prediction: FAILED; chain stops"; exit 1
   fi
+fi
+
+# 2b the prediction on main before the first batch -----------------------------------------------
+if ! done_ prediction_committed; then
+  want=$(python3 -c "import json; print(json.load(open('$LOGS/hunt_prediction.json'))['hard_split']['pinned_questions_sha256'])")
+  log "step 2b: waiting up to 30 minutes for the Coordinator to commit the prediction to main"
+  waited=0
+  until git -C "$CODE" fetch -q origin 2>/dev/null && git -C "$CODE" show \
+      origin/main:docs/reports/improvements/hunt_prediction.json 2>/dev/null | grep -q "$want"; do
+    if (( waited >= 1800 )); then
+      log "step 2b: not on main after 30 minutes; going on (the file's made_at stands)"; break
+    fi
+    sleep 30; waited=$((waited + 30))
+  done
+  log "step 2b: done"; mark prediction_committed
 fi
 
 # 3 go -----------------------------------------------------------------------------------------
