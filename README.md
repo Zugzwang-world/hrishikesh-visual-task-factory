@@ -69,6 +69,8 @@ flowchart LR
 
 ## Quickstart
 
+[![rerun on GitHub's machines](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml/badge.svg)](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml)
+
 Needs [uv](https://docs.astral.sh/uv/) and Blender 5.3 (`brew install --cask blender` on macOS; on Linux put `blender` on the PATH or set `VTF_BLENDER`). No API key needed.
 
 ```bash
@@ -89,6 +91,8 @@ uv run vtf verify out/quick --sample 2
 ```
 
 Expect `truth ALL MATCH` (scene files, settled scenes, object index, depth, masks, answers and G7 hashes exact) and a line with the beauty images' SSIM: GPU re-renders come back at about 0.998 to 0.9999, not byte for byte (Metal path tracing plus the denoiser).
+
+**Rerun on GitHub's machines.** The [rerun workflow](.github/workflows/rerun.yml) runs this quickstart and `vtf verify out/quick --sample 2` on a GitHub-hosted Linux machine, on the CPU and with no API key: the fake oracle scores 100% and verify reports `truth ALL MATCH`. Against the same command on our Mac, the scene files, settled scenes, task IDs and answers match exactly, but the masks and depth do not, so those match byte for byte on one machine, not across Mac and Linux ([details](docs/reports/improvements/rerun.md)). To run it yourself: fork the repo, open Actions, enable workflows, choose rerun and press Run workflow.
 
 Verify the published dataset itself, from the Hugging Face release (results: [docs/reports/v1/verify_showcase.md](docs/reports/v1/verify_showcase.md)):
 

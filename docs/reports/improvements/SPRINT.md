@@ -8,7 +8,7 @@ Started 1 Dec 2026, 15:33 IST. Unattended. Three lanes, additive only: frozen v1
 | --- | --- | --- |
 | A | What a wrong answer costs a robot | merged (74e0c97) |
 | B | Hunt mode: the factory makes the tasks the models fail | hunt running; report and pack being built |
-| C | Rerun on GitHub's machines | building |
+| C | Rerun on GitHub's machines | merged; green on the first run |
 
 ## Decisions
 
@@ -37,6 +37,8 @@ One line each, with the reason.
 - 16:40 CI on main has failed on every push since well before this sprint (the last 12 runs, from November): the tests that need the Poly Haven asset cache fail on GitHub's machine, which never downloads it (17 failed, 18 errors, all "asset ... not found"). Not caused by the sprint and not in its brief, so not fixed; the local suite under the lock is the check.
 - 16:45 Disk: free space had fallen from 28 to 19 GB in an hour, mostly swap (5 to 13 GB) while the hunt's 8 screen processes (about 1 GB each) shared the machine with other renders. Cleared app caches outside the project, as on 23 Nov (DECISIONS.md, "Free disk"): VS Code update files 1.6 GB, Chrome's HTTP and code caches 0.75 GB, the older Playwright browsers for Go 0.25 GB, unreferenced pnpm packages and Homebrew downloads 0.5 GB. 22 GB free after. Docker's data, the newest Playwright browsers and the Playwright MCP profile untouched.
 - 16:50 Swap kept growing (16 GB) and free disk fell back to 19 GB whenever a Blender render ran beside the hunt's 8 screen processes (8.5 GB together, steady, no leak), so the lock's floor was refusing everyone's renders, the other session's included. Stopped the hunt at 550 of 2,000 candidates and restarted it on 4 processes (worker count does not change the folder; tested): swap fell to 9.4 GB and free disk rose to 25 GB at once. At about half the speed, the 21:30 stop may cut the screen short of 2,000; at least 1,000 are needed and expected.
+- 16:10 Lane C: main moved to programs 0.4.0 while the Mac reference was being made, so the builder remade it on the new code (7101949) before pushing; the reference records that commit.
+- 17:00 Lane C green on its first workflow run (1 of 3 allowed; about 50 minutes, 44 of them the CPU quickstart): fake oracle 100% of 103, verify truth ALL MATCH. Linux against the Mac: scene files, settled scenes, task IDs and answers match; masks and depth differ on all 21 cameras. Said plainly in rerun.md and the README; the sentences that claim more are listed in HANDOFF.md for the freeze. No change under packages/.
 
 ## Costs
 

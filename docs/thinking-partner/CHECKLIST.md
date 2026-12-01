@@ -41,3 +41,4 @@ Everything the organizers asked for, with evidence. Tick a row when the evidence
 | ID | Criterion | Evidence | Done |
 | --- | --- | --- | --- |
 | I1 | Explain why errors matter in the real application (P31) | [robot_cost.md](../reports/improvements/robot_cost.md) and [chart](../media/robot_cost.png): a robot following the Claude models we tested makes 25 to 27 wrong grasps in 100 picks, 39 to 64 on trap tasks; README section "What a wrong answer costs a robot" | [x] |
+| I2 | Repeatable: judges can rerun it (P32) | [rerun workflow](../../.github/workflows/rerun.yml), [first run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/46633525367) green: fake oracle 100% of 103, verify ALL MATCH; Linux matches the Mac in scene files, settled scenes, task IDs and answers, not in masks and depth ([rerun.md](../reports/improvements/rerun.md)); README badge | [x] |
