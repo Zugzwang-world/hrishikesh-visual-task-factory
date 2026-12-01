@@ -7,7 +7,7 @@ Started 1 Dec 2026, 15:33 IST. Unattended. Three lanes, additive only: frozen v1
 | Lane | Improvement | Status |
 | --- | --- | --- |
 | A | What a wrong answer costs a robot | merged (74e0c97) |
-| B | Hunt mode: the factory makes the tasks the models fail | command, report and pack code merged; hard split screening (restarted 19:22) |
+| B | Hunt mode: the factory makes the tasks the models fail | command, report and pack code merged; hard split rendering (from 21:31) |
 | C | Rerun on GitHub's machines | merged; green on the first run |
 
 ## Decisions
@@ -47,6 +47,9 @@ One line each, with the reason.
 - 19:44 CI green on main for the first time since November (a4fe92a, then 3cbfdc8).
 - 19:41 With the go given early, the chain would have gone from the prediction straight to the first batch. Added step 2b: the chain waits up to 30 minutes for the prediction to be on origin/main (matched by the pinned questions' sha256), and a watcher in a separate publishing worktree (.claude/worktrees/vtf10-publish) commits it there the moment the chain writes it. The chain was restarted on 3cbfdc8, again adopting the running screen. The run worktree sits on main commits only (a4fe92a, then 3cbfdc8); the commits between the screen's start and these change only web/, report scripts, tests and docs, never packages/.
 - 19:52 Lane B report, founder's two comparisons merged (one commit; the builder ran the full suite under the lock at 19:50, 303 passed): hunt.md shows A (all of v1 against all of v1_hard) and B (v1 minus the 619 tasks the audit's eight rules flag against v1_hard minus what the same rules flag in it), says B is like-for-like, and quotes free space only in B. v1's side of B is computed from the sweep answers and the script stops if it disagrees with audit_robustness.json. One judgment, stated in hunt.md: run as written, the frame-cut rule would count the part of an object outside the picture twice on a validate 0.3.0 run (G3 already counts it), so on the hard split it counts it once; the as-written count is reported beside it. On the stand-in hunt run the two fixed bug rules flag nothing.
+- 21:30 The screen stopped at its deadline with 1,844 of 2,000 candidates covered (all fitted, 1,752 with a pinnable trap); 120 scenes kept, 1,080 traps pinned (9 per scene, 3 per camera), largest family share 23.5% (front to back), free space 23%, relation 24%, nearest to the gripper 16%, occlusion 8%, reachability 6%. `--candidates 1844` without the deadline reproduces the folder.
+- 21:31 Prediction committed to main by the watcher (f80a080, 21:31:3x) before the first batch (21:31:47). Like-for-like (v1 minus the 619, over front to back, nearest, occlusion and relation; free space and reachability left out for too few sound v1 traps): Haiku 30% (22 to 37), Sonnet 45% (36 to 53), Opus 52% (44 to 60) on traps. On all of v1: Haiku 32%, Sonnet 44%, Opus 46%.
+- 21:31 Render started: batches of 10 while Chrome is open; 33 GB free, swap 8.2 GB once the screen's processes ended.
 
 ## Costs
 
