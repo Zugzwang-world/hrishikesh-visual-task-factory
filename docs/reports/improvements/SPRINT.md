@@ -6,8 +6,8 @@ Started 1 Dec 2026, 15:33 IST. Unattended. Three lanes, additive only: frozen v1
 
 | Lane | Improvement | Status |
 | --- | --- | --- |
-| A | What a wrong answer costs a robot | merging |
-| B | Hunt mode: the factory makes the tasks the models fail | building the command |
+| A | What a wrong answer costs a robot | merged (74e0c97) |
+| B | Hunt mode: the factory makes the tasks the models fail | hunt running; report and pack being built |
 | C | Rerun on GitHub's machines | building |
 
 ## Decisions
@@ -22,6 +22,17 @@ One line each, with the reason.
 - Lane A leads with the tasks the founder's blind audit found sound. The other session's audit (not yet on main) found that v1's free-space program says no where the item fits beside the object in the way; 35 of the 46 free-space traps carry that bug or the frame-cut bug, so on every task "collisions" (15 to 24 in 100) are mostly the factory's own wrong truth, and on sound tasks they are 2 to 9 in 100. robot_cost.py reads the bug list from docs/reports/v1/audit_robustness.json; the committed numbers were computed from the other session's copy of that file (read only), and the freeze reruns robot_cost.py once the file is on main.
 - Lane A hook: the improvement sections are added by a small wrapper on findings.md, called in both scripts that write it, not inside markdown(), whose lines the other session is changing. The risk-card row sits in robustness_findings.py, which the other session does not touch.
 - Lane A check: regenerating into a scratch folder differs from docs/reports/v1 only by the new section, the new row, and one blank line that markdown() already emits today without the hook (the committed findings.md has it collapsed). findings.json and the three charts are byte-identical.
+- 15:57 Lane A merged at 74e0c97 after ruff and the full suite under the lock (297 passed).
+- 16:05 The other session pushed programs 0.4.0 and validate 0.3.0 (the audit's two fixes) before the hunt started, so the hard split is screened, rendered and validated on them. v1 stays frozen on its own code.
+- Lane A: robot_cost.json was recomputed from docs/reports/v1/audit_robustness.json once it reached main; the numbers are unchanged. The SVG is now the same on every run (fixed hash salt, no date).
+- Lane B hunt, the builder's choices: the caps (2 traps per family, 3 per camera) apply per camera and a scene's score is the sum over its cameras; ties go to more trap families, then more traps, then the lower candidate index. A trap is pinned only if G4's margins also hold on the ray cast of the sampled poses, so pins are likelier to survive the settle. Over the 35% family cap, pins are dropped or swapped from the lowest-ranked scenes, and a scene left with none is replaced by the next candidate. The screen uses 8 processes; 1 and 2 processes give byte-identical folders (test).
+- Lane B hunt, contract edits: RunInfo gained an optional hunt block, left out when empty, so vtf generate writes run.json exactly as before; a pinned question takes the proposer's own wording when the proposer offers the same question (a pinned zone question says "yellow reach zone", not the zone's id). Pins without a camera behave as before.
+- 16:06 The hard split runs from a frozen worktree, .claude/worktrees/run-v1-hard at 3cf1533, as v1 did (DECISIONS.md, 23 Nov, "Frozen code for long runs"): scripts/hunt_chain.sh, detached, with caffeinate tied to its process. Hunt started at 16:06 with 8 processes; the builder measured about 44 candidates a minute, so the 21:30 stop should not be needed.
+- Lane B review runs on the hunt code while the hunt screens; if it finds a bug in the screen, the folder is rebuilt before any render (no model answers depend on it yet).
+- Lane B answers: scripts/hunt_ask.py sends a seeded 100 tasks per setting, projects the whole split from their cost, and asks every shipped task unless that passes $20 with a $1 allowance for the G5 baseline; then every trap task plus a seeded sample of the rest.
+- scripts/hf_release.py cannot package out/v1_hard as it is: it refuses without a FROZEN.json, expects sweep/task_set.json, writes a v1-only data card, and wipes its --out folder first (the default is v1's release folder). Not changed.
+- 16:45 Lane B review (reviewer, opus at high): safe to merge; 301 tests passed; 3 and 4 processes gave byte-identical folders; hunt.py never imports the eval code, so no model answer reaches the choice; vtf generate, unpinned and existing pinned runs, the cache key and every version are unchanged. Kept as is, logged: (1) the 35% family cap is set from the families seen over all candidates, so a recipe whose kept scenes cannot spread over three families could keep nothing; v1's recipe has traps in all six families, so the hard split is not affected. (2) Kept scenes are numbered by the traps they still pin after the family cap, which is their final capped score, then by screen rank. (3) The screen table's per-scene score uses the per-camera cap of 3 whatever the recipe says; v1's recipe gives 3 anyway. (4) Reusing an --out folder of a different hunt is refused only after the screen. None changes out/v1_hard, so the running hunt goes on.
+- 16:45 The screen runs at about 11 candidates a minute, not the 44 measured on 40 candidates, while other sessions' Blender renders share the machine; 2,000 candidates should end around 19:10, before the 21:30 stop.
 
 ## Costs
 
