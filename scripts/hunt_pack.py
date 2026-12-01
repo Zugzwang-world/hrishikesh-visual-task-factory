@@ -147,7 +147,8 @@ def main() -> None:
         raise SystemExit("manifest.jsonl changed during the 3D step; stopping before the export")
     ok = sum(s["ok"] for s in status["three_d"])
     status["three_d_summary"] = (
-        "3D off: images only" if not args.three_d
+        "3D step not run (--no-3d); a scene keeps a scene.glb only if an earlier run of this "
+        "step checked and copied it" if not args.three_d
         else f"{ok} of {len(scenes)} scenes with a clean scene.glb"
         + ("" if ok == len(scenes) else "; the others ship with images only")
     )
