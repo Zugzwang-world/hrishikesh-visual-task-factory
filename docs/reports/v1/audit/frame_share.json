@@ -1,0 +1,804 @@
+{
+ "what": "share of each evidence object's full silhouette inside the image, for objects touching the image border (mesh ray cast on a 3x wider frame); scripts/audit_robustness.py",
+ "shares": {
+  "scene_0002|gripper": {
+   "obj_02": 0.5918
+  },
+  "scene_0004|gripper": {
+   "obj_01": 0.7372
+  },
+  "scene_0005|gripper": {
+   "obj_03": 0.2274,
+   "obj_09": 0.04,
+   "obj_12": 0.2552
+  },
+  "scene_0006|gripper": {
+   "obj_14": 0.993,
+   "obj_20": 0.8817
+  },
+  "scene_0007|gripper": {
+   "obj_14": 0.3566
+  },
+  "scene_0010|gripper": {
+   "obj_00": 0.6546
+  },
+  "scene_0014|gripper": {
+   "obj_17": 0.1716
+  },
+  "scene_0016|gripper": {
+   "obj_06": 0.5449,
+   "obj_11": 0.7616,
+   "obj_16": 0.0083
+  },
+  "scene_0017|gripper": {
+   "obj_06": 0.677,
+   "obj_07": 0.4402
+  },
+  "scene_0019|gripper": {
+   "obj_02": 0.3978
+  },
+  "scene_0020|gripper": {
+   "obj_04": 0.7318
+  },
+  "scene_0022|gripper": {
+   "obj_14": 0.2527
+  },
+  "scene_0025|gripper": {
+   "obj_00": 0.1003
+  },
+  "scene_0027_twin_15be916111|gripper": {
+   "obj_14": 0.3538,
+   "obj_22": 0.1674
+  },
+  "scene_0027|gripper": {
+   "obj_11": 1.0,
+   "obj_14": 0.3538
+  },
+  "scene_0028|gripper": {
+   "obj_16": 0.0948
+  },
+  "scene_0029|gripper": {
+   "obj_05": 0.0769
+  },
+  "scene_0030|gripper": {
+   "obj_01": 0.7395,
+   "obj_07": 0.0724,
+   "obj_12": 0.9106
+  },
+  "scene_0031|gripper": {
+   "obj_00": 0.1192
+  },
+  "scene_0032|gripper": {
+   "obj_11": 1.0,
+   "obj_12": 0.9872
+  },
+  "scene_0033|gripper": {
+   "obj_00": 0.9319,
+   "obj_02": 0.0586,
+   "obj_03": 0.6817
+  },
+  "scene_0036|gripper": {
+   "obj_04": 0.0114
+  },
+  "scene_0037|gripper": {
+   "obj_01": 0.0128,
+   "obj_02": 0.3273,
+   "obj_15": 0.4437
+  },
+  "scene_0038|gripper": {
+   "obj_03": 0.2549
+  },
+  "scene_0040|gripper": {
+   "obj_07": 0.413
+  },
+  "scene_0042|gripper": {
+   "obj_17": 0.0475
+  },
+  "scene_0043_twin_2700b3af99|gripper": {
+   "obj_00": 0.8436
+  },
+  "scene_0043|gripper": {
+   "obj_00": 0.8436,
+   "obj_05": 0.0971,
+   "obj_06": 0.8276,
+   "obj_07": 0.2945
+  },
+  "scene_0044_twin_84da381514|gripper": {
+   "obj_12": 0.3637
+  },
+  "scene_0044_twin_991207b20c|gripper": {
+   "obj_12": 0.3637
+  },
+  "scene_0044|gripper": {
+   "obj_07": 0.0376,
+   "obj_08": 0.0381,
+   "obj_12": 0.3637
+  },
+  "scene_0045|gripper": {
+   "obj_00": 0.9585
+  },
+  "scene_0047_twin_92aa1882c2|gripper": {
+   "obj_17": 0.4419
+  },
+  "scene_0047|gripper": {
+   "obj_11": 0.424,
+   "obj_12": 0.5246,
+   "obj_16": 0.9677,
+   "obj_17": 0.4419
+  },
+  "scene_0048|gripper": {
+   "obj_03": 0.1162,
+   "obj_04": 0.9653
+  },
+  "scene_0049|gripper": {
+   "obj_00": 0.5553
+  },
+  "scene_0050|gripper": {
+   "obj_06": 0.8404
+  },
+  "scene_0051_twin_04647fc777|gripper": {
+   "obj_11": 0.5024
+  },
+  "scene_0051|gripper": {
+   "obj_06": 0.4364
+  },
+  "scene_0053|gripper": {
+   "obj_13": 0.1941
+  },
+  "scene_0054_twin_fee4694177|gripper": {
+   "obj_09": 0.6399
+  },
+  "scene_0054|gripper": {
+   "obj_06": 0.4133,
+   "obj_08": 0.5833,
+   "obj_09": 0.6399,
+   "obj_21": 0.0594
+  },
+  "scene_0057|gripper": {
+   "obj_00": 0.9691,
+   "obj_03": 0.0391
+  },
+  "scene_0058|gripper": {
+   "obj_03": 0.8404,
+   "obj_07": 0.1416
+  },
+  "scene_0059|gripper": {
+   "obj_07": 0.3668,
+   "obj_10": 0.9258,
+   "obj_18": 0.7268
+  },
+  "scene_0060|gripper": {
+   "obj_00": 0.3066,
+   "obj_20": 0.096,
+   "obj_21": 0.1842
+  },
+  "scene_0064|gripper": {
+   "obj_15": 0.5512
+  },
+  "scene_0065|gripper": {
+   "obj_03": 0.7518,
+   "obj_13": 0.0153
+  },
+  "scene_0066|gripper": {
+   "obj_08": 0.7815
+  },
+  "scene_0067|gripper": {
+   "obj_03": 0.1757
+  },
+  "scene_0068|gripper": {
+   "obj_01": 0.4912,
+   "obj_11": 0.7286,
+   "obj_15": 0.25
+  },
+  "scene_0070|gripper": {
+   "obj_05": 0.0956
+  },
+  "scene_0072|gripper": {
+   "obj_01": 0.1886,
+   "obj_07": 0.0883
+  },
+  "scene_0075|gripper": {
+   "obj_01": 0.0672,
+   "obj_03": 0.9995
+  },
+  "scene_0077_twin_9c8fa0fa17|gripper": {
+   "obj_01": 0.8024
+  },
+  "scene_0077|gripper": {
+   "obj_01": 0.8024,
+   "obj_03": 0.9686
+  },
+  "scene_0082|gripper": {
+   "obj_06": 0.7299,
+   "obj_19": 0.5384
+  },
+  "scene_0084|gripper": {
+   "obj_08": 0.9803
+  },
+  "scene_0085|gripper": {
+   "obj_03": 0.039,
+   "obj_07": 0.3596
+  },
+  "scene_0087|gripper": {
+   "obj_00": 0.0409,
+   "obj_02": 0.8974
+  },
+  "scene_0088|gripper": {
+   "obj_05": 0.0395,
+   "obj_14": 0.9706
+  },
+  "scene_0090_twin_71aef9028d|gripper": {
+   "obj_05": 0.019,
+   "obj_15": 0.463
+  },
+  "scene_0090|gripper": {
+   "obj_05": 0.019,
+   "obj_10": 0.9666
+  },
+  "scene_0091_twin_5b314ee66b|gripper": {
+   "obj_02": 0.8681
+  },
+  "scene_0091|gripper": {
+   "obj_02": 0.8682
+  },
+  "scene_0092|gripper": {
+   "obj_03": 0.1305
+  },
+  "scene_0093|gripper": {
+   "obj_00": 0.6136,
+   "obj_05": 0.3112,
+   "obj_07": 0.159
+  },
+  "scene_0094|gripper": {
+   "obj_04": 0.2044,
+   "obj_09": 0.3766
+  },
+  "scene_0095|gripper": {
+   "obj_02": 0.5324,
+   "obj_03": 0.0428,
+   "obj_12": 0.8222
+  },
+  "scene_0096|gripper": {
+   "obj_02": 0.8082
+  },
+  "scene_0098_twin_210c0c5edf|gripper": {
+   "obj_01": 0.6797
+  },
+  "scene_0098|gripper": {
+   "obj_01": 0.6797,
+   "obj_05": 0.7455,
+   "obj_08": 0.8746
+  },
+  "scene_0099_twin_38a5c0ae73|gripper": {
+   "obj_02": 0.8068
+  },
+  "scene_0099|gripper": {
+   "obj_02": 0.8068
+  },
+  "scene_0100|gripper": {
+   "obj_02": 0.7499
+  },
+  "scene_0101_twin_6ba9075ea5|gripper": {
+   "obj_07": 0.8141
+  },
+  "scene_0101|gripper": {
+   "obj_03": 0.837,
+   "obj_07": 0.8141
+  },
+  "scene_0102|gripper": {
+   "obj_06": 0.4305
+  },
+  "scene_0103|gripper": {
+   "obj_14": 0.485,
+   "obj_15": 0.3199
+  },
+  "scene_0105|gripper": {
+   "obj_11": 0.0608,
+   "obj_12": 0.5014
+  },
+  "scene_0106|gripper": {
+   "obj_18": 0.625
+  },
+  "scene_0109|gripper": {
+   "obj_13": 0.282
+  },
+  "scene_0110|gripper": {
+   "obj_00": 1.0
+  },
+  "scene_0113|gripper": {
+   "obj_09": 0.9146
+  },
+  "scene_0114|gripper": {
+   "obj_12": 0.2216,
+   "obj_19": 0.5932
+  },
+  "scene_0117|gripper": {
+   "obj_06": 0.445
+  },
+  "scene_0118|gripper": {
+   "obj_02": 0.4372,
+   "obj_06": 0.027
+  },
+  "scene_0119|gripper": {
+   "obj_10": 0.1121,
+   "obj_13": 0.7771,
+   "obj_16": 0.0048
+  },
+  "scene_0123|gripper": {
+   "obj_06": 0.5737
+  },
+  "scene_0124|gripper": {
+   "obj_04": 0.3907
+  },
+  "scene_0128|gripper": {
+   "obj_00": 0.1752
+  },
+  "scene_0132_twin_b1b259003b|gripper": {
+   "obj_00": 0.6158,
+   "obj_04": 1.0
+  },
+  "scene_0132|gripper": {
+   "obj_00": 0.6158,
+   "obj_02": 0.6081,
+   "obj_04": 1.0
+  },
+  "scene_0133|gripper": {
+   "obj_03": 0.9836,
+   "obj_09": 0.8246,
+   "obj_20": 0.4213
+  },
+  "scene_0135|gripper": {
+   "obj_05": 0.3629
+  },
+  "scene_0136_twin_deda9ed205|gripper": {
+   "obj_00": 0.0294,
+   "obj_13": 0.0189
+  },
+  "scene_0136|gripper": {
+   "obj_00": 0.0294,
+   "obj_01": 0.1951,
+   "obj_13": 0.0189
+  },
+  "scene_0137|gripper": {
+   "obj_03": 0.0087,
+   "obj_16": 0.7087
+  },
+  "scene_0140|gripper": {
+   "obj_18": 0.1127
+  },
+  "scene_0141|gripper": {
+   "obj_05": 0.2539,
+   "obj_09": 0.3828
+  },
+  "scene_0142|gripper": {
+   "obj_00": 0.0314,
+   "obj_01": 0.2801,
+   "obj_03": 0.7434
+  },
+  "scene_0146_twin_c318317243|gripper": {
+   "obj_01": 1.0
+  },
+  "scene_0146|gripper": {
+   "obj_01": 1.0
+  },
+  "scene_0147|gripper": {
+   "obj_00": 0.8621
+  },
+  "scene_0151_twin_b977fefea1|gripper": {
+   "obj_08": 0.2924
+  },
+  "scene_0151|gripper": {
+   "obj_04": 0.6219,
+   "obj_08": 0.2924
+  },
+  "scene_0152|gripper": {
+   "obj_00": 0.1346,
+   "obj_02": 0.3843
+  },
+  "scene_0153_twin_f256c3aa99|gripper": {
+   "obj_07": 0.418,
+   "obj_13": 0.2888
+  },
+  "scene_0153|gripper": {
+   "obj_01": 0.0487,
+   "obj_13": 0.2888,
+   "obj_15": 0.5388
+  },
+  "scene_0155|gripper": {
+   "obj_14": 0.4234,
+   "obj_15": 0.3535,
+   "obj_16": 0.3966
+  },
+  "scene_0156|gripper": {
+   "obj_03": 0.3323,
+   "obj_04": 0.1334,
+   "obj_12": 0.3976
+  },
+  "scene_0157|gripper": {
+   "obj_06": 0.2875,
+   "obj_10": 0.7838
+  },
+  "scene_0158|gripper": {
+   "obj_00": 0.1664
+  },
+  "scene_0161|gripper": {
+   "obj_03": 0.7371
+  },
+  "scene_0162|gripper": {
+   "obj_10": 0.9103
+  },
+  "scene_0163|gripper": {
+   "obj_07": 0.212
+  },
+  "scene_0165_twin_789b39e639|gripper": {
+   "obj_14": 0.9842
+  },
+  "scene_0165|gripper": {
+   "obj_06": 0.2662,
+   "obj_14": 0.9842
+  },
+  "scene_0167|gripper": {
+   "obj_01": 0.1927
+  },
+  "scene_0168|gripper": {
+   "obj_04": 0.539,
+   "obj_18": 0.9974
+  },
+  "scene_0169|gripper": {
+   "obj_00": 0.193
+  },
+  "scene_0170|gripper": {
+   "obj_06": 0.2153,
+   "obj_08": 0.029
+  },
+  "scene_0172|gripper": {
+   "obj_03": 0.3859
+  },
+  "scene_0176|gripper": {
+   "obj_03": 0.6068
+  },
+  "scene_0177_twin_64ae0253b7|gripper": {
+   "obj_00": 0.9678
+  },
+  "scene_0177|gripper": {
+   "obj_00": 0.9678
+  },
+  "scene_0180|gripper": {
+   "obj_02": 0.4221,
+   "obj_05": 0.6887
+  },
+  "scene_0181|gripper": {
+   "obj_01": 0.8778
+  },
+  "scene_0182|gripper": {
+   "obj_01": 0.3141
+  },
+  "scene_0183|gripper": {
+   "obj_10": 0.0365
+  },
+  "scene_0184|gripper": {
+   "obj_05": 0.9458
+  },
+  "scene_0186|gripper": {
+   "obj_02": 0.2478
+  },
+  "scene_0187|gripper": {
+   "obj_18": 0.3237
+  },
+  "scene_0188|gripper": {
+   "obj_11": 0.1368
+  },
+  "scene_0190|gripper": {
+   "obj_08": 0.0808,
+   "obj_11": 0.7621,
+   "obj_19": 0.9997
+  },
+  "scene_0192|gripper": {
+   "obj_07": 0.7295,
+   "obj_10": 0.1793,
+   "obj_12": 0.5904
+  },
+  "scene_0193|gripper": {
+   "obj_02": 0.8385,
+   "obj_07": 0.3437
+  },
+  "scene_0194_twin_2d874079f4|gripper": {
+   "obj_00": 0.9994
+  },
+  "scene_0194|gripper": {
+   "obj_00": 0.9994,
+   "obj_06": 0.1433,
+   "obj_12": 0.1104
+  },
+  "scene_0195|gripper": {
+   "obj_07": 0.8543
+  },
+  "scene_0196|gripper": {
+   "obj_01": 0.7649,
+   "obj_08": 0.0568
+  },
+  "scene_0198|gripper": {
+   "obj_11": 0.9989,
+   "obj_12": 0.2401
+  },
+  "scene_0199|gripper": {
+   "obj_02": 0.3558
+  },
+  "scene_0201|gripper": {
+   "obj_02": 0.2408
+  },
+  "scene_0202|gripper": {
+   "obj_04": 0.8013
+  },
+  "scene_0203|gripper": {
+   "obj_03": 0.3091,
+   "obj_07": 0.073,
+   "obj_08": 0.3618
+  },
+  "scene_0204_twin_28fd847530|gripper": {
+   "obj_20": 0.4253
+  },
+  "scene_0204|gripper": {
+   "obj_01": 0.7437,
+   "obj_08": 0.8453,
+   "obj_20": 0.4252
+  },
+  "scene_0206|gripper": {
+   "obj_00": 0.7808,
+   "obj_01": 0.9336
+  },
+  "scene_0207|gripper": {
+   "obj_05": 0.8522
+  },
+  "scene_0208|gripper": {
+   "obj_01": 0.4084,
+   "obj_05": 0.1155
+  },
+  "scene_0209|gripper": {
+   "obj_08": 0.1065
+  },
+  "scene_0211|gripper": {
+   "obj_05": 0.3829
+  },
+  "scene_0212|gripper": {
+   "obj_00": 0.0072,
+   "obj_05": 0.805
+  },
+  "scene_0213|gripper": {
+   "obj_01": 0.6291,
+   "obj_05": 0.6185
+  },
+  "scene_0216|gripper": {
+   "obj_00": 0.5431,
+   "obj_10": 0.0225
+  },
+  "scene_0217_twin_8b94dc760b|gripper": {
+   "obj_00": 0.8865
+  },
+  "scene_0217|gripper": {
+   "obj_00": 0.8865
+  },
+  "scene_0218|gripper": {
+   "obj_09": 0.9344
+  },
+  "scene_0219|gripper": {
+   "obj_05": 0.2133,
+   "obj_10": 0.0546
+  },
+  "scene_0220|gripper": {
+   "obj_04": 0.9589
+  },
+  "scene_0221|gripper": {
+   "obj_02": 0.3596
+  },
+  "scene_0223|gripper": {
+   "obj_03": 0.364,
+   "obj_11": 0.9692,
+   "obj_19": 0.2986
+  },
+  "scene_0225|gripper": {
+   "obj_06": 0.9473,
+   "obj_15": 0.1679
+  },
+  "scene_0226_twin_4da04e77f2|gripper": {
+   "obj_03": 0.2382
+  },
+  "scene_0226|gripper": {
+   "obj_03": 0.2384
+  },
+  "scene_0228|gripper": {
+   "obj_00": 0.0558
+  },
+  "scene_0231|gripper": {
+   "obj_03": 0.3163,
+   "obj_08": 0.8987,
+   "obj_13": 0.0499,
+   "obj_14": 0.874,
+   "obj_22": 0.2191
+  },
+  "scene_0233|gripper": {
+   "obj_08": 0.5285
+  },
+  "scene_0234|gripper": {
+   "obj_05": 0.3865,
+   "obj_18": 0.945
+  },
+  "scene_0235|gripper": {
+   "obj_06": 0.6433,
+   "obj_20": 0.0355
+  },
+  "scene_0236|gripper": {
+   "obj_02": 0.4419
+  },
+  "scene_0242|gripper": {
+   "obj_00": 0.9569
+  },
+  "scene_0243_twin_60c2e11c76|gripper": {
+   "obj_02": 0.8313,
+   "obj_13": 0.2986
+  },
+  "scene_0243|gripper": {
+   "obj_02": 0.8311,
+   "obj_07": 0.0721,
+   "obj_09": 0.1705,
+   "obj_13": 0.2985
+  },
+  "scene_0245|gripper": {
+   "obj_04": 0.555,
+   "obj_07": 0.0238
+  },
+  "scene_0247|gripper": {
+   "obj_08": 0.9166
+  },
+  "scene_0248|gripper": {
+   "obj_03": 0.4868
+  },
+  "scene_0250|gripper": {
+   "obj_12": 0.0646,
+   "obj_13": 0.515
+  },
+  "scene_0251|gripper": {
+   "obj_02": 0.9429,
+   "obj_12": 0.031,
+   "obj_22": 0.8108
+  },
+  "scene_0252|gripper": {
+   "obj_01": 0.6876,
+   "obj_22": 0.0086
+  },
+  "scene_0253|gripper": {
+   "obj_00": 0.5218,
+   "obj_01": 0.7397
+  },
+  "scene_0254|gripper": {
+   "obj_02": 0.5006,
+   "obj_06": 0.6364,
+   "obj_11": 0.9596,
+   "obj_12": 0.3823
+  },
+  "scene_0255|gripper": {
+   "obj_04": 0.585
+  },
+  "scene_0257|gripper": {
+   "obj_03": 0.7589
+  },
+  "scene_0259|gripper": {
+   "obj_01": 0.3825,
+   "obj_02": 0.3532
+  },
+  "scene_0260|gripper": {
+   "obj_05": 0.8123
+  },
+  "scene_0263|gripper": {
+   "obj_08": 0.0563,
+   "obj_19": 0.9745
+  },
+  "scene_0266_twin_1a7b7d584f|gripper": {
+   "obj_02": 0.8697
+  },
+  "scene_0266|gripper": {
+   "obj_02": 0.8697
+  },
+  "scene_0269|gripper": {
+   "obj_01": 0.0183,
+   "obj_11": 0.5945
+  },
+  "scene_0270|gripper": {
+   "obj_07": 0.6575
+  },
+  "scene_0271|gripper": {
+   "obj_06": 0.9061,
+   "obj_08": 0.6463
+  },
+  "scene_0272|gripper": {
+   "obj_02": 0.7469
+  },
+  "scene_0273|gripper": {
+   "obj_02": 0.7557,
+   "obj_03": 0.7171
+  },
+  "scene_0275|gripper": {
+   "obj_03": 0.105
+  },
+  "scene_0276|gripper": {
+   "obj_07": 0.8824,
+   "obj_11": 0.4006,
+   "obj_19": 0.0869
+  },
+  "scene_0278|gripper": {
+   "obj_00": 0.9821
+  },
+  "scene_0279|gripper": {
+   "obj_03": 0.6149
+  },
+  "scene_0280|gripper": {
+   "obj_02": 0.2072
+  },
+  "scene_0281|gripper": {
+   "obj_03": 0.9116,
+   "obj_07": 0.0021,
+   "obj_10": 0.1087
+  },
+  "scene_0282|gripper": {
+   "obj_01": 0.0491,
+   "obj_09": 0.2431
+  },
+  "scene_0283|gripper": {
+   "obj_00": 0.1386
+  },
+  "scene_0284|gripper": {
+   "obj_01": 0.4463,
+   "obj_05": 0.6711
+  },
+  "scene_0285|gripper": {
+   "obj_06": 0.214
+  },
+  "scene_0286|gripper": {
+   "obj_07": 0.0024,
+   "obj_18": 0.008
+  },
+  "scene_0287|gripper": {
+   "obj_02": 0.1375
+  },
+  "scene_0288|gripper": {
+   "obj_02": 0.5256,
+   "obj_04": 0.1525
+  },
+  "scene_0289|gripper": {
+   "obj_02": 0.0956,
+   "obj_03": 0.2396,
+   "obj_04": 0.8876
+  },
+  "scene_0292_twin_c2e7f379b8|gripper": {
+   "obj_01": 0.863
+  },
+  "scene_0292_twin_d6368233eb|gripper": {
+   "obj_01": 0.863
+  },
+  "scene_0292|gripper": {
+   "obj_01": 0.863
+  },
+  "scene_0293|gripper": {
+   "obj_00": 0.0575,
+   "obj_10": 0.591
+  },
+  "scene_0294_twin_a27a3e8432|gripper": {
+   "obj_11": 0.748
+  },
+  "scene_0294|gripper": {
+   "obj_11": 0.748
+  },
+  "scene_0296_twin_114fa30206|gripper": {
+   "obj_01": 0.8406,
+   "obj_03": 0.156
+  },
+  "scene_0296|gripper": {
+   "obj_01": 0.8406,
+   "obj_03": 0.1559,
+   "obj_08": 0.6259
+  },
+  "scene_0297|gripper": {
+   "obj_03": 0.5656
+  }
+ }
+}

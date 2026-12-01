@@ -1,0 +1,2318 @@
+{
+ "run": "out/v1",
+ "v1_tasks": 3181,
+ "eval_tasks": 1567,
+ "baseline": {
+  "claude-haiku-5-5": {
+   "no_conflict": {
+    "n": 558,
+    "accuracy": 0.552,
+    "ci95": [
+     0.5125,
+     0.5937
+    ]
+   },
+   "conflict": {
+    "n": 234,
+    "accuracy": 0.3034,
+    "ci95": [
+     0.25,
+     0.3609
+    ]
+   },
+   "gap": {
+    "points": 0.2486,
+    "ci95": [
+     0.1821,
+     0.3174
+    ]
+   }
+  },
+  "claude-sonnet-5-5": {
+   "no_conflict": {
+    "n": 558,
+    "accuracy": 0.6846,
+    "ci95": [
+     0.6486,
+     0.7214
+    ]
+   },
+   "conflict": {
+    "n": 234,
+    "accuracy": 0.4402,
+    "ci95": [
+     0.3761,
+     0.5061
+    ]
+   },
+   "gap": {
+    "points": 0.2444,
+    "ci95": [
+     0.1701,
+     0.3164
+    ]
+   }
+  },
+  "claude-opus-5-5": {
+   "no_conflict": {
+    "n": 558,
+    "accuracy": 0.7186,
+    "ci95": [
+     0.6777,
+     0.7576
+    ]
+   },
+   "conflict": {
+    "n": 234,
+    "accuracy": 0.4615,
+    "ci95": [
+     0.3976,
+     0.525
+    ]
+   },
+   "gap": {
+    "points": 0.2571,
+    "ci95": [
+     0.1814,
+     0.3275
+    ]
+   }
+  },
+  "claude-opus-5-5-xhigh": {
+   "no_conflict": {
+    "n": 558,
+    "accuracy": 0.7366,
+    "ci95": [
+     0.6968,
+     0.7731
+    ]
+   },
+   "conflict": {
+    "n": 234,
+    "accuracy": 0.4786,
+    "ci95": [
+     0.4155,
+     0.5451
+    ]
+   },
+   "gap": {
+    "points": 0.258,
+    "ci95": [
+     0.1862,
+     0.3298
+    ]
+   }
+  }
+ },
+ "patterns": {
+  "frame_cut": {
+   "kind": "bug",
+   "why": "an object the question needs is mostly outside the picture",
+   "rule": "Bug (G3): an evidence object's visible share of its FULL silhouette, counting the part outside the picture, is below G3's threshold (0.4; 0.15 for counted objects).",
+   "audit_tasks": [
+    "t1da2411804eef45e",
+    "t5dfa9d0ac1242069",
+    "t67c1f024a82230ba",
+    "t991207b20c9f4039",
+    "tc58f4d0391dd2147"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t1da2411804eef45e",
+    "t5dfa9d0ac1242069",
+    "t67c1f024a82230ba",
+    "t991207b20c9f4039",
+    "tc58f4d0391dd2147"
+   ],
+   "v1_tasks": 206,
+   "v1_share": 0.0648,
+   "eval_tasks": 167,
+   "eval_spatial": 113,
+   "eval_conflict": 40,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 485,
+      "accuracy": 0.5485,
+      "ci95": [
+       0.5042,
+       0.5945
+      ]
+     },
+     "conflict": {
+      "n": 194,
+      "accuracy": 0.2835,
+      "ci95": [
+       0.224,
+       0.3454
+      ]
+     },
+     "gap": {
+      "points": 0.265,
+      "ci95": [
+       0.1929,
+       0.34
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 485,
+      "accuracy": 0.6969,
+      "ci95": [
+       0.6589,
+       0.7357
+      ]
+     },
+     "conflict": {
+      "n": 194,
+      "accuracy": 0.4227,
+      "ci95": [
+       0.3515,
+       0.4944
+      ]
+     },
+     "gap": {
+      "points": 0.2742,
+      "ci95": [
+       0.1917,
+       0.3586
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 485,
+      "accuracy": 0.732,
+      "ci95": [
+       0.69,
+       0.7729
+      ]
+     },
+     "conflict": {
+      "n": 194,
+      "accuracy": 0.4639,
+      "ci95": [
+       0.3942,
+       0.5345
+      ]
+     },
+     "gap": {
+      "points": 0.2681,
+      "ci95": [
+       0.1865,
+       0.3482
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 485,
+      "accuracy": 0.7443,
+      "ci95": [
+       0.7043,
+       0.7831
+      ]
+     },
+     "conflict": {
+      "n": 194,
+      "accuracy": 0.4948,
+      "ci95": [
+       0.4203,
+       0.5655
+      ]
+     },
+     "gap": {
+      "points": 0.2495,
+      "ci95": [
+       0.1677,
+       0.3314
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": 0.0164,
+     "ci95": [
+      -0.015,
+      0.051
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": 0.0298,
+     "ci95": [
+      -0.0024,
+      0.0625
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": 0.011,
+     "ci95": [
+      -0.0192,
+      0.0426
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": -0.0085,
+     "ci95": [
+      -0.0406,
+      0.0227
+     ]
+    }
+   },
+   "task_ids": [
+    "t0698c25b8634f41f",
+    "t07e20971bcf1896d",
+    "t0d3a79af7d200b76",
+    "t0d8b8d00d8943d86",
+    "t0de2a1b3f31a937f",
+    "t0f545ef7b01b698e",
+    "t10d0ca4ea5bb94a8",
+    "t114fa302063879fc",
+    "t12afa9f4a66daa20",
+    "t144e3f9df107c2c7",
+    "t15be916111261ab6",
+    "t15ce60860d323961",
+    "t16cec9b9d5b0c1a8",
+    "t16e156a1285bae14",
+    "t196449eef1c48369",
+    "t1be9d10977151c5b",
+    "t1da2411804eef45e",
+    "t200432c7237c9d28",
+    "t220ed2cc345a201d",
+    "t2270280ec523ef73",
+    "t22b0011d5cf9768d",
+    "t23c088b2212fb98d",
+    "t276470d2628c652a",
+    "t29e51e2819d0c632",
+    "t2a34b26be11aae3a",
+    "t2b9675fde6ea8b26",
+    "t2badf5d11416623e",
+    "t2c4db9c106a820e2",
+    "t2d874079f4608dbe",
+    "t3072de4c88712e43",
+    "t3207e3f05ca26359",
+    "t3261c11b758899db",
+    "t32d1810200639ad3",
+    "t32e39ee6602363fb",
+    "t335736e51b6a0290",
+    "t35cbbf216b685197",
+    "t363341c7117fb3ba",
+    "t36deb18e6f5d3646",
+    "t3945f18c594a54db",
+    "t3a7ad825bec3a4c4",
+    "t3e4f47e79d467126",
+    "t43b176dc1afb86f8",
+    "t43c9b577dea117e0",
+    "t442fe753593bc849",
+    "t4898b464f00afc18",
+    "t497d65b52c2f694f",
+    "t4b73cd010f6b6a99",
+    "t4d7ad34c7283d794",
+    "t4e6cbc8aab8f7257",
+    "t4eb380db070bc84a",
+    "t4ebfed116dce9db6",
+    "t526d1ae1489119fe",
+    "t52fbe61d7b3fe53b",
+    "t5393e16525841b53",
+    "t5422214f0f657966",
+    "t5525652730c06717",
+    "t55d4edcfbb3fa599",
+    "t570117c8f507ed8e",
+    "t5797f72ccbd993c5",
+    "t5968e6649437e1eb",
+    "t5bf2ead69f68a970",
+    "t5dfa9d0ac1242069",
+    "t5e2f4396efa17b74",
+    "t5ef74acf45e64b15",
+    "t5f42452abea5eac8",
+    "t5fbf86300b521741",
+    "t5fd6fd7b48b9e21a",
+    "t60c2e11c76f04083",
+    "t615d62cf87cdbe13",
+    "t618267a353b7316e",
+    "t63cd316a1a8d7ce7",
+    "t640dec25f17f5780",
+    "t65272a41cb0c028d",
+    "t656ec1b1112d50c7",
+    "t66571a7fedebaa63",
+    "t67c1f024a82230ba",
+    "t6b34cd739d082982",
+    "t6b8db650e61545f4",
+    "t6bc23e20ee018983",
+    "t6d96677d06983e01",
+    "t6f29321db0350a68",
+    "t6f474b54499652b4",
+    "t71aef9028dcdab3b",
+    "t740e2ae6d1e102a5",
+    "t757bc37941d67f12",
+    "t770883b7fbf7499b",
+    "t77da63548494049d",
+    "t7876b54a0818a05a",
+    "t78ade3c2c3edcbfa",
+    "t7a620cbc9ed7e572",
+    "t7b13341c34499755",
+    "t7c48b898bbc6a21e",
+    "t7dabf258c74f8570",
+    "t7e02668767e41b7a",
+    "t7f4ba4b8f4e84fbc",
+    "t7f5b870d225a9a17",
+    "t7f992a9f748a813a",
+    "t7fa8f94a5cfc15d9",
+    "t80fcd44909e39597",
+    "t8438e88d82ceb873",
+    "t84da3815148ff11a",
+    "t871238820293d0dd",
+    "t87800c7519464a0b",
+    "t88b1ba67fee4b316",
+    "t89c354de3a5b80d2",
+    "t89dd7057e5e38f46",
+    "t8b77e3cdb365dda2",
+    "t8bf887b2e168e46f",
+    "t8d4818a4d2bf7bb1",
+    "t92aa1882c28581ef",
+    "t9407a6903159f405",
+    "t953e2d85f94a9832",
+    "t991207b20c9f4039",
+    "t993127321f25c7fb",
+    "t9982417070930ca8",
+    "t9a7698970e540996",
+    "t9a7c42cf93bd27a5",
+    "t9a9b696135ef2fb8",
+    "t9ac46e31f652263d",
+    "t9b191635071609ef",
+    "t9bc7e2b26d3f4ac2",
+    "t9cdaa57a4e8a89c0",
+    "t9e3761894b69d34d",
+    "t9e61657553490708",
+    "t9fba598d07c1c887",
+    "t9fbea0841bfa1a18",
+    "t9fcea689e2397ee9",
+    "ta29a4831c8449339",
+    "ta2eda95eef994f25",
+    "ta367f34fda988c8e",
+    "ta381ec970dff4e45",
+    "ta38fe1ee29b7ef68",
+    "ta5187b1f4a5b8da2",
+    "ta5dcae77a3e641cc",
+    "ta69b1c841a9c3058",
+    "ta78e2a1a825db2d1",
+    "ta895d51cb170184b",
+    "ta9591187dfc66392",
+    "taade47119e612e56",
+    "tab49a136316a5936",
+    "tad2607e397fe6e1a",
+    "taf4828dad42549d2",
+    "taf8f360ddf5f024f",
+    "taf96d8c275311bfb",
+    "tafdb38d85ae0f590",
+    "tb1b259003b54c30e",
+    "tb22abee5bf2765f8",
+    "tb34470be781d7c70",
+    "tb538de0fa68cb2e6",
+    "tb5b3bf0dee66383e",
+    "tb6c5dc9ba512b241",
+    "tb72251e94335c8f2",
+    "tb78892b5a17a5c70",
+    "tb977fefea1d376d4",
+    "tbe042845e7b8bc74",
+    "tbe6485cd96238087",
+    "tbf246550f4543bdb",
+    "tbf2c48c4ede6cbe5",
+    "tc15260eca7df4563",
+    "tc2eb4a72d7a939e1",
+    "tc58f4d0391dd2147",
+    "tc614f74d43196b92",
+    "tc838424880c181b5",
+    "tc83d70ffb03cfce5",
+    "tc8b8c6d7cc9b74a9",
+    "tc93250108b13c0d8",
+    "tcb449226fbf1caa4",
+    "tcc228941483a3f10",
+    "tcd2d2654f0cd8ab2",
+    "tceda2500e8a56e9b",
+    "td1ea7fd94f3d32a3",
+    "td2572267e3d92da7",
+    "td26344355e2f9303",
+    "td623153f95bf1b8b",
+    "td6cdd3c57559a910",
+    "td7747a58e9a41f1f",
+    "td87b5b11c21f2423",
+    "td9db8d76edfdf11e",
+    "tda0aee288c060e35",
+    "tda292a7df262adb6",
+    "tdb48e67496a00924",
+    "tdda19d7c88da634d",
+    "tdeda9ed2057a4b4e",
+    "tdfe89481859f21e7",
+    "te0139f43e9fa5202",
+    "te143a60c0a89f644",
+    "te2d08cf091ee83df",
+    "te34144ba0efbd32f",
+    "te87338fc4d2540dd",
+    "tea799190b385078e",
+    "tec7cf6b4b2b4f748",
+    "ted6046e0714488fc",
+    "ted82600e3b168435",
+    "ted8e6a5d4152a0f3",
+    "tef1eecb17a8cd5e0",
+    "tef65ca6183b51a81",
+    "tf1f8037c341460a2",
+    "tf256c3aa9971022c",
+    "tf331efe4ac3d3d87",
+    "tf5876f346ecbaa1e",
+    "tf70ff31599bc9e5f",
+    "tf94d2bedf3f3352b",
+    "tf985b9322f44bd7c",
+    "tf9a8f855e94fa6db",
+    "tfcb9b713754b1715",
+    "tfcc8306b8b5e44c1"
+   ]
+  },
+  "blocker_leaves_room": {
+   "kind": "bug",
+   "why": "free space says no, but the item fits beside the object in the way",
+   "rule": "Bug (free space): v1 said no because another object entered the corridor between a and b; the fixed program (programs 0.4.0) finds a spot between them where the item fits with 1 cm to spare and says yes, or calls it a near tie.",
+   "audit_tasks": [
+    "t4ae1789f66b27626",
+    "t51acb89401669780",
+    "t93707e80ba89639d"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t4ae1789f66b27626",
+    "t51acb89401669780",
+    "t93707e80ba89639d"
+   ],
+   "v1_tasks": 69,
+   "v1_share": 0.0217,
+   "eval_tasks": 34,
+   "eval_spatial": 34,
+   "eval_conflict": 28,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 552,
+      "accuracy": 0.5562,
+      "ci95": [
+       0.5156,
+       0.5971
+      ]
+     },
+     "conflict": {
+      "n": 206,
+      "accuracy": 0.301,
+      "ci95": [
+       0.2443,
+       0.3604
+      ]
+     },
+     "gap": {
+      "points": 0.2552,
+      "ci95": [
+       0.1861,
+       0.3255
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 552,
+      "accuracy": 0.6866,
+      "ci95": [
+       0.6513,
+       0.7235
+      ]
+     },
+     "conflict": {
+      "n": 206,
+      "accuracy": 0.4612,
+      "ci95": [
+       0.3946,
+       0.5268
+      ]
+     },
+     "gap": {
+      "points": 0.2254,
+      "ci95": [
+       0.1515,
+       0.302
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 552,
+      "accuracy": 0.7174,
+      "ci95": [
+       0.6769,
+       0.7564
+      ]
+     },
+     "conflict": {
+      "n": 206,
+      "accuracy": 0.4757,
+      "ci95": [
+       0.4084,
+       0.5436
+      ]
+     },
+     "gap": {
+      "points": 0.2417,
+      "ci95": [
+       0.1653,
+       0.3142
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 552,
+      "accuracy": 0.7373,
+      "ci95": [
+       0.6972,
+       0.7749
+      ]
+     },
+     "conflict": {
+      "n": 206,
+      "accuracy": 0.4903,
+      "ci95": [
+       0.4221,
+       0.5631
+      ]
+     },
+     "gap": {
+      "points": 0.247,
+      "ci95": [
+       0.1758,
+       0.3192
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": 0.0066,
+     "ci95": [
+      -0.0147,
+      0.0294
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": -0.019,
+     "ci95": [
+      -0.0392,
+      0.0039
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": -0.0154,
+     "ci95": [
+      -0.0378,
+      0.009
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": -0.011,
+     "ci95": [
+      -0.0345,
+      0.0128
+     ]
+    }
+   },
+   "task_ids": [
+    "t034876c73886d50d",
+    "t046a977890cef54a",
+    "t09f84757394d7d9f",
+    "t0bf4b71078b069a9",
+    "t0f21bb9e8ef0adf2",
+    "t10b90c0aa224c01e",
+    "t16bbab7894983bb4",
+    "t1b4fa3cb8b9108d2",
+    "t1c892d363fa911aa",
+    "t1c8deabb8b23d53d",
+    "t1eb0b0d14b17638f",
+    "t1eb4ff4013c3c6a9",
+    "t1f7b3e4b01527393",
+    "t2532095c22dc23ec",
+    "t2534f6f738052d8b",
+    "t293b18482ee5ea20",
+    "t2ca07143e060153d",
+    "t31a2b5255e3d745b",
+    "t329c1ce04303a408",
+    "t338448e557449c62",
+    "t4000425fe304671b",
+    "t449434d8ea711272",
+    "t4ae1789f66b27626",
+    "t4c8a2b77c0178ad5",
+    "t4d2395edf9b09fcc",
+    "t4f0da7699108080c",
+    "t4f5c732f2b1019d2",
+    "t51199df9eacae2db",
+    "t5144768175206eee",
+    "t51acb89401669780",
+    "t59c2f78d0bc68eac",
+    "t59f18adc6d9398bd",
+    "t5a937e9c4785b600",
+    "t5cb78e5e59df39a2",
+    "t5ec7e5d200c31c3a",
+    "t60b6b3f4f6425cd2",
+    "t6a0e746721525373",
+    "t6e496ac99eb835b1",
+    "t6ed9832adbc7d097",
+    "t7032ea06ee23e350",
+    "t7463fe189e8ad64f",
+    "t79bfda9d42d02fcd",
+    "t7eec3532c7444b5a",
+    "t89143df5b707834a",
+    "t8ab373005634814d",
+    "t93707e80ba89639d",
+    "t974639d467b9bf1c",
+    "t9ea3f0670042c044",
+    "ta239628ccf7c53e6",
+    "ta6d39c61e6e2ba30",
+    "ta85c663e8ae1fe15",
+    "tab5750d67f6fa69b",
+    "tb78892b5a17a5c70",
+    "tb827055dcb47f952",
+    "tc07c38fc0e351e9e",
+    "tc1ac8312a6582e94",
+    "tc2fb88ea40e85f6e",
+    "tc3220eac3bd2f0f4",
+    "tc43f6b6ee46f6675",
+    "tcb80d35b33384304",
+    "tccd9d87655a3d472",
+    "te30f951c04933687",
+    "te633e19a81e9123e",
+    "te7661134018ced32",
+    "teb8c96918af350a9",
+    "tf4436c98c00ccd89",
+    "tf4867feb11aec2c9",
+    "tfa85c2145b456dba",
+    "tfdb8cfd495e06906"
+   ]
+  },
+  "centred_within": {
+   "kind": "wording",
+   "why": "'centred within the zone' (template in_zone.p2)",
+   "rule": "Wording: \"Which objects are centred within the <colour> reach zone?\" reads as \"placed at the zone's centre\"; the program means \"whose centre lies inside the zone\".",
+   "audit_tasks": [
+    "t0d5a5b7df68803fb",
+    "te59cb59f29de45ee",
+    "tf1a118ea1496c64f"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t0d5a5b7df68803fb",
+    "te59cb59f29de45ee",
+    "tf1a118ea1496c64f"
+   ],
+   "v1_tasks": 81,
+   "v1_share": 0.0255,
+   "eval_tasks": 50,
+   "eval_spatial": 50,
+   "eval_conflict": 2,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 510,
+      "accuracy": 0.5529,
+      "ci95": [
+       0.5105,
+       0.5973
+      ]
+     },
+     "conflict": {
+      "n": 232,
+      "accuracy": 0.306,
+      "ci95": [
+       0.2522,
+       0.3627
+      ]
+     },
+     "gap": {
+      "points": 0.2469,
+      "ci95": [
+       0.1786,
+       0.3159
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 510,
+      "accuracy": 0.6902,
+      "ci95": [
+       0.6529,
+       0.7275
+      ]
+     },
+     "conflict": {
+      "n": 232,
+      "accuracy": 0.444,
+      "ci95": [
+       0.3803,
+       0.5106
+      ]
+     },
+     "gap": {
+      "points": 0.2462,
+      "ci95": [
+       0.1713,
+       0.3205
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 510,
+      "accuracy": 0.7294,
+      "ci95": [
+       0.6865,
+       0.7685
+      ]
+     },
+     "conflict": {
+      "n": 232,
+      "accuracy": 0.4655,
+      "ci95": [
+       0.4024,
+       0.5292
+      ]
+     },
+     "gap": {
+      "points": 0.2639,
+      "ci95": [
+       0.1907,
+       0.3331
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 510,
+      "accuracy": 0.7549,
+      "ci95": [
+       0.717,
+       0.7904
+      ]
+     },
+     "conflict": {
+      "n": 232,
+      "accuracy": 0.4828,
+      "ci95": [
+       0.4193,
+       0.5487
+      ]
+     },
+     "gap": {
+      "points": 0.2721,
+      "ci95": [
+       0.2022,
+       0.3434
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": -0.0017,
+     "ci95": [
+      -0.0156,
+      0.0112
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": 0.0018,
+     "ci95": [
+      -0.0118,
+      0.0159
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": 0.0068,
+     "ci95": [
+      -0.0079,
+      0.0204
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": 0.0141,
+     "ci95": [
+      -0.001,
+      0.0287
+     ]
+    }
+   },
+   "task_ids": [
+    "t005f56ce10f097e1",
+    "t008dd9edb80091cb",
+    "t00b48f7affb472a0",
+    "t058925bc5b485854",
+    "t0617cec751f6299d",
+    "t079dce60341e7f4b",
+    "t0ab4fae998091d0e",
+    "t0b17bcbe3485a4a8",
+    "t0bad70e4a74b11fb",
+    "t0d48e288a7c1fff7",
+    "t0d5a5b7df68803fb",
+    "t13462bd517a4442b",
+    "t179492c6ec09bdce",
+    "t19b139bd1cabb488",
+    "t251bdef954a44457",
+    "t2fa12f0c41080d49",
+    "t31b926f03e0ee589",
+    "t3456f99f33e166a5",
+    "t34d892b55d8aa4a0",
+    "t36d27b2f68044a9d",
+    "t36f0cfae669c26fd",
+    "t384b0e5bcae0c409",
+    "t39109ad2455e1069",
+    "t3cbe2ed18c7b597b",
+    "t3eb5b0e9e92e46d7",
+    "t42474f41222f6ede",
+    "t469ae329c88e2938",
+    "t4cf45f8b823a63ca",
+    "t4de8b0aac0d05b23",
+    "t50364a44ab195b01",
+    "t5049b8ec7f116e09",
+    "t5487d266ad8fc087",
+    "t54912d8d216b66a4",
+    "t54cae0cd3464738f",
+    "t59d32d3e65b5b72b",
+    "t5b21176c37203747",
+    "t5b5d1bb4867331e6",
+    "t5fa8733725b7cdef",
+    "t66370ca02c5d2a29",
+    "t68c653cd4c51a48a",
+    "t6a125d345f08583b",
+    "t6e008dc7d0038aca",
+    "t703c2ccba2bcd8d1",
+    "t71f25e722eb36c0b",
+    "t75df6656d28ec911",
+    "t7702b93aa9e8727f",
+    "t777aef27db8f9d96",
+    "t789b39e63979555e",
+    "t82e57ae23b2e43c3",
+    "t842cc2c1d8772326",
+    "t852393f8b0c51555",
+    "t9b923a760023802d",
+    "ta0b69899ae620522",
+    "ta45ca89b63449097",
+    "ta662401a6ad45685",
+    "ta787fef5f6b88df1",
+    "tb1715345b2abac91",
+    "tb87ea13885779822",
+    "tc08e6e8c8ab0ecb7",
+    "tc855b8ccd4c4b61d",
+    "tc8e5fa24fc1cee8f",
+    "tcb46591679dec214",
+    "tcba26cdda47a9116",
+    "tcbea95ff4539ac4c",
+    "tce57c96a41df50f1",
+    "tced487759f120305",
+    "tdc3924e5eb134a53",
+    "tdf4a75620941fbd8",
+    "te1a48d12becdefdd",
+    "te4999ddfa2e9bfd8",
+    "te4d914f5fda1c306",
+    "te59cb59f29de45ee",
+    "tec6fbbdf6b38491b",
+    "tf1209c304dedc08b",
+    "tf1a118ea1496c64f",
+    "tf6c36aa3d989b487",
+    "tfa703bc95d1bcea4",
+    "tfc147cee5bd277fd",
+    "tfe00e76c43f033bb",
+    "tff0f5c9f506cdffd",
+    "tffaaee6ba92b51d4"
+   ]
+  },
+  "relation_cone_edge": {
+   "kind": "wording",
+   "why": "'directly left/right' answer 20 to 30 degrees off the line",
+   "rule": "Wording: \"directly to the left/right\" with the answer 20 degrees or more off that line (the program accepts up to 30), so a farther object straight in line also fits.",
+   "audit_tasks": [
+    "t40d0bc3954a33bb9",
+    "t602ee10e42f16a5f",
+    "t8a5229af3d9f8071"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t40d0bc3954a33bb9",
+    "t602ee10e42f16a5f",
+    "t8a5229af3d9f8071"
+   ],
+   "v1_tasks": 68,
+   "v1_share": 0.0214,
+   "eval_tasks": 30,
+   "eval_spatial": 30,
+   "eval_conflict": 15,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 543,
+      "accuracy": 0.558,
+      "ci95": [
+       0.5192,
+       0.5992
+      ]
+     },
+     "conflict": {
+      "n": 219,
+      "accuracy": 0.3105,
+      "ci95": [
+       0.2535,
+       0.3719
+      ]
+     },
+     "gap": {
+      "points": 0.2475,
+      "ci95": [
+       0.1783,
+       0.3182
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 543,
+      "accuracy": 0.6924,
+      "ci95": [
+       0.6546,
+       0.7314
+      ]
+     },
+     "conflict": {
+      "n": 219,
+      "accuracy": 0.4384,
+      "ci95": [
+       0.3708,
+       0.5087
+      ]
+     },
+     "gap": {
+      "points": 0.254,
+      "ci95": [
+       0.1772,
+       0.3321
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 543,
+      "accuracy": 0.7219,
+      "ci95": [
+       0.6788,
+       0.7626
+      ]
+     },
+     "conflict": {
+      "n": 219,
+      "accuracy": 0.4703,
+      "ci95": [
+       0.4046,
+       0.5354
+      ]
+     },
+     "gap": {
+      "points": 0.2516,
+      "ci95": [
+       0.1755,
+       0.3219
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 543,
+      "accuracy": 0.7403,
+      "ci95": [
+       0.6992,
+       0.7778
+      ]
+     },
+     "conflict": {
+      "n": 219,
+      "accuracy": 0.4932,
+      "ci95": [
+       0.4249,
+       0.5622
+      ]
+     },
+     "gap": {
+      "points": 0.2471,
+      "ci95": [
+       0.1722,
+       0.322
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": -0.0011,
+     "ci95": [
+      -0.0167,
+      0.0145
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": 0.0096,
+     "ci95": [
+      -0.0091,
+      0.0285
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": -0.0055,
+     "ci95": [
+      -0.0236,
+      0.0113
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": -0.0109,
+     "ci95": [
+      -0.0293,
+      0.0063
+     ]
+    }
+   },
+   "task_ids": [
+    "t02ad98c1fa05d797",
+    "t03f43ad0ae426218",
+    "t0657b744e5feb309",
+    "t068764b8f5ba06bf",
+    "t076d8cd8e3029345",
+    "t0829fa0f8a1b065c",
+    "t0af978d38ecb3095",
+    "t11d8af8de9e90414",
+    "t12dfa407068e6213",
+    "t13797623887aaf89",
+    "t16ce5a8c13178751",
+    "t205c9777edd278f3",
+    "t263d72adac72e394",
+    "t28fd847530a608f2",
+    "t2c56268bd53feb6e",
+    "t335736e51b6a0290",
+    "t3855e9a671595a92",
+    "t40d0bc3954a33bb9",
+    "t418832e9e48f1140",
+    "t41ae31240142421a",
+    "t46e9534bbc8f5cfa",
+    "t47480182423c60f4",
+    "t4a383869c05c21c5",
+    "t4cb38589f4493316",
+    "t4d126de62f8d7353",
+    "t527d5557103617da",
+    "t54dc2f0ba7adea95",
+    "t5734e44b68d0dd6e",
+    "t58e0a58e2f59d06b",
+    "t5cafc36b3216d44c",
+    "t5d6206149f7b61a0",
+    "t5fea94ba56cbf615",
+    "t602ee10e42f16a5f",
+    "t61e5fae93304b22b",
+    "t640dec25f17f5780",
+    "t71aef9028dcdab3b",
+    "t789bc7f6129b7660",
+    "t79c8d2308b6e2a15",
+    "t7cff8d447fc4bfb6",
+    "t8368fee499451729",
+    "t8a5229af3d9f8071",
+    "t8b3591aa2be2a6b1",
+    "t8dc763fef48e02d7",
+    "t90214cfe8b1b82f0",
+    "t9737d883caa8570f",
+    "t975765d8becf212f",
+    "t9d3d1178382cb234",
+    "ta1b85533f817bbe0",
+    "ta379eebbdc1d392b",
+    "taabb063c3b3dcd03",
+    "tb5f63cea959a911c",
+    "tb78e0c8dfa2ba599",
+    "tb9fb5afbfabad335",
+    "tbd0b19312249c03d",
+    "tc0e361fa32cd58a4",
+    "tc4e52d51227fc48c",
+    "tc8450f9ae2007333",
+    "tceab48076ae72bc0",
+    "td254952e30e158e1",
+    "td4659d7f43f6bc5f",
+    "td5de47b235ac151c",
+    "td95e8473b26ae561",
+    "tdd32aa49c1e03a83",
+    "te13b862c59cd653f",
+    "te1b612cf0b69cd47",
+    "tef2645d6fc6f22dc",
+    "tf32e44475762b549",
+    "tfb12346ab73735df"
+   ]
+  },
+  "can_tin": {
+   "kind": "naming",
+   "why": "a can or a tin, in a scene with both",
+   "rule": "Naming: the question or answer is about a can or a tin in a scene that has both; to a person a tin is a can.",
+   "audit_tasks": [
+    "t00440af3bd4cabc6",
+    "t40d0bc3954a33bb9",
+    "t4e8585a656fb1e06"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t00440af3bd4cabc6",
+    "t40d0bc3954a33bb9",
+    "t4e8585a656fb1e06"
+   ],
+   "v1_tasks": 164,
+   "v1_share": 0.0516,
+   "eval_tasks": 87,
+   "eval_spatial": 73,
+   "eval_conflict": 27,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 512,
+      "accuracy": 0.5566,
+      "ci95": [
+       0.5134,
+       0.6
+      ]
+     },
+     "conflict": {
+      "n": 207,
+      "accuracy": 0.3043,
+      "ci95": [
+       0.2487,
+       0.3623
+      ]
+     },
+     "gap": {
+      "points": 0.2523,
+      "ci95": [
+       0.183,
+       0.3242
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 512,
+      "accuracy": 0.6934,
+      "ci95": [
+       0.6529,
+       0.7328
+      ]
+     },
+     "conflict": {
+      "n": 207,
+      "accuracy": 0.4396,
+      "ci95": [
+       0.3714,
+       0.5079
+      ]
+     },
+     "gap": {
+      "points": 0.2538,
+      "ci95": [
+       0.1705,
+       0.3344
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 512,
+      "accuracy": 0.7246,
+      "ci95": [
+       0.6808,
+       0.7667
+      ]
+     },
+     "conflict": {
+      "n": 207,
+      "accuracy": 0.4686,
+      "ci95": [
+       0.4018,
+       0.535
+      ]
+     },
+     "gap": {
+      "points": 0.256,
+      "ci95": [
+       0.1792,
+       0.3304
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 512,
+      "accuracy": 0.7363,
+      "ci95": [
+       0.6957,
+       0.7749
+      ]
+     },
+     "conflict": {
+      "n": 207,
+      "accuracy": 0.4879,
+      "ci95": [
+       0.421,
+       0.5579
+      ]
+     },
+     "gap": {
+      "points": 0.2484,
+      "ci95": [
+       0.1739,
+       0.3241
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": 0.0037,
+     "ci95": [
+      -0.02,
+      0.0281
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": 0.0094,
+     "ci95": [
+      -0.0148,
+      0.0355
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": -0.0011,
+     "ci95": [
+      -0.0241,
+      0.0198
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": -0.0096,
+     "ci95": [
+      -0.0358,
+      0.0161
+     ]
+    }
+   },
+   "task_ids": [
+    "t00440af3bd4cabc6",
+    "t03ecbd34b852fac7",
+    "t04784c7f80c25e74",
+    "t057fdb011c87e3bf",
+    "t05cdf9bd80c782de",
+    "t07d31e46267cb429",
+    "t096fa7547739d6c2",
+    "t10b666aca7a0fa7c",
+    "t10b90c0aa224c01e",
+    "t114fa302063879fc",
+    "t11d8af8de9e90414",
+    "t125f5e66a7e86d0a",
+    "t12afa9f4a66daa20",
+    "t14901b781e7f7140",
+    "t14fbd37f2747e39b",
+    "t1837f6ab4d24ebcf",
+    "t1ac1bc119f5232bf",
+    "t1b016fc67f33b5e1",
+    "t1b168d4fe2e06315",
+    "t1cd7fbcb300be200",
+    "t1fd60387328af7ed",
+    "t2532095c22dc23ec",
+    "t25e16815e3f7d06c",
+    "t27a46949f481fb7c",
+    "t28fd847530a608f2",
+    "t2925eb8669d558aa",
+    "t2a9efba997811f1f",
+    "t2c79a8a4c2b6a064",
+    "t2d01b56b01620e72",
+    "t2fe9430a0c245103",
+    "t3028ea9700a6d478",
+    "t31e0b91f565ea25e",
+    "t32e39ee6602363fb",
+    "t337385a3ccf45336",
+    "t363341c7117fb3ba",
+    "t3d1126f484afd658",
+    "t3d7d7c2628261d39",
+    "t3ef1b0eaf8229566",
+    "t3f094bbd6cb573eb",
+    "t3f5c72518a620509",
+    "t40d0bc3954a33bb9",
+    "t4118d34ba415b7ba",
+    "t418dc4cc34a5e6f1",
+    "t428dab4933d95623",
+    "t4296c565a66ceafa",
+    "t4358e5b0cc46f214",
+    "t442d2c17ca4f2ecd",
+    "t4b73cd010f6b6a99",
+    "t4d2395edf9b09fcc",
+    "t4e74d50403b8f549",
+    "t4e8585a656fb1e06",
+    "t4eb380db070bc84a",
+    "t500d91b2db5d6808",
+    "t50bb4ea77450f7f1",
+    "t515b8c5f9ef4d086",
+    "t527047b5e964df4e",
+    "t556f0f4711714b7a",
+    "t56e3f2b14a69c1f5",
+    "t57791347d3854cd7",
+    "t57a1f7479d51794f",
+    "t59f18adc6d9398bd",
+    "t5ccc823d35e9a647",
+    "t5e2f4396efa17b74",
+    "t5e59264dd4646345",
+    "t5fbf86300b521741",
+    "t5ff62c50cad96189",
+    "t631f562ad4034f8e",
+    "t63a4735f6a7627c3",
+    "t66b9749fee97de78",
+    "t68cb89adac85530f",
+    "t69bb7cae335f341e",
+    "t6c189822d8271ebd",
+    "t6d96677d06983e01",
+    "t6eda78ad64c8feb3",
+    "t71be47f577715f54",
+    "t792b515cba13d1b6",
+    "t79a2ca3d979f1eab",
+    "t79bfda9d42d02fcd",
+    "t7c3889a91ce115dc",
+    "t7eec3532c7444b5a",
+    "t7fb3a47d535f87ca",
+    "t7fbc3f9c92246692",
+    "t819512a582aefed8",
+    "t82339fe826ee72da",
+    "t877ceaf9775658e7",
+    "t896ab0e5c4ac37bc",
+    "t896d6b7c29f76b76",
+    "t8def60acf17be61d",
+    "t8df50df3104f92c2",
+    "t8fb458d94080942b",
+    "t9196f00f9aef10ab",
+    "t9324b4e95055d0c0",
+    "t945090fbeb8bf688",
+    "t992164a5d5db38b9",
+    "t9babae4f415db12d",
+    "ta09151cab703069f",
+    "ta1ac69499564a3d3",
+    "ta29a4831c8449339",
+    "ta38fe1ee29b7ef68",
+    "tab5750d67f6fa69b",
+    "tab6ed2498cd7f7ea",
+    "tabadf1291313c11b",
+    "tacf8a921b2a2c624",
+    "tad4b8cb5611a7fee",
+    "tb2abd008e7da3aba",
+    "tb2b5b7c6c9319fef",
+    "tb3a54159498e9df2",
+    "tb51689067dda2c71",
+    "tb5a07efc5c884a73",
+    "tb5f63cea959a911c",
+    "tb6d83263d132ca52",
+    "tb7827cc89c3fc3ff",
+    "tb87ea13885779822",
+    "tb8f4735a4f22a50e",
+    "tba4003134fe94814",
+    "tc07c38fc0e351e9e",
+    "tc0d66e515ffa21b3",
+    "tc17401b1898538fb",
+    "tc28c36675c32bd23",
+    "tc2fb88ea40e85f6e",
+    "tc43f6b6ee46f6675",
+    "tc5cb26e18627e7b9",
+    "tc69930a3fc897604",
+    "tc83d70ffb03cfce5",
+    "tc8678f921455d866",
+    "tcb0574c62f2632c1",
+    "tcb449226fbf1caa4",
+    "tccbcdfd453e3451e",
+    "tccd9d87655a3d472",
+    "tcd4f7f89528a75b9",
+    "td024348ff383236d",
+    "td0c262a4f2478d75",
+    "td106ac32c3714be8",
+    "td14c74174dbc38a6",
+    "td315058e733a4261",
+    "td4c05e0df0c2ae90",
+    "td514300368cfd2c8",
+    "td623153f95bf1b8b",
+    "td76a2f7490a36609",
+    "td7d0564feccfd2ba",
+    "td8262a82a358c92d",
+    "tda0aee288c060e35",
+    "tdaf0937ae9f87165",
+    "tddfc720c538873b6",
+    "tdee66448bf45e8ae",
+    "tdfbade36c1970400",
+    "tdfbed927f0fc1db3",
+    "tdfc7ed2b2c512ce0",
+    "te08c4106e280a047",
+    "te0fbcaa4711a2d42",
+    "te1b612cf0b69cd47",
+    "te1f9f40f38415060",
+    "te932881c4b742a0e",
+    "te9dd40a3b9dc3328",
+    "tecd02937673dfa65",
+    "tf5db1b89d08a33bd",
+    "tf740db35bcbec6e6",
+    "tf872c3258f6288c6",
+    "tf9cb79379616d309",
+    "tfb12346ab73735df",
+    "tfc0db1286e4e7b00",
+    "tfca035b7b68ed426",
+    "tfd4d6f150e3b82f5",
+    "tff25afb198970e2c"
+   ]
+  },
+  "zone_boundary": {
+   "kind": "image",
+   "why": "a zone answer that hinges on a centre within 3 cm of the boundary",
+   "rule": "Image: a reachability answer hinges on an object centre within 3 cm of the zone boundary, under the 1.2 cm painted line, judged from a raised object.",
+   "audit_tasks": [
+    "t4e8585a656fb1e06",
+    "tf23b743555239d50"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t4e8585a656fb1e06",
+    "tf23b743555239d50"
+   ],
+   "v1_tasks": 61,
+   "v1_share": 0.0192,
+   "eval_tasks": 34,
+   "eval_spatial": 34,
+   "eval_conflict": 4,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 528,
+      "accuracy": 0.5625,
+      "ci95": [
+       0.5214,
+       0.6051
+      ]
+     },
+     "conflict": {
+      "n": 230,
+      "accuracy": 0.3087,
+      "ci95": [
+       0.2531,
+       0.3665
+      ]
+     },
+     "gap": {
+      "points": 0.2538,
+      "ci95": [
+       0.1881,
+       0.3221
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 528,
+      "accuracy": 0.6913,
+      "ci95": [
+       0.6553,
+       0.73
+      ]
+     },
+     "conflict": {
+      "n": 230,
+      "accuracy": 0.4478,
+      "ci95": [
+       0.3842,
+       0.5139
+      ]
+     },
+     "gap": {
+      "points": 0.2435,
+      "ci95": [
+       0.1664,
+       0.3174
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 528,
+      "accuracy": 0.7216,
+      "ci95": [
+       0.6785,
+       0.7612
+      ]
+     },
+     "conflict": {
+      "n": 230,
+      "accuracy": 0.4696,
+      "ci95": [
+       0.4062,
+       0.5322
+      ]
+     },
+     "gap": {
+      "points": 0.252,
+      "ci95": [
+       0.1772,
+       0.321
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 528,
+      "accuracy": 0.7367,
+      "ci95": [
+       0.6971,
+       0.7744
+      ]
+     },
+     "conflict": {
+      "n": 230,
+      "accuracy": 0.487,
+      "ci95": [
+       0.4237,
+       0.5523
+      ]
+     },
+     "gap": {
+      "points": 0.2497,
+      "ci95": [
+       0.1796,
+       0.3243
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": 0.0052,
+     "ci95": [
+      -0.0068,
+      0.0178
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": -0.0009,
+     "ci95": [
+      -0.0144,
+      0.0127
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": -0.0051,
+     "ci95": [
+      -0.0189,
+      0.008
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": -0.0083,
+     "ci95": [
+      -0.0212,
+      0.0039
+     ]
+    }
+   },
+   "task_ids": [
+    "t008dd9edb80091cb",
+    "t02a5c9c37101db0a",
+    "t0617cec751f6299d",
+    "t07fd87d7d93490c2",
+    "t0bad70e4a74b11fb",
+    "t0d63e8bfc8ef546a",
+    "t105df2014294287a",
+    "t13526658a2e08723",
+    "t1b9762b5bb824653",
+    "t251bdef954a44457",
+    "t2700b3af99987cc9",
+    "t29d5c2d74fb536ea",
+    "t2f87dd65deed57b3",
+    "t2fa12f0c41080d49",
+    "t310fc4fcbd46e674",
+    "t338b2937fe587b1e",
+    "t3456f99f33e166a5",
+    "t384b0e5bcae0c409",
+    "t3cbe2ed18c7b597b",
+    "t42474f41222f6ede",
+    "t4e8585a656fb1e06",
+    "t50364a44ab195b01",
+    "t5049b8ec7f116e09",
+    "t5a7a000fe43811f0",
+    "t66370ca02c5d2a29",
+    "t6c189822d8271ebd",
+    "t6e008dc7d0038aca",
+    "t71f25e722eb36c0b",
+    "t733bf31080a3fc36",
+    "t73748292835e040e",
+    "t75a858622c2a3e18",
+    "t777aef27db8f9d96",
+    "t82e57ae23b2e43c3",
+    "t842cc2c1d8772326",
+    "t84977ddac0bd48b7",
+    "t9ea0f0a4c67801a1",
+    "ta45ca89b63449097",
+    "tb2376e8acb58be13",
+    "tb55c795b9de21000",
+    "tb67f4ebc6b26bbb9",
+    "tb87ea13885779822",
+    "tbd964b513aa83675",
+    "tc2f83035d8f19fee",
+    "tc855b8ccd4c4b61d",
+    "tc8e5fa24fc1cee8f",
+    "tc97750ed821ff353",
+    "tcba26cdda47a9116",
+    "tce57c96a41df50f1",
+    "td51adfa7bb5a8b64",
+    "tdc3924e5eb134a53",
+    "te4d914f5fda1c306",
+    "te762e7cf21fd8225",
+    "tec6fbbdf6b38491b",
+    "ted3663d19e86a23c",
+    "tf23b743555239d50",
+    "tf6c36aa3d989b487",
+    "tfb297c0d7dbdc553",
+    "tfc147cee5bd277fd",
+    "tfe00e76c43f033bb",
+    "tff0f5c9f506cdffd",
+    "tffaaee6ba92b51d4"
+   ]
+  },
+  "free_space_perspective": {
+   "kind": "image",
+   "why": "free space yes that looks like no (tall objects lean into the gap)",
+   "rule": "Image: free space where the truth is yes but the picture's gap looks too small (the 2D shortcut says no), because tall objects lean into it; the camera cannot show the table gap.",
+   "audit_tasks": [
+    "t9e61657553490708",
+    "td315058e733a4261"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "t9e61657553490708",
+    "td315058e733a4261"
+   ],
+   "v1_tasks": 34,
+   "v1_share": 0.0107,
+   "eval_tasks": 17,
+   "eval_spatial": 17,
+   "eval_conflict": 17,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.552,
+      "ci95": [
+       0.5125,
+       0.5937
+      ]
+     },
+     "conflict": {
+      "n": 217,
+      "accuracy": 0.2719,
+      "ci95": [
+       0.2195,
+       0.3253
+      ]
+     },
+     "gap": {
+      "points": 0.2801,
+      "ci95": [
+       0.2165,
+       0.3477
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.6846,
+      "ci95": [
+       0.6486,
+       0.7214
+      ]
+     },
+     "conflict": {
+      "n": 217,
+      "accuracy": 0.4101,
+      "ci95": [
+       0.3429,
+       0.4783
+      ]
+     },
+     "gap": {
+      "points": 0.2745,
+      "ci95": [
+       0.196,
+       0.3483
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.7186,
+      "ci95": [
+       0.6777,
+       0.7576
+      ]
+     },
+     "conflict": {
+      "n": 217,
+      "accuracy": 0.4562,
+      "ci95": [
+       0.3893,
+       0.5225
+      ]
+     },
+     "gap": {
+      "points": 0.2624,
+      "ci95": [
+       0.1869,
+       0.3355
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.7366,
+      "ci95": [
+       0.6968,
+       0.7731
+      ]
+     },
+     "conflict": {
+      "n": 217,
+      "accuracy": 0.4654,
+      "ci95": [
+       0.4011,
+       0.533
+      ]
+     },
+     "gap": {
+      "points": 0.2712,
+      "ci95": [
+       0.1955,
+       0.3456
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": 0.0315,
+     "ci95": [
+      0.0109,
+      0.0528
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": 0.0301,
+     "ci95": [
+      0.011,
+      0.0506
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": 0.0053,
+     "ci95": [
+      -0.0133,
+      0.0232
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": 0.0132,
+     "ci95": [
+      -0.005,
+      0.0319
+     ]
+    }
+   },
+   "task_ids": [
+    "t16d0fb848197a9d8",
+    "t3028ea9700a6d478",
+    "t31e0b91f565ea25e",
+    "t33a5179ea75ebdb9",
+    "t34aaebddf68cb058",
+    "t398c267b2acca7c5",
+    "t3a11a5719ca1dfe8",
+    "t4eb380db070bc84a",
+    "t52b73fbf52cb05de",
+    "t5a35c92e2b079bb5",
+    "t5d136a048169d6c0",
+    "t60c2e11c76f04083",
+    "t66754a32d9d424d9",
+    "t7d73795c356cfd25",
+    "t8148039cbc8d78da",
+    "t896ab0e5c4ac37bc",
+    "t8c657a48e3085858",
+    "t8f33318d20570f43",
+    "t9e61657553490708",
+    "ta1ac69499564a3d3",
+    "taf8f360ddf5f024f",
+    "tb2b5b7c6c9319fef",
+    "tb53e5dca038ca07a",
+    "tc388ae422d24b50e",
+    "tc83d70ffb03cfce5",
+    "td23dbcc6a086cac6",
+    "td315058e733a4261",
+    "td57c9e4238256cb7",
+    "td764ef7277e521c7",
+    "td99cb6629a3cf311",
+    "tdb48e67496a00924",
+    "te87338fc4d2540dd",
+    "tf82b5885c3e78638",
+    "tfe4b8b82b04bd817"
+   ]
+  },
+  "gripper_view_centre": {
+   "kind": "wording",
+   "why": "'at the centre of the image' when the object sits on or in another",
+   "rule": "Wording: \"which object is at the centre of the image\" when the object under the centre point rests on or in another object that fills the frame's middle.",
+   "audit_tasks": [
+    "tbf48e5dbefb9da53",
+    "tdd7d40da3fb1d4dd"
+   ],
+   "audit_tasks_caught_by_rule": [
+    "tdd7d40da3fb1d4dd"
+   ],
+   "v1_tasks": 19,
+   "v1_share": 0.006,
+   "eval_tasks": 11,
+   "eval_spatial": 0,
+   "eval_conflict": 0,
+   "gap_without": {
+    "claude-haiku-5-5": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.552,
+      "ci95": [
+       0.5125,
+       0.5937
+      ]
+     },
+     "conflict": {
+      "n": 234,
+      "accuracy": 0.3034,
+      "ci95": [
+       0.25,
+       0.3609
+      ]
+     },
+     "gap": {
+      "points": 0.2486,
+      "ci95": [
+       0.1821,
+       0.3174
+      ]
+     }
+    },
+    "claude-sonnet-5-5": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.6846,
+      "ci95": [
+       0.6486,
+       0.7214
+      ]
+     },
+     "conflict": {
+      "n": 234,
+      "accuracy": 0.4402,
+      "ci95": [
+       0.3761,
+       0.5061
+      ]
+     },
+     "gap": {
+      "points": 0.2444,
+      "ci95": [
+       0.1701,
+       0.3164
+      ]
+     }
+    },
+    "claude-opus-5-5": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.7186,
+      "ci95": [
+       0.6777,
+       0.7576
+      ]
+     },
+     "conflict": {
+      "n": 234,
+      "accuracy": 0.4615,
+      "ci95": [
+       0.3976,
+       0.525
+      ]
+     },
+     "gap": {
+      "points": 0.2571,
+      "ci95": [
+       0.1814,
+       0.3275
+      ]
+     }
+    },
+    "claude-opus-5-5-xhigh": {
+     "no_conflict": {
+      "n": 558,
+      "accuracy": 0.7366,
+      "ci95": [
+       0.6968,
+       0.7731
+      ]
+     },
+     "conflict": {
+      "n": 234,
+      "accuracy": 0.4786,
+      "ci95": [
+       0.4155,
+       0.5451
+      ]
+     },
+     "gap": {
+      "points": 0.258,
+      "ci95": [
+       0.1862,
+       0.3298
+      ]
+     }
+    }
+   },
+   "gap_change": {
+    "claude-haiku-5-5": {
+     "points": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "claude-sonnet-5-5": {
+     "points": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "claude-opus-5-5": {
+     "points": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "claude-opus-5-5-xhigh": {
+     "points": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "task_ids": [
+    "t1a7b7d584f163301",
+    "t42c6007bd84ae7ca",
+    "t4c31885dc0220302",
+    "t57f06846cccbeeb3",
+    "t5b314ee66bf5e2b6",
+    "t66d9cf9ca8c5b4d6",
+    "t76f4d77e4488a2c3",
+    "t82be785f216736c4",
+    "t93020e59d2f35e5b",
+    "tae50de2c83f50f1b",
+    "taf493618bf9b7cf1",
+    "tb9cbf6e853b7ae7b",
+    "tbfc69dcecb1ce635",
+    "tc2a0aebc22f18dd2",
+    "tdd7d40da3fb1d4dd",
+    "tddb935e413137d4a",
+    "te060440fd1250417",
+    "tf69ce8e97bd5c46d",
+    "tfd8271b03cd0b78b"
+   ]
+  }
+ },
+ "bugs_only": {
+  "v1_tasks": 274,
+  "v1_share": 0.0861,
+  "eval_tasks": 200,
+  "eval_spatial": 146,
+  "eval_conflict": 67,
+  "gap_without": {
+   "claude-haiku-5-5": {
+    "no_conflict": {
+     "n": 479,
+     "accuracy": 0.5532,
+     "ci95": [
+      0.5075,
+      0.5996
+     ]
+    },
+    "conflict": {
+     "n": 167,
+     "accuracy": 0.2754,
+     "ci95": [
+      0.2118,
+      0.3373
+     ]
+    },
+    "gap": {
+     "points": 0.2778,
+     "ci95": [
+      0.2042,
+      0.3552
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "no_conflict": {
+     "n": 479,
+     "accuracy": 0.6994,
+     "ci95": [
+      0.661,
+      0.7381
+     ]
+    },
+    "conflict": {
+     "n": 167,
+     "accuracy": 0.4431,
+     "ci95": [
+      0.3696,
+      0.5157
+     ]
+    },
+    "gap": {
+     "points": 0.2563,
+     "ci95": [
+      0.1713,
+      0.343
+     ]
+    }
+   },
+   "claude-opus-5-5": {
+    "no_conflict": {
+     "n": 479,
+     "accuracy": 0.7307,
+     "ci95": [
+      0.689,
+      0.7709
+     ]
+    },
+    "conflict": {
+     "n": 167,
+     "accuracy": 0.485,
+     "ci95": [
+      0.4107,
+      0.56
+     ]
+    },
+    "gap": {
+     "points": 0.2457,
+     "ci95": [
+      0.1608,
+      0.3297
+     ]
+    }
+   },
+   "claude-opus-5-5-xhigh": {
+    "no_conflict": {
+     "n": 479,
+     "accuracy": 0.7453,
+     "ci95": [
+      0.7051,
+      0.7835
+     ]
+    },
+    "conflict": {
+     "n": 167,
+     "accuracy": 0.509,
+     "ci95": [
+      0.4321,
+      0.5858
+     ]
+    },
+    "gap": {
+     "points": 0.2363,
+     "ci95": [
+      0.1538,
+      0.3215
+     ]
+    }
+   }
+  },
+  "gap_change": {
+   "claude-haiku-5-5": {
+    "points": 0.0292,
+    "ci95": [
+     -0.0103,
+     0.0714
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "points": 0.0119,
+    "ci95": [
+     -0.0293,
+     0.0529
+    ]
+   },
+   "claude-opus-5-5": {
+    "points": -0.0114,
+    "ci95": [
+     -0.0523,
+     0.0289
+    ]
+   },
+   "claude-opus-5-5-xhigh": {
+    "points": -0.0217,
+    "ci95": [
+     -0.0614,
+     0.0172
+    ]
+   }
+  }
+ },
+ "all_patterns": {
+  "v1_tasks": 619,
+  "v1_share": 0.1946,
+  "eval_tasks": 380,
+  "eval_spatial": 301,
+  "eval_conflict": 108,
+  "gap_without": {
+   "claude-haiku-5-5": {
+    "no_conflict": {
+     "n": 365,
+     "accuracy": 0.5781,
+     "ci95": [
+      0.5273,
+      0.6314
+     ]
+    },
+    "conflict": {
+     "n": 126,
+     "accuracy": 0.2778,
+     "ci95": [
+      0.2087,
+      0.3482
+     ]
+    },
+    "gap": {
+     "points": 0.3003,
+     "ci95": [
+      0.2159,
+      0.383
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "no_conflict": {
+     "n": 365,
+     "accuracy": 0.7425,
+     "ci95": [
+      0.6942,
+      0.7902
+     ]
+    },
+    "conflict": {
+     "n": 126,
+     "accuracy": 0.4286,
+     "ci95": [
+      0.3433,
+      0.5145
+     ]
+    },
+    "gap": {
+     "points": 0.3139,
+     "ci95": [
+      0.2135,
+      0.4126
+     ]
+    }
+   },
+   "claude-opus-5-5": {
+    "no_conflict": {
+     "n": 365,
+     "accuracy": 0.7644,
+     "ci95": [
+      0.7164,
+      0.808
+     ]
+    },
+    "conflict": {
+     "n": 126,
+     "accuracy": 0.5,
+     "ci95": [
+      0.4141,
+      0.5865
+     ]
+    },
+    "gap": {
+     "points": 0.2644,
+     "ci95": [
+      0.1648,
+      0.3625
+     ]
+    }
+   },
+   "claude-opus-5-5-xhigh": {
+    "no_conflict": {
+     "n": 365,
+     "accuracy": 0.7753,
+     "ci95": [
+      0.7314,
+      0.8198
+     ]
+    },
+    "conflict": {
+     "n": 126,
+     "accuracy": 0.5317,
+     "ci95": [
+      0.4464,
+      0.6174
+     ]
+    },
+    "gap": {
+     "points": 0.2436,
+     "ci95": [
+      0.1472,
+      0.3403
+     ]
+    }
+   }
+  },
+  "gap_change": {
+   "claude-haiku-5-5": {
+    "points": 0.0517,
+    "ci95": [
+     -0.0088,
+     0.1121
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "points": 0.0695,
+    "ci95": [
+     0.0054,
+     0.1329
+    ]
+   },
+   "claude-opus-5-5": {
+    "points": 0.0073,
+    "ci95": [
+     -0.0559,
+     0.0712
+    ]
+   },
+   "claude-opus-5-5-xhigh": {
+    "points": -0.0144,
+    "ci95": [
+     -0.0781,
+     0.0476
+    ]
+   }
+  }
+ }
+}

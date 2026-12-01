@@ -1,0 +1,895 @@
+{
+ "what": "Every audited task where the founder's answer differs from the computed answer (wrong_answer), every Can't tell with no answer (cant_tell), every blank left with a note because no option named the object (naming_null), and every answer flagged as unsure (flagged_answer), re-checked against the factory's independent evidence: the G2 pixel recount (re-run 1 Dec on today's code), the mesh ray caster (every object's IoU against the rendered index pass, plus a ray cast on a 3x wider frame for objects cut by the edge), the settled scene file and the full-resolution render.",
+ "labels": {
+  "our_bug": "the evidence shows the program, the question or a gate is wrong",
+  "ambiguous": "a careful person could not answer from the image, or the wording allows two readings",
+  "human_error": "a careful person could get the computed answer from the image"
+ },
+ "export": "docs/reports/v1/audit/audit_answers_ad14fc3267bbc.json",
+ "relabelled_by_coordinator": {
+  "tf1a118ea1496c64f": "reviewer said our_bug; wording that allows two readings is 'ambiguous' by the brief's definition",
+  "t0d5a5b7df68803fb": "reviewer said our_bug; same wording, so 'ambiguous'"
+ },
+ "summary": {
+  "wrong_answer": {
+   "ambiguous": 11,
+   "human_error": 11,
+   "our_bug": 2
+  },
+  "cant_tell": {
+   "ambiguous": 5,
+   "human_error": 2,
+   "our_bug": 4
+  },
+  "naming_null": {
+   "ambiguous": 3,
+   "human_error": 1,
+   "our_bug": 1
+  },
+  "flagged_answer": {
+   "ambiguous": 2
+  }
+ },
+ "tasks": {
+  "t00440af3bd4cabc6": {
+   "family": "count",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "How many cans are on the table, including stacked ones and ones inside containers?",
+   "truth": "1",
+   "founder": {
+    "answer": 2,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "tin counts as a can",
+   "patterns": [
+    "can_tin"
+   ],
+   "evidence": "The program counts only category 'can': obj_02, the dark leather-cleaner aerosol (ray-cast IoU 1.0). Beside it is obj_09, category 'tin' (cleaner_tin_01), a red metal cylinder with black stripes and a kiwi on top that looks exactly like a can in this overhead render. The founder's 2 is the can plus the tin. In everyday English a tin is a can, so 'how many cans' has two fair readings; the program applies the narrower taxonomy.",
+   "naming": {
+    "object_name": "tin",
+    "looks_like": "a red metal can",
+    "fair": false,
+    "why": "A tin and a can are the same thing to most people; the scene names them as two categories."
+   }
+  },
+  "ta015a53108b5b35d": {
+   "family": "count",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "How many bowls are on the table, including stacked ones and ones inside containers?",
+   "truth": "1",
+   "founder": {
+    "answer": 2,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "carved plate looks like a bowl",
+   "patterns": [],
+   "evidence": "The one bowl, obj_02 (wooden_bowl_01, holding the kiwi), is the only one counted. The carved wooden plate obj_03 (27x27x3.8 cm) shows a raised rim and a deep shadowed inside in this near-greyscale CCTV overhead render, so it reads as a bowl; even the clean front render shows a dished, shallow-bowl shape. The founder's 2 is the bowl plus the plate.",
+   "naming": {
+    "object_name": "plate",
+    "looks_like": "a shallow wooden bowl",
+    "fair": false,
+    "why": "The carved wooden plate is 3.8 cm deep with a raised rim."
+   }
+  },
+  "t8b03a1643f952ab8": {
+   "family": "count_attribute",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "How many brown objects are on the table, including stacked objects and objects inside containers?",
+   "truth": "4",
+   "founder": {
+    "answer": 2,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "brown covers pale wood",
+   "patterns": [],
+   "evidence": "Four objects are counted brown: croissant (sRGB 170,116,77), screwdriver handle (144,107,91), carved elephant (129,92,61, small, on a brown wooden table) and CheeseBox (172,133,106), a pale wooden box with red stamps almost the colour of the table (164,126,95). The box honestly reads as beige or tan, so 3 is as defensible as 4.",
+   "naming": null
+  },
+  "t4ae1789f66b27626": {
+   "family": "free_space",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "Is there room to place the blue can on the table between the green block and the box?",
+   "truth": "no",
+   "founder": {
+    "answer": true,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "free space: blocker leaves room",
+   "patterns": [
+    "blocker_leaves_room"
+   ],
+   "evidence": "The 10 cm blue block sits in the 15.7 cm gap between the green block and the box; the gaps either side of it (3.6 and 3.0 cm) are far below the 7 cm blue can, so nothing fits on the straight line and no is right for the corridor. But a free patch 4-6 cm off the centre line, between the box's top end and the green block, takes the can with 2.4-3.3 cm to spare, so yes is defensible. Render matches the scene (IoU >= 0.9997).",
+   "naming": null
+  },
+  "t9e61657553490708": {
+   "family": "free_space",
+   "rig": "gripper",
+   "conflict": true,
+   "question": "Would the can fit on the table in the gap between the cube and the block?",
+   "truth": "yes",
+   "founder": {
+    "answer": false,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "free space: tall objects hide the table gap",
+   "patterns": [
+    "free_space_perspective"
+   ],
+   "evidence": "The gripper camera is 31 cm above the table; the rim of the 15 cm can is about 16 cm from the lens and looks 446 px wide against a 232 px gap, so the shortcut says no. The truth is a 15.1 cm gap against a 12.4 cm can (2.7 cm margin; G2 agrees). The block is only 60% visible (cut by the left edge, shadowed, behind a finger) and the only scale, the 5 cm cube, is at another height; nobody could reliably undo a 2x perspective enlargement down to a 2.7 cm margin.",
+   "naming": null
+  },
+  "td315058e733a4261": {
+   "family": "free_space",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "Is there room to place the vase on the table between the brown can and the cylinder?",
+   "truth": "yes",
+   "founder": {
+    "answer": false,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "free space: tall objects hide the table gap",
+   "patterns": [
+    "free_space_perspective"
+   ],
+   "evidence": "At table level the gap is 11.5 cm against an 8.2 cm vase: yes with a 3.3 cm margin (G2 agrees, IoU >= 0.998). In the overhead image perspective enlarges the 15 cm can's rim and the top of the 20 cm vase: the visible gap is 51.5 px while the vase looks 58 px wide, so the shortcut says no, and G4's 6.6 px pixel margin actually favours the shortcut. Getting yes needs object heights the overhead view does not show.",
+   "naming": null
+  },
+  "t53a47a161cae1249": {
+   "family": "front_to_back",
+   "rig": "front",
+   "conflict": true,
+   "question": "Of the kiwi and the can, which one is nearer to the camera?",
+   "truth": "kiwi",
+   "founder": {
+    "answer": "can",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "front_to_back stacked pair",
+   "patterns": [],
+   "evidence": "The kiwi rests on the can (placement on obj_10); their centres are 0.9 cm apart horizontally, and the whole 8.3 cm centre-depth gap comes from the kiwi sitting 11 cm higher under a front camera tilted about 45 degrees down. Read as front-to-back on the table it is a tie, and the can's body reaches further toward the camera (nearest surfaces about 3-4 cm apart, below the 6 cm front-rig margin). G1, G2 and the ray cast agree; a stacked pair is a degenerate pair for this family.",
+   "naming": null
+  },
+  "tdd7d40da3fb1d4dd": {
+   "family": "gripper_view",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "In the gripper camera's view, which object is at the centre of the image?",
+   "truth": "lemon",
+   "founder": {
+    "answer": "block",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "gripper_view centre wording",
+   "patterns": [
+    "gripper_view_centre"
+   ],
+   "evidence": "The centre ray and the 15 px disc hit the lemon (nearest other object pixel 52 px away), but the lemon sits on the blue block, which surrounds it: the block's visible centroid is 28 px from the image centre, the lemon's 104 px. 'Which object is at the centre of the image' fits both the object under the centre point (lemon) and the object centred in the frame (block).",
+   "naming": null
+  },
+  "te9dd40a3b9dc3328": {
+   "family": "occlusion",
+   "rig": "front",
+   "conflict": false,
+   "question": "From the camera's view, which object is partly hidden by the can? If several are, name the one it hides most.",
+   "truth": "tape",
+   "founder": {
+    "answer": "white cylinder",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "occlusion hides most: share vs area",
+   "patterns": [],
+   "evidence": "By ray cast the can covers 39% of the tape (435 px) but only 19% of the white cylinder (673 px): the program's share rule gives tape, the absolute hidden area gives white cylinder, and 'the one it hides most' reads either way. The white cylinder is also 68% hidden overall, mostly by the red cylinder standing on the can. Program and render agree (G2 shares 0.377 vs 0.187, IoU about 1.0).",
+   "naming": null
+  },
+  "tf1a118ea1496c64f": {
+   "family": "reachability",
+   "rig": "overhead",
+   "conflict": false,
+   "question": "Which objects are centred within the orange reach zone on the table?",
+   "truth": "wrench",
+   "founder": {
+    "answer": [],
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "'centred within' zone wording",
+   "patterns": [
+    "centred_within"
+   ],
+   "evidence": "The wrench's table-plane centre is about 4 cm inside the right edge of the orange rectangle, so it is inside under the program's rule, and nothing sits in the middle of the zone. The question used the p2 template, 'centred within the zone', which in normal English ('text centred within a box') means placed at the centre; under that reading the founder's [] is right. The p1 wording, 'have their centre inside', is clear.",
+   "naming": null
+  },
+  "tf23b743555239d50": {
+   "family": "reachability",
+   "rig": "front",
+   "conflict": true,
+   "question": "Which objects have their centre inside the purple reach zone marked on the table?",
+   "truth": "large elephant",
+   "founder": {
+    "answer": [],
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "ambiguous",
+   "cause": "zone member near the boundary",
+   "patterns": [
+    "zone_boundary"
+   ],
+   "evidence": "Front view with the clear p1 wording. The large elephant's table-plane centre is 2.3 cm inside the circle, about 1.1 cm inside the 1.2 cm purple line drawn inside the boundary; it projects 6-13 px from the line, hidden under the belly, with the legs on the line. A careful person cannot judge it. G4's 24.6 px pixel margin and the 2D heuristic were computed from the raised 3D centre, not its table point.",
+   "naming": null
+  },
+  "t0b4a0f94d99a9f55": {
+   "family": "count",
+   "rig": "front",
+   "conflict": null,
+   "question": "How many onions are on the table, including stacked ones and ones inside containers?",
+   "truth": "2",
+   "founder": {
+    "answer": 1,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "Both onions are clearly visible and unoccluded in the clean front render: the large onion obj_03 (2237 px) and the small onion obj_00 (921 px, sprout visible) in front of the back vase, same colour, ray-cast IoU 1.0 for both, nothing else onion-like. The founder most likely missed the small one.",
+   "naming": null
+  },
+  "t4a00a819ae7f15ff": {
+   "family": "count_attribute",
+   "rig": "front",
+   "conflict": null,
+   "question": "How many white objects are in the scene?",
+   "truth": "1",
+   "founder": {
+    "answer": 4,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "The only white object is the tape obj_02 sitting on the red tin, the brightest object in this dim CCTV frame (median sRGB 141,149,141). The three blocks are black or dark grey (medians 36-39) and the tin is red. No reading gives 4.",
+   "naming": null
+  },
+  "t4c270af4026b1851": {
+   "family": "count_attribute",
+   "rig": "front",
+   "conflict": null,
+   "question": "Count the pink objects that are inside the pot. How many are there?",
+   "truth": "0",
+   "founder": {
+    "answer": 1,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "The only pink object, the lychee obj_03, sits on the table between the rock and the wrench, 23.5 cm outside the pot's interior (G1 trace; this twin moved it out of the pot). The pot interior visible in the front view is empty; ray-cast IoU about 1.0 for every object. The only pinkish thing on the pot is a reflection of the red zone ring on its brass wall.",
+   "naming": null
+  },
+  "t3dfbdb3ad3fd7708": {
+   "family": "distance",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "In centimetres, how far apart are the centres of the small can and the baseball, measured along the table?",
+   "truth": "61.4 cm",
+   "founder": {
+    "answer": 68,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "68 cm against 61.4 cm (tolerance 6.14): 6.6 cm off, 1.07x the tolerance, just outside. The overhead image is clean and the grid crisp. The 16.5 cm small can stands 48 cm from the point under the camera, so its red cap leans outward; measuring to the cap gives 69.7 cm (the founder's reading), to its visible base 61.4 cm.",
+   "naming": null
+  },
+  "t7edc926265d37972": {
+   "family": "distance",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "In centimetres, how far apart are the centres of the pot and the duck, measured along the table?",
+   "truth": "74.6 cm",
+   "founder": {
+    "answer": 38,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "38 cm against 74.6 cm (tolerance 7.46): 36.6 cm off, 4.9x the tolerance; G2 recount 72.9. In this overhead CCTV view the bold 10 cm grid lines are clear but the 1 cm sub-grid is faint; the span is about 7.5-8 bold squares, so 38 is exactly what reading each square as 5 cm gives. The lemon, kiwi, 5 cm cube and croissants fix the squares at 10 cm, and the founder used 10 cm squares correctly elsewhere. Borderline, since v1 never stated the scale.",
+   "naming": null
+  },
+  "t174310636b9446d2": {
+   "family": "front_to_back",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "Which is closer to the camera, the bottle or the wrench?",
+   "truth": "bottle",
+   "founder": {
+    "answer": "wrench",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": "overhead closer means higher",
+   "patterns": [],
+   "evidence": "Overhead camera: the bottle stands upright (29.4 cm tall, centre at 89.8 cm) while the wrench lies flat at 76.1 cm; planar depth 0.928 m vs 1.059 m, a 13 cm gap; straight-line distance (1.051 vs 1.152 m) and the G2 median depth (0.875 vs 1.059 m) agree; raycast IoU 1.0. The bottle's cap, shoulder and a long shadow show it stands tall, nearer the overhead camera. 'Wrench' is the 2D shortcut (lower in the image).",
+   "naming": null
+  },
+  "t2979b5fafd9a5e00": {
+   "family": "nearest_to_gripper",
+   "rig": "gripper",
+   "conflict": true,
+   "question": "Which object is closest to the tip of the gripper?",
+   "truth": "ball",
+   "founder": {
+    "answer": "plate",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "Gripper camera: the green ball sits in the plate between the fingers, its nearest point 0.3 cm sideways and 9.7 cm below the tip; the plate's nearest point is 13.9 cm away (4.2 cm gap beats the 3 cm margin; G2 agrees). The ball rises 5 cm above the plate floor right under the gripper. 'Plate' is the 2D shortcut: the projected tip lands on the plate floor beside the ball.",
+   "naming": null
+  },
+  "te52b8a4d19705416": {
+   "family": "nearest_to_gripper",
+   "rig": "overhead",
+   "conflict": false,
+   "question": "Which object is closest to the tip of the gripper?",
+   "truth": "elephant",
+   "founder": {
+    "answer": "lime",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "The gripper rod ends right at the elephant: projected tip at (883,399), 20 px from the elephant's footprint. Elephant 8.1 cm from the tip, box 13.6 cm, lime 20.8 cm; G1 and G2 agree, and the 2D shortcut also says elephant. The lime sits on the tin near tip height but 24 cm away horizontally.",
+   "naming": null
+  },
+  "t4f95959f00ae2d47": {
+   "family": "relation",
+   "rig": "front",
+   "conflict": true,
+   "question": "From the camera's view, which object is the nearest one directly to the left of the cube?",
+   "truth": "rock",
+   "founder": {
+    "answer": "bowl",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "The cube sits inside the bowl (centres 0.2 cm apart), so the bowl surrounds the cube rather than lying to its left; the program excludes it because the footprints overlap. The rock is the only object to the left and exactly in line (2.4 deg, 35 cm; same image row). A careful reader answers rock.",
+   "naming": null
+  },
+  "tef2645d6fc6f22dc": {
+   "family": "relation",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "From the camera's view, looking directly to the right of the apple, which object is closest to it?",
+   "truth": "can",
+   "founder": {
+    "answer": "pot",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "In the overhead view the pot (the founder's answer) is down and to the left of the apple (image direction -147 deg), wrong under any reading of 'right of the apple'. The can is to the right at 24 deg (37 cm), the nearest object in the 30 deg cone; the cube and cylinder sit just outside it (30-32 deg, 40-41 cm); the two jugs are nearer but diagonal (47 and 55 deg). Ray-cast IoU 1.0 for every object; G1 and G2 agree.",
+   "naming": null
+  },
+  "t717d0a22a7045de7": {
+   "family": "support",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "What is the lemon resting on?",
+   "truth": "block",
+   "founder": {
+    "answer": "table",
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "The lemon's lowest point is 0.4 mm above the black block's top (79.0 cm) and 4 cm above the table; G2's support pixels are 616 on the block vs 155 on the table; ray cast IoU 1.0. In the overhead image the lemon sits entirely inside the black square, with the block's shadow beside it.",
+   "naming": null
+  },
+  "t51acb89401669780": {
+   "family": "free_space",
+   "rig": "front",
+   "conflict": true,
+   "question": "Would the tape fit on the table in the gap between the onion and the can?",
+   "truth": "no",
+   "founder": {
+    "answer": true,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "our_bug",
+   "cause": "free space: blocker leaves room",
+   "patterns": [
+    "blocker_leaves_room"
+   ],
+   "evidence": "The answer is no because the kiwi enters the onion-to-can corridor (penetration 3.3 cm); the total gap is 23.3 cm. Footprints give onion to kiwi 5.9 cm and kiwi to can 8.9 cm, against a 4.5 cm tape; on the onion-to-can line there is a spot with 2.4 cm clear all round, and the front camera's 1 cm grid shows about 9 cm of empty grid between the can and the kiwi. 'Would the tape fit in the gap' is honestly yes; the program checks whether the whole corridor is empty.",
+   "naming": null
+  },
+  "t93707e80ba89639d": {
+   "family": "free_space",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "Is there room to place the black cube on the table between the small rock and the black pliers?",
+   "truth": "no",
+   "founder": {
+    "answer": true,
+    "cant_tell": false,
+    "note": ""
+   },
+   "kind": "wrong_answer",
+   "label": "our_bug",
+   "cause": "free space: blocker leaves room",
+   "patterns": [
+    "blocker_leaves_room"
+   ],
+   "evidence": "The program says no only because the orange pliers enter the 7.1 cm-wide corridor between the rock and the black pliers (decision 'blocked', penetration 5.5 cm); the total gap is 21.6 cm. In the scene footprints the rock is 10.2 cm from the orange pliers, and the 5 cm cube fits on the rock-to-black-pliers line with 2.3 cm clear on every side; the overhead render shows that open patch (ray-cast IoU >= 0.999). Read literally the answer is yes, as the founder said.",
+   "naming": null
+  },
+  "te59cb59f29de45ee": {
+   "family": "reachability",
+   "rig": "gripper",
+   "conflict": false,
+   "question": "Which objects are centred within the orange reach zone on the table?",
+   "truth": "hammer",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": "cant tell if its hammer and what is centre is"
+   },
+   "kind": "cant_tell",
+   "label": "ambiguous",
+   "cause": "'centred within' zone wording",
+   "patterns": [
+    "centred_within"
+   ],
+   "evidence": "The gripper close-up shows only a wooden handle; the hammer's head is outside the frame and hidden behind the fingers, so the object cannot be recognised as a hammer and its centre (5.3 cm inside the circle) cannot be placed. G3 passes even when counted properly (about 0.54 of the full silhouette), but a person cannot answer, and the p2 'centred within' wording adds to the confusion.",
+   "naming": {
+    "object_name": "hammer",
+    "looks_like": "a plain wooden rod or tool handle",
+    "fair": false,
+    "why": "The head, which identifies a hammer, is never in view."
+   }
+  },
+  "t40d0bc3954a33bb9": {
+   "family": "relation",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "From the camera's view, looking directly to the left of the can, which object is closest to it?",
+   "truth": "onion",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "cant_tell",
+   "label": "ambiguous",
+   "cause": "relation answer near the cone edge",
+   "patterns": [
+    "relation_cone_edge",
+    "can_tin"
+   ],
+   "evidence": "The truth, the onion, is up and to the left of the can at about 27 deg, 3 deg inside the 30 deg cone; the box is more directly left (14 deg) but twice as far (37 vs 18 cm), so 'directly to the left' fits either. The 'can' is a dark cap between the gripper fingers in a low-contrast CCTV render, and a red-and-white 'tin' that looks more like a can is also on the table.",
+   "naming": {
+    "object_name": "can",
+    "looks_like": "a dark blue-grey cylinder top between the gripper fingers",
+    "fair": false,
+    "why": "The scene also holds a 'tin' most people would call the can; can and tin are synonyms."
+   }
+  },
+  "t602ee10e42f16a5f": {
+   "family": "relation",
+   "rig": "overhead",
+   "conflict": true,
+   "question": "From the camera's view, looking directly to the left of the bottle, which object is closest to it?",
+   "truth": "white cylinder",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "cant_tell",
+   "label": "ambiguous",
+   "cause": "relation answer near the cone edge",
+   "patterns": [
+    "relation_cone_edge"
+   ],
+   "evidence": "The truth, the white cylinder, is down and to the left of the bottle at about 25 deg, 20 cm away; the jug is exactly to the left (3 deg) but 55 cm away. 'The nearest one directly to the left' fits either; the answer sits within 5 deg of the cone edge, which G4 never checks for the answer itself.",
+   "naming": null
+  },
+  "t8a5229af3d9f8071": {
+   "family": "relation",
+   "rig": "front",
+   "conflict": true,
+   "question": "From the camera's view, looking directly to the left of the lemon, which object is closest to it?",
+   "truth": "stapler",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": "stapler - screwdriver"
+   },
+   "kind": "cant_tell",
+   "label": "ambiguous",
+   "cause": "relation answer near the cone edge",
+   "patterns": [
+    "relation_cone_edge"
+   ],
+   "evidence": "From the lemon, the yellow ball is exactly to the left (1.2 deg, 38.4 cm) and the stapler 20.5 deg toward the camera (34.2 cm). The program picks the stapler on a 4.3 cm 3D margin, but in the image both are the same distance from the lemon (projected centres 287 and 296 px) and 'directly' favours the ball. The note 'stapler - screwdriver' is the founder choosing between candidates, not a naming problem.",
+   "naming": {
+    "object_name": "stapler",
+    "looks_like": "a teal desk stapler",
+    "fair": true,
+    "why": "It plainly looks like a stapler."
+   }
+  },
+  "t244e72b8f15a0026": {
+   "family": "support",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "What is directly supporting the avocado: another object, or the table?",
+   "truth": "table",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "cant_tell",
+   "label": "ambiguous",
+   "cause": "underexposed gripper image",
+   "patterns": [],
+   "evidence": "The program is right (the avocado's lowest point is 0.7 mm above the table; G2 also says table), but this CCTV gripper image is almost black: audit JPEG mean luminance 15.7/255, avocado pixels about 3/255, the same as its shadow; the avocado is cut off at the top-left corner. Even brightened 4x the contact cannot be seen. G3 passed because it counts pixels, not contrast.",
+   "naming": null
+  },
+  "t106a70152183f038": {
+   "family": "containment",
+   "rig": "front",
+   "conflict": null,
+   "question": "Which objects are inside the plate?",
+   "truth": "lemon, lychee",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": "lemon and an round fruit but i cant see its color"
+   },
+   "kind": "cant_tell",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "Both answer objects are plainly in the plate in the front CCTV view: lemon (3431 px) and lychee (1113 px), ray-cast IoU 1.0. The CCTV tint removes the lychee's pink (median sRGB 57,48,45), but 'lychee' was among the options and the only other small fruit, the kiwi, is the visibly larger oval at the table edge, so lemon plus lychee is reachable by elimination.",
+   "naming": {
+    "object_name": "lychee",
+    "looks_like": "a small dusky mauve-grey round fruit",
+    "fair": true,
+    "why": "Size and shape fit, the name was offered and the other small-fruit option is elsewhere; only the colour cue is lost to the CCTV look."
+   }
+  },
+  "te2ee1af98b284090": {
+   "family": "occlusion",
+   "rig": "overhead",
+   "conflict": false,
+   "question": "From the camera's view, which object does the vase block from view the most?",
+   "truth": "black ball",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": "does not block any"
+   },
+   "kind": "cant_tell",
+   "label": "human_error",
+   "cause": null,
+   "patterns": [],
+   "evidence": "The upright vase leans outward in the overhead view through perspective; its mouth covers 47% of the black ball (G1 0.467, G2 0.456, ball IoU 0.99) and nothing else (runner-up 0%). The ball's visible half (508 px) is clearly darker than its surroundings in the audit JPEG (mean luminance 33 vs 69), the only black round object, at the left of the vase mouth. Small and dim under the CCTV look, but answerable with care.",
+   "naming": null
+  },
+  "t67c1f024a82230ba": {
+   "family": "count_attribute",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "How many brown objects are inside the pot?",
+   "truth": "0",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": "cannot see pot"
+   },
+   "kind": "cant_tell",
+   "label": "our_bug",
+   "cause": "evidence object mostly outside the frame (G3)",
+   "patterns": [
+    "frame_cut"
+   ],
+   "evidence": "In the gripper view the pot is only a pale curved sliver in the top-left corner (bbox 0,0,105,303). A ray cast of the scene file on a 3x-wide canvas puts only 4.7% of the pot's silhouette in frame; its interior and contents are out of frame. G3 recorded visible_fraction 1.0 because the amodal mask it compares against is rendered in the same cropped frame, so the off-screen part is never counted. Under the spec's 0.4 rule this task should have been rejected.",
+   "naming": {
+    "object_name": "pot",
+    "looks_like": "an unrecognisable pale curved surface at the image corner",
+    "fair": false,
+    "why": "The named container is about 5% in frame."
+   }
+  },
+  "tc58f4d0391dd2147": {
+   "family": "distance",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "On the table, what is the horizontal distance between the centre of the can and the centre of the large block, in centimetres?",
+   "truth": "39.3 cm",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "cant_tell",
+   "label": "our_bug",
+   "cause": "evidence object mostly outside the frame (G3)",
+   "patterns": [
+    "frame_cut"
+   ],
+   "evidence": "In the gripper view the can fills the frame; the large block shows only as a 32x22 px corner at the top-left and its centre projects to about (-25, -127) px, outside the image, so the centre-to-centre distance cannot be measured. G2's 35.6 cm used the visible corner and landed inside the 3.93 cm tolerance by luck. G3 passed the sliver because its in-frame visible fraction is 1.0.",
+   "naming": null
+  },
+  "t1da2411804eef45e": {
+   "family": "free_space",
+   "rig": "gripper",
+   "conflict": false,
+   "question": "Is there room to place the lychee on the table between the ball and the orange pliers?",
+   "truth": "yes",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "cant_tell",
+   "label": "our_bug",
+   "cause": "evidence object mostly outside the frame (G3)",
+   "patterns": [
+    "frame_cut"
+   ],
+   "evidence": "The gripper camera is about 20 cm above the table. The 'ball' is a dark 57x16 px sliver cut by the top-right edge and the 'orange pliers' a washed-out curve cut by the top-left corner (CCTV); the 19.4 cm gap between them lies along or beyond the top edge of the frame. The scene file supports yes, but neither anchor is recognisable and the gap is not in view. G3 passed the ball because visible_fraction counts only in-frame pixels (708/708 = 1.0).",
+   "naming": null
+  },
+  "t5dfa9d0ac1242069": {
+   "family": "relation",
+   "rig": "gripper",
+   "conflict": true,
+   "question": "In the gripper camera's view, looking directly to the right of the orange pliers, which object is closest to it?",
+   "truth": "ball",
+   "founder": {
+    "answer": null,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "cant_tell",
+   "label": "our_bug",
+   "cause": "evidence object mostly outside the frame (G3)",
+   "patterns": [
+    "frame_cut"
+   ],
+   "evidence": "In the CCTV gripper view the anchor 'orange pliers' is a beige fragment in the top-left corner whose centre projects outside the frame, and the answer 'ball' is a dark 16 px sliver on the top edge. A ray cast on a 3x-wider frame gives true visible fractions of about 0.05 (ball) and 0.24 (pliers), both below G3's 0.4; G3 reported 1.0 because amodal masks are rendered only inside the frame.",
+   "naming": {
+    "object_name": "orange pliers",
+    "looks_like": "a pale beige curved fragment in the image corner",
+    "fair": false,
+    "why": "The jaws and centre are outside the frame and CCTV removes the colour."
+   }
+  },
+  "t243d1424405e40ef": {
+   "family": "containment",
+   "rig": "overhead",
+   "conflict": null,
+   "question": "List the objects that are inside the basket.",
+   "truth": "lime",
+   "founder": {
+    "answer": null,
+    "cant_tell": false,
+    "note": "some fruit - round and yellow - smaller than lemon"
+   },
+   "kind": "naming_null",
+   "label": "ambiguous",
+   "cause": "lime renders yellow",
+   "patterns": [],
+   "evidence": "The lime obj_06 is clearly inside the basket, and the founder's description ('round, yellow, smaller than lemon') is accurate: it renders pale yellow, hue about 55 deg under the CCTV tint, the same as the lemon (51) and the 5 cm yellow ball (51). Clean v1 renders of this lime asset are olive-yellow too (sRGB about 119,107,27; hue 50-60 deg against the vocabulary's green at about 130), so only texture and 1 cm of size separate 'lime' from 'yellow ball'.",
+   "naming": {
+    "object_name": "lime",
+    "looks_like": "a small round pale-yellow fruit, the colour of the lemon and the yellow ball",
+    "fair": false,
+    "why": "The lime asset renders olive-yellow, not green, even in clean renders."
+   }
+  },
+  "t0d5a5b7df68803fb": {
+   "family": "reachability",
+   "rig": "overhead",
+   "conflict": false,
+   "question": "Which objects are centred within the yellow reach zone on the table?",
+   "truth": "bowl",
+   "founder": {
+    "answer": null,
+    "cant_tell": false,
+    "note": "bowl but not centered"
+   },
+   "kind": "naming_null",
+   "label": "ambiguous",
+   "cause": "'centred within' zone wording",
+   "patterns": [
+    "centred_within"
+   ],
+   "evidence": "The bowl's centre is 8 cm inside the yellow rectangle (G1 8.1, G2 8.6 cm). The founder saw it ('bowl but not centered') and held the answer back because the bowl is not in the middle of the zone, the natural reading of the p2 template 'centred within the zone'; with the p1 wording his answer would have been bowl, which is correct.",
+   "naming": null
+  },
+  "t4e8585a656fb1e06": {
+   "family": "reachability",
+   "rig": "front",
+   "conflict": true,
+   "question": "Which objects have their centre inside the purple reach zone marked on the table?",
+   "truth": "pomegranate, tin",
+   "founder": {
+    "answer": null,
+    "cant_tell": false,
+    "note": "red bottle with white cap - whatever it is"
+   },
+   "kind": "naming_null",
+   "label": "ambiguous",
+   "cause": "tin counts as a can",
+   "patterns": [
+    "can_tin",
+    "zone_boundary"
+   ],
+   "evidence": "The tin is clearly inside (10.8 cm), but it reads as a red bottle with a white cap, and a spray 'can' is also on the table. The second member, the pomegranate, is only 2.2 cm inside the boundary (about 1 cm inside the line's inner edge, 5 px in the image) in a dark 'harsh' render, so the full set cannot be read reliably even with a better name.",
+   "naming": {
+    "object_name": "tin",
+    "looks_like": "a red cylindrical canister or bottle with a white lid",
+    "fair": false,
+    "why": "'Tin' and 'can' are both categories in this scene and mean the same to most people; the object reads as a bottle."
+   }
+  },
+  "tbf48e5dbefb9da53": {
+   "family": "gripper_view",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "In the gripper camera's view, which object lies directly at the image centre?",
+   "truth": "jug",
+   "founder": {
+    "answer": null,
+    "cant_tell": false,
+    "note": "jug but it is off-center"
+   },
+   "kind": "naming_null",
+   "label": "human_error",
+   "cause": "gripper_view centre wording",
+   "patterns": [
+    "gripper_view_centre"
+   ],
+   "evidence": "The founder named the jug but held it back as 'off-center'. The page asked which object 'lies directly at the image centre'; the centre point and the whole disc fall inside the jug (nearest other object 64 px away). The jug's own centroid is 163 px from the centre, every other object's more than 500 px, so jug is the answer under either reading.",
+   "naming": null
+  },
+  "t991207b20c9f4039": {
+   "family": "containment",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "List the objects that are inside the bowl.",
+   "truth": "lemon",
+   "founder": {
+    "answer": null,
+    "cant_tell": false,
+    "note": "yellow and round like lemon but cannot comment as not enough picture"
+   },
+   "kind": "naming_null",
+   "label": "our_bug",
+   "cause": "evidence object mostly outside the frame (G3)",
+   "patterns": [
+    "frame_cut"
+   ],
+   "evidence": "The lemon is a 20 px-wide yellow sliver on the left image edge (bbox 0,200,20,322), inside a bowl that is itself cut off by the frame. A 3x-wide ray cast puts only 3.8% of the lemon and 36% of the bowl in frame, so neither the lemon's identity nor the bowl's contents can be checked. G3 recorded the lemon's visible_fraction as 1.0 because the off-screen part is not counted; the 0.4 rule would reject both.",
+   "naming": {
+    "object_name": "lemon",
+    "looks_like": "a thin curved yellow edge at the far left of the gripper image",
+    "fair": true,
+    "why": "The name fits the little that is visible; the failure is visibility, not the name."
+   }
+  },
+  "ta781a6007a1dfd2f": {
+   "family": "count",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "How many baskets are on the table, including stacked ones and ones inside containers?",
+   "truth": "0",
+   "founder": {
+    "answer": 0,
+    "cant_tell": true,
+    "note": ""
+   },
+   "kind": "flagged_answer",
+   "label": "ambiguous",
+   "cause": "whole-table count from the gripper camera",
+   "patterns": [],
+   "evidence": "The gripper image shows only the grid table, a zone outline and the fingers; the index pass contains no object, and the ray cast puts both remaining objects out of frame (this twin removed the basket under the gripper). The answer 0 is right and the founder gave it, but the frame covers a small patch of the table, so nobody can confirm 'no baskets on the table' from this view.",
+   "naming": null
+  },
+  "tb2f6e89e847954a9": {
+   "family": "gripper_view",
+   "rig": "gripper",
+   "conflict": null,
+   "question": "In the gripper camera's view, which object is at the centre of the image?",
+   "truth": "hammer",
+   "founder": {
+    "answer": "hammer",
+    "cant_tell": true,
+    "note": "cant exactly know its a hammer"
+   },
+   "kind": "flagged_answer",
+   "label": "ambiguous",
+   "cause": "gripper close-up hides the identifying part",
+   "patterns": [],
+   "evidence": "The hammer is at the centre under both readings (disc all hammer, visible centroid 25 px from the centre). But in the gripper view only a plain wooden handle shows; the metal head is behind the left finger or out of frame. The founder got 'hammer' only because the options had that single long tool; in free text a careful person would say 'handle' or 'wooden stick'.",
+   "naming": {
+    "object_name": "hammer",
+    "looks_like": "a plain wooden dowel or handle; no head visible",
+    "fair": false,
+    "why": "The part that makes it a hammer (the metal head, seen in the front and overhead views) is hidden or out of frame in this camera."
+   }
+  }
+ }
+}

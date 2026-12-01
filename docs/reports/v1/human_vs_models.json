@@ -1,0 +1,1117 @@
+{
+  "audited": 130,
+  "human_accuracy_from_scorer": 0.7308,
+  "cant_tell": {
+    "rule": "Can't tell with no answer; the main splits count it as wrong (the scorer's rule), splits_cant_tell_excluded leave those tasks out for every row",
+    "n": 11,
+    "rate": 0.0846,
+    "conflict_n": 4,
+    "flagged_with_answer": 2,
+    "task_ids": [
+      "t106a70152183f038",
+      "t1da2411804eef45e",
+      "t244e72b8f15a0026",
+      "t40d0bc3954a33bb9",
+      "t5dfa9d0ac1242069",
+      "t602ee10e42f16a5f",
+      "t67c1f024a82230ba",
+      "t8a5229af3d9f8071",
+      "tc58f4d0391dd2147",
+      "te2ee1af98b284090",
+      "te59cb59f29de45ee"
+    ]
+  },
+  "naming_nulls": {
+    "n": 5,
+    "task_ids": [
+      "t0d5a5b7df68803fb",
+      "t243d1424405e40ef",
+      "t4e8585a656fb1e06",
+      "t991207b20c9f4039",
+      "tbf48e5dbefb9da53"
+    ]
+  },
+  "splits": {
+    "all": {
+      "human": {
+        "n": 130,
+        "correct": 95,
+        "accuracy": 0.7308,
+        "ci95": [
+          0.6541,
+          0.8
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 130,
+          "correct": 70,
+          "accuracy": 0.5385,
+          "ci95": [
+            0.4477,
+            0.6276
+          ],
+          "human_minus_model": 0.1923,
+          "human_minus_model_ci95": [
+            0.0813,
+            0.3
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 130,
+          "correct": 86,
+          "accuracy": 0.6615,
+          "ci95": [
+            0.5794,
+            0.7408
+          ],
+          "human_minus_model": 0.0693,
+          "human_minus_model_ci95": [
+            -0.0368,
+            0.1704
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 130,
+          "correct": 85,
+          "accuracy": 0.6538,
+          "ci95": [
+            0.5748,
+            0.7388
+          ],
+          "human_minus_model": 0.077,
+          "human_minus_model_ci95": [
+            -0.0299,
+            0.1783
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 130,
+          "correct": 86,
+          "accuracy": 0.6615,
+          "ci95": [
+            0.5833,
+            0.7405
+          ],
+          "human_minus_model": 0.0693,
+          "human_minus_model_ci95": [
+            -0.0343,
+            0.1692
+          ]
+        }
+      }
+    },
+    "conflict": {
+      "human": {
+        "n": 44,
+        "correct": 29,
+        "accuracy": 0.6591,
+        "ci95": [
+          0.5111,
+          0.7959
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 44,
+          "correct": 13,
+          "accuracy": 0.2955,
+          "ci95": [
+            0.1701,
+            0.4286
+          ],
+          "human_minus_model": 0.3636,
+          "human_minus_model_ci95": [
+            0.1521,
+            0.549
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 44,
+          "correct": 20,
+          "accuracy": 0.4545,
+          "ci95": [
+            0.3158,
+            0.5833
+          ],
+          "human_minus_model": 0.2046,
+          "human_minus_model_ci95": [
+            0.0233,
+            0.3847
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 44,
+          "correct": 21,
+          "accuracy": 0.4773,
+          "ci95": [
+            0.3265,
+            0.6222
+          ],
+          "human_minus_model": 0.1818,
+          "human_minus_model_ci95": [
+            -0.0256,
+            0.375
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 44,
+          "correct": 21,
+          "accuracy": 0.4773,
+          "ci95": [
+            0.3333,
+            0.6111
+          ],
+          "human_minus_model": 0.1818,
+          "human_minus_model_ci95": [
+            -0.0263,
+            0.3778
+          ]
+        }
+      }
+    },
+    "no_conflict": {
+      "human": {
+        "n": 50,
+        "correct": 44,
+        "accuracy": 0.88,
+        "ci95": [
+          0.7719,
+          0.963
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 50,
+          "correct": 35,
+          "accuracy": 0.7,
+          "ci95": [
+            0.58,
+            0.8235
+          ],
+          "human_minus_model": 0.18,
+          "human_minus_model_ci95": [
+            0.0357,
+            0.3261
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 50,
+          "correct": 39,
+          "accuracy": 0.78,
+          "ci95": [
+            0.6667,
+            0.8959
+          ],
+          "human_minus_model": 0.1,
+          "human_minus_model_ci95": [
+            -0.0392,
+            0.2326
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 50,
+          "correct": 39,
+          "accuracy": 0.78,
+          "ci95": [
+            0.6538,
+            0.8966
+          ],
+          "human_minus_model": 0.1,
+          "human_minus_model_ci95": [
+            -0.0238,
+            0.2203
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 50,
+          "correct": 41,
+          "accuracy": 0.82,
+          "ci95": [
+            0.7073,
+            0.9319
+          ],
+          "human_minus_model": 0.06,
+          "human_minus_model_ci95": [
+            -0.0682,
+            0.1818
+          ]
+        }
+      }
+    },
+    "n/a": {
+      "human": {
+        "n": 36,
+        "correct": 22,
+        "accuracy": 0.6111,
+        "ci95": [
+          0.4483,
+          0.7692
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 36,
+          "correct": 22,
+          "accuracy": 0.6111,
+          "ci95": [
+            0.4285,
+            0.7838
+          ],
+          "human_minus_model": 0.0,
+          "human_minus_model_ci95": [
+            -0.1944,
+            0.2
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 36,
+          "correct": 27,
+          "accuracy": 0.75,
+          "ci95": [
+            0.5882,
+            0.8919
+          ],
+          "human_minus_model": -0.1389,
+          "human_minus_model_ci95": [
+            -0.3261,
+            0.0588
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 36,
+          "correct": 25,
+          "accuracy": 0.6944,
+          "ci95": [
+            0.5556,
+            0.8372
+          ],
+          "human_minus_model": -0.0833,
+          "human_minus_model_ci95": [
+            -0.2895,
+            0.1111
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 36,
+          "correct": 24,
+          "accuracy": 0.6667,
+          "ci95": [
+            0.5172,
+            0.8108
+          ],
+          "human_minus_model": -0.0556,
+          "human_minus_model_ci95": [
+            -0.2502,
+            0.1351
+          ]
+        }
+      }
+    },
+    "gap": {
+      "human": {
+        "points": 0.2209,
+        "ci95": [
+          0.0494,
+          0.3939
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "points": 0.4045,
+          "ci95": [
+            0.2166,
+            0.5907
+          ],
+          "model_minus_human_gap": 0.1836,
+          "model_minus_human_gap_ci95": [
+            -0.0787,
+            0.4287
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "points": 0.3255,
+          "ci95": [
+            0.1491,
+            0.5125
+          ],
+          "model_minus_human_gap": 0.1046,
+          "model_minus_human_gap_ci95": [
+            -0.1024,
+            0.3123
+          ]
+        },
+        "claude-opus-5-5": {
+          "points": 0.3027,
+          "ci95": [
+            0.1231,
+            0.4887
+          ],
+          "model_minus_human_gap": 0.0818,
+          "model_minus_human_gap_ci95": [
+            -0.151,
+            0.2948
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "points": 0.3427,
+          "ci95": [
+            0.1744,
+            0.5087
+          ],
+          "model_minus_human_gap": 0.1218,
+          "model_minus_human_gap_ci95": [
+            -0.1201,
+            0.3555
+          ]
+        }
+      }
+    }
+  },
+  "splits_cant_tell_excluded": {
+    "all": {
+      "human": {
+        "n": 119,
+        "correct": 95,
+        "accuracy": 0.7983,
+        "ci95": [
+          0.7297,
+          0.8636
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 119,
+          "correct": 66,
+          "accuracy": 0.5546,
+          "ci95": [
+            0.4634,
+            0.6435
+          ],
+          "human_minus_model": 0.2437,
+          "human_minus_model_ci95": [
+            0.1346,
+            0.3548
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 119,
+          "correct": 80,
+          "accuracy": 0.6723,
+          "ci95": [
+            0.5873,
+            0.7545
+          ],
+          "human_minus_model": 0.126,
+          "human_minus_model_ci95": [
+            0.0256,
+            0.225
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 119,
+          "correct": 82,
+          "accuracy": 0.6891,
+          "ci95": [
+            0.605,
+            0.7739
+          ],
+          "human_minus_model": 0.1092,
+          "human_minus_model_ci95": [
+            0.0,
+            0.2149
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 119,
+          "correct": 83,
+          "accuracy": 0.6975,
+          "ci95": [
+            0.6134,
+            0.7788
+          ],
+          "human_minus_model": 0.1008,
+          "human_minus_model_ci95": [
+            -0.0079,
+            0.2018
+          ]
+        }
+      }
+    },
+    "conflict": {
+      "human": {
+        "n": 40,
+        "correct": 29,
+        "accuracy": 0.725,
+        "ci95": [
+          0.5676,
+          0.8605
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 40,
+          "correct": 13,
+          "accuracy": 0.325,
+          "ci95": [
+            0.1905,
+            0.4737
+          ],
+          "human_minus_model": 0.4,
+          "human_minus_model_ci95": [
+            0.1667,
+            0.6
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 40,
+          "correct": 18,
+          "accuracy": 0.45,
+          "ci95": [
+            0.3056,
+            0.6
+          ],
+          "human_minus_model": 0.275,
+          "human_minus_model_ci95": [
+            0.0857,
+            0.4571
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 40,
+          "correct": 21,
+          "accuracy": 0.525,
+          "ci95": [
+            0.3703,
+            0.6757
+          ],
+          "human_minus_model": 0.2,
+          "human_minus_model_ci95": [
+            -0.0278,
+            0.4054
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 40,
+          "correct": 21,
+          "accuracy": 0.525,
+          "ci95": [
+            0.3714,
+            0.6744
+          ],
+          "human_minus_model": 0.2,
+          "human_minus_model_ci95": [
+            -0.0286,
+            0.4055
+          ]
+        }
+      }
+    },
+    "no_conflict": {
+      "human": {
+        "n": 47,
+        "correct": 44,
+        "accuracy": 0.9362,
+        "ci95": [
+          0.8571,
+          1.0
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 47,
+          "correct": 33,
+          "accuracy": 0.7021,
+          "ci95": [
+            0.5745,
+            0.8302
+          ],
+          "human_minus_model": 0.2341,
+          "human_minus_model_ci95": [
+            0.098,
+            0.3721
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 47,
+          "correct": 37,
+          "accuracy": 0.7872,
+          "ci95": [
+            0.6727,
+            0.9039
+          ],
+          "human_minus_model": 0.149,
+          "human_minus_model_ci95": [
+            0.0233,
+            0.2778
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 47,
+          "correct": 38,
+          "accuracy": 0.8085,
+          "ci95": [
+            0.6857,
+            0.9251
+          ],
+          "human_minus_model": 0.1277,
+          "human_minus_model_ci95": [
+            0.0,
+            0.2453
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 47,
+          "correct": 40,
+          "accuracy": 0.8511,
+          "ci95": [
+            0.7414,
+            0.9565
+          ],
+          "human_minus_model": 0.0851,
+          "human_minus_model_ci95": [
+            -0.0435,
+            0.2083
+          ]
+        }
+      }
+    },
+    "n/a": {
+      "human": {
+        "n": 32,
+        "correct": 22,
+        "accuracy": 0.6875,
+        "ci95": [
+          0.5278,
+          0.8333
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 32,
+          "correct": 20,
+          "accuracy": 0.625,
+          "ci95": [
+            0.4375,
+            0.7895
+          ],
+          "human_minus_model": 0.0625,
+          "human_minus_model_ci95": [
+            -0.1251,
+            0.2728
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 32,
+          "correct": 25,
+          "accuracy": 0.7812,
+          "ci95": [
+            0.6176,
+            0.9167
+          ],
+          "human_minus_model": -0.0937,
+          "human_minus_model_ci95": [
+            -0.2857,
+            0.12
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 32,
+          "correct": 23,
+          "accuracy": 0.7188,
+          "ci95": [
+            0.56,
+            0.871
+          ],
+          "human_minus_model": -0.0313,
+          "human_minus_model_ci95": [
+            -0.2425,
+            0.175
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 32,
+          "correct": 22,
+          "accuracy": 0.6875,
+          "ci95": [
+            0.5185,
+            0.8421
+          ],
+          "human_minus_model": 0.0,
+          "human_minus_model_ci95": [
+            -0.2051,
+            0.2
+          ]
+        }
+      }
+    },
+    "gap": {
+      "human": {
+        "points": 0.2112,
+        "ci95": [
+          0.0499,
+          0.3833
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "points": 0.3771,
+          "ci95": [
+            0.1842,
+            0.5718
+          ],
+          "model_minus_human_gap": 0.1659,
+          "model_minus_human_gap_ci95": [
+            -0.1046,
+            0.4112
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "points": 0.3372,
+          "ci95": [
+            0.1524,
+            0.5267
+          ],
+          "model_minus_human_gap": 0.126,
+          "model_minus_human_gap_ci95": [
+            -0.0911,
+            0.3345
+          ]
+        },
+        "claude-opus-5-5": {
+          "points": 0.2835,
+          "ci95": [
+            0.1057,
+            0.4725
+          ],
+          "model_minus_human_gap": 0.0723,
+          "model_minus_human_gap_ci95": [
+            -0.1769,
+            0.3061
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "points": 0.3261,
+          "ci95": [
+            0.1496,
+            0.5055
+          ],
+          "model_minus_human_gap": 0.1149,
+          "model_minus_human_gap_ci95": [
+            -0.144,
+            0.3619
+          ]
+        }
+      }
+    }
+  },
+  "labels": {
+    "file": "docs/reports/v1/audit/labels.json",
+    "summary": {
+      "wrong_answer": {
+        "ambiguous": 11,
+        "human_error": 11,
+        "our_bug": 2
+      },
+      "cant_tell": {
+        "ambiguous": 5,
+        "human_error": 2,
+        "our_bug": 4
+      },
+      "naming_null": {
+        "ambiguous": 3,
+        "human_error": 1,
+        "our_bug": 1
+      },
+      "flagged_answer": {
+        "ambiguous": 2
+      }
+    },
+    "audited_left_out": 24
+  },
+  "splits_clear_tasks": {
+    "all": {
+      "human": {
+        "n": 106,
+        "correct": 93,
+        "accuracy": 0.8774,
+        "ci95": [
+          0.8056,
+          0.9394
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 106,
+          "correct": 61,
+          "accuracy": 0.5755,
+          "ci95": [
+            0.4796,
+            0.6733
+          ],
+          "human_minus_model": 0.3019,
+          "human_minus_model_ci95": [
+            0.1835,
+            0.4103
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 106,
+          "correct": 76,
+          "accuracy": 0.717,
+          "ci95": [
+            0.633,
+            0.8
+          ],
+          "human_minus_model": 0.1604,
+          "human_minus_model_ci95": [
+            0.0485,
+            0.2647
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 106,
+          "correct": 76,
+          "accuracy": 0.717,
+          "ci95": [
+            0.6354,
+            0.802
+          ],
+          "human_minus_model": 0.1604,
+          "human_minus_model_ci95": [
+            0.0476,
+            0.2708
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 106,
+          "correct": 76,
+          "accuracy": 0.717,
+          "ci95": [
+            0.633,
+            0.8
+          ],
+          "human_minus_model": 0.1604,
+          "human_minus_model_ci95": [
+            0.0531,
+            0.2626
+          ]
+        }
+      }
+    },
+    "conflict": {
+      "human": {
+        "n": 33,
+        "correct": 29,
+        "accuracy": 0.8788,
+        "ci95": [
+          0.7498,
+          0.973
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 33,
+          "correct": 11,
+          "accuracy": 0.3333,
+          "ci95": [
+            0.1875,
+            0.5
+          ],
+          "human_minus_model": 0.5455,
+          "human_minus_model_ci95": [
+            0.3076,
+            0.7429
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 33,
+          "correct": 16,
+          "accuracy": 0.4848,
+          "ci95": [
+            0.3243,
+            0.6429
+          ],
+          "human_minus_model": 0.394,
+          "human_minus_model_ci95": [
+            0.1935,
+            0.5833
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 33,
+          "correct": 18,
+          "accuracy": 0.5455,
+          "ci95": [
+            0.3793,
+            0.7059
+          ],
+          "human_minus_model": 0.3333,
+          "human_minus_model_ci95": [
+            0.0909,
+            0.5556
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 33,
+          "correct": 17,
+          "accuracy": 0.5152,
+          "ci95": [
+            0.3461,
+            0.6765
+          ],
+          "human_minus_model": 0.3636,
+          "human_minus_model_ci95": [
+            0.1333,
+            0.5758
+          ]
+        }
+      }
+    },
+    "no_conflict": {
+      "human": {
+        "n": 46,
+        "correct": 44,
+        "accuracy": 0.9565,
+        "ci95": [
+          0.8846,
+          1.0
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 46,
+          "correct": 32,
+          "accuracy": 0.6957,
+          "ci95": [
+            0.5682,
+            0.8286
+          ],
+          "human_minus_model": 0.2608,
+          "human_minus_model_ci95": [
+            0.1395,
+            0.3864
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 46,
+          "correct": 37,
+          "accuracy": 0.8043,
+          "ci95": [
+            0.6842,
+            0.9167
+          ],
+          "human_minus_model": 0.1522,
+          "human_minus_model_ci95": [
+            0.0286,
+            0.2766
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 46,
+          "correct": 38,
+          "accuracy": 0.8261,
+          "ci95": [
+            0.7083,
+            0.94
+          ],
+          "human_minus_model": 0.1304,
+          "human_minus_model_ci95": [
+            0.0192,
+            0.25
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 46,
+          "correct": 39,
+          "accuracy": 0.8478,
+          "ci95": [
+            0.7368,
+            0.9546
+          ],
+          "human_minus_model": 0.1087,
+          "human_minus_model_ci95": [
+            0.0,
+            0.2245
+          ]
+        }
+      }
+    },
+    "n/a": {
+      "human": {
+        "n": 27,
+        "correct": 20,
+        "accuracy": 0.7407,
+        "ci95": [
+          0.5652,
+          0.9091
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "label": "Haiku 5.5 (high)",
+          "n": 27,
+          "correct": 18,
+          "accuracy": 0.6667,
+          "ci95": [
+            0.4615,
+            0.8573
+          ],
+          "human_minus_model": 0.074,
+          "human_minus_model_ci95": [
+            -0.1305,
+            0.3
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "label": "Sonnet 5.5 (high)",
+          "n": 27,
+          "correct": 23,
+          "accuracy": 0.8519,
+          "ci95": [
+            0.7058,
+            0.9667
+          ],
+          "human_minus_model": -0.1112,
+          "human_minus_model_ci95": [
+            -0.32,
+            0.1111
+          ]
+        },
+        "claude-opus-5-5": {
+          "label": "Opus 5.5 (high)",
+          "n": 27,
+          "correct": 20,
+          "accuracy": 0.7407,
+          "ci95": [
+            0.5909,
+            0.8947
+          ],
+          "human_minus_model": 0.0,
+          "human_minus_model_ci95": [
+            -0.2069,
+            0.2144
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "label": "Opus 5.5 (xhigh)",
+          "n": 27,
+          "correct": 20,
+          "accuracy": 0.7407,
+          "ci95": [
+            0.5909,
+            0.8947
+          ],
+          "human_minus_model": 0.0,
+          "human_minus_model_ci95": [
+            -0.2069,
+            0.2144
+          ]
+        }
+      }
+    },
+    "gap": {
+      "human": {
+        "points": 0.0777,
+        "ci95": [
+          -0.0417,
+          0.2207
+        ]
+      },
+      "models": {
+        "claude-haiku-5-5": {
+          "points": 0.3624,
+          "ci95": [
+            0.1605,
+            0.5561
+          ],
+          "model_minus_human_gap": 0.2847,
+          "model_minus_human_gap_ci95": [
+            0.021,
+            0.525
+          ]
+        },
+        "claude-sonnet-5-5": {
+          "points": 0.3195,
+          "ci95": [
+            0.1328,
+            0.5076
+          ],
+          "model_minus_human_gap": 0.2418,
+          "model_minus_human_gap_ci95": [
+            0.024,
+            0.448
+          ]
+        },
+        "claude-opus-5-5": {
+          "points": 0.2806,
+          "ci95": [
+            0.1038,
+            0.4708
+          ],
+          "model_minus_human_gap": 0.2029,
+          "model_minus_human_gap_ci95": [
+            -0.0467,
+            0.434
+          ]
+        },
+        "claude-opus-5-5-xhigh": {
+          "points": 0.3326,
+          "ci95": [
+            0.1544,
+            0.5202
+          ],
+          "model_minus_human_gap": 0.2549,
+          "model_minus_human_gap_ci95": [
+            0.0183,
+            0.4874
+          ]
+        }
+      }
+    }
+  }
+}
