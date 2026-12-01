@@ -7,7 +7,7 @@ Started 1 Dec 2026, 15:33 IST. Unattended. Three lanes, additive only: frozen v1
 | Lane | Improvement | Status |
 | --- | --- | --- |
 | A | What a wrong answer costs a robot | merged (74e0c97) |
-| B | Hunt mode: the factory makes the tasks the models fail | hunt running; report and pack being built |
+| B | Hunt mode: the factory makes the tasks the models fail | command, report and pack code merged; hard split screening (restarted 19:22) |
 | C | Rerun on GitHub's machines | merged; green on the first run |
 
 ## Decisions
@@ -39,6 +39,8 @@ One line each, with the reason.
 - 16:50 Swap kept growing (16 GB) and free disk fell back to 19 GB whenever a Blender render ran beside the hunt's 8 screen processes (8.5 GB together, steady, no leak), so the lock's floor was refusing everyone's renders, the other session's included. Stopped the hunt at 550 of 2,000 candidates and restarted it on 4 processes (worker count does not change the folder; tested): swap fell to 9.4 GB and free disk rose to 25 GB at once. At about half the speed, the 21:30 stop may cut the screen short of 2,000; at least 1,000 are needed and expected.
 - 16:10 Lane C: main moved to programs 0.4.0 while the Mac reference was being made, so the builder remade it on the new code (7101949) before pushing; the reference records that commit.
 - 17:00 Lane C green on its first workflow run (1 of 3 allowed; about 50 minutes, 44 of them the CPU quickstart): fake oracle 100% of 103, verify truth ALL MATCH. Linux against the Mac: scene files, settled scenes, task IDs and answers match; masks and depth differ on all 21 cameras. Said plainly in rerun.md and the README; the sentences that claim more are listed in HANDOFF.md for the freeze. No change under packages/.
+- 19:20 The hunt on 4 processes stalled: no progress after 700 of 2,000 candidates (about 17:40), each process at about 4.2 GB and half a CPU, swap at 16 GB, free disk at 18 GB. Cause: the ray caster keeps up to 128 asset meshes and their intersectors per process, keyed by asset and scale; every object in a v1 scene draws its own scale, so the cache never hits across candidates and simply fills (about 4 GB per process). Fix: vtf hunt empties those two caches after each candidate (eaefd3c; results unchanged, as caching never changes an answer; one process now peaks at 1.8 GB). Restarted the screen from candidate 0 at 19:22 on 5 processes, from the frozen worktree moved to eaefd3c; the 21:30 stop stands.
+- 19:27 Lane B report and pack code merged after the second review's seven fixes (prediction shown both as pre-registered and recombined on the scored trap mix; timing worded from the times; weights from the scored tasks; chips without "no reply"; a missing setting stated) and the full suite under the lock (303 passed). The four Explorer stills from the stand-in run (fake answers) stay off main; they are retaken on the real pack.
 
 ## Costs
 
