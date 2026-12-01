@@ -243,10 +243,38 @@ def test_g2_free_space() -> None:
     item = obj(2, "cylinder", (0.06, 0.06, 0.08), 0.3, 0.25, "green")
     params = {"item": "obj_02", "a": "obj_00", "b": "obj_01"}
     assert g2_value(scene([a, b, item]), q("room_between", params, True, "bool")) is True
+    # programs 0.4.0: an object in the corridor that leaves a 9 cm spot beside it is no reason
+    # to say no (the 6 cm item fits there); one that fills the corridor is
     blocker = obj(3, "box", 0.06, 0.0, 0.0, "yellow")
-    assert g2_value(scene([a, b, item, blocker]), q("room_between", params, False, "bool")) is False
+    assert g2_value(scene([a, b, item, blocker]), q("room_between", params, True, "bool")) is True
+    wide = obj(3, "box", 0.16, 0.0, 0.0, "yellow")
+    assert g2_value(scene([a, b, item, wide]), q("room_between", params, False, "bool")) is False
     near = obj(1, "box", 0.06, -0.05, 0.0, "blue")  # 4 cm gap < item width
     assert g2_value(scene([a, near, item]), q("room_between", params, False, "bool")) is False
+
+
+def test_room_between_program_fits_beside_a_blocker() -> None:
+    """programs 0.4.0 (founder audit): 'is there room between a and b' is yes when the item fits
+    on the line between them, clear of everything, even if another object enters the corridor."""
+    from vtf.programs import run_program
+
+    a, b = obj(0, "box", 0.06, -0.15, 0.0, "red"), obj(1, "box", 0.06, 0.15, 0.0, "blue")
+    item = obj(2, "cylinder", (0.06, 0.06, 0.08), 0.3, 0.25, "green")
+    params = {"item": "obj_02", "a": "obj_00", "b": "obj_01"}
+
+    def run(objects):
+        s = scene(objects)
+        s = s.model_copy(update={"table": s.table.model_copy(update={"grid_cell_m": 0.01})})
+        return run_program("room_between", params, s, "overhead")
+
+    beside = run([a, b, item, obj(3, "box", 0.06, 0.0, 0.0, "yellow")])
+    decision = next(t for t in beside.trace if t["step"] == "decision")
+    assert beside.answer is True and decision["reason"] == "fits_beside_blocker"
+    full = run([a, b, item, obj(3, "box", 0.16, 0.0, 0.0, "yellow")])
+    decision = next(t for t in full.trace if t["step"] == "decision")
+    assert full.answer is False and decision["reason"] == "blocked"
+    assert "obj_03" in full.evidence_object_ids
+    assert run([a, b, item]).answer is True
 
 
 def test_g2_gripper_center() -> None:
@@ -289,6 +317,21 @@ def test_g3_count_thresholds_and_scale() -> None:
     )
     gridded = s.model_copy(update={"table": s.table.model_copy(update={"grid_cell_m": 0.05})})
     assert g3.check_g3(["obj_01"], pio, table, family="distance", scene=gridded).passed
+
+
+def test_g3_counts_the_part_outside_the_frame() -> None:
+    """validate 0.3.0: an object mostly outside the picture is not 'fully visible'."""
+    inside = obj(0, "box", 0.06, 0.0, 0.0, "red")
+    edge = obj(1, "box", 0.10, -0.64, 0.0, "blue")  # most of it beyond the overhead frame's left
+    s = scene([inside, edge])
+    p = passes(s, "overhead")
+    shares, status = g3.frame_shares(s, "overhead", p.amodal)
+    assert status == "ok" and 1 not in shares and 0 < shares[2] < 0.4
+    vis = g3.visibility_table(p.index, p.amodal, [1, 2], in_frame=shares)
+    assert vis[2].fraction == pytest.approx(shares[2], rel=1e-6)  # unoccluded: share only
+    res = g3.check_g3(["obj_00", "obj_01"], {"obj_00": 1, "obj_01": 2}, vis, family="relation")
+    assert not res.passed and res.evidence["failing"] == ["obj_01"]
+    assert res.evidence["objects"]["obj_01"]["in_frame_share"] == round(shares[2], 4)
 
 
 # ---------------------------------------------------------------------------------------------

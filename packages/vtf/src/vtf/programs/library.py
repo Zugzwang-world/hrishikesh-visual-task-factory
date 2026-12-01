@@ -21,6 +21,7 @@ from vtf.core.vocab import NONE_ANSWER, TABLE_ANSWER, full_name, noun_class, plu
 from vtf.programs.geometry import (
     RESTING_TOL_M,
     SceneGeom,
+    clear_spot,
     closest_points,
     convex_hull,
     diameter,
@@ -42,7 +43,13 @@ from vtf.programs.view import (
     scale_reference,
 )
 
-PROGRAMS_VERSION = "0.3.0"  # 0.3.0: distance and free-space questions state the scale
+PROGRAMS_VERSION = "0.4.0"
+# 0.3.0: distance and free-space questions state the scale.
+# 0.4.0 (founder audit, 1 Dec): free space says yes when the item fits between a and b (inside
+# the convex hull of their footprints) clear of every footprint, even if another object enters
+# the corridor beside that spot (it used to say no whenever anything entered the corridor);
+# in_zone's second phrasing no longer says "centred within the zone", which reads as "placed at
+# the zone's centre".
 ZONE_IN_FRAME_MARGIN_PX = 4  # the whole reach-zone outline must be this far inside the image
 
 TABLE_CONTACT_TOL_M = RESTING_TOL_M
@@ -814,20 +821,29 @@ def room_between(ctx: Ctx, params: dict[str, Any]) -> ProgramResult:
                 blockers.append({"object_id": o.id, "penetration_m": _r(pen)})
             elif pen > 0 or _below(polygon_distance(hull, corridor), FREE_BLOCK_M):
                 borderline.append({"object_id": o.id, "penetration_m": _r(pen)})
-    if not _below(w_min - gap, FREE_NO_M):
-        answer, reason, margin = False, "gap", w_min - gap
-    elif not _below(gap - w_max, FREE_YES_M):
-        if blockers:
-            answer, reason = False, "blocked"
-            margin = max(bk["penetration_m"] for bk in blockers)
-        elif borderline:
-            raise ProgramReject("near_tie_blocker", objects=borderline, threshold_m=FREE_BLOCK_M)
-        else:
-            answer, reason, margin = True, "gap", gap - w_max
+    # Where could the item go? Its clearest spot between a and b, that is inside the convex hull
+    # of their two footprints together, clear of every other footprint (a and b included), in
+    # "gap" units (twice the clearance). Between two facing boxes with nothing else nearby it
+    # equals the plain gap, so the rule is v0.3's: yes with 2 cm to spare over the item's
+    # largest width, no with 1.5 cm short of its smallest, a near tie in between.
+    others = [ctx.sg.geom[o.id].hull for o in ctx.sg.objects if o.id != item.id]
+    spot, at = gap, None
+    if _below(w_min - gap, FREE_NO_M):
+        spot, at = clear_spot(ga.hull, gb.hull, others)
+        spot = 2 * spot
+    if not _below(w_min - spot, FREE_NO_M):
+        answer, margin = False, w_min - spot
+        reason = "gap" if not _below(w_min - gap, FREE_NO_M) else "blocked"
+    elif not _below(spot - w_max, FREE_YES_M):
+        answer, margin = True, spot - w_max
+        reason = "fits_beside_blocker" if blockers else "gap"
+    elif blockers or borderline:
+        raise ProgramReject("near_tie_blocker", objects=blockers + borderline, spot_gap_m=_r(spot),
+                            width_max_m=_r(w_max), width_min_m=_r(w_min))  # fmt: skip
     else:
-        raise ProgramReject("near_tie_gap", gap_m=_r(gap), width_max_m=_r(w_max),
-                            width_min_m=_r(w_min), yes_margin_m=FREE_YES_M,
-                            no_margin_m=FREE_NO_M)  # fmt: skip
+        raise ProgramReject("near_tie_gap", gap_m=_r(gap), spot_gap_m=_r(spot),
+                            width_max_m=_r(w_max), width_min_m=_r(w_min),
+                            yes_margin_m=FREE_YES_M, no_margin_m=FREE_NO_M)  # fmt: skip
     fa, fb, fi = ctx.footprint_px(a.id), ctx.footprint_px(b.id), ctx.footprint_px(item.id)
     if min(len(fa), len(fb), len(fi)) == 0:
         raise ProgramReject("not_in_view", objects=[o.id for o, f in ((a, fa), (b, fb),
@@ -847,6 +863,9 @@ def room_between(ctx: Ctx, params: dict[str, Any]) -> ProgramResult:
          "no_if_gap_at_most_m": _r(w_min - FREE_NO_M)},
         {"step": "corridor", "polygon_xy": [_vec(p) for p in corridor] if corridor is not None
          else None, "blockers": blockers, "borderline": borderline},
+        {"step": "fit", "spot_gap_m": _r(spot), "spot_xy": None if at is None else _vec(at),
+         "yes_if_spot_gap_at_least_m": _r(w_max + FREE_YES_M),
+         "no_if_spot_gap_at_most_m": _r(w_min - FREE_NO_M)},
         {"step": "decision", "answer": answer, "reason": reason},
         {"step": "shortcut", "rule": "pixel gap vs item's image width", "gap_px": _r(gap_px, 3),
          "width_px": _r(width_px, 3), "answer": heur},

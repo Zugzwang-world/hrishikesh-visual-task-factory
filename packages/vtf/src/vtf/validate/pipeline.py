@@ -51,7 +51,7 @@ from vtf.validate.gates.g4_no_near_ties import check_g4
 from vtf.validate.gates.g7_determinism import check_g7
 from vtf.validate.pixels import CameraPasses
 
-VALIDATE_VERSION = "0.2.1"
+VALIDATE_VERSION = "0.3.0"  # 0.3.0: G3 counts the part of an object outside the frame
 PINNED_FILE = "pinned_questions.json"  # <run>/: scene_id -> [{program, params}] asked first
 
 
@@ -299,8 +299,15 @@ class CameraContext:
         self.rig = self.cam.rig
         self.out = cam_out
         self.passes = CameraPasses.load(render_dir, self.cam, cam_out)
+        # validate 0.3.0: objects cut by the image border count the part outside the picture
+        self.in_frame, self.in_frame_status = g3.frame_shares(
+            settled, cam_out.camera_id, self.passes.amodal
+        )
         self.vis = g3.visibility_table(
-            self.passes.index, self.passes.amodal, [o.pass_index for o in settled.objects]
+            self.passes.index,
+            self.passes.amodal,
+            [o.pass_index for o in settled.objects],
+            in_frame=self.in_frame,
         )
         self.render_check = render_vs_scene(settled, self.passes, do_raycast)
         self.hashes = hashes_fn(self.passes.index, self.passes.depth)
@@ -309,6 +316,9 @@ class CameraContext:
         return {
             "rig": self.rig,
             "render_agreement": self.render_check,
+            "in_frame": {"status": self.in_frame_status,
+                         "shares": {o.id: round(self.in_frame[o.pass_index], 4)
+                                    for o in settled.objects if o.pass_index in self.in_frame}},
             "determinism": self.hashes,
             "off_table": manifest.settle.off_table,
             "visibility": {

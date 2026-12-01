@@ -65,7 +65,7 @@ TEMPLATES: dict[str, tuple[str, str]] = {
     ),
     "in_zone": (
         "Which objects have their centre inside the {zone} marked on the table?",
-        "Which objects are centred within the {zone} on the table?",
+        "Which objects' centres lie within the {zone} on the table?",
     ),
     "room_between": (
         "Is there room to place the {item} on the table between the {a} and the {b}?",

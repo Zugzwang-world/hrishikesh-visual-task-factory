@@ -374,7 +374,33 @@ def _item_width(route: PixelRoute, params: dict, truth_trace: list[dict]) -> tup
     return float(max(item.dimensions[0], item.dimensions[1])), "scene:item_dimensions"
 
 
+FIT_STEP_M = 0.0025  # clear-spot search: candidate item centres every 2.5 mm
+
+
+def _clear_gap(a_xy, b_xy, clouds) -> float:
+    """Twice the largest clearance from every point cloud in `clouds` (xy) for an item centre
+    inside the convex hull of a's and b's points together."""
+    from scipy.spatial import ConvexHull, QhullError, cKDTree
+
+    both = np.vstack([a_xy, b_xy])
+    try:
+        eq = ConvexHull(both).equations  # rows (nx, ny, c): n . p + c <= 0 inside
+    except QhullError:
+        return 0.0
+    lo, hi = both.min(axis=0), both.max(axis=0)
+    xs = np.arange(lo[0], hi[0] + FIT_STEP_M / 2, FIT_STEP_M)
+    ys = np.arange(lo[1], hi[1] + FIT_STEP_M / 2, FIT_STEP_M)
+    pts = np.stack(np.meshgrid(xs, ys), axis=-1).reshape(-1, 2)
+    pts = pts[(pts @ eq[:, :2].T + eq[:, 2]).max(axis=1) <= 1e-12]
+    if not len(pts):
+        return 0.0
+    return 2 * float(cKDTree(np.vstack(clouds)).query(pts)[0].max())
+
+
 def r_room_between(route, params, truth_trace=None):
+    """Programs 0.4.0: yes when the item fits between a and b (inside the convex hull of their
+    points) clear of every visible object's points, a and b included; no when it fits nowhere
+    there. Objects entering the corridor are recorded, not decisive."""
     a, b = route.param_object(params, "a"), route.param_object(params, "b")
     pa_all, pb_all = route.points(a.pass_index), route.points(b.pass_index)
     for o, pts in ((a, pa_all), (b, pb_all)):
@@ -385,23 +411,31 @@ def r_room_between(route, params, truth_trace=None):
     item_id = resolve_param(route.scene, params.get("item"))
     seg = pb - pa
     seg_len2 = float(seg @ seg)
-    blockers = {}
+    blockers, clouds = {}, []
     for p in route.visible():
         o = route.obj(p)
-        if o.id in (a.id, b.id, item_id) or seg_len2 < 1e-12:
+        if o.id == item_id:
             continue
-        xy = route.points(p)[:, :2] - pa
-        t = xy @ seg / seg_len2
-        perp = np.abs(xy[:, 0] * seg[1] - xy[:, 1] * seg[0]) / math.sqrt(seg_len2)
+        xy = route.points(p)[:, :2]
+        clouds.append(xy)
+        if o.id in (a.id, b.id) or seg_len2 < 1e-12:
+            continue
+        rel = xy - pa
+        t = rel @ seg / seg_len2
+        perp = np.abs(rel[:, 0] * seg[1] - rel[:, 1] * seg[0]) / math.sqrt(seg_len2)
         n = int(((t > 0) & (t < 1) & (perp <= width / 2)).sum())
         if n >= CORRIDOR_MIN_PIXELS:
             blockers[o.id] = n
     detail = {"gap_m": _r(gap), "width_m": _r(width), "width_source": width_source,
               "blockers": blockers}  # fmt: skip
-    if blockers or gap <= width - FREE_SPACE_NO_M:
+    if gap <= width - FREE_SPACE_NO_M:
         return False, detail
-    if gap >= width + FREE_SPACE_YES_M:
+    spot = _clear_gap(pa_all[:, :2], pb_all[:, :2], clouds)
+    detail["spot_gap_m"] = _r(spot)
+    if spot >= width + FREE_SPACE_YES_M:
         return True, detail
+    if spot <= width - FREE_SPACE_NO_M:
+        return False, detail
     raise Undecided("near_tie_gap", **detail)
 
 

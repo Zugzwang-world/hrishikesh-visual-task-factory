@@ -8,6 +8,14 @@ every other evidence object (a container included) uses 0.4 and 300 px.
 
 Scale in frame (rule A): distance and free_space need a visible scale, the table's printed grid
 (table.grid_cell_m) or a procedural reference object (proc_* asset) passing the thresholds.
+
+Cut by the frame (validate 0.3.0, founder audit 1 Dec): the amodal masks are rendered in the
+camera's own frame, so the part of an object outside the picture never counted, and an object
+95% out of frame scored a visible fraction of 1.0. Now, for every object whose amodal mask
+touches the image border, an exact mesh ray cast of the settled scene on a frame FRAME_WIDE
+times wider and taller (same focal length in pixels, same principal point) gives the share of
+its full silhouette that lies inside the image, and the visible fraction is multiplied by it.
+Lens distortion is ignored in that ray cast; the share is a ratio, so it changes little.
 """
 
 from dataclasses import dataclass
@@ -22,6 +30,7 @@ MIN_VISIBLE_FRACTION = 0.4
 COUNT_MIN_VISIBLE_PIXELS = 120
 COUNT_MIN_VISIBLE_FRACTION = 0.15
 COUNT_FAMILIES = ("count", "count_attribute")
+FRAME_WIDE = 3
 SCALE_FAMILIES = ("distance", "free_space")
 REFERENCE_PREFIX = "proc_"
 
@@ -30,25 +39,69 @@ REFERENCE_PREFIX = "proc_"
 class Visibility:
     visible_pixels: int
     amodal_pixels: int
+    in_frame: float = 1.0  # share of the full silhouette inside the image (1.0 when not cut)
 
     @property
     def fraction(self) -> float:
-        return self.visible_pixels / self.amodal_pixels if self.amodal_pixels else 0.0
+        if not self.amodal_pixels:
+            return 0.0
+        return self.visible_pixels / self.amodal_pixels * self.in_frame
 
 
 def visibility_table(
-    index: np.ndarray, amodal: dict[int, np.ndarray], pass_indices: list[int]
+    index: np.ndarray,
+    amodal: dict[int, np.ndarray],
+    pass_indices: list[int],
+    in_frame: dict[int, float] | None = None,
 ) -> dict[int, Visibility]:
-    """Visible and amodal pixel counts per pass index."""
+    """Visible and amodal pixel counts per pass index, and the in-frame share of objects cut by
+    the image border (frame_shares)."""
     ids, counts = np.unique(index, return_counts=True)
     visible = dict(zip(ids.tolist(), counts.tolist(), strict=True))
+    in_frame = in_frame or {}
     return {
         p: Visibility(
             visible_pixels=int(visible.get(p, 0)),
             amodal_pixels=int(amodal[p].sum()) if p in amodal else 0,
+            in_frame=float(in_frame.get(p, 1.0)),
         )
         for p in pass_indices
     }
+
+
+def touches_border(mask: np.ndarray) -> bool:
+    return bool(mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any())
+
+
+def frame_shares(
+    scene: SceneSpec, camera_id: str, amodal: dict[int, np.ndarray], k: int = FRAME_WIDE
+) -> tuple[dict[int, float], str]:
+    """{pass index: share of the full silhouette inside the image} for every object whose amodal
+    mask touches the image border, and a status ("none cut", "ok", or why it was skipped)."""
+    cut = [p for p, m in amodal.items() if m.size and touches_border(m)]
+    if not cut:
+        return {}, "none cut"
+    try:
+        from vtf.core.raycast import raycast
+
+        cams = []
+        for c in scene.cameras:
+            if c.id == camera_id:
+                w, h = c.resolution
+                c = c.model_copy(update={"resolution": (w * k, h * k),
+                                         "sensor_width_mm": c.sensor_width_mm * k})  # fmt: skip
+            cams.append(c)
+        rc = raycast(scene.model_copy(update={"cameras": cams}), camera_id)
+    except (FileNotFoundError, KeyError, TypeError, ValueError) as exc:  # a missing cached asset
+        return {}, f"skipped:{type(exc).__name__}: {str(exc)[:120]}"
+    x0, y0 = w * (k - 1) // 2, h * (k - 1) // 2
+    shares = {}
+    for p in cut:
+        full = rc.amodal.get(p)
+        total = int(full.sum()) if full is not None else 0
+        if total:
+            shares[p] = min(1.0, int(full[y0 : y0 + h, x0 : x0 + w].sum()) / total)
+    return shares, "ok"
 
 
 def thresholds(family: str | None, params: dict | None, object_id: str) -> tuple[int, float]:
@@ -93,6 +146,7 @@ def check_g3(
         per_object[oid] = {
             "visible_pixels": vis.visible_pixels,
             "amodal_pixels": vis.amodal_pixels,
+            **({"in_frame_share": round(vis.in_frame, 4)} if vis.in_frame < 1.0 else {}),
             "visible_fraction": round(vis.fraction, 4),
             "min_pixels": px,
             "min_fraction": frac,

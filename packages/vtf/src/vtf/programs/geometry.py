@@ -150,6 +150,44 @@ def closest_points(pa: np.ndarray, pb: np.ndarray) -> tuple[np.ndarray, np.ndarr
     return np.asarray(best[1]), np.asarray(best[2]), best[0]
 
 
+def _outside_distance(points: np.ndarray, poly: np.ndarray) -> np.ndarray:
+    """(N,) distance from each point to a convex polygon: 0 inside, positive outside."""
+    if len(poly) < 3:
+        if len(poly) == 0:
+            return np.full(len(points), math.inf)
+        return np.sqrt(((points[:, None, :] - poly[None]) ** 2).sum(-1)).min(axis=1)
+    d = _points_to_edges(points, poly)
+    e = np.roll(poly, -1, axis=0) - poly
+    rel = points[:, None, :] - poly[None, :, :]
+    cross = e[None, :, 0] * rel[..., 1] - e[None, :, 1] * rel[..., 0]
+    inside = (cross >= -1e-12).all(axis=1)
+    return np.where(inside, 0.0, d)
+
+
+FIT_STEP_M = 0.0025  # grid step of the clear-spot search between two footprints
+
+
+def clear_spot(
+    pa: np.ndarray, pb: np.ndarray, others: list[np.ndarray]
+) -> tuple[float, np.ndarray | None]:
+    """The largest clearance (m) from every polygon in `others` for a point between two convex
+    footprints A and B, and where it is. "Between" is the convex hull of A and B together;
+    candidate points form a FIT_STEP_M grid over it. An item whose footprint fits in a disc of
+    radius r fits at a point whose clearance is at least r. Put A and B in `others`, so the
+    item must clear them too."""
+    region = convex_hull(np.vstack([pa, pb]))
+    lo, hi = region.min(axis=0), region.max(axis=0)
+    xs = np.arange(lo[0], hi[0] + FIT_STEP_M / 2, FIT_STEP_M)
+    ys = np.arange(lo[1], hi[1] + FIT_STEP_M / 2, FIT_STEP_M)
+    pts = np.stack(np.meshgrid(xs, ys), axis=-1).reshape(-1, 2)
+    pts = pts[_outside_distance(pts, region) <= 1e-12]
+    if not len(pts) or not others:
+        return 0.0, None
+    clear = np.min(np.stack([_outside_distance(pts, poly) for poly in others]), axis=0)
+    i = int(np.argmax(clear))
+    return float(clear[i]), pts[i]
+
+
 def diameter(poly: np.ndarray) -> float:
     """Largest distance between two points of the polygon."""
     if len(poly) < 2:
