@@ -2,6 +2,19 @@
 
 A dated log, newest first. Each entry says what was decided and why. Reversals get a new entry rather than an edit.
 
+## 2 Dec 2026: The freeze (HANDOFF.md "For the freeze", run in order)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Reports | robot_cost.py, shortcut_findings.py, robustness_findings.py on out/v1, in that order. Result: findings.md sections 10 (robot cost) and 11 (hunt mode), risk_cards.md's Robot consequence row; findings.json (with the refilled gallery), robot_cost.json and .md, robot_cost.png and .svg come back byte-identical. shortcut_conflict_accuracy.svg was rewritten with new random element ids and a new date only (same drawing after normalising them; the PNG is unchanged), so it was left as committed | The handoff's list; a release diff with only real changes. |
+| Explorer packs | v1 export per web/README.md (18 scenes, 12 gallery cards, 17/17 glTF compressed, 11.4 MB), then `hunt_pack.py --run out/v1_hard --export-only` (12 hard cases, 12/12 glTF, 8.3 MB); out/v1_hard's manifest and rejected hashes unchanged (c05877dd..., 8209f9d6...), hunt_pack.json unchanged | The handoff's order: the v1 export clears its own folder only. |
+| Cross-machine sentences | Qualified the five the handoff lists: README G7 row and quickstart line, VALIDATION rule C and G7 row, ARCHITECTURE's --device cpu, "on one machine" (masks, depth and the G7 hashes that include them); CHECKLIST J1 and quickstart_check.md are true as written (one Mac) and stay | Founder instruction; lane C measured Mac against Linux. |
+| Rerun reference | Not remade: since 7101949 the pipeline changed only for pinned questions (compile.py, validate's camera pins) and an optional hunt block left out of run.json when absent, none of which the quickstart uses | The handoff's condition for remaking it does not hold. |
+| Deploy | `vercel deploy --prod --yes` from web/, linked to project vtf-task-explorer (the link copied from an earlier worktree). Local check first (both packs, 1440 x 900 and 390 x 844), then the live judge-path check into out/explorer_check_freeze/: no page or HTTP errors, no text under 12 px, no overflow, the refilled gallery, ?pack=hard with its Hard cases tab and a hard card's 3D; GitHub and Hugging Face links all 200 once the rate-limited ones were re-checked slowly | The handoff's step 3. |
+| Rerun | `gh workflow run rerun.yml --ref main` on the release commit 93b21a3 (run 46845054502); CI green on the same commit | The handoff's step 4. |
+| Hugging Face | Nothing uploaded: out/v1_hard stays off Hugging Face (hf_release.py cannot package it; the repo and the Explorer carry it), and the v1 card's known-issues section still waits for the photo part's upload | Founder instruction; fix 6 ships with the photo part. |
+| Read only | out/v1_hard and docs/reports/improvements untouched except what the freeze commands rewrite (they came back identical) | Founder instruction. |
+
 ## 1 Dec 2026: Photo-phase prep (live-check fixes, backup hero layouts; unattended, beside sprint VTF-10)
 
 | Decision | Choice | Why |
