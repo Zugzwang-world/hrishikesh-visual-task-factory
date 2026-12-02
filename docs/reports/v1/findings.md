@@ -260,6 +260,14 @@ The founder answered 130 of the 150 blind audit tasks (drawn by family, camera a
 - Does the headline hold? Yes. Every repeated cause the audit found (the two bugs, and the wording, naming and image patterns) is written as a rule that finds every v1 task sharing it: 619 of 3181 tasks (19%), 380 of the 1567 the models answered. With all of them left out, the shortcut gap is Haiku 5.5 high 30 (22 to 38), Sonnet 5.5 high 31 (21 to 41), Opus 5.5 high 26 (16 to 36), Opus 5.5 xhigh 24 (15 to 34) points ([audit_robustness.md](audit_robustness.md)).
 - The founder drops too, on the conflict tasks with all 130 counted (gap 22 (5 to 39) points), but most of that drop sits on tasks the re-check found ambiguous or buggy: on the clear tasks the founder's gap is 8 (-4 to 22) and each model's is larger by 20 to 28 points.
 
+## 10. What a wrong answer costs a robot
+
+Sent to pick the object nearest its gripper, a robot following the Claude models we tested would close on the wrong object 25 to 27 times in 100, and 39 to 64 times in 100 on the trap tasks, where the object nearest in the image is not the nearest in 3D. On those traps the wrong grasps are not random: 64 of 77 across the four settings go to the object nearest in the image, where chance would give about 18%. Placing an item in a gap, they would cause a collision 2 to 9 times in 100 and turn down a placement that fits 5 to 9 times in 100 on the tasks the founder's blind audit found sound; counted on every v1 task, collisions look like 15 to 24 in 100, because v1's free-space program said no where the item fits beside the object in the way, a bug the audit found and new runs fix. Every number, per setting and with 95% scene intervals: [robot_cost.md](../improvements/robot_cost.md).
+
+## 11. Hunt mode: ask the factory for the tasks a model fails
+
+`vtf hunt` samples many candidate scenes from the unchanged v1 recipe, screens every camera on the exact mesh ray cast for questions where the 2D shortcut conflicts with the 3D truth, renders only the richest, and runs them through the same gates. It chooses scenes by geometry alone and never reads a model's answer. The hard split ships 4.8 trap tasks per rendered scene against 1.4 in v1 (3.4 against 0.8 counting only tasks the audit's rules do not flag). Like for like, on the tasks the founder's blind-audit rules do not flag on either split (the hard split already has the two bugs fixed), the Claude models we tested score Haiku 5.5 42% (v1 52%), Sonnet 5.5 54% (v1 64%), Opus 5.5 60% (v1 68%) overall, and Haiku 5.5 32% (v1 28%), Sonnet 5.5 44% (v1 43%), Opus 5.5 51% (v1 50%) on the traps. Details, all tasks beside the like-for-like view, the hard cases and the prediction: [hunt.md](../improvements/hunt.md).
+
 ## Cost
 
 | Model · effort | Answers | Input tokens | Output tokens | of which thinking | Cost (USD) |

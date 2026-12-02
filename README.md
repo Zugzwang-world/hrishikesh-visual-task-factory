@@ -78,7 +78,7 @@ flowchart LR
 | G4 No near-ties | Exactly one right answer, by metric and pixel margins |
 | G5 Vision necessity | Balanced answers; prior-only and question-only baselines stay far below models with the image |
 | G6 Counterfactual twin | Move one object, re-render: the answer changes |
-| G7 Determinism | Same seed, same scene file, masks, depth and answer, byte for byte |
+| G7 Determinism | Same seed, same scene file and answer, byte for byte; masks and depth too, on one machine |
 | G8 Physical twin | Real objects placed by a generated layout and photographed (in progress) |
 
 ## Quickstart
@@ -104,7 +104,7 @@ Check repeatability: re-sample two scenes from the seed, re-render them, re-run 
 uv run vtf verify out/quick --sample 2
 ```
 
-Expect `truth ALL MATCH` (scene files, settled scenes, object index, depth, masks, answers and G7 hashes exact) and a line with the beauty images' SSIM: GPU re-renders come back at about 0.998 to 0.9999, not byte for byte (Metal path tracing plus the denoiser).
+Expect `truth ALL MATCH` (on the machine that made the run: scene files, settled scenes, object index, depth, masks, answers and G7 hashes exact) and a line with the beauty images' SSIM: GPU re-renders come back at about 0.998 to 0.9999, not byte for byte (Metal path tracing plus the denoiser).
 
 **Rerun on GitHub's machines.** The [rerun workflow](.github/workflows/rerun.yml) runs this quickstart and `vtf verify out/quick --sample 2` on a GitHub-hosted Linux machine, on the CPU and with no API key: the fake oracle scores 100% and verify reports `truth ALL MATCH`. Against the same command on our Mac, the scene files, settled scenes, task IDs and answers match exactly, but the masks and depth do not, so those match byte for byte on one machine, not across Mac and Linux ([details](docs/reports/improvements/rerun.md)). To run it yourself: fork the repo, open Actions, enable workflows, choose rerun and press Run workflow.
 

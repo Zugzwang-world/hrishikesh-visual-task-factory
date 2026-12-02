@@ -78,7 +78,7 @@ The gate numbers, the rejection funnel and the baselines for v1 are in [VALIDATI
 ```bash
 uv run vtf quickstart                    # everything below on recipes/quick.yaml, one command
 uv run vtf generate --recipe recipes/v1.yaml --n 20 --seed 1 --out out/v1dev
-uv run vtf render out/v1dev              # Blender, GPU by default (--device cpu for byte-identical images)
+uv run vtf render out/v1dev              # Blender, GPU by default (--device cpu for byte-identical images on one machine)
 uv run vtf validate out/v1dev            # programs, G1-G4, G7, G6 twins, tasks/, manifest, rejected
 uv run vtf balance out/v1dev             # G5 answer balance and prior baseline
 uv run vtf baseline out/v1dev            # G5 question-only baseline
