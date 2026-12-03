@@ -24,7 +24,7 @@ The founder's rule: the photo is final and the scene counts as placed. So the tr
 | kiwi | (5.0, 4.2) | (3.8, 2.8) | 1.8 | 8.0 | 8.0 (unchanged) | shift search on coloured pixels |
 | lime | (2.6, -5.5) | (2.0, -6.0) | 0.8 | 6.1 | **4.1** | shift and size search on coloured pixels (its width in the photo gives 4.2, and the same width method reads the tape 3% wide) |
 
-Positions are footprint centres on the mat, x to the right and y toward the back edge, as printed. The shift search is G8's, with one change: every other object is masked where it was measured, not where it was planned, repeated until nothing moves, so a moved neighbour is never taken for the object searched. The tape and bottle outlines lie on the mat plane, so they map onto the mat exactly through the pose's homography. Overlay of planned (red) and as-placed (green) outlines: out/twins_real/asplaced/overlay.jpg. The founder's own measurements, when given, replace the three sizes (`scripts/real_h1.py measure --sizes tape=... lime=... bottle=...`).
+Positions are footprint centres on the mat, x to the right and y toward the back edge, as printed. The shift search is G8's, with one change: every other object is masked where it was measured, not where it was planned, repeated until nothing moves, so a moved neighbour is never taken for the object searched. The tape and bottle outlines lie on the mat plane, so they map onto the mat exactly through the pose's homography. Overlay of planned (red) and as-placed (green) outlines: out/twins_real/asplaced/overlay.jpg. The founder gives no sizes (decided 3 Dec), so these measured sizes are final.
 
 ## 4. The as-placed twin
 
@@ -42,13 +42,13 @@ Every question names objects by their category, which is unique in this layout: 
 
 The photo's five tasks (each with its sibling): this one; "Would the kiwi fit on the table in the gap between the tape and the bottle?" (yes); "Would the lime fit on the table in the gap between the onion and the kiwi?" (yes); "From the camera's view, which object is the nearest one directly to the right of the bottle?" (the kiwi); "From the camera's view, which object is the nearest one directly to the left of the kiwi?" (the bottle; a relation conflict, the 2D shortcut says the lime).
 
-## 6. A retake that would make the tape question a clean yes
+## 6. A retake that would make the tape question a clean yes (not taken)
 
-Move the bottle 0.5 cm back and the lime 1 cm toward the camera (or the bottle 1 cm left and the lime 0.5 cm right), from the same phone spot. Either makes the tape question a clean yes with about half a centimetre to spare beyond the yes line, on this twin (`scripts/real_h1.py nudge`).
+Decided 3 Dec: no retake and no founder sizes; the real photo stays ending 2, final. For the record: from the same phone spot, moving the bottle 0.5 cm back and the lime 1 cm toward the camera (or the bottle 1 cm left and the lime 0.5 cm right) would make the tape question a clean yes with about half a centimetre to spare beyond the yes line, on this twin (`scripts/real_h1.py nudge`).
 
 ## 7. Results (after the pre-registration)
 
-Pre-registered in commit 3eb3737 at 21:44:39 IST on 3 Dec, pushed before any model call; sections 1 to 6 above are as committed then.
+Pre-registered in commit 3eb3737 at 21:44:39 IST on 3 Dec, pushed before any model call; sections 1 to 6 above are as committed then, apart from the two closing notes of 3 Dec (no sizes, no retake).
 
 **Asked once** (`vtf twin sim-to-real`, the four Claude settings we tested, on the photo's 5 tasks and their 5 rendered siblings). One photo, so counts, not intervals:
 

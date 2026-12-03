@@ -211,6 +211,7 @@ function VerifyPanel() {
         <a href={`${REPO}/docs/VALIDATION.md`} target="_blank" rel="noreferrer">VALIDATION.md</a>
         <a href={`${REPO}/docs/reports/v1/findings.md`} target="_blank" rel="noreferrer">Findings</a>
         <a href={`${REPO}/docs/reports/v1/risk_cards.md`} target="_blank" rel="noreferrer">Risk cards</a>
+        <a href="/report/" target="_blank" rel="noreferrer">Dataset report</a>
         <a href={`${REPO}/docs/reports/v1/verify_showcase.md`} target="_blank" rel="noreferrer">vtf verify showcase</a>
         <a href={`${REPO}/docs/reports/v1/human_vs_models.md`} target="_blank" rel="noreferrer">Blind audit</a>
       </p>

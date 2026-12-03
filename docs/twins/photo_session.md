@@ -1,5 +1,7 @@
 # Physical twins: photo session
 
+> **Done, 3 Dec.** One front photo of H1 (IMG_7051, the founder's decision): no H2, H3 or L layouts, no retake. Its result, ending 2, is final: [real_h1.md](real_h1.md).
+
 3 hero layouts first, then 11 layouts; three photos each, 42 in all, about 70 minutes (skip L08: see its card). You need the printed mat, the shopping-list items, the layout sheets (hero_layouts.pdf and layouts.pdf), a phone, a tape measure and a box or a stack of books. A printable copy of this guide is [photo_session.pdf](photo_session.pdf).
 
 ## Once, before you start

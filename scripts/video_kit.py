@@ -202,7 +202,7 @@ def shot_list_md(shots: list[dict]) -> str:
         "",
         f"3. The phone that plays the robot camera: {PHONE_SPOT}. This is the pose the H1 photos are taken from, so the 3D twin in the Explorer lines up with the shot.",
         "4. The recording camera (a second phone, or the Mac with QuickTime, New Movie Recording): landscape, 1080p, 30 fps, at eye level about 1.2 to 1.5 m away, so the founder, the mat and the phone on its books are all in frame. A quiet room; the phone's microphone within a metre, or wired earphones with a microphone. On an iPhone, turn HDR Video off first (Settings, Camera, Record Video), or the clips look washed out in the edit.",
-        "5. Take the H1 photos for the photo session first. D2 moves the tape.",
+        "5. The H1 photo is taken (3 Dec, one front photo; decided: no retake, ending 2 is final). D2 lifts the lime and holds the tape over a gap.",
         "",
         "## Desk shots",
         "",
@@ -210,7 +210,7 @@ def shot_list_md(shots: list[dict]) -> str:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for s in desk:
-        mat = "H1 as laid out; the tape moved into the gap during the shot" if s["id"] == "D2" else "H1 as laid out"
+        mat = "H1 as laid out; the lime lifted and set back into its gap during the shot" if s["id"] == "D2" else "H1 as laid out"
         out.append(f"| {s['id']} | {mmss(tc[s['id']])} | {s['seconds']} s | {s['framing']} | {mat} | {s['action']} |")
     out += [
         "",
@@ -231,8 +231,8 @@ def shot_list_md(shots: list[dict]) -> str:
     out += [
         "",
         "Re-record the screen segments with `uv run --with playwright==1.64.0 python scripts/record_screens/record.py` (about 6 minutes; see its header). "
-        "S1 is recorded in Phase 2 while `uv run python scripts/ask_live.py <H1 photo's real task> --model claude-opus-5-5` runs: a real call, never re-typed. "
-        "S2 is the H1 digital twin in the Explorer once Phase 2 exports it.",
+        "S1 was recorded on 3 Dec as the one live call ran (`uv run python scripts/ask_live.py <H1 photo's real task> --model claude-opus-5-5`); it is never re-run or re-typed. "
+        "S2 is the real H1 photo beside its as-placed twin in the Explorer (?pack=real).",
         "",
         "## Hand-in",
         "",

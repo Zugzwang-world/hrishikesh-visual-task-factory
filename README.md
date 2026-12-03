@@ -1,5 +1,7 @@
 # Visual Task Factory: spatial questions a robot must get right
 
+**Start here: [the ten-stop walkthrough](docs/WALKTHROUGH.md).**
+
 A factory that keeps producing new visual tasks for robot perception, each with an answer that is proved, not guessed. It builds photoreal 3D tabletop scenes in Blender, looks at them through a robot's front, overhead and gripper cameras, asks the questions a robot needs answered exactly (what is nearest the gripper, what is in front of what, what is hidden, what sits on or inside what, what is inside the reach zone, how many), computes every answer with a program run on the 3D scene file, checks it with eight model-free gates, and then measures where frontier vision models break.
 
 Built for the Innodata AI Hackathon, Visual Task Factory track. No AI model writes or checks an answer, and no AI image generator is anywhere in the image path.
@@ -48,7 +50,7 @@ Full report: [hunt.md](docs/reports/improvements/hunt.md). To try it in a few mi
 ## See it
 
 - **Task Explorer:** [vtf-task-explorer.vercel.app](https://vtf-task-explorer.vercel.app). Rotate the 3D scene, switch cameras, read each question with its true answer and every model's answer. The [conflict gallery](https://vtf-task-explorer.vercel.app/?view=gallery) shows 12 scenes where every model took the shortcut, with the true object in blue and the shortcut object in orange.
-- **Dataset report:** [docs/reports/v1/index.html](docs/reports/v1/index.html) (download and open in a browser): gate pass rates, rejection reasons, coverage by family, camera and difficulty, answer distributions, model accuracy.
+- **Dataset report:** [the live page](https://vtf-task-explorer.vercel.app/report/) (source: [docs/reports/v1/index.html](docs/reports/v1/index.html)): gate pass rates, rejection reasons, coverage by family, camera and difficulty, answer distributions, model accuracy.
 - **Dataset on Hugging Face:** [Hrishi1802/hrishikesh-visual-task-factory](https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory): 3,181 tasks with images, scene files, masks, depth, every gate's evidence and every model answer.
 - **How it was validated:** [docs/VALIDATION.md](docs/VALIDATION.md). **How models were run and scored:** [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md). **How it is built:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

@@ -1,4 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "rewrites": [
+    {
+      "source": "/report",
+      "destination": "/report/index.html"
+    },
+    {
+      "source": "/report/",
+      "destination": "/report/index.html"
+    }
+  ]
 }

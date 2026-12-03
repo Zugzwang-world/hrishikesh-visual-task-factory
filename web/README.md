@@ -39,6 +39,7 @@ uv run vtf export out/v1 --format explorer --out web/public/data --scenes 6 \
 - In `scene.json`, every shortcut-conflict task has `truth_object_ids` and `shortcut_object_ids`, and every model answer has `display_name`, `effort`, `answer_object_ids` and `took_shortcut`. Object ids come from the naming rule (`vtf.core.vocab.resolve_object`, as the scorer resolves answers) against the scene's full object list; when a shortcut name fits several objects (three vases), the object recorded in the program's G1 trace `shortcut` step is used; a name that fits nothing gives `[]`.
 - Re-running clears the previous sample (it refuses to clear a folder without `index.json`). The output is a pure function of the run folder and the options, so the same run gives the same files.
 - `public/data/` is gitignored: the sample is generated output. Deploys upload it from disk.
+- The v1 dataset report is served at `/report/`: `uv run python scripts/report_site.py` copies docs/reports/v1/index.html and its two charts into `public/report/` (gitignored, deployed from disk); `vercel.json` rewrites `/report` and `/report/` to it.
 
 The sample above (6 coverage scenes plus 12 gallery scenes) is about 11 MB: 6 MB of compressed glTF (12.8 MB plain), 3.5 MB of JPEGs, 1.7 MB of scene JSON.
 

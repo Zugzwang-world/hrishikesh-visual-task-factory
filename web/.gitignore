@@ -11,3 +11,5 @@ next-env.d.ts
 .vercel
 .env*
 public/data_real/
+# The v1 dataset report, copied by scripts/report_site.py; deployed from disk.
+public/report/

@@ -75,8 +75,7 @@ What can wait is in OPEN.md (19 to 23). Fixes 1 to 4 and 6 are on main since the
 ## Asks
 
 - ~~Fixes from the live check~~: answered 1 Dec (yes to 1, 2, 3, 4 and 6; no to 5 and 7). Live since the freeze (2 Dec); the Hugging Face card section ships with the photo part's upload.
-- **Your sizes (optional):** the tape roll, the lime and the bottle's base, each across in cm; one line is enough.
-- **One retake (optional):** from the same phone spot, move the bottle 0.5 cm back and the lime 1 cm toward you, and the tape question becomes a clean yes. Name it H1_front_2.jpg in Downloads.
+- ~~Sizes and one retake~~: decided 3 Dec, neither; ending 2 is final.
 - **Team details:** your team name and team leader name exactly as registered on hack2skill.
 - **Video and slide rules:** check the dashboard, or ask at the 2 Dec AMA: the video's length limit and format, and whether video and slides go in as links. We assume 3 minutes and links.
 - **Desk shots:** film the four desk shots and read the voice-over (docs/video/shot_list.pdf; D2 is now the lime back into its gap, then the tape held over the near-tie gap); AirDrop them into video/inbox/ in the main checkout.
@@ -86,7 +85,7 @@ What can wait is in OPEN.md (19 to 23). Fixes 1 to 4 and 6 are on main since the
 ## Next
 
 0. `git pull` in the main checkout.
-1. **If the founder gives sizes or a retake:** `uv run python scripts/real_h1.py measure --sizes tape=... lime=... bottle=...`, then build, render, screen as its header says; the pre-registered choice for photo 1 stands unless a size moves more than 0.3 cm. A retake (H1_front_2.jpg) goes through the same steps.
+1. ~~Sizes or a retake~~: decided 3 Dec, neither; ending 2 is final.
 2. **Recordings that show the old Explorer:** `uv run --with playwright==1.64.0 python scripts/record_screens/record.py --only seg01,seg02,pack` (gallery_overview.png still shows scene_0180); re-record seg05 if the quickstart count on screen should read 103 (OPEN 23).
 3. **The presentation chat** builds slides and video from HANDOFF.md; `uv run scripts/refresh_numbers.py --check` lists what is left.
 
