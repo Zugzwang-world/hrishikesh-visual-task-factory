@@ -45,3 +45,22 @@ The photo's five tasks (each with its sibling): this one; "Would the kiwi fit on
 ## 6. A retake that would make the tape question a clean yes
 
 Move the bottle 0.5 cm back and the lime 1 cm toward the camera (or the bottle 1 cm left and the lime 0.5 cm right), from the same phone spot. Either makes the tape question a clean yes with about half a centimetre to spare beyond the yes line, on this twin (`scripts/real_h1.py nudge`).
+
+## 7. Results (after the pre-registration)
+
+Pre-registered in commit 3eb3737 at 21:44:39 IST on 3 Dec, pushed before any model call; sections 1 to 6 above are as committed then.
+
+**Asked once** (`vtf twin sim-to-real`, the four Claude settings we tested, on the photo's 5 tasks and their 5 rendered siblings). One photo, so counts, not intervals:
+
+| Setting | Right on the photo | Right on its renders |
+| --- | --- | --- |
+| Haiku 5.5 (high) | 5 of 5 | 4 of 5 (called the rendered kiwi a "potato") |
+| Sonnet 5.5 (high) | 5 of 5 | 5 of 5 |
+| Opus 5.5 (high) | 5 of 5 | 5 of 5 |
+| Opus 5.5 (xhigh) | 5 of 5 | 5 of 5 |
+
+The relation conflict on this photo ("which object is the nearest one directly to the left of the kiwi?", truth the bottle, the 2D shortcut the lime) did not fool any setting, on the photo or its render.
+
+**S1, the one live call** (`scripts/ask_live.py`, terminal captured as it ran): Claude Opus 5.5 (effort high) on "Would the lime fit on the table in the gap between the tape and the onion?" answered yes in 2.6 s. The truth is yes. Request req_011Chf6MtXwC6fnLpN8a3mp3; out/video/live_call.json; docs/video/segments/seg08_real_call.mp4.
+
+**Ending 2: the factory measures the sim-to-real gap.** The real table gave no clean trap, so none is shown; what the factory measured is above. Every number: [real_h1.json](../reports/improvements/real_h1.json). In the Explorer: https://vtf-task-explorer.vercel.app/?pack=real.

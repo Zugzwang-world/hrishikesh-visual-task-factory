@@ -1,8 +1,15 @@
 # NOW
 
-**Updated:** 2 Dec 2026, 14:45 IST (the freeze: v1 reports with the sprint's hooks, both Explorer packs deployed, rerun green)
-**Stage:** **Stage 5, demo pack, on frozen v1.** The founder's blind audit is scored, every miss is traced to its cause, two bugs are fixed for new runs, and the audit placeholder is filled everywhere. The backup hero layouts H2 and H3 are re-picked. **Frozen and deployed on 2 Dec:** the Explorer is live with the live-check fixes and the hard split (?pack=hard). **The photo part of Phase 2 comes next.**
+**Updated:** 3 Dec 2026, 22:15 IST (brief VTF-11: the real H1 photo, unattended)
+**Stage:** **Stage 5, demo pack, on frozen v1.** The founder's blind audit is scored, every miss is traced to its cause, two bugs are fixed for new runs, and the audit placeholder is filled everywhere. The backup hero layouts H2 and H3 are re-picked. **Frozen and deployed on 2 Dec:** the Explorer is live with the live-check fixes and the hard split (?pack=hard). **The real H1 photo is done (3 Dec): ending 2, deployed (?pack=real).** Next: the founder's desk shots, then the video build and submission.
 **Deadline:** submissions close 6 Dec, 11:59 PM IST (organizers' page); our real deadline is the night of 5 Dec. The organizers' Ask Me Anything session is on 2 Dec.
+
+## The real H1 photo (brief VTF-11, 3 Dec)
+
+- **Photo:** IMG_7051 (iPhone 15 Pro, a crop of the full frame, so a 30.55 mm focal length). G8 against the planned H1 rejects it (the kiwi 3.7 cm off); the scene counts as placed, so the twin was rebuilt as placed (hero_0297_asplaced): tape 5.7 cm across, bottle base 6.9, lime 4.1, objects 0.3 to 1.8 cm from their planned spots. G8 passes against it. Table: [docs/twins/real_h1.md](../twins/real_h1.md).
+- **Ending 2: the factory measures the sim-to-real gap.** H1's tape question is a near tie on the real table (a 7.3 cm spot for a 5.7 cm tape: 1.6 cm spare, the program asks 2), and no clean trap remains among the 44 questions on this camera. So S1 asked the cleanest question, pre-registered before any model call (commit 3eb3737, 21:44:39 IST): "Would the lime fit on the table in the gap between the tape and the onion?" Truth yes.
+- **Answers, asked once:** the four Claude settings we tested, 20 of 20 right on the photo's 5 tasks, 19 of 20 on their renders (Haiku 5.5 called the rendered kiwi a potato). S1, one live call: Opus 5.5 high said yes, right.
+- **Shipped:** S1 and S2 segments (seg08, seg09), the Explorer's ?pack=real with a Real photo tab, findings section 12, VALIDATION's G8 row, the README line, slide 9 and the video's photo lines rewritten for ending 2, the Hugging Face card's known-issues section, every placeholder but the founder's four. Handoff entry: [HANDOFF.md](../reports/improvements/HANDOFF.md), "Real photo (H1)".
 
 ## Improvement sprint (VTF-10)
 
@@ -56,34 +63,31 @@ Works: the Explorer loads in about 2.6 s at 1440 x 900 and 390 x 844. The trap c
 
 What can wait is in OPEN.md (19 to 23). Fixes 1 to 4 and 6 are on main since the evening of 1 Dec (above); 5 and 7 are skipped.
 
-## Placeholders left for Phase 2
+## Placeholders left
 
-- {{SIM2REAL}}, {{SIM2REAL_SHORT}}, {{SIM2REAL_ENDING}}: real photos against their renders (out/twins_real/sim_to_real/summary.json).
-- {{REAL_TRAP}}, {{REAL_TRAP_ANSWER}}: the H1 photo's result, and the photo itself on slide 9.
-- Founder-only: team name and leader, the video and slides links (docs/submission_inputs.json).
+- Founder-only: team name and leader, the video and slides links (docs/submission_inputs.json). Everything else is filled (refresh_numbers.py, 3 Dec).
 
 ## Running cost of model calls
 
-- Photo-phase prep: Sonnet 5.5 and Opus 5.5 at high on 103 hero conflict tasks each, batched, $0.97. The freeze: no model calls. Total about $56.43, with the sprint's $9.20.
+- Photo-phase prep: Sonnet 5.5 and Opus 5.5 at high on 103 hero conflict tasks each, batched, $0.97. The freeze: no model calls.
+- The real H1 photo (VTF-11): the four settings once on 10 tasks, $0.29; the one live S1 call, about $0.01. About $0.30 of the $5 cap. Total about $56.73, with the sprint's $9.20.
 
 ## Asks
 
 - ~~Fixes from the live check~~: answered 1 Dec (yes to 1, 2, 3, 4 and 6; no to 5 and 7). Live since the freeze (2 Dec); the Hugging Face card section ships with the photo part's upload.
-- **Photo session:** print docs/twins/mat_A3.pdf at 100%, buy the pieces (docs/twins/shopping_list.md), shoot H1 first, then the 12 layouts (docs/twins/photo_session.pdf), and AirDrop the photos into twins/inbox/ in the main checkout. H1's trap is unchanged by the fix; H2 and H3 are new since 1 Dec (re-picked: no lemon, no purple bottle; 6 kinds, 8 pieces).
+- **Your sizes (optional):** the tape roll, the lime and the bottle's base, each across in cm; one line is enough.
+- **One retake (optional):** from the same phone spot, move the bottle 0.5 cm back and the lime 1 cm toward you, and the tape question becomes a clean yes. Name it H1_front_2.jpg in Downloads.
 - **Team details:** your team name and team leader name exactly as registered on hack2skill.
 - **Video and slide rules:** check the dashboard, or ask at the 2 Dec AMA: the video's length limit and format, and whether video and slides go in as links. We assume 3 minutes and links.
-- **After the photos:** film the four desk shots and read the voice-over (docs/video/shot_list.pdf); AirDrop everything into video/inbox/ in the main checkout.
+- **Desk shots:** film the four desk shots and read the voice-over (docs/video/shot_list.pdf; D2 is now the lime back into its gap, then the tape held over the near-tie gap); AirDrop them into video/inbox/ in the main checkout.
 - **At the end:** upload the video (unlisted YouTube) and the slides (Google Slides, anyone with the link) and say both links.
 - **Keys:** revoke the old Anthropic key in the Anthropic Console, if not done yet. Turn on two-factor authentication for Vercel: https://vercel.com/account/settings/authentication?setup=authenticator
 
-## Next (VTF-08 Phase 2, photo part, when the founder says the photos are in)
+## Next
 
 0. `git pull` in the main checkout.
-1. **Photos:** `vtf twin register` (hero photos named H1_front_1.jpg or recognised). Registration runs programs 0.4.0, so photo tasks get the fixed free-space answers.
-2. **Sim-to-real:** all four settings on the real tasks and their siblings; say which ending we have.
-3. **Video, Phase 2 shots:** S1, the real call on the H1 photo (`uv run python scripts/ask_live.py <H1 photo's real task> --model claude-opus-5-5`); S2, H1's digital twin rotating beside the photo. If the photo does not fool Opus, take H2, then H3 (trap_check.md section 4). Re-record seg05 if the quickstart count on screen should read 103 (OPEN 23).
-4. **Redeploy:** findings, risk cards, report, Hugging Face (`uv run python scripts/hf_release.py --run out/v1 --card-only`, then upload README.md alone: the known-issues section; never out/v1_hard), Explorer (both packs as in the freeze: the v1 export per web/README.md, then `uv run python scripts/hunt_pack.py --run out/v1_hard --export-only`, then `vercel deploy --prod --yes` in web/), README. The live Explorer already has the gallery and first-screen fixes, so the recordings that show the old one can be redone now: `uv run --with playwright==1.64.0 python scripts/record_screens/record.py --only seg01,seg02,pack --capture` (gallery_overview.png still shows scene_0180). By hand: VALIDATION.md's G8 row and its sim-to-real placeholder.
-5. **Fill the placeholders:** `uv run scripts/refresh_numbers.py`, then `--check`.
-6. **Last check of the live Explorer** at laptop and phone sizes (`uv run --with playwright==1.64.0 python scripts/explorer_check.py out/explorer_check`), now with step 7's H1 item (the digital twin beside its photo). Report only.
+1. **If the founder gives sizes or a retake:** `uv run python scripts/real_h1.py measure --sizes tape=... lime=... bottle=...`, then build, render, screen as its header says; the pre-registered choice for photo 1 stands unless a size moves more than 0.3 cm. A retake (H1_front_2.jpg) goes through the same steps.
+2. **Recordings that show the old Explorer:** `uv run --with playwright==1.64.0 python scripts/record_screens/record.py --only seg01,seg02,pack` (gallery_overview.png still shows scene_0180); re-record seg05 if the quickstart count on screen should read 103 (OPEN 23).
+3. **The presentation chat** builds slides and video from HANDOFF.md; `uv run scripts/refresh_numbers.py --check` lists what is left.
 
 Then the founder records, `scripts/make_video.sh` builds the video, and the founder uploads and submits (P28, P29).

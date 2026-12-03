@@ -2,6 +2,29 @@
 
 A dated log, newest first. Each entry says what was decided and why. Reversals get a new entry rather than an edit.
 
+## 3 Dec 2026: Brief VTF-11, the real H1 photo (unattended)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Photo | IMG_7051.jpg copied byte for byte to twins/inbox/H1_front_1.jpg (EXIF kept); the only photo tonight | Founder: one photo, final. |
+| Focal length | 30.55 mm (35 mm equivalent), passed with --focal-35mm: EXIF says 24 mm for the full 8064 x 6048 frame and the file is a 6333 x 4752 crop of it, so 24 x 8064 / 6333. Markers: 0.86 px at it (best 0.57 px at 30.0 mm; 8.1 px at 24, which G8 rejects) | Derived from the metadata, not fitted; the markers confirm it. |
+| G8 against the planned H1 | Rejected (kiwi 3.7 cm off; the "lime 6.7 cm" is G8's search taking the moved kiwi, because the others are masked where planned). Kept in out/twins_real/planned/ as the planned-layout evidence | The brief: keep the overlay, pose, marker check and offsets. |
+| As placed | vtf.twin.asplaced: white tape and bottle from their base outlines on the mat plane (cream by Lab b* for the tape, the shaded base band for the bottle) and a robust circle fit; onion, kiwi and lime by G8's shift search on coloured pixels with the others masked at their measured spots, iterated; the lime's size by a size search (4.07 cm), cross-checked by its width in the photo (4.2 cm, a method that reads the tape 3% wide) | Founder: the scene counts as placed. Each method shown on out/twins_real/asplaced/overlay.jpg. |
+| Sizes | Tape 5.70 cm across (founder: 5.5 to 6), bottle base 6.94, lime 4.07; scales 1.26, 0.778, 0.67 of the assets; onion and kiwi unchanged. The founder's numbers, when given, replace them (`real_h1.py measure --sizes`; redo the choice only if a size moves more than 0.3 cm) | Brief, step 3. |
+| Twin | hero_0297_asplaced in out/twins_asplaced, from hero_0297's scene file (moved, scaled, the onion's colour word red); hero_0297 untouched; programs, validate and the quickstart unchanged | Additive only. |
+| Names | Questions name objects by category (unique here): the tape, the bottle, the onion, the lime, the kiwi; no question uses a colour word, so none was dropped | The brief's names; colour words would come only from the scene's colour fields. |
+| The question | Tape question: near tie (7.3 cm spot, 5.7 cm tape: 1.6 cm spare, the program asks 2). Screen of all 44 questions on the photo's camera: 0 clean conflicts (3 conflicts, all relation). So ending 2, and S1 asks the clean question with the largest margin: "Would the lime fit on the table in the gap between the tape and the onion?" (yes, 9.5 cm beyond the yes line). Pre-registered in docs/twins/real_h1.md, commit 3eb3737, 21:44:39 IST, pushed before any model call | The brief's fallback and its rules: never a near tie as a trap, never a question picked after answers. |
+| Screen determinism | The proposer's rng advances per call, so the screen evaluates every candidate in one pass | The first version took the cleanest list from a second draw. |
+| Retake nudge | Bottle 0.5 cm back and lime 1 cm toward the camera (or bottle 1 cm left, lime 0.5 cm right): the tape question becomes a clean yes with about 0.5 to 0.6 cm to spare on this twin | An Ask; nothing waits on it. |
+| Asking | `vtf twin sim-to-real` with Haiku 5.5, Sonnet 5.5, Opus 5.5 (high) and Opus 5.5 (xhigh), once, direct calls through the eval harness (cached; 40 calls, $0.29). Photo 20 of 20 right, renders 19 of 20 (Haiku called the rendered kiwi a potato) | The harness's sim-to-real path; batching was not worth it for 40 calls. |
+| S1 | One live call, Opus 5.5 high, on the pre-registered question: yes, right (req_011Chf6MtXwC6fnLpN8a3mp3), captured with pty_cast.py and replayed as seg08. A first attempt stopped before any request because ask_live.py did not read .env; it now does, as vtf eval does | One call; its answer is the answer. |
+| S2 and the Explorer | ?pack=real (web/public/data_real, scripts/real_h1.py pack): the sibling scene with the registered photo as its camera image, the 3D from a scene.glb rendered alone (kept because its settle is byte-identical), the 5 real tasks with each setting's answers, G8 shown; a Real photo tab on v1. seg09 records it | The brief, steps 6 and 7. |
+| Honest wording | demo_numbers: with one photo, counts and no intervals; the filmed question is the live call's; a question that is not a conflict is scored right or wrong, never as "took the shortcut"; the ending is "the failure is real" only for a conflict the settings fall for. Slide 9's title, its right-hand text and the video's S1, D2, S2 and D3 lines say what the real table gave | Filled as before, slide 9 would have said "It's real: the same trap on a real table". |
+| Docs | findings.md section 12 through the generator (docs/reports/improvements/real_h1.json); VALIDATION's G8 row and real-photo section by hand; the README line through refresh_numbers; the stand-ins and the rebuild named in each | The brief, step 7. |
+| Hugging Face | The card's known-issues section uploaded (README.md only, Hub commit 340929d); no data | The brief, step 7.4. |
+| Deploy and check | Three packs exported (v1, hard, real), deployed with `vercel deploy --prod --yes`; live check at 1440 x 900 and 390 x 844: no errors, no text under 12 px, no overflow (out/explorer_check_real/) | The brief, steps 7.1 and 7.6. |
+| Commits | Signed; no trailer naming tools | The brief. |
+
 ## 2 Dec 2026: The freeze (HANDOFF.md "For the freeze", run in order)
 
 | Decision | Choice | Why |

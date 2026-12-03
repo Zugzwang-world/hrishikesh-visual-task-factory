@@ -28,6 +28,8 @@ Open questions, each with a recommendation. Close an item by moving its answer t
 | 22 | Under programs 0.4.0, hero H2's trap question becomes yes (models right) and H3's a near tie; H1's filmed question is unchanged. | Before relying on H2 or H3 in the photo session, re-run scripts/hero_layouts.py on 0.4.0 for replacements (docs/twins/trap_check.md, update 1 Dec). Photo phase. | **Closed 1 Dec:** re-picked from pieces already on the list; H2 hero_2366, H3 hero_1019, both clean free-space traps both models fall for (trap_check.md, DECISIONS) |
 | 23 | The recorded quickstart segment (docs/video/segments/seg05) shows 110 tasks; today's code gives 103. | Re-record before the final video build: `uv run --with playwright==1.64.0 python scripts/record_screens/record.py --only seg05 --capture`; or keep it as a real run of earlier code. | Open (1 Dec) |
 
+| 24 | G8's placement search masks the other objects where they were planned, so a neighbour that moved can be taken for the object searched (the real H1 photo: the moved kiwi read as the lime, "6.7 cm off"). | Mask the others where they were measured and iterate, as vtf.twin.asplaced does; after submission, in G8 itself (a validate change). | Open (3 Dec) |
+| 25 | The twin's assets differ from the stand-ins (a brown onion, a trigger spray bottle; the founder's are a red onion and a bleach bottle), so photo and render differ beyond the camera; Haiku 5.5 called the rendered kiwi a potato. | Disclosed in real_h1.md and VALIDATION; for more photos, assets closer to the stand-ins or stand-ins closer to the assets. | Open (3 Dec) |
 
 ## Smoke render results (23 Nov 2026)
 
