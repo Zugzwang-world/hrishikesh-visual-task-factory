@@ -268,6 +268,10 @@ Sent to pick the object nearest its gripper, a robot following the Claude models
 
 `vtf hunt` samples many candidate scenes from the unchanged v1 recipe, screens every camera on the exact mesh ray cast for questions where the 2D shortcut conflicts with the 3D truth, renders only the richest, and runs them through the same gates. It chooses scenes by geometry alone and never reads a model's answer. The hard split ships 4.8 trap tasks per rendered scene against 1.4 in v1 (3.4 against 0.8 counting only tasks the audit's rules do not flag). Like for like, on the tasks the founder's blind-audit rules do not flag on either split (the hard split already has the two bugs fixed), the Claude models we tested score Haiku 5.5 42% (v1 52%), Sonnet 5.5 54% (v1 64%), Opus 5.5 60% (v1 68%) overall, and Haiku 5.5 32% (v1 28%), Sonnet 5.5 44% (v1 43%), Opus 5.5 51% (v1 50%) on the traps. Details, all tasks beside the like-for-like view, the hard cases and the prediction: [hunt.md](../improvements/hunt.md).
 
+## 12. A real photo, rebuilt as placed
+
+One phone photo of hero layout H1 on the printed mat passed gate G8 (four markers, pose 0.87 px), and the scene was rebuilt as placed: each object at the centre measured on the photo, the tape, lime and bottle at their measured sizes. The stand-ins were a red onion, a white bleach bottle, a tape roll 5.7 cm across (the asset is 4.5) and a lime 4.1 cm across (6.1). On the real table H1's trap question is a near tie: the tape fits a 7.3 cm spot with 1.6 cm to spare, inside the 2 cm the program asks for a yes, so it is not asked; no clean 2D-shortcut trap remains among the 44 questions screened, and the factory shows none. On the photo's 5 tasks, chosen and checked before any model call, the four Claude settings we tested answer 20 of 20 right on the photo and 19 of 20 on its renders (Haiku 5.5 called the rendered kiwi “potato”). Opus 5.5, asked once live on the cleanest question, answered yes, as the scene file says. Details: [real_h1.md](../../twins/real_h1.md).
+
 ## Cost
 
 | Model · effort | Answers | Input tokens | Output tokens | of which thinking | Cost (USD) |

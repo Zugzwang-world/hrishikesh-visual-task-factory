@@ -22,7 +22,8 @@ On frozen dataset v1, every Claude model we tested loses about 25 points when th
 Why it matters: a robot that trusts the 2D impression grasps the wrong object or reaches into the wrong place. Full analysis: [docs/reports/v1/findings.md](docs/reports/v1/findings.md).
 
 Supporting findings: breaking-point curves and counterfactual twins (see [findings.md](docs/reports/v1/findings.md)).<!--ph:README_HUMAN-->
-- **Human baseline:** The founder, answering blind, got 95 of 130 tasks right (73%, 95% CI 65% to 80%); the Claude models we tested scored 54 to 66% on the same tasks. Where the 2D shortcut misleads (44 tasks): founder 66%, models 30 to 48%. On the 106 tasks without a factory bug or an ambiguity: founder 88%. ([human_vs_models.md](docs/reports/v1/human_vs_models.md))<!--/ph--><!--ph:README_REAL--><!--/ph-->
+- **Human baseline:** The founder, answering blind, got 95 of 130 tasks right (73%, 95% CI 65% to 80%); the Claude models we tested scored 54 to 66% on the same tasks. Where the 2D shortcut misleads (44 tasks): founder 66%, models 30 to 48%. On the 106 tasks without a factory bug or an ambiguity: founder 88%. ([human_vs_models.md](docs/reports/v1/human_vs_models.md))<!--/ph--><!--ph:README_REAL-->
+- **Real photo (physical twin):** an iPhone photo of layout H1 on the printed mat, its scene rebuilt as placed. The real table has no clean 2D-shortcut trap. On the photo's cleanest question, “Would the lime fit on the table in the gap between the tape and the onion?” (truth: yes), 4 of 4 Claude settings we tested answer right. 4 settings x 5 tasks: 20 of 20 right on the photo, 19 of 20 on its renders. The factory measures the sim-to-real gap. ([real_h1.md](docs/twins/real_h1.md))<!--/ph-->
 
 ## What a wrong answer costs a robot
 

@@ -16,7 +16,7 @@ CLEVR (2017) rendered 3D toy shapes and answered questions with programs, as a f
 
 ### 4. What if real photos behave differently from renders?
 
-Then the factory measures that gap, which is its job. `vtf twin sim-to-real` scores every setting on real photos and on their renders from the same camera pose, with layout-bootstrap intervals and McNemar's test. G8 rejects a photo whose objects are off their layout. <!--ph:SIM2REAL-->{{SIM2REAL}}<!--/ph--> [g8_digital_check.md](twins/g8_digital_check.md), [photo_session.md](twins/photo_session.md)
+Then the factory measures that gap, which is its job. `vtf twin sim-to-real` scores every setting on real photos and on their renders from the same camera pose, with layout-bootstrap intervals and McNemar's test. G8 rejects a photo whose objects are off their layout. <!--ph:SIM2REAL-->On the 5 tasks of the real photo and their renders: Haiku 5 of 5 on the photo, 4 of 5 on its render; Sonnet 5 of 5 on the photo, 5 of 5 on its render; Opus high 5 of 5 on the photo, 5 of 5 on its render; Opus xhigh 5 of 5 on the photo, 5 of 5 on its render.<!--/ph--> [g8_digital_check.md](twins/g8_digital_check.md), [photo_session.md](twins/photo_session.md)
 
 ### 5. How repeatable is it?
 

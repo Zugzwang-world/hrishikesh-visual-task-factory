@@ -11,32 +11,32 @@ Robots now decide what to grab by asking a vision-language model what it sees.
 So let's ask one.
 
 4
-00:00:21,250 --> 00:00:30,057
-Here is that photo, and the exact question: is there room to place the tape on the table between the bottle and the lime?
+00:00:21,250 --> 00:00:30,461
+Here is that photo, and one exact question, chosen from the table's geometry before Claude saw it: would the lime fit on the table in the gap between the tape and the onion?
 
 5
-00:00:30,057 --> 00:00:32,750
-Claude answers: {{REAL_TRAP_ANSWER}}.
+00:00:30,461 --> 00:00:32,750
+Claude answers: yes. The scene file agrees.
 
 6
-00:00:33,250 --> 00:00:38,558
-But there is room. The gap is 6.9 centimetres and the tape is 4.5.
+00:00:33,250 --> 00:00:35,682
+It fits: that gap is nearly sixteen centimetres.
 
 7
-00:00:38,558 --> 00:00:44,750
-The tape sits nearer the lens, so in the picture it looks wider than the gap.
+00:00:35,682 --> 00:00:38,215
+The trap we planned didn't survive the real table.
 
 8
-00:00:45,250 --> 00:00:50,693
-Here is the same table as a 3D digital twin, built from the scene file.
+00:00:38,215 --> 00:00:44,750
+Our real tape is wider, so the gap it needed is too close to call, and the factory never asks a question it can't answer exactly.
 
 9
-00:00:50,693 --> 00:00:53,453
-Turn it and the gap is plain to see.
+00:00:45,250 --> 00:00:51,193
+Here is the same table as a 3D twin, rebuilt where each object really stands.
 
 10
-00:00:53,453 --> 00:00:56,750
-The picture misleads; the 3D truth doesn't.
+00:00:51,193 --> 00:00:56,750
+The answer comes from that twin, not from a model and not from a person.
 
 11
 00:00:57,250 --> 00:01:00,750
@@ -99,17 +99,21 @@ One command gives a judge the same tasks.
 In my blind audit: human 73%, the Claude models we tested 54 to 66%.
 
 26
-00:02:19,250 --> 00:02:31,750
-}
+00:02:19,250 --> 00:02:24,739
+We set up the same tables in front of a real camera and rebuilt each one as placed.
 
 27
+00:02:24,739 --> 00:02:31,750
+Where the real table has no clean trap, the factory says so, and it measures the photo against its render.
+
+28
 00:02:32,250 --> 00:02:34,507
 Robots will act on these answers.
 
-28
+29
 00:02:34,507 --> 00:02:38,064
 Our factory finds the failure before the robot does.
 
-29
+30
 00:02:38,064 --> 00:02:46,750
 It's a test, a source of training data, and a verifiable reward for robot learning: what Innodata's physical-AI business needs.

@@ -48,7 +48,10 @@ def readme_values(n: dict) -> dict[str, str]:
         out["README_HUMAN"] = f"\n- **Human baseline:** {n['AUDIT']} ([human_vs_models.md](docs/reports/v1/human_vs_models.md))"
     if n.get("SIM2REAL"):
         trap = f" {n['REAL_TRAP']}" if n.get("REAL_TRAP") else ""
-        out["README_REAL"] = f"\n- **Real photos (physical twins):** {n['SIM2REAL']}{trap} {n.get('SIM2REAL_ENDING') or ''}".rstrip()
+        short = n.get("SIM2REAL_SHORT") or n["SIM2REAL"]
+        out["README_REAL"] = (f"\n- **Real photo (physical twin):** an iPhone photo of layout H1 on the printed mat, "
+                              f"its scene rebuilt as placed.{trap} {short[0].upper() + short[1:]}. "
+                              f"{n.get('SIM2REAL_ENDING') or ''} ([real_h1.md](docs/twins/real_h1.md))")
     return out
 
 

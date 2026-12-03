@@ -8,8 +8,6 @@ How to record, in plain words:
 2. Voice-over: read the 11 lines marked VOICE-OVER into your phone's voice memo, in order, pausing about two seconds between lines. One long recording is fine.
 3. AirDrop everything into video/inbox/ in the main checkout, and say so. Names do not matter; `scripts/make_video.sh` does the rest.
 
-Still to fill in Phase 2 (shown as {{...}} below): {{REAL_TRAP_ANSWER}}, {{SIM2REAL_ENDING}}. Record the lines that use them after Phase 2 refreshes this script.
-
 ### 0:00 · C1 · CARD (3 s)
 
 Card: Visual Task Factory / Where robot vision goes wrong, proven without AI
@@ -30,32 +28,32 @@ Say on camera:
 
 ### 0:21 · S1 · SCREEN (12 s)
 
-Screen: The real H1 photo going to Claude Opus 5.5 with the exact question, and the live answer coming back (scripts/ask_live.py on the H1 photo's real task, terminal recorded as it runs). Recorded for real in Phase 2; never re-typed. (Phase 2 recording)
+Screen: The real H1 photo going to Claude Opus 5.5 with the exact question, and the live answer coming back (scripts/ask_live.py on the H1 photo's real task, terminal recorded as it ran on 3 Dec). One real call; never re-typed or re-run. (Phase 2 recording)
 
 VOICE-OVER:
 
-> Here is that photo, and the exact question: is there room to place the tape on the table between the bottle and the lime? Claude answers: {{REAL_TRAP_ANSWER}}.
+> Here is that photo, and one exact question, chosen from the table's geometry before Claude saw it: would the lime fit on the table in the gap between the tape and the onion? Claude answers: yes. The scene file agrees.
 
-Note: If the real H1 photo does not fool Opus, Phase 2 takes the next layout in docs/twins/trap_check.md section 4 (H1's kiwi question, then H2) and rewrites S1, D2 and S2 here before you record.
+Note: The real table gave no clean trap (docs/twins/real_h1.md, ending 2), so S1 asks the photo's cleanest question, pre-registered at 21:44 IST on 3 Dec before any model call.
 
 ### 0:33 · D2 · DESK (12 s)
 
 Where: Medium close on the mat, from the founder's side; hands in frame.
-Do: Lift the tape from its spot and set it down on the table in the gap between the bottle and the lime. It fits with room to spare. Tap the grid beside it. (Do this after the photos are taken.)
+Do: Lift the lime and set it back down in the gap between the tape and the onion; it fits with room to spare. Then hold the tape over the gap between the bottle and the lime, without setting it down. (Do this after the photos are taken.)
 
 Say on camera:
 
-> But there is room. The gap is 6.9 centimetres and the tape is 4.5. The tape sits nearer the lens, so in the picture it looks wider than the gap.
+> It fits: that gap is nearly sixteen centimetres. The trap we planned didn't survive the real table. Our real tape is wider, so the gap it needed is too close to call, and the factory never asks a question it can't answer exactly.
 
 ## The 3D twin
 
 ### 0:45 · S2 · SCREEN (12 s)
 
-Screen: Layout H1 as a 3D digital twin in the Task Explorer, rotating, with the 2D photo beside it. Until Phase 2 adds H1 to the Explorer, the H1 render with a slow zoom. (Phase 2 recording)
+Screen: The real H1 photo beside its as-placed 3D twin in the Task Explorer (?pack=real); the twin turns, the photo stays (recorded 3 Dec). (Phase 2 recording)
 
 VOICE-OVER:
 
-> Here is the same table as a 3D digital twin, built from the scene file. Turn it and the gap is plain to see. The picture misleads; the 3D truth doesn't.
+> Here is the same table as a 3D twin, rebuilt where each object really stands. The answer comes from that twin, not from a model and not from a person.
 
 ## From one example to a factory
 
@@ -140,11 +138,11 @@ Note: If the audit is not in when you record, skip this shot (the claim needs th
 Where: Medium. The founder at the desk, the mat in front.
 Do: Gesture at the mat and the phone on "a real camera".
 
-Say on camera, the ending Phase 2 picks ({{SIM2REAL_ENDING}}):
+Say on camera, the ending Phase 2 picks (The factory measures the sim-to-real gap.):
 
 > **Ending A, the same gap on real photos:** We set up the same tables in front of a real camera. On real photos the models fail the same way. The failure is real.
 >
-> **Ending B, a different gap:** We set up the same tables in front of a real camera. The models answer real photos differently from the renders, and the factory measures exactly how far apart they are.
+> **Ending B, a different gap:** We set up the same tables in front of a real camera and rebuilt each one as placed. Where the real table has no clean trap, the factory says so, and it measures the photo against its render.
 
 ### 2:32 · D4 · DESK (15 s)
 
@@ -162,4 +160,4 @@ Card: Visual Task Factory /  / github.com/Zugzwang-world/hrishikesh-visual-task-
 
 ---
 
-17 shots, 338 spoken words, planned 2:52. At an easy 150 words a minute the lines take about 2:15; the shots leave the rest for the pictures.
+17 shots, 400 spoken words, planned 2:52. At an easy 150 words a minute the lines take about 2:40; the shots leave the rest for the pictures.

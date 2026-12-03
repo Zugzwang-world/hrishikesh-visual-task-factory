@@ -31,7 +31,7 @@ const HARD_DATA = "/data_hard";
 const REAL_DATA = "/data_real";
 const DATA = PACK === "hard" ? HARD_DATA : PACK === "real" ? REAL_DATA : "/data";
 const RIGS = ["overhead", "front", "gripper"];
-const SHOWN_GATES = ["G1", "G2", "G3", "G4", "G5", "G6", "G7"];
+const SHOWN_GATES = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", ...(PACK === "real" ? ["G8"] : [])];
 
 const FAMILY_LABEL: Record<string, string> = {
   count: "Count",
@@ -56,6 +56,7 @@ const GATE_NAME: Record<string, string> = {
   G5: "Vision necessity",
   G6: "Counterfactual twin",
   G7: "Determinism",
+  G8: "Physical twin (the photo's registration)",
 };
 
 type Layout = "split" | "photo" | "3d";
