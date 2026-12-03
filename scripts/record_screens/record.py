@@ -5,7 +5,7 @@ Regenerate everything with one command (about 6 minutes; the Explorer segments n
 
     uv run --with playwright==1.64.0 python scripts/record_screens/record.py
 
-    --only seg01,seg04,pack   a subset (seg01..seg07, pack)
+    --only seg01,seg04,pack   a subset (seg01..seg09, pack)
     --capture                 first re-run `uv run vtf quickstart` and then
                               `uv run vtf verify out/quick --sample 2` in this checkout, under
                               scripts/blender_lock.sh, and capture their real output with timing
@@ -25,16 +25,19 @@ the corner of a grey 1920 x 1080 frame; deviceScaleFactor is ignored), at a fixe
 soft VP8.
 
 Lengths follow docs/video/edit.yaml: seg01 12 s, seg02 9 s, seg03 11 s, seg04 10 s, seg05 12 s,
-seg06 12 s, seg07 9 s. The terminal replays type the command in 0.65 s and take the smallest
+seg06 12 s, seg07 9 s; seg08 (S1) 12 s and seg09 (S2) 12 s, the real H1 photo (brief VTF-11):
+seg08 replays out/video/live_call_cast.json, the one live call captured as it ran
+(`pty_cast.py -- uv run python scripts/ask_live.py ...`; never re-run for a take), and seg09
+records the Explorer's ?pack=real (VTF_EXPLORER=<url> records a local build instead). The terminal replays type the command in 0.65 s and take the smallest
 whole speed-up that leaves the command's last output on screen for the final 3 s; the badge
 shows that factor and a clock shows the real elapsed time.
 
 Screenshots do not show the system cursor, so the Explorer segments draw one (an arrow, with a
 ring while the button is down) that follows the real mouse events Playwright sends.
 
-Outputs: docs/video/segments/seg01..seg07_*.mp4; docs/media/pack/turntable_1.mp4,
+Outputs: docs/video/segments/seg01..seg09_*.mp4; docs/media/pack/turntable_1.mp4,
 turntable_2.mp4, turntable_1.gif, gallery_overview.png, gallery_trap_open.png,
-twin_before_after.png. Pages it records: docs/video/pages/{chart,twin,terminal}.html.
+twin_before_after.png, real_h1_twin.png. Pages it records: docs/video/pages/{chart,twin,terminal}.html.
 """
 
 import argparse
@@ -56,7 +59,7 @@ SEG = ROOT / "docs" / "video" / "segments"
 PAGES = ROOT / "docs" / "video" / "pages"
 PACK = ROOT / "docs" / "media" / "pack"
 OUTV = ROOT / "out" / "video"
-EXPLORER = "https://vtf-task-explorer.vercel.app"
+EXPLORER = os.environ.get("VTF_EXPLORER", "https://vtf-task-explorer.vercel.app").rstrip("/")
 FPS = 30
 W, H = 1920, 1080
 # Explorer pages: a 1440 x 810 CSS viewport at 4/3 device pixels gives 1920 x 1080 screenshots
@@ -70,6 +73,9 @@ LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
 TRAP_SCENE, TRAP_TASK = "scene_0103", 4
 # A cluttered second turntable: scene_0194 (24 objects), task 4 (count, one evidence object).
 CLUTTER_SCENE, CLUTTER_TASK = "scene_0194", 4
+# The real H1 photo (brief VTF-11, ?pack=real): its as-placed twin and the S1 question, task 1,
+# "Would the lime fit on the table in the gap between the tape and the onion?" (yes).
+REAL_SCENE, REAL_TASK = "hero_0297_asplaced", 1
 
 ENCODE = [
     "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "23",
@@ -309,6 +315,41 @@ async def seg01(browser) -> None:
     await ctx.close()
 
 
+async def seg09(browser) -> None:
+    """12 s (S2): the real H1 photo beside its as-placed twin; the twin turns, the photo stays.
+    The true answer's objects are marked blue in both; no 2D-shortcut mark, because the S1
+    question is not a conflict (no clean trap on this photo, docs/twins/real_h1.md)."""
+    url = f"{EXPLORER}/?pack=real&scene={REAL_SCENE}&task={REAL_TASK}"
+    ctx, page = await open_page(browser, EXPLORER_VIEW, url, 3500)
+    await page.wait_for_selector(".pane-3d canvas")
+    await settle(page, 3000)
+    await page.evaluate(f"scrollTo(0, {await doc_y(page, '.toolbar') - 12})")
+    await page.evaluate(CURSOR_JS)
+    await page.wait_for_timeout(800)
+    shot = await Shot.create(page, SEG / "seg09_h1_twin.mp4")
+    await shot.install_clock()
+    img = await page.locator(".views .pane").first.bounding_box()
+    await shot.place(img["x"] + img["width"] * 0.5, img["y"] + img["height"] * 0.62)
+    await shot.hold(1.6)
+    canvas = await page.locator(".pane-3d canvas").bounding_box()
+    sx, sy = canvas["x"] + canvas["width"] * 0.30, canvas["y"] + canvas["height"] * 0.70
+    await shot.move(sx, sy, 0.6)
+    await page.mouse.down()
+    await shot.hold(0.1)
+    dx = canvas["height"] * 120 / 360  # OrbitControls: one element height of drag = one turn
+    await shot.move(sx + dx, sy, 7.0)
+    await page.mouse.up()
+    await shot.move(canvas["x"] + canvas["width"] * 0.55, canvas["y"] + canvas["height"] + 70, 0.6)
+    await shot.hold(2.0)
+    shot.enc.close()
+    await page.evaluate(
+        "for (const id of ['__vtf_cursor', '__vtf_ring']) document.getElementById(id).style.display = 'none'"
+    )
+    await shot.tick()
+    await shot.still(PACK / "real_h1_twin.png")
+    await ctx.close()
+
+
 async def seg02(browser) -> None:
     """9 s: the 'How it's verified' panel, readable from the first frame. A 1024 x 576 CSS
     viewport (at 1.875 device pixels) lays the gates out 3 by 2 and fills the frame with them."""
@@ -499,7 +540,7 @@ def capture() -> None:
 # ---------------------------------------------------------------- main
 
 
-ALL = ["seg01", "seg02", "seg03", "seg04", "seg05", "seg06", "seg07", "pack"]
+ALL = ["seg01", "seg02", "seg03", "seg04", "seg05", "seg06", "seg07", "seg08", "seg09", "pack"]
 
 
 async def run(only: list[str]) -> None:
@@ -531,6 +572,12 @@ async def run(only: list[str]) -> None:
                 await terminal(browser, OUTV / "verify_cast.json",
                                SEG / "seg07_verify_terminal.mp4", 9.0,
                                "uv run vtf verify out/quick --sample 2", rows=14)  # fmt: skip
+            elif name == "seg08":  # S1: the one live call on the real photo, as captured
+                await terminal(browser, OUTV / "live_call_cast.json",
+                               SEG / "seg08_real_call.mp4", 12.0,
+                               "the real H1 photo  ·  one live call", rows=12)  # fmt: skip
+            elif name == "seg09":
+                await seg09(browser)
             elif name == "pack":
                 await pack_gallery(browser)
                 await turntable(browser, TRAP_SCENE, TRAP_TASK, PACK / "turntable_1.mp4",
@@ -553,8 +600,9 @@ def main() -> None:
         raise SystemExit("needs ffmpeg on PATH")
     if a.capture:
         capture()
-    for cast in ("quickstart_cast.json", "verify_cast.json"):
-        if any(s in only for s in ("seg05", "seg07")) and not (OUTV / cast).exists():
+    for seg, cast in (("seg05", "quickstart_cast.json"), ("seg07", "verify_cast.json"),
+                      ("seg08", "live_call_cast.json")):  # fmt: skip
+        if seg in only and not (OUTV / cast).exists():
             raise SystemExit(f"out/video/{cast} missing: run with --capture first")
     asyncio.run(run(only))
 

@@ -1,3 +1,4 @@
+# ruff: noqa: E501 (the report's sentences read better unwrapped)
 """The real H1 photo (brief VTF-11): the as-placed twin, the question chosen by geometry, the table.
 
 The photo is final and the scene counts as placed, so its truth is a twin rebuilt from where the
@@ -15,6 +16,12 @@ objects really are (vtf.twin.asplaced), not the planned H1 (hero_0297, which sta
             screen.json; writes the selection the register step uses (H1 -> the as-placed twin,
             the tape question and the clean candidates pinned) -> out/twins_asplaced/selection.json
   nudge     the smallest move of the bottle and the lime that makes the tape question a clean yes
+  pack      after `vtf twin register` and `vtf twin sim-to-real`: the Explorer's real-photo pack
+            (?pack=real): the sibling scene with the photo as its front image, its 3D (scene.glb
+            rendered alone in a scratch run under the Blender lock, used only if that settle is
+            byte-identical), the real tasks and every setting's answers -> web/public/data_real
+  report    every number of the real photo in one file, with findings.md's section (written
+            through scripts/shortcut_findings.py) -> docs/reports/improvements/real_h1.json
 
   uv run python scripts/real_h1.py measure|build|screen|nudge [--photo ...] [--sizes tape=5.8 ...]
 
@@ -259,14 +266,160 @@ def cmd_nudge(args) -> None:
         print(b)
 
 
+REAL = Path("out/twins_real")
+PACK_RUN = REAL / "real_h1"  # a run folder for the exporter: the photo as the camera image
+GLB_SCRATCH = REAL / "glb_scratch"
+SETTINGS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5-5-xhigh"]
+
+
+def cmd_pack(args) -> None:
+    import shutil
+    import subprocess
+
+    from vtf.core.io import link_or_copy
+    from vtf.package.explorer import export_explorer
+
+    root = Path(__file__).resolve().parents[1]
+    sim = RunLayout(REAL / "sim")
+    sid = ASPLACED
+    # 1. scene.glb: the sibling scene rendered alone, kept only if its settle is the sibling's
+    scratch = RunLayout(GLB_SCRATCH)
+    scratch.scene_file(sid).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(sim.scene_file(sid), scratch.scene_file(sid))
+    glb = scratch.scene_file(sid).parent / "render" / "scene.glb"
+    if not glb.exists():
+        subprocess.run([str(root / "scripts/blender_lock.sh"), "real_h1_glb", "--", "uv", "run",
+                        "vtf", "render", str(GLB_SCRATCH), "--gltf"], check=True)  # fmt: skip
+    same = scratch.settled_scene(sid).read_bytes() == sim.settled_scene(sid).read_bytes()
+    print(f"scene.glb: {'kept' if same else 'NOT kept (settle differs)'}")
+    # 2. the pack run: the sibling's scene folder, its front image replaced by the photo
+    if PACK_RUN.exists():
+        shutil.rmtree(PACK_RUN)
+    shutil.copytree(sim.scene_file(sid).parent, PACK_RUN / "scenes" / sid)
+    shutil.copyfile(REAL / "images" / "H1_front.png", PACK_RUN / "scenes" / sid / "render" /
+                    "front" / "beauty.png")  # fmt: skip
+    if same:
+        link_or_copy(glb, PACK_RUN / "scenes" / sid / "render" / "scene.glb")
+        man_path = PACK_RUN / "scenes" / sid / "render" / "render_manifest.json"
+        man = json.loads(man_path.read_text())
+        man["gltf"] = "scene.glb"
+        man_path.write_text(json.dumps(man, indent=2) + "\n")
+    shutil.copytree(REAL / "real" / "tasks", PACK_RUN / "tasks")
+    shutil.copyfile(REAL / "real" / "manifest.jsonl", PACK_RUN / "manifest.jsonl")
+    # 3. the export
+    node = shutil.which("node") is not None and (root / "web/node_modules").is_dir()
+    evals = REAL / "real" / "eval"
+    results = [evals / k for k in SETTINGS if (evals / k).is_dir()]
+    index = export_explorer(PACK_RUN, root / "web/public/data_real", n_scenes=1,
+                            results_dirs=results, compress_glbs=node)  # fmt: skip
+    print(f"real pack: {len(index['scenes'])} scene, {sum(s['n_tasks'] for s in index['scenes'])} "
+          f"tasks, {len(results)} settings, {index['bytes'] / 1e6:.1f} MB -> web/public/data_real")
+
+
+LABELS = {"claude-haiku-5-5": "Haiku 5.5 (high)", "claude-sonnet-5-5": "Sonnet 5.5 (high)",
+          "claude-opus-5-5": "Opus 5.5 (high)", "claude-opus-5-5-xhigh": "Opus 5.5 (xhigh)"}
+REPORT = Path("docs/reports/improvements/real_h1.json")
+
+
+def cmd_report(args) -> None:
+    from vtf.core.io import read_jsonl
+
+    measured = json.loads((OUT / "measured.json").read_text())
+    screen = json.loads((OUT / "screen.json").read_text())
+    s2r = json.loads((REAL / "sim_to_real" / "summary.json").read_text())["models"]
+    live = json.loads(Path("out/video/live_call.json").read_text())
+    reg = next(iter(read_jsonl(REAL / "registration.jsonl")))
+    planned_reg = next(iter(read_jsonl(REAL / "planned" / "registration.jsonl")))
+    tape = screen["tape_question"]
+    chosen = screen["cleanest"][0]
+
+    def res(side: str, key: str) -> dict:
+        path = REAL / side / "eval" / key / "results.jsonl"
+        return {r["task_id"]: r for r in read_jsonl(path)} if path.exists() else {}
+
+    tasks = []
+    for p in read_jsonl(REAL / "pairs.jsonl"):
+        t = json.loads((REAL / "real" / "tasks" / p["real_task_id"] / "task.json").read_text())
+        row = {"real_task_id": p["real_task_id"], "sim_task_id": p["sim_task_id"],
+               "family": p["family"], "question": t["question"], "truth": t["answer"],
+               "shortcut": t.get("shortcut_answer"), "conflict": t.get("shortcut_conflict"),
+               "photo": {}, "render": {}}  # fmt: skip
+        for k in SETTINGS:
+            for side, tid in (("photo", p["real_task_id"]), ("render", p["sim_task_id"])):
+                r = res("real" if side == "photo" else "sim", k).get(tid)
+                if r:
+                    said = r["parsed"]
+                    if said is None:  # unparsed: what the reply said (e.g. a word not in the vocabulary)
+                        try:
+                            said = json.loads(r["raw_response"]).get("answer")
+                        except (ValueError, AttributeError):
+                            said = r["raw_response"][:40]
+                    row[side][k] = {"answer": said, "correct": r["correct"]}
+        tasks.append(row)
+    right = {k: [sum(t[s].get(k, {}).get("correct", False) for t in tasks) for s in ("photo",
+             "render")] for k in SETTINGS}  # fmt: skip
+    n = len(tasks)
+    photo_right, render_right = sum(v[0] for v in right.values()), sum(v[1] for v in right.values())
+    obj = measured["objects"]
+    spot, width = tape["detail"]["spot_gap_m"], tape["detail"]["width_max_m"]
+    out = {
+        "photo": measured["photo"], "focal_35mm": measured["focal_35mm"], "pose": measured["pose"],
+        "g8_planned": {"passed": planned_reg["passed"], "reason": planned_reg["reason"]},
+        "g8_as_placed": {"passed": reg["passed"], "objects": [
+            {k: o[k] for k in ("name", "measured", "error_mm")} for o in reg["g8"]["objects"]]},
+        "objects": obj,
+        "tape_question": {"verdict": tape.get("rejected", "accepted"), "spot_gap_cm":
+                          round(spot * 100, 1), "tape_cm": round(width * 100, 1),
+                          "spare_cm": round((spot - width) * 100, 1), "yes_needs_spare_cm": 2.0},
+        "clean_conflicts": len(screen["clean_conflicts"]), "questions_screened": len(screen["every"]),
+        "chosen": {"params": chosen["params"], "answer": chosen["answer"],
+                   "margin_cm": round(chosen["margin_m"] * 100, 2), "conflict": chosen["conflict"]},
+        "preregistered": {"commit": "3eb3737", "time": "2026-12-03 21:44:39 +0530"},
+        "ending": "the factory measures the sim-to-real gap" if not screen["clean_conflicts"]
+                  else "pending",
+        "tasks": tasks, "right_of": {k: {"photo": v[0], "render": v[1], "of": n}
+                                     for k, v in right.items()},
+        "live_call": live,
+        "sim_to_real_summary": {k: {"accuracy_real": v.get("accuracy_real"),
+                                    "accuracy_sim": v.get("accuracy_sim")} for k, v in s2r.items()},
+    }  # fmt: skip
+    misses = [(LABELS[k].split(" (")[0], t[side][k]["answer"], t["truth"]) for t in tasks
+              for k in SETTINGS for side in ("render",) if t[side].get(k) and not t[side][k]["correct"]]  # fmt: skip
+    miss = "; ".join(f"{who} called the rendered {truth} “{a}”" for who, a, truth in misses)
+    out["findings_section"] = {
+        "order": 3,
+        "title": "A real photo, rebuilt as placed",
+        "text": (
+            f"One phone photo of hero layout H1 on the printed mat passed gate G8 (four markers, "
+            f"pose {measured['pose']['reprojection_rms_px']:.2f} px), and the scene was rebuilt as "
+            f"placed: each object at the centre measured on the photo, the tape, lime and bottle at "
+            f"their measured sizes. The stand-ins were a red onion, a white bleach bottle, a tape "
+            f"roll {obj[TAPE]['across_cm']:.1f} cm across (the asset is {obj[TAPE]['planned_across_cm']:.1f}) "
+            f"and a lime {obj[LIME]['across_cm']:.1f} cm across ({obj[LIME]['planned_across_cm']:.1f}). "
+            f"On the real table H1's trap question is a near tie: the tape fits a "
+            f"{spot * 100:.1f} cm spot with {(spot - width) * 100:.1f} cm to spare, inside the 2 cm the "
+            f"program asks for a yes, so it is not asked; no clean 2D-shortcut trap remains among "
+            f"the {len(screen['every'])} questions screened, and the factory shows none. On the "
+            f"photo's {n} tasks, chosen and checked before any model call, the four Claude settings "
+            f"we tested answer {photo_right} of {n * len(SETTINGS)} right on the photo and "
+            f"{render_right} of {n * len(SETTINGS)} on its renders" + (f" ({miss})" if miss else "")
+            + f". Opus 5.5, asked once live on the cleanest question, answered "
+            f"{ {True: 'yes', False: 'no'}.get(live['answer'], live['answer'])}, as the scene file "
+            f"says. Details: [real_h1.md](../../twins/real_h1.md)."
+        ),
+    }  # fmt: skip
+    REPORT.write_text(json.dumps(out, indent=1) + "\n")
+    print(out["findings_section"]["text"])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=["measure", "build", "screen", "nudge"])
+    ap.add_argument("command", choices=["measure", "build", "screen", "nudge", "pack", "report"])
     ap.add_argument("--photo", type=Path, default=PHOTO)
     ap.add_argument("--sizes", nargs="*", help="founder's sizes, cm across: tape=5.8 lime=4.3")
     args = ap.parse_args()
-    {"measure": cmd_measure, "build": cmd_build, "screen": cmd_screen,
-     "nudge": cmd_nudge}[args.command](args)  # fmt: skip
+    {"measure": cmd_measure, "build": cmd_build, "screen": cmd_screen, "nudge": cmd_nudge,
+     "pack": cmd_pack, "report": cmd_report}[args.command](args)  # fmt: skip
 
 
 if __name__ == "__main__":

@@ -10,3 +10,4 @@ out/
 next-env.d.ts
 .vercel
 .env*
+public/data_real/

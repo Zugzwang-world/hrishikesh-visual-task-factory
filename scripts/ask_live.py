@@ -21,6 +21,8 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import find_dotenv, load_dotenv
+
 from vtf.core.schemas import TaskPackage
 from vtf.eval.adapters import make_adapter
 from vtf.eval.config import resolve_model
@@ -36,6 +38,7 @@ def slow(text: str, delay: float = 0.012) -> None:
 
 
 def main() -> None:
+    load_dotenv(find_dotenv(usecwd=True))  # the key from the repo-root .env, as vtf eval reads it
     ap = argparse.ArgumentParser()
     ap.add_argument("task", help="a task folder (task.json and its image) or the task.json")
     ap.add_argument("--model", default="claude-opus-5-5")

@@ -1,0 +1,482 @@
+{
+ "photo": "H1_front_1.jpg",
+ "focal_35mm": 30.56,
+ "pose": {
+  "reprojection_rms_px": 0.8652,
+  "markers": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "camera_position": [
+   0.026861,
+   -0.481978,
+   1.216006
+  ]
+ },
+ "g8_planned": {
+  "passed": false,
+  "reason": "brown kiwi: 3.7 cm from its layout position (tolerance 2); green lime: 6.7 cm from its layout position (tolerance 2)"
+ },
+ "g8_as_placed": {
+  "passed": true,
+  "objects": [
+   {
+    "name": "white tape",
+    "measured": false,
+    "error_mm": null
+   },
+   {
+    "name": "white bottle",
+    "measured": false,
+    "error_mm": null
+   },
+   {
+    "name": "red onion",
+    "measured": true,
+    "error_mm": 1.0
+   },
+   {
+    "name": "brown kiwi",
+    "measured": true,
+    "error_mm": 4.1
+   },
+   {
+    "name": "green lime",
+    "measured": true,
+    "error_mm": 1.0
+   }
+  ]
+ },
+ "objects": {
+  "obj_00": {
+   "name": "white tape",
+   "planned_cm": [
+    12.62,
+    -4.41
+   ],
+   "measured_cm": [
+    12.85,
+    -4.62
+   ],
+   "offset_cm": 0.31,
+   "planned_across_cm": 4.52,
+   "across_cm": 5.7,
+   "scale": 1.26,
+   "method": "base outline on the mat plane, circle fit",
+   "detail": {
+    "diameter_m": 0.057,
+    "rms_mm": 0.31,
+    "points": 524,
+    "inliers": 520,
+    "planned_m": [
+     0.1262,
+     -0.0441
+    ],
+    "across_measured_cm": 5.7
+   }
+  },
+  "obj_01": {
+   "name": "white bottle",
+   "planned_cm": [
+    -8.52,
+    3.9
+   ],
+   "measured_cm": [
+    -7.3,
+    3.06
+   ],
+   "offset_cm": 1.48,
+   "planned_across_cm": 8.92,
+   "across_cm": 6.94,
+   "scale": 0.778,
+   "method": "base outline on the mat plane, circle fit",
+   "detail": {
+    "diameter_m": 0.0694,
+    "rms_mm": 0.25,
+    "points": 463,
+    "inliers": 458,
+    "planned_m": [
+     -0.0852,
+     0.039
+    ],
+    "across_measured_cm": 6.94
+   }
+  },
+  "obj_02": {
+   "name": "brown onion",
+   "planned_cm": [
+    -11.07,
+    -5.72
+   ],
+   "measured_cm": [
+    -9.47,
+    -5.92
+   ],
+   "offset_cm": 1.61,
+   "planned_across_cm": 7.05,
+   "across_cm": 7.05,
+   "scale": 1.0,
+   "method": "shift search on coloured pixels, others masked at their measured spots",
+   "detail": {
+    "shift_mm": [
+     16.0,
+     -2.0
+    ],
+    "coverage": 0.585
+   }
+  },
+  "obj_03": {
+   "name": "brown kiwi",
+   "planned_cm": [
+    5.04,
+    4.24
+   ],
+   "measured_cm": [
+    3.84,
+    2.84
+   ],
+   "offset_cm": 1.84,
+   "planned_across_cm": 7.98,
+   "across_cm": 7.98,
+   "scale": 1.0,
+   "method": "shift search on coloured pixels, others masked at their measured spots",
+   "detail": {
+    "shift_mm": [
+     -12.0,
+     -14.0
+    ],
+    "coverage": 0.605
+   }
+  },
+  "obj_04": {
+   "name": "green lime",
+   "planned_cm": [
+    2.59,
+    -5.47
+   ],
+   "measured_cm": [
+    1.99,
+    -5.97
+   ],
+   "offset_cm": 0.78,
+   "planned_across_cm": 6.07,
+   "across_cm": 4.07,
+   "scale": 0.67,
+   "method": "shift search on coloured pixels, others masked at their measured spots",
+   "detail": {
+    "shift_mm": [
+     -6.0,
+     -5.0
+    ],
+    "coverage": 0.981,
+    "across_measured_cm": 4.07
+   }
+  }
+ },
+ "tape_question": {
+  "verdict": "near_tie_blocker",
+  "spot_gap_cm": 7.3,
+  "tape_cm": 5.7,
+  "spare_cm": 1.6,
+  "yes_needs_spare_cm": 2.0
+ },
+ "clean_conflicts": 0,
+ "questions_screened": 44,
+ "chosen": {
+  "params": {
+   "item": "obj_04",
+   "a": "obj_00",
+   "b": "obj_02"
+  },
+  "answer": true,
+  "margin_cm": 9.55,
+  "conflict": false
+ },
+ "preregistered": {
+  "commit": "3eb3737",
+  "time": "2026-12-03 21:44:39 +0530"
+ },
+ "ending": "the factory measures the sim-to-real gap",
+ "tasks": [
+  {
+   "real_task_id": "ta760410314b92fd6",
+   "sim_task_id": "t4eca78b195554555",
+   "family": "free_space",
+   "question": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the lime fit on the table in the gap between the tape and the onion?",
+   "truth": true,
+   "shortcut": true,
+   "conflict": false,
+   "photo": {
+    "claude-haiku-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": true,
+     "correct": true
+    }
+   },
+   "render": {
+    "claude-haiku-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": true,
+     "correct": true
+    }
+   }
+  },
+  {
+   "real_task_id": "t1c02ebcea3de47ae",
+   "sim_task_id": "t7f75961d0ae7931e",
+   "family": "free_space",
+   "question": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the kiwi fit on the table in the gap between the tape and the bottle?",
+   "truth": true,
+   "shortcut": true,
+   "conflict": false,
+   "photo": {
+    "claude-haiku-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": true,
+     "correct": true
+    }
+   },
+   "render": {
+    "claude-haiku-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": true,
+     "correct": true
+    }
+   }
+  },
+  {
+   "real_task_id": "tceea0dd74499ceae",
+   "sim_task_id": "tbe77e210e359625e",
+   "family": "relation",
+   "question": "From the camera's view, which object is the nearest one directly to the right of the bottle?",
+   "truth": "kiwi",
+   "shortcut": "kiwi",
+   "conflict": false,
+   "photo": {
+    "claude-haiku-5-5": {
+     "answer": "kiwi",
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": "kiwi",
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": "kiwi",
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": "kiwi",
+     "correct": true
+    }
+   },
+   "render": {
+    "claude-haiku-5-5": {
+     "answer": "potato",
+     "correct": false
+    },
+    "claude-sonnet-5-5": {
+     "answer": "kiwi",
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": "kiwi",
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": "kiwi",
+     "correct": true
+    }
+   }
+  },
+  {
+   "real_task_id": "tbb858767f297ebbb",
+   "sim_task_id": "t6fe47d0abec570e1",
+   "family": "free_space",
+   "question": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the lime fit on the table in the gap between the onion and the kiwi?",
+   "truth": true,
+   "shortcut": true,
+   "conflict": false,
+   "photo": {
+    "claude-haiku-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": true,
+     "correct": true
+    }
+   },
+   "render": {
+    "claude-haiku-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": true,
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": true,
+     "correct": true
+    }
+   }
+  },
+  {
+   "real_task_id": "t7952dac63af651ab",
+   "sim_task_id": "t48b02d69193df764",
+   "family": "relation",
+   "question": "From the camera's view, which object is the nearest one directly to the left of the kiwi?",
+   "truth": "bottle",
+   "shortcut": "lime",
+   "conflict": true,
+   "photo": {
+    "claude-haiku-5-5": {
+     "answer": "bottle",
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": "bottle",
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": "bottle",
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": "bottle",
+     "correct": true
+    }
+   },
+   "render": {
+    "claude-haiku-5-5": {
+     "answer": "bottle",
+     "correct": true
+    },
+    "claude-sonnet-5-5": {
+     "answer": "bottle",
+     "correct": true
+    },
+    "claude-opus-5-5": {
+     "answer": "bottle",
+     "correct": true
+    },
+    "claude-opus-5-5-xhigh": {
+     "answer": "bottle",
+     "correct": true
+    }
+   }
+  }
+ ],
+ "right_of": {
+  "claude-haiku-5-5": {
+   "photo": 5,
+   "render": 4,
+   "of": 5
+  },
+  "claude-sonnet-5-5": {
+   "photo": 5,
+   "render": 5,
+   "of": 5
+  },
+  "claude-opus-5-5": {
+   "photo": 5,
+   "render": 5,
+   "of": 5
+  },
+  "claude-opus-5-5-xhigh": {
+   "photo": 5,
+   "render": 5,
+   "of": 5
+  }
+ },
+ "live_call": {
+  "task_id": "ta760410314b92fd6",
+  "model": "claude-opus-5-5",
+  "answer": true,
+  "correct": true,
+  "raw": "{\"answer\": true}",
+  "request_id": "req_011Chf6MtXwC6fnLpN8a3mp3"
+ },
+ "sim_to_real_summary": {
+  "claude-haiku-5-5": {
+   "accuracy_real": 1.0,
+   "accuracy_sim": 0.8
+  },
+  "claude-sonnet-5-5": {
+   "accuracy_real": 1.0,
+   "accuracy_sim": 1.0
+  },
+  "claude-opus-5-5": {
+   "accuracy_real": 1.0,
+   "accuracy_sim": 1.0
+  },
+  "claude-opus-5-5-xhigh": {
+   "accuracy_real": 1.0,
+   "accuracy_sim": 1.0
+  }
+ },
+ "findings_section": {
+  "order": 3,
+  "title": "A real photo, rebuilt as placed",
+  "text": "One phone photo of hero layout H1 on the printed mat passed gate G8 (four markers, pose 0.87 px), and the scene was rebuilt as placed: each object at the centre measured on the photo, the tape, lime and bottle at their measured sizes. The stand-ins were a red onion, a white bleach bottle, a tape roll 5.7 cm across (the asset is 4.5) and a lime 4.1 cm across (6.1). On the real table H1's trap question is a near tie: the tape fits a 7.3 cm spot with 1.6 cm to spare, inside the 2 cm the program asks for a yes, so it is not asked; no clean 2D-shortcut trap remains among the 44 questions screened, and the factory shows none. On the photo's 5 tasks, chosen and checked before any model call, the four Claude settings we tested answer 20 of 20 right on the photo and 19 of 20 on its renders (Haiku 5.5 called the rendered kiwi \u201cpotato\u201d). Opus 5.5, asked once live on the cleanest question, answered yes, as the scene file says. Details: [real_h1.md](../../twins/real_h1.md)."
+ }
+}

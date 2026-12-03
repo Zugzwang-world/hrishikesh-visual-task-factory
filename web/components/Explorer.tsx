@@ -21,13 +21,15 @@ const SceneView3D = dynamic(() => import("./SceneView3D"), {
   loading: () => <div className="canvas-wrap canvas-loading">Loading 3D view…</div>,
 });
 
-// Data packs: the v1 sample in /data, and with ?pack=hard the hunt-mode hard cases in /data_hard
-// (written by scripts/hunt_pack.py beside the v1 pack, which the v1 export never clears).
-type Pack = "v1" | "hard";
-const PACK: Pack =
-  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pack") === "hard" ? "hard" : "v1";
+// Data packs: the v1 sample in /data; with ?pack=hard the hunt-mode hard cases in /data_hard
+// (scripts/hunt_pack.py); with ?pack=real the real H1 photo beside its as-placed twin in /data_real
+// (scripts/real_h1.py pack). The v1 export never clears the other two.
+type Pack = "v1" | "hard" | "real";
+const PACK_PARAM = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("pack") : null;
+const PACK: Pack = PACK_PARAM === "hard" ? "hard" : PACK_PARAM === "real" ? "real" : "v1";
 const HARD_DATA = "/data_hard";
-const DATA = PACK === "hard" ? HARD_DATA : "/data";
+const REAL_DATA = "/data_real";
+const DATA = PACK === "hard" ? HARD_DATA : PACK === "real" ? REAL_DATA : "/data";
 const RIGS = ["overhead", "front", "gripper"];
 const SHOWN_GATES = ["G1", "G2", "G3", "G4", "G5", "G6", "G7"];
 
@@ -119,11 +121,12 @@ function writeUrl(changes: Record<string, string | null>) {
 // ---------------------------------------------------------------- header and scene strip
 
 function switchPack(pack: Pack) {
-  window.location.href = `${window.location.pathname}${pack === "hard" ? "?pack=hard&view=gallery" : ""}`;
+  const q = pack === "hard" ? "?pack=hard&view=gallery" : pack === "real" ? "?pack=real" : "";
+  window.location.href = `${window.location.pathname}${q}`;
 }
 
-function Header({ index, view, setView, hardPack }: {
-  index: ExplorerIndex; view: View; setView: (v: View) => void; hardPack: boolean;
+function Header({ index, view, setView, hardPack, realPack }: {
+  index: ExplorerIndex; view: View; setView: (v: View) => void; hardPack: boolean; realPack: boolean;
 }) {
   const s = index.source;
   const shownTasks = index.scenes.reduce((a, b) => a + b.n_tasks, 0);
@@ -151,7 +154,7 @@ function Header({ index, view, setView, hardPack }: {
           </div>
         ))}
       </div>
-      {(nGallery > 0 || hardPack || PACK === "hard") && (
+      {(nGallery > 0 || hardPack || realPack || PACK !== "v1") && (
         <nav className="view-tabs seg" aria-label="View">
           <button className={view === "scenes" ? "on" : ""} aria-pressed={view === "scenes"} onClick={() => setView("scenes")}>
             Scenes
@@ -162,7 +165,8 @@ function Header({ index, view, setView, hardPack }: {
             </button>
           )}
           {PACK === "v1" && hardPack && <button onClick={() => switchPack("hard")}>Hard cases</button>}
-          {PACK === "hard" && <button onClick={() => switchPack("v1")}>Back to v1</button>}
+          {PACK === "v1" && realPack && <button onClick={() => switchPack("real")}>Real photo</button>}
+          {PACK !== "v1" && <button onClick={() => switchPack("v1")}>Back to v1</button>}
         </nav>
       )}
     </header>
@@ -228,6 +232,22 @@ function HardPackNote({ run }: { run: string }) {
         to G7 as v1. These are the trap tasks where every Claude model we tested gave the 2D-shortcut answer.{" "}
         <a href={`${REPO}/docs/reports/improvements/hunt.md`} target="_blank" rel="noreferrer">
           Hunt mode report
+        </a>
+      </p>
+    </section>
+  );
+}
+
+function RealPhotoNote() {
+  return (
+    <section className="verify">
+      <p className="verify-sub">
+        A real phone photo of layout H1 on our printed mat, beside its 3D twin. The mat&apos;s markers give the camera
+        pose (gate G8); the twin is rebuilt where each object really stood, with the stand-ins&apos; real sizes (a wider
+        tape, a smaller lime, a bleach bottle, a red onion); every answer comes from programs run on that twin and
+        passes gates G1 to G4 and G7. Each Claude setting we tested answered the photo once.{" "}
+        <a href={`${REPO}/docs/twins/real_h1.md`} target="_blank" rel="noreferrer">
+          Real photo report
         </a>
       </p>
     </section>
@@ -621,13 +641,17 @@ export default function Explorer() {
   const [gltfFailed, setGltfFailed] = useState(false);
   const [pendingTask, setPendingTask] = useState<number | null>(null);
   const [hardPack, setHardPack] = useState(false);
+  const [realPack, setRealPack] = useState(false);
 
-  // The "Hard cases" tab shows only when the hard pack exists.
+  // The "Hard cases" and "Real photo" tabs show only when their packs exist.
   useEffect(() => {
-    if (PACK === "hard") return;
+    if (PACK !== "v1") return;
     fetch(`${HARD_DATA}/index.json`, { method: "HEAD" })
       .then((r) => setHardPack(r.ok))
       .catch(() => setHardPack(false));
+    fetch(`${REAL_DATA}/index.json`, { method: "HEAD" })
+      .then((r) => setRealPack(r.ok))
+      .catch(() => setRealPack(false));
   }, []);
 
   useEffect(() => {
@@ -751,8 +775,8 @@ export default function Explorer() {
 
   return (
     <main className="app">
-      <Header index={index} view={view} setView={setView} hardPack={hardPack} />
-      {PACK === "hard" ? <HardPackNote run={index.source.run} /> : <VerifyPanel />}
+      <Header index={index} view={view} setView={setView} hardPack={hardPack} realPack={realPack} />
+      {PACK === "hard" ? <HardPackNote run={index.source.run} /> : PACK === "real" ? <RealPhotoNote /> : <VerifyPanel />}
 
       {view === "gallery" ? (
         <Gallery index={index} onOpen={openGallery} />
@@ -799,7 +823,7 @@ export default function Explorer() {
                   {layout !== "3d" && cam && (
                     <figure className="pane" style={{ aspectRatio: aspect }}>
                       <CameraImage scene={scene} cam={cam} hl={hl} labels={labels} />
-                      <figcaption className="pane-tag">{cam.camera_id} image</figcaption>
+                      <figcaption className="pane-tag">{PACK === "real" ? "real photo (iPhone)" : `${cam.camera_id} image`}</figcaption>
                     </figure>
                   )}
                   {layout !== "photo" && (

@@ -180,6 +180,20 @@ def sim2real_numbers(twins: Path) -> dict[str, str]:
     ending = ENDING_REAL if same else ENDING_GAP
     reals = [s["accuracy_real"] for _, s in rows]
     sims = [s["accuracy_sim"] for _, s in rows]
+    if layouts < 2:  # one photo: counts, no intervals (a bootstrap over one layout says nothing)
+        def n_right(acc: float) -> int:
+            return round(acc * pairs)
+
+        counts = [f"{lab} {n_right(s['accuracy_real'])} of {pairs} on the photo, "
+                  f"{n_right(s['accuracy_sim'])} of {pairs} on its render" for lab, s in rows]  # fmt: skip
+        real_n, sim_n = sum(n_right(a) for a in reals), sum(n_right(a) for a in sims)
+        total = pairs * len(rows)
+        return {
+            "SIM2REAL": f"On the {pairs} tasks of the real photo and their renders: " + "; ".join(counts) + ".",
+            "SIM2REAL_SHORT": f"{len(rows)} settings x {pairs} tasks: {real_n} of {total} right on the photo, "
+                              f"{sim_n} of {total} on its renders",
+            "SIM2REAL_ENDING": ending,
+        }
     return {
         "SIM2REAL": (
             f"On {pairs} real-photo tasks from {layouts} layouts: "
@@ -208,6 +222,9 @@ def real_trap_numbers(twins: Path) -> dict[str, str]:
     real_res, sim_res = _results(twins / "real"), _results(twins / "sim")
     live = ROOT / "out/video/live_call.json"  # scripts/ask_live.py: the call the video films
     live = json.loads(live.read_text()) if live.is_file() else {}
+    if live.get("task_id") in {p["real_task_id"] for p in pairs}:
+        film = None  # the question S1 filmed (chosen by geometry before any call) is the one
+        pairs = [p for p in pairs if p["real_task_id"] == live["task_id"]]
 
     def say(v: Any) -> str:
         return {True: "yes", False: "no"}.get(v, str(v)) if isinstance(v, bool) or v is None else str(v)
@@ -248,15 +265,26 @@ def real_trap_numbers(twins: Path) -> dict[str, str]:
         if live.get("task_id") == p["real_task_id"] and live.get("answer") is not None:
             film_answer = say(live["answer"])  # what the screen shows in shot S1
         truth = say(task.get("answer"))
-        verdict = f"{took} of {asked} Claude settings we tested take the 2D shortcut ({shortcut})"
-        if render_asked:
-            verdict += f"; on its render, {render_took} of {render_asked}"
+        if task.get("shortcut_conflict"):
+            verdict = f"{took} of {asked} Claude settings we tested take the 2D shortcut ({shortcut})"
+            if render_asked:
+                verdict += f"; on its render, {render_took} of {render_asked}"
+        else:  # no clean trap on this photo: the cleanest question, scored right or wrong
+            right = sum(say(real_res.get(k, {}).get(p["real_task_id"], {}).get("parsed")) == truth
+                        for k, _ in MODELS if answered(real_res.get(k, {}).get(p["real_task_id"])))  # fmt: skip
+            verdict = (f"no clean trap on the real table; {right} of {asked} Claude settings we "
+                       f"tested right on its cleanest question")  # fmt: skip
+        q = task.get("question", "").split("? ")[0].split(". ")[-1].rstrip("?") + "?"
         photo = twins / "images" / f"H1_{p.get('camera_id', 'front')}.png"
         if not photo.is_file():
             photo = next(iter(sorted((twins / "images").glob(f"H1_{p.get('camera_id', 'front')}*"))), photo)
         return {
-            "REAL_TRAP": f"On the real H1 photo (truth: {truth}), {verdict}. " + ", ".join(said) + ".",
+            "REAL_TRAP": (f"On the real H1 photo (truth: {truth}), {verdict}. " + ", ".join(said) + "."
+                          if task.get("shortcut_conflict") else
+                          f"The real table has no clean 2D-shortcut trap. On the photo's cleanest question, "
+                          f"“{q}” (truth: {truth}), {right} of {asked} Claude settings we tested answer right."),
             "REAL_TRAP_SHORT": verdict,
+            "REAL_TRAP_CONFLICT": "yes" if task.get("shortcut_conflict") and took * 2 >= asked else "",
             "REAL_TRAP_ANSWER": film_answer,
             "H1_PHOTO": str(photo) if photo.is_file() else None,
         }
@@ -274,6 +302,9 @@ def numbers(twins: Path | None = None) -> dict[str, str | None]:
     n.update(audit_numbers())
     n.update(sim2real_numbers(twins))
     n.update(real_trap_numbers(twins))
+    if n.get("REAL_TRAP") is not None:  # "the failure is real" needs a trap they fall for on the photo
+        n["SIM2REAL_ENDING"] = ENDING_REAL if n.pop("REAL_TRAP_CONFLICT", "") else ENDING_GAP
+    n.pop("REAL_TRAP_CONFLICT", None)
     if INPUTS.is_file():
         t = json.loads(INPUTS.read_text())
         for key in ("team_name", "team_leader", "video_url", "slides_url"):

@@ -22,6 +22,7 @@ their outputs exist. scripts/refresh_numbers.py rebuilds this deck with them fil
 from __future__ import annotations
 
 import copy
+import json
 import re
 import sys
 from pathlib import Path
@@ -486,10 +487,16 @@ class Deck:
             self.card(s, L + i * (cw + gap), y2, cw, h2, head, body, accent=accent, size=10.5)
 
     def physical_twins(self) -> None:
-        s = self.page("Physical twins: real photos, exact answers", "It's real: the same trap on a real table",
-                      "Real objects arranged on a printed mat exactly as a generated layout says. "
-                      "G8 registers each photo to its layout, so the photo carries the layout's "
-                      "exact answer. {{REAL_TRAP}} {{SIM2REAL}}")  # fmt: skip
+        # The title states the ending the real photo gave (docs/twins/real_h1.md): "the failure is
+        # real" only when the filmed question is a 2D-shortcut trap the models fall for on the photo.
+        gap = self.n.get("SIM2REAL_ENDING") == "The factory measures the sim-to-real gap."
+        title = ("A real table, rebuilt as placed: the factory measures it" if gap
+                 else "It's real: the same trap on a real table")  # fmt: skip
+        s = self.page("Physical twins: real photos, exact answers", title,
+                      "Real objects on a printed mat laid out as a generated layout says. G8 "
+                      "registers each photo from the mat's markers, and the twin is rebuilt where "
+                      "the objects really stand, so the photo carries an exact answer. "
+                      "{{REAL_TRAP}} {{SIM2REAL}}")  # fmt: skip
         iw, ih, y = 3.05, 2.29, 1.52
         self.picture(s, ROOT / "docs/twins/media/H1_hero_0297_front.jpg", L, y, iw, ih)
         self.text(
@@ -498,7 +505,7 @@ class Deck:
             y + ih + 0.03,
             iw,
             0.26,
-            "Render (digital twin of layout H1)",
+            "Render of the planned layout H1",
             size=9,
             color=GREY,
             space=0,
@@ -517,18 +524,27 @@ class Deck:
             y + ih + 0.03,
             iw,
             0.26,
-            "Real photo, same camera pose",
+            "Real photo (iPhone), rebuilt as placed" if gap else "Real photo, same camera pose",
             size=9,
             color=GREY,
             space=0,
         )
         x3 = x2 + iw + 0.2
-        self.text(s, x3, y - 0.02, R - x3, 2.6, [
+        planned = [
             ("“Is there room to place the tape on the table between the bottle and the lime?”", 11.5),
             ("**Truth: yes.** Gap 6.9 cm, tape 4.5 cm; check it on the printed grid.", 10.5),
             ("On the render, Sonnet and Opus both say ~~no~~: the tape is nearer the lens, so it looks "
              "wider than the gap.", 10.5),
-        ], space=6, line=1.04)  # fmt: skip
+        ]  # fmt: skip
+        if gap:  # the real table: a wider tape, so the same question is a near tie, never filmed as a trap
+            real = json.loads((ROOT / "docs/reports/improvements/real_h1.json").read_text())["tape_question"]
+            planned = planned[:1] + [
+                ("**Planned render: truth yes** (gap 6.9 cm, tape 4.5 cm); Sonnet and Opus both say ~~no~~.",
+                 10.5),
+                (f"**Real table: a near tie.** The real tape is {real['tape_cm']} cm and the spot "
+                 f"{real['spot_gap_cm']} cm, inside the factory's margin, so it is not asked.", 10.5),
+            ]  # fmt: skip
+        self.text(s, x3, y - 0.02, R - x3, 2.6, planned, space=6, line=1.04)
         self.card(
             s, L, 4.2, 6.24, 1.13, "On the real photo", "{{REAL_TRAP}}", accent=ORANGE, size=10
         )
