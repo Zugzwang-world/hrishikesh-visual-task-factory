@@ -1,8 +1,17 @@
 # NOW
 
-**Updated:** 3 Dec 2026, 22:15 IST (brief VTF-11: the real H1 photo, unattended)
-**Stage:** **Stage 5, demo pack, on frozen v1.** The founder's blind audit is scored, every miss is traced to its cause, two bugs are fixed for new runs, and the audit placeholder is filled everywhere. The backup hero layouts H2 and H3 are re-picked. **Frozen and deployed on 2 Dec:** the Explorer is live with the live-check fixes and the hard split (?pack=hard). **The real H1 photo is done (3 Dec): ending 2, deployed (?pack=real).** Next: the founder's desk shots, then the video build and submission.
+**Updated:** 4 Dec 2026, 00:30 IST (tech frozen at tag v1.0-submission)
+**Stage:** **The tech is frozen at tag v1.0-submission** (commit 94308fd, signed, 3 Dec). After it, only fixes that the walkthrough or the presentation find. What is left is the founder's: the desk shots, the video and slides links, the team details, and submitting.
 **Deadline:** submissions close 6 Dec, 11:59 PM IST (organizers' page); our real deadline is the night of 5 Dec. The organizers' Ask Me Anything session is on 2 Dec.
+
+## Tech freeze (v1.0-submission, 3 Dec)
+
+- **Tag:** v1.0-submission on 94308fd, signed and verified. Release: https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/releases/tag/v1.0-submission
+- **Rerun on that commit: green** (https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699): fake oracle 100% of 103, verify ALL MATCH; against the Mac, scene files, settled scenes, 103 task IDs and 103 answers match; masks and depth differ on 21 of 21 cameras, as documented. CI green on it too.
+- **Explorer, redeployed once:** the dataset report is live at https://vtf-task-explorer.vercel.app/report/, linked from How it's verified and from the README. All three packs (v1, ?pack=hard, ?pack=real) checked live at 1440 x 900 and 390 x 844: no errors, no broken images, no text under 12 px, no overflow (out/explorer_check_final/).
+- **Walkthrough:** [docs/WALKTHROUGH.md](../WALKTHROUGH.md), ten stops, linked at the top of the README. Links checked: 67 in README.md, WALKTHROUGH.md, submission.md and QA.md, none broken; 15 in the release notes, none broken; the Hugging Face card has none dead.
+- **Retake and sizes:** decided 3 Dec, neither; the real photo stays ending 2, final.
+- **Checks:** 305 tests pass, lint clean; `refresh_numbers.py --check` leaves only TEAM_NAME, TEAM_LEADER, VIDEO_URL and SLIDES_URL.
 
 ## The real H1 photo (brief VTF-11, 3 Dec)
 
@@ -27,6 +36,7 @@
 
 ## Decisions in force
 
+- The tech is frozen at v1.0-submission; after it, only fixes the walkthrough or the presentation find.
 - Claude models only: Haiku 5.5 high, Sonnet 5.5 high, Opus 5.5 high and xhigh. Never Fable or Mythos. Findings speak only about the Claude models we tested.
 - v1 is canonical and frozen: 300 scenes, 3,181 tasks, its four hashes unchanged. Programs 0.4.0 and validate 0.3.0 change new runs only.
 - The video follows [docs/DEMO_STORY.md](../DEMO_STORY.md). The audit supports "a person does better", not "a person gets them right".

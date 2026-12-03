@@ -2,6 +2,16 @@
 
 A dated log, newest first. Each entry says what was decided and why. Reversals get a new entry rather than an edit.
 
+## 3 Dec 2026: Tech freeze, v1.0-submission
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Real photo | No retake, no founder sizes; ending 2 is final. Closed in NOW.md, HANDOFF.md, real_h1.md (the retake kept as a record, marked not taken), photo_session.md, the shot list (through video_kit.py) and PLAN.md | Founder decision, 3 Dec. |
+| Dataset report | Served by the Explorer at /report/: scripts/report_site.py copies docs/reports/v1/index.html with its two charts (absolute paths) into web/public/report/ (gitignored, deployed from disk; markdown links sent to GitHub); vercel.json rewrites /report and /report/; linked from How it's verified and the README | A judge opens it in one click instead of downloading it. |
+| Walkthrough | docs/WALKTHROUGH.md: ten stops, one link and two lines each, numbers only as already published; linked at the top of the README | Founder request. |
+| Deploy | One redeploy; then links checked (repo links against the pushed tree and their anchors, external links live, retrying GitHub's rate limits) and the three packs at both sizes | Founder request. |
+| Release | Signed tag v1.0-submission on 94308fd; GitHub release with the key links; the rerun workflow on the tag: green | Founder request; the tag is what the submission points to. |
+
 ## 3 Dec 2026: Brief VTF-11, the real H1 photo (unattended)
 
 | Decision | Choice | Why |
