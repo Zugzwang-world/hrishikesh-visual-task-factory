@@ -177,9 +177,18 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   // at the question the robot's picture comes first, bright; the answers arrive after it
   const intro = usePicture(1600);
   const [introRan, setIntroRan] = useState(false);
+  const askPhoto = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!atAsk) return;
-    stage.inset(null);
+    // the stage's eye shot lines up with the robot's picture: frame it in the rectangle where the
+    // picture lands once the stop sits at the top of the view (where the guide puts it)
+    const el = askPhoto.current;
+    const stop = el?.closest<HTMLElement>("[data-stop]");
+    if (el && stop && window.innerWidth >= 860) {
+      const r = el.getBoundingClientRect();
+      const s = stop.getBoundingClientRect();
+      stage.inset({ x: r.left, y: r.top - s.top, w: r.width, h: r.height });
+    } else stage.inset(null);
     setIntroRan(true);
     void intro.play();
   }, [atAsk]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -220,7 +229,9 @@ export default function Ch1({ words }: { words: ChapterWords }) {
     <ChapterFrame words={words} className="b-ch1">
       <StopBlock id="ch1.ask">
         <div className="b-split" data-focus="ch1.pick">
-          <Photo c={c} show={pick ? marks.k : 0} lines={0} />
+          <div ref={askPhoto} className="b-lens">
+            <Photo c={c} show={pick ? marks.k : 0} lines={0} />
+          </div>
           <div className="b-side" style={{ opacity: 0.2 + 0.8 * answersK }}>
             <p className="meta">{t(1, "question")}</p>
             <p className="b-question">{c.question}</p>
