@@ -1,3 +1,8 @@
+# check=skip=FromPlatformFlagConstDisallowed
+
+# The platform is pinned on purpose (Blender's official Linux x64 build), so the build check that
+# warns about a constant --platform is skipped (the directive above).
+#
 # The Visual Task Factory in one image: the official Blender 5.3.0 Linux build (SHA-256 checked),
 # the locked Python environment and the quick recipe's CC0 assets, so a run needs no network and
 # no API key. The setup is .github/workflows/rerun.yml's, in scripts/docker/setup_linux.sh.

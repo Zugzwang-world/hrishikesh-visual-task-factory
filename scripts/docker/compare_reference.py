@@ -224,13 +224,18 @@ def describe(row_key: str, r: dict[str, Any]) -> tuple[str, str]:
         text = f"{r['match']} of {r['of']} tasks both runs hold"
         if r["not_comparable"]:
             text += f" ({r['not_comparable']} twin tasks of twins sampled only here)"
-    else:
-        unit = "cameras" if row_key == "masks_depth" else "scenes"
-        text = f"{r['match']} of {r['of']} {unit}"
-    verdict = "match" if r["differing"] == 0 else f"DIFFER ({r['differing']})"
-    if row_key == "masks_depth":
-        verdict = "match" if r["differing"] == 0 else "differ"
+    elif row_key == "masks_depth":
+        text = (
+            f"{r['of']} of {r['of']} cameras the same"
+            if r["differing"] == 0
+            else f"{r['differing']} of {r['of']} cameras differ"
+        )
         text += " (report only: known to differ between the Mac and Linux)"
+    else:
+        text = f"{r['match']} of {r['of']} scenes"
+    verdict = "match" if r["differing"] == 0 else f"DIFFER ({r['differing']})"
+    if row_key == "masks_depth" and r["differing"]:
+        verdict = "differ"
     return verdict, text
 
 

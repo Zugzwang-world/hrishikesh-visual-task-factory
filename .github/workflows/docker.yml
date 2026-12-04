@@ -53,7 +53,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          docker run --rm --network none -v "$PWD/out:/vtf/out" vtf mutation --run out/docker/check --out out/docker/mutation 2>&1 | tee mutation.log
+          docker run --rm --network none -v "$PWD/out:/vtf/out" vtf mutation --run out/docker/check/run --out out/docker/mutation 2>&1 | tee mutation.log
 
       - name: docker run --rm vtf truth (needs the network; report only)
         if: always()
@@ -83,11 +83,11 @@ jobs:
             truth.log
             docker_*.json
             out/docker/check/judge/
-            out/docker/check/quickstart.json
-            out/docker/check/validate_report.json
-            out/docker/check/manifest.jsonl
-            out/docker/check/rejected.jsonl
-            out/docker/check/verify/verify_report.json
+            out/docker/check/run/quickstart.json
+            out/docker/check/run/validate_report.json
+            out/docker/check/run/manifest.jsonl
+            out/docker/check/run/rejected.jsonl
+            out/docker/check/run/verify/verify_report.json
             out/docker/tests/judge/
             out/docker/mutation/judge/
             out/docker/truth/judge/
@@ -134,9 +134,9 @@ jobs:
             full.log
             docker_*.json
             out/docker/full/judge/
-            out/docker/full/quickstart.json
-            out/docker/full/validate_report.json
-            out/docker/full/manifest.jsonl
-            out/docker/full/rejected.jsonl
-            out/docker/full/verify/verify_report.json
-            out/docker/full/report/contact_sheet.png
+            out/docker/full/run/quickstart.json
+            out/docker/full/run/validate_report.json
+            out/docker/full/run/manifest.jsonl
+            out/docker/full/run/rejected.jsonl
+            out/docker/full/run/verify/verify_report.json
+            out/docker/full/run/report/contact_sheet.png

@@ -15,7 +15,7 @@ Modes
             oracle; then the validation matrix (scripts/proof/matrix.py: nop must score 0 and the
             oracle 1 on every family), `vtf verify --sample 1` (rebuild from the seed, re-render,
             compare), and an item-by-item comparison with the Mac reference
-            (scripts/docker/compare_reference.py). About 15 minutes on 4 CPU cores.
+            (scripts/docker/compare_reference.py). About 13 minutes on 4 CPU cores.
   full      `vtf quickstart --device cpu` (7 scenes, 21 images) and `vtf verify --sample 2`, as
             .github/workflows/rerun.yml runs them, then the matrix and the comparison with the
             Mac reference over all five hashes. About 50 minutes on 4 CPU cores.
@@ -23,14 +23,19 @@ Modes
   truth     needs the network: downloads frozen v1's task and settled-scene files from Hugging
             Face and the code that made v1 from GitHub, and recomputes every shipped scene hash,
             task ID and answer (scripts/docker/truth.py). Minutes.
-  mutation  scripts/proof/mutation.py on a check run (the latest one under out/docker/, or a
-            fresh one-scene quickstart); exit 2 if this image has no mutation suite.
+  mutation  scripts/proof/mutation.py on a check run (--run DIR, else the latest under
+            out/docker/, else a fresh one-scene quickstart); exit 2 if the image has none.
 
-Options: --out DIR (the run folder; default out/docker/<mode>-<UTC time>), --n K (check only).
+Options: --out DIR (default out/docker/<mode>-<UTC time>; it must be new or empty), --n K
+(check only: scenes, default 1), --run DIR (mutation only: the run folder to mutate copies of).
+
+Each mode writes into its --out folder: run/ is the quickstart's run folder (scene files,
+renders, tasks/, manifest.jsonl, rejected.jsonl, report/); judge/ holds each step's log, the
+matrix, the comparison and summary.json.
 
 check and full end with one summary: what was made, every gate's pass count, the matrix, verify,
 the comparison with the Mac, the time of each step, and PASS or FAIL on the last line (exit 0 or
-1). The summary is also written as JSON to <run>/judge/summary.json. Neither needs a key or the
+1); judge/summary.json holds the same as JSON. Neither needs a key or the
 network: the assets are in the image, ANTHROPIC_API_KEY is removed from the environment, and the
 installed commands run directly (no uv).
 
@@ -239,12 +244,14 @@ def verify_summary(run: Path) -> dict[str, Any]:
     }
 
 
-def produce(mode: str, run: Path, n: int, verify_sample: int) -> int:
-    """check and full: quickstart, matrix, verify, comparison, summary."""
-    if run.exists() and any(run.iterdir()):
-        print(f"{run} is not empty: a fresh folder keeps the times honest. Use another --out.")
+def produce(mode: str, out: Path, n: int, verify_sample: int) -> int:
+    """check and full: quickstart, matrix, verify, comparison, summary. The quickstart's run
+    folder is <out>/run (read only for everything after the quickstart and verify); the judge's
+    logs, matrix, comparison and summary go to <out>/judge."""
+    if out.exists() and any(out.iterdir()):
+        print(f"{out} is not empty: a fresh folder keeps the times honest. Use another --out.")
         return 2
-    jdir = run / "judge"
+    run, jdir = out / "run", out / "judge"
     t_all = time.monotonic()
     steps: dict[str, dict] = {}
     info = versions()
@@ -263,6 +270,7 @@ def produce(mode: str, run: Path, n: int, verify_sample: int) -> int:
     summary: dict[str, Any] = {
         "mode": mode,
         "run": str(run),
+        "judge": str(jdir),
         "scenes_requested": n,
         "seed": SEED,
         "device": "cpu",
@@ -327,7 +335,7 @@ def produce(mode: str, run: Path, n: int, verify_sample: int) -> int:
 def print_summary(s: dict[str, Any], path: Path) -> None:
     out = ["", "=" * 78, f"VTF judge's {s['mode']}: summary", "=" * 78]
     v = s["versions"]
-    out.append(f"Run       {s['run']} (seed {s['seed']}, CPU, no key, no network)")
+    out.append(f"Run       {s['run']} (seed {s["seed"]}, CPU, no API key, no network needed)")
     out.append(
         f"Code      {v['commit'][:12]}, programs {v['programs']}, validate {v['validate']}, "
         f"{v['blender']}"
@@ -369,7 +377,9 @@ def print_summary(s: dict[str, Any], path: Path) -> None:
         ev = "; ".join(f"{k} {e['accuracy']:.0%} of {e['n']}" for k, e in m["eval"].items())
         out.append(f"Eval      {ev}")
     mx = s.get("matrix")
-    if mx and mx.get("present"):
+    if mx and mx.get("present") and mx.get("nop") is None:
+        out.append(f"Matrix    scripts/proof/matrix.py failed (exit {mx.get('exit')}); see its log")
+    elif mx and mx.get("present"):
         out.append(
             f"Matrix    {mx['tasks']} tasks: nop {mx['nop']:.0%}, oracle {mx['oracle']:.0%} "
             f"-> {'PASS' if mx['pass'] else 'FAIL'} (nop must be 0, oracle 1, per family)"
@@ -412,7 +422,8 @@ def print_summary(s: dict[str, Any], path: Path) -> None:
 
 
 def latest_check_run() -> Path | None:
-    runs = sorted((REPO_ROOT / "out" / "docker").glob("check-*/quickstart.json"))
+    runs = list((REPO_ROOT / "out" / "docker").glob("check*/run/quickstart.json"))
+    runs.sort(key=lambda p: p.stat().st_mtime)
     return runs[-1].parent if runs else None
 
 
