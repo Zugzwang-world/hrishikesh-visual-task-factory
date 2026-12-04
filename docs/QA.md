@@ -72,7 +72,7 @@ Only Claude models so far. One domain pack (the workcell). Re-rendered images ar
 
 ### 18. Can I run it in Docker?
 
-Yes. From a fresh clone, `docker build -t vtf .` then `docker run --rm vtf`: no key, and no network while it runs. The short check renders one scene on the CPU, gates its tasks, runs the validation matrix and `vtf verify`, compares the scene files, settled scenes, task IDs and answers with our Mac's, and ends with PASS or FAIL. On GitHub's 4-core machine with networking off it takes about <!--n:DOCKER_CHECK_MIN-->12<!--/n--> minutes, and `docker run --rm vtf full` (the whole quickstart) about <!--n:DOCKER_FULL_MIN-->49<!--/n-->. Both are green (<!--n:DOCKER_CHECK_URL|the run-->[the run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115)<!--/n-->, [docker.md](reports/docker.md)). On Apple Silicon the image runs emulated, and slower.
+Yes. From a fresh clone, `docker build -t vtf .` then `docker run --rm vtf`: no key, and no network while it runs. The short check renders one scene on the CPU, gates its tasks, runs the validation matrix and `vtf verify`, compares the scene files, settled scenes, task IDs and answers with our Mac's, and ends with PASS or FAIL. On GitHub's 4-core machine with networking off it takes about <!--n:DOCKER_CHECK_MIN-->9<!--/n--> minutes, and `docker run --rm vtf full` (the whole quickstart) about <!--n:DOCKER_FULL_MIN-->36<!--/n-->. Both are green (<!--n:DOCKER_CHECK_URL|the run-->[the run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077)<!--/n-->, [docker.md](reports/docker.md)). On Apple Silicon the image runs emulated, and slower.
 
 ### 19. Did you mutation-test it?
 

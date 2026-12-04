@@ -1855,8 +1855,8 @@
   "key": "scenes -> scene.json tasks.<i>.difficulty.min_visible_fraction (first per bin; audit_robustness.json flags skipped)"
  },
  "DOCKER_CHECK_MIN": {
-  "value": 12.0,
-  "text": "12",
+  "value": 8.9,
+  "text": "9",
   "source": "docs/reports/docker.json",
   "key": "check.minutes"
  },
@@ -1874,7 +1874,7 @@
    "  task IDs        match        10 of 10 tasks that passed their scene's gates; 4 of 4 twin decisions both runs made (6 sampled for a twin only here, 0 only on the Mac: the sample is drawn per batch)",
    "  answers         match        13 of 13 tasks both runs hold (3 twin tasks of twins sampled only here)",
    "  masks and depth differ       3 of 3 cameras differ (report only: known to differ between the Mac and Linux)",
-   "Times     quickstart 10.9 min, matrix 1 s, compare 0 s, verify 58 s; total 11.9 min",
+   "Times     quickstart 8.1 min, matrix 1 s, compare 0 s, verify 43 s; total 8.8 min",
    "  [ok] quickstart finished",
    "  [ok] fake oracle scores 100%",
    "  [ok] every packaged task passed every gate",
@@ -1884,7 +1884,7 @@
    "Summary   out/docker/check/judge/summary.json",
    "PASS"
   ],
-  "text": "Against the Mac reference (Apple M4 Mac (macOS, arm64), Blender 5.3.0, cpu, code 7101949): 1 of its 7 scenes\n  scene files     match        1 of 1 scenes\n  settled scenes  match        1 of 1 scenes\n  task IDs        match        10 of 10 tasks that passed their scene's gates; 4 of 4 twin decisions both runs made (6 sampled for a twin only here, 0 only on the Mac: the sample is drawn per batch)\n  answers         match        13 of 13 tasks both runs hold (3 twin tasks of twins sampled only here)\n  masks and depth differ       3 of 3 cameras differ (report only: known to differ between the Mac and Linux)\nTimes     quickstart 10.9 min, matrix 1 s, compare 0 s, verify 58 s; total 11.9 min\n  [ok] quickstart finished\n  [ok] fake oracle scores 100%\n  [ok] every packaged task passed every gate\n  [ok] matrix: nop 0 and oracle 1 on every family\n  [ok] Mac reference: scene files, settled scenes, task IDs, answers match\n  [ok] verify: truth ALL MATCH\nSummary   out/docker/check/judge/summary.json\nPASS",
+  "text": "Against the Mac reference (Apple M4 Mac (macOS, arm64), Blender 5.3.0, cpu, code 7101949): 1 of its 7 scenes\n  scene files     match        1 of 1 scenes\n  settled scenes  match        1 of 1 scenes\n  task IDs        match        10 of 10 tasks that passed their scene's gates; 4 of 4 twin decisions both runs made (6 sampled for a twin only here, 0 only on the Mac: the sample is drawn per batch)\n  answers         match        13 of 13 tasks both runs hold (3 twin tasks of twins sampled only here)\n  masks and depth differ       3 of 3 cameras differ (report only: known to differ between the Mac and Linux)\nTimes     quickstart 8.1 min, matrix 1 s, compare 0 s, verify 43 s; total 8.8 min\n  [ok] quickstart finished\n  [ok] fake oracle scores 100%\n  [ok] every packaged task passed every gate\n  [ok] matrix: nop 0 and oracle 1 on every family\n  [ok] Mac reference: scene files, settled scenes, task IDs, answers match\n  [ok] verify: truth ALL MATCH\nSummary   out/docker/check/judge/summary.json\nPASS",
   "source": "docs/reports/docker.json",
   "key": "check.tail (a real log's last lines)"
  },
@@ -1895,14 +1895,14 @@
   "key": "check.tasks"
  },
  "DOCKER_CHECK_URL": {
-  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
-  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
   "source": "docs/reports/docker.json",
   "key": "runs.check_url"
  },
  "DOCKER_FULL_MIN": {
-  "value": 49.2,
-  "text": "49",
+  "value": 35.9,
+  "text": "36",
   "source": "docs/reports/docker.json",
   "key": "full.minutes"
  },
@@ -1914,7 +1914,7 @@
    "  answers         match        103 of 103 tasks both runs hold",
    "  masks and depth differ       21 of 21 cameras differ (report only: known to differ between the Mac and Linux)",
    "  five hashes (scripts/rerun_compare.py): scene files match, settled scenes match, masks and depth DIFFER, task IDs match, answers match",
-   "Times     quickstart 44.4 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 4.7 min; total 49.2 min",
+   "Times     quickstart 32.3 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 3.5 min; total 35.8 min",
    "  [ok] quickstart finished",
    "  [ok] fake oracle scores 100%",
    "  [ok] every packaged task passed every gate",
@@ -1924,18 +1924,18 @@
    "Summary   out/docker/full/judge/summary.json",
    "PASS"
   ],
-  "text": "  scene files     match        7 of 7 scenes\n  settled scenes  match        7 of 7 scenes\n  task IDs        match        92 of 92 tasks that passed their scene's gates; 28 of 28 twin decisions both runs made\n  answers         match        103 of 103 tasks both runs hold\n  masks and depth differ       21 of 21 cameras differ (report only: known to differ between the Mac and Linux)\n  five hashes (scripts/rerun_compare.py): scene files match, settled scenes match, masks and depth DIFFER, task IDs match, answers match\nTimes     quickstart 44.4 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 4.7 min; total 49.2 min\n  [ok] quickstart finished\n  [ok] fake oracle scores 100%\n  [ok] every packaged task passed every gate\n  [ok] matrix: nop 0 and oracle 1 on every family\n  [ok] Mac reference: scene files, settled scenes, task IDs, answers match\n  [ok] verify: truth ALL MATCH\nSummary   out/docker/full/judge/summary.json\nPASS",
+  "text": "  scene files     match        7 of 7 scenes\n  settled scenes  match        7 of 7 scenes\n  task IDs        match        92 of 92 tasks that passed their scene's gates; 28 of 28 twin decisions both runs made\n  answers         match        103 of 103 tasks both runs hold\n  masks and depth differ       21 of 21 cameras differ (report only: known to differ between the Mac and Linux)\n  five hashes (scripts/rerun_compare.py): scene files match, settled scenes match, masks and depth DIFFER, task IDs match, answers match\nTimes     quickstart 32.3 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 3.5 min; total 35.8 min\n  [ok] quickstart finished\n  [ok] fake oracle scores 100%\n  [ok] every packaged task passed every gate\n  [ok] matrix: nop 0 and oracle 1 on every family\n  [ok] Mac reference: scene files, settled scenes, task IDs, answers match\n  [ok] verify: truth ALL MATCH\nSummary   out/docker/full/judge/summary.json\nPASS",
   "source": "docs/reports/docker.json",
   "key": "full.tail (a real log's last lines)"
  },
  "DOCKER_FULL_URL": {
-  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
-  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
   "source": "docs/reports/docker.json",
   "key": "runs.full_url"
  },
  "DOCKER_IMAGE_GB": {
-  "value": 1.0,
+  "value": 1.01,
   "text": "1",
   "source": "docs/reports/docker.json",
   "key": "image_size_gb"
@@ -3328,7 +3328,7 @@
   "key": "file size"
  },
  "SITE_DOCKER_BUILD_MIN": {
-  "value": 3.0,
+  "value": 2.6,
   "text": "3",
   "source": "docs/reports/docker.json",
   "key": "build_minutes"

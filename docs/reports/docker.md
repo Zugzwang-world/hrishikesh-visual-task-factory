@@ -9,19 +9,19 @@ docker run --rm vtf
 
 The second command makes one scene from seed 1 on the CPU, runs every gate the quickstart runs, the validation matrix, `vtf verify` and a comparison with our Mac's reference run, and ends with one summary and `PASS` or `FAIL` on its last line (exit code 0 or 1). It needs no API key and no network while it runs: the CC0 assets are fetched while the image builds, and the workflow proves it by running with networking off (`--network none`).
 
-**Status: green.** On GitHub's 4-core Linux machine, from nothing, with networking off: `check` PASS in 12.0 minutes and `full` PASS in 49.2 minutes, both in [run 47412629115](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115) on commit 41f4601 ([check job](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879), [full job](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319922409)). An earlier green run of the same image, [47405401483](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47405401483) on b05587c, took 9.7 and 37.0 minutes: GitHub's machines vary by about a quarter. Every number on this page is in [docker.json](docker.json), written from the runs' artifacts by `scripts/docker/make_report.py`.
+**Status: green, on the final code.** On GitHub's 4-core Linux machine, from nothing, with networking off: `check` PASS in 8.9 minutes and `full` PASS in 35.9 minutes, both in [run 47437096077](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077) on commit 55ced01, the code tagged `v1.1-submission` ([check job](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952918), [full job](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952478)). In the same run the image's `tests`, `mutation` (459 of 459 mutants caught) and `truth` modes passed too. Earlier green runs of the image: [47412629115](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115) on 41f4601 took 12.0 and 49.2 minutes, and [47405401483](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47405401483) on b05587c 9.7 and 37.0: GitHub's machines vary by about a quarter. One run failed to build, when download.blender.org answered 403 ([47422734625](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47422734625)); setup now retries and falls back to official mirrors, checked against the same SHA-256. Every number on this page is in [docker.json](docker.json), written from the runs' artifacts by `scripts/docker/make_report.py`.
 
 ## The commands
 
 | What | Command | Measured on GitHub's 4-core machine |
 | --- | --- | --- |
 | Build the image | `docker build -t vtf .` | 2.5 to 3.6 min; the image is 1.0 GB |
-| The judge's check (the default) | `docker run --rm vtf` | 12.0 min (9.7 in the earlier run) |
+| The judge's check (the default) | `docker run --rm vtf` | 8.9 min (12.0 and 9.7 in earlier runs) |
 | The same, keeping every file | `docker run --rm -v "$PWD/out:/vtf/out" vtf` (results in `./out/docker/`) | the same |
-| The README quickstart, as the rerun workflow runs it | `docker run --rm vtf full` | 49.2 min (37.0 in the earlier run) |
-| The test suite | `docker run --rm vtf tests` | 4.3 min: 313 passed, none skipped |
+| The README quickstart, as the rerun workflow runs it | `docker run --rm vtf full` | 35.9 min (49.2 and 37.0 in earlier runs) |
+| The test suite | `docker run --rm vtf tests` | 3.3 min: 385 passed, 3 strict xfail (the three faults mutation testing found), none skipped |
 | Frozen v1's answers, recomputed (needs the network) | `docker run --rm vtf truth` | 11.8 min |
-| The mutation suite, on a check run | `docker run --rm vtf mutation` | not in the image yet: says so and exits 2 |
+| The mutation suite, on a check run | `docker run --rm vtf mutation` | 18.5 min on the check's one scene: 459 of 459 mutants caught, PASS ([mutation.md](mutation.md)) |
 | Every mode and option | `docker run --rm vtf help` | seconds |
 
 On Apple Silicon the image is linux/amd64, so Docker runs it emulated and several times slower. A judge who starts from a plain Ubuntu 24.04 (x86-64) machine or container instead of the Dockerfile runs the same setup with one line from the repository's root, `bash scripts/docker/setup_linux.sh`, then `scripts/docker/entrypoint.sh check`.
@@ -56,7 +56,7 @@ Summary   out/docker/check/judge/summary.json
 PASS
 ```
 
-**Why one scene.** K, the number of scenes, is 1, the smallest there is. CPU rendering sets the time: on GitHub's 4 cores one scene's three cameras take about four minutes, and the G6 twin check renders one more image per sampled task that has a twin rule. G6 samples at least one task per family and camera among the batch's tasks, so a one-scene run sends all 10 of its tasks to the twin check (8 twins rendered), where the seven-scene quickstart sends 28 of 92. The quickstart is 10.9 of the check's 12.0 minutes; a second scene would add roughly six more (its three cameras and three more twins, estimated from these timings).
+**Why one scene.** K, the number of scenes, is 1, the smallest there is. CPU rendering sets the time: on GitHub's 4 cores one scene's three cameras take about four minutes, and the G6 twin check renders one more image per sampled task that has a twin rule. G6 samples at least one task per family and camera among the batch's tasks, so a one-scene run sends all 10 of its tasks to the twin check (8 twins rendered), where the seven-scene quickstart sends 28 of 92. In run 47412629115 the quickstart was 10.9 of the check's 12.0 minutes; a second scene would add roughly six more (its three cameras and three more twins, estimated from these timings).
 
 ## Against the Mac
 
@@ -91,9 +91,9 @@ On `check`'s 3 cameras the object index and every mask are identical, and depth 
 
 ## `tests`, `truth` and `mutation`
 
-- **tests**: the whole suite inside the image, with Blender and all the CC0 assets in place: 313 passed and none skipped in 4.3 minutes (GitHub's CI, which has neither, skips the tests that need them).
+- **tests**: the whole suite inside the image, with Blender and all the CC0 assets in place: 385 passed, 3 strict xfail and none skipped in 3.3 minutes on the final run (GitHub's CI, which has neither, skips the tests that need them).
 - **truth** (the one mode that needs the network): it downloads frozen v1's 3,181 task files and 745 settled scenes from [Hugging Face](https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory) at revision 340929d (no image; `manifest.jsonl`'s SHA-256 matches [FROZEN.json](v1/FROZEN.json)) and the code that made v1 (commit c3e8ae2, programs 0.2.2) from GitHub. With that code, 3,181 of 3,181 settled scenes hash to their tasks' scene hash, task IDs recompute from their contents, and answers recompute from the scene files. Today's programs (0.4.0) give the same answer on 3,112: the 69 others are free-space questions, where programs 0.4.0 fixed the rule the blind audit found wrong (55 now yes, 14 now near ties, as DECISIONS.md records); v1 stays frozen. Anonymous Hugging Face downloads are rate limited (a Mac hit the limit after about a thousand files), so the mode waits when asked; on GitHub it took 4 to 6 minutes to download.
-- **mutation**: wired to `scripts/proof/mutation.py --run <check run> --json`; until that script lands, the mode says so and exits 2.
+- **mutation**: `scripts/proof/mutation.py --run <check run> --json` on the check's one scene: 459 of 459 mutants caught, PASS, in 18.5 minutes on the final run ([mutation.md](mutation.md)). An earlier run on one scene said FAIL: three program faults that only the second computation caught on v1 had no task to expose them; three small tests now catch them on any run.
 
 ## The image
 

@@ -1,15 +1,34 @@
 {
  "what": "Docker: the judge's check and the full quickstart, built and run on GitHub's machines (.github/workflows/docker.yml); written by scripts/docker/make_report.py from the runs' artifacts. See docs/reports/docker.md.",
  "runs": {
-  "check_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
-  "check_job_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
-  "check_commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+  "check_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
+  "check_job_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952918",
+  "check_commit": "55ced01cd3832cd9da35b5e9c942dee654e250c6",
   "check_date": "2026-12-04",
-  "full_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
-  "full_job_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319922409",
-  "full_commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+  "full_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
+  "full_job_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952478",
+  "full_commit": "55ced01cd3832cd9da35b5e9c942dee654e250c6",
   "full_date": "2026-12-04",
   "also_green": [
+   {
+    "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
+    "commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+    "check_minutes": 12.0,
+    "check_build_minutes": 2.7,
+    "full_minutes": 49.2,
+    "full_build_minutes": 3.0,
+    "note": "the lane's proof run, before the merge"
+   },
+   {
+    "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47423387001",
+    "commit": "0f15a4a",
+    "note": "main after the setup hardening; every step green; its report-only mutation step said FAIL on one scene (fixed by tests in 33c42e2)"
+   },
+   {
+    "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47425586372",
+    "commit": "fae6458",
+    "note": "main before the three mutation tests"
+   },
    {
     "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47405401483",
     "commit": "b05587ca973f1c621d4668867633850cbaa97046",
@@ -17,6 +36,13 @@
     "check_build_minutes": 3.6,
     "full_minutes": 37.0,
     "full_build_minutes": 2.5
+   }
+  ],
+  "not_green": [
+   {
+    "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47422734625",
+    "commit": "d53d4a5",
+    "note": "check job: the image build failed when download.blender.org answered 403; full job green. Setup now retries and falls back to official mirrors under the same SHA-256 (0f15a4a)"
    }
   ]
  },
@@ -33,17 +59,17 @@
  },
  "check": {
   "pass": true,
-  "minutes": 12.0,
-  "judge_minutes": 11.9,
+  "minutes": 8.9,
+  "judge_minutes": 8.8,
   "step_minutes": {
-   "quickstart": 10.9,
+   "quickstart": 8.1,
    "matrix": 0.0,
    "compare": 0.0,
-   "verify": 1.0,
-   "total": 11.9
+   "verify": 0.7,
+   "total": 8.8
   },
-  "build_minutes": 2.7,
-  "image_bytes": 1002359893,
+  "build_minutes": 2.6,
+  "image_bytes": 1011051310,
   "network": "none",
   "scenes": 1,
   "images": 3,
@@ -179,7 +205,7 @@
    "pass": true
   },
   "versions": {
-   "commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+   "commit": "55ced01cd3832cd9da35b5e9c942dee654e250c6",
    "programs": "0.4.0",
    "validate": "0.3.0",
    "blender": "Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)",
@@ -200,7 +226,7 @@
    "  task IDs        match        10 of 10 tasks that passed their scene's gates; 4 of 4 twin decisions both runs made (6 sampled for a twin only here, 0 only on the Mac: the sample is drawn per batch)",
    "  answers         match        13 of 13 tasks both runs hold (3 twin tasks of twins sampled only here)",
    "  masks and depth differ       3 of 3 cameras differ (report only: known to differ between the Mac and Linux)",
-   "Times     quickstart 10.9 min, matrix 1 s, compare 0 s, verify 58 s; total 11.9 min",
+   "Times     quickstart 8.1 min, matrix 1 s, compare 0 s, verify 43 s; total 8.8 min",
    "  [ok] quickstart finished",
    "  [ok] fake oracle scores 100%",
    "  [ok] every packaged task passed every gate",
@@ -223,8 +249,8 @@
    },
    "depth": {
     "cameras_differ": 3,
-    "px_differ": 198350,
-    "share_of_pixels": 0.08407168918185765,
+    "px_differ": 220904,
+    "share_of_pixels": 0.0936313205295139,
     "finite_mismatch_px": 0,
     "max_abs_m": 1.3828277587890625e-05,
     "max_p99_abs_m": 1.430511474609375e-06,
@@ -242,30 +268,34 @@
    "lines": [
     "3 of 3 cameras differ in at least one pass",
     "object index: 0 of 2359296 pixels differ (0.0000%; at most 0 in one camera), on 0 cameras",
-    "depth: 198350 pixels differ (8.41%) on 3 cameras, by at most 0.0014 mm at each camera's 99th percentile; 0 pixels by more than 1 mm (0 where the object index differs too; elsewhere at most 0.0 mm; largest 0.0 mm); 0 pixels see the background on one machine only",
+    "depth: 220904 pixels differ (9.36%) on 3 cameras, by at most 0.0014 mm at each camera's 99th percentile; 0 pixels by more than 1 mm (0 where the object index differs too; elsewhere at most 0.0 mm; largest 0.0 mm); 0 pixels see the background on one machine only",
     "amodal masks: 0 pixels differ over 18 masks (0.0000% of mask pixels) on 0 cameras"
    ]
   }
  },
  "tests": {
   "pass": true,
-  "minutes": 4.3,
-  "passed": 313,
+  "minutes": 3.4,
+  "passed": 385,
   "tail": [
-   "=== tests: exit 0 in 4.3 min",
-   "tests: 4.3 min, summary out/docker/tests/judge/summary.json",
+   "=== tests: exit 0 in 3.3 min",
+   "tests: 3.3 min, summary out/docker/tests/judge/summary.json",
    "PASS"
   ]
  },
  "mutation_in_image": {
   "tail": [
-   "mutation: scripts/proof/mutation.py is not in this image (the mutation suite has not landed in this commit), so there is nothing to run."
+   "  audit.g3_frame_cut                   tests                tests=['tests/test_gates.py::test_g3_counts_the_part_outside_the_frame'] recompute=0/0 rejects=0 g2=0",
+   "wrote out/docker/mutation/judge/mutation.json",
+   "mutation: 459 of 459 mutants caught; 3 finding(s); PASS",
+   "=== mutation: exit 0 in 18.5 min",
+   "PASS"
   ]
  },
  "truth": {
   "pass": true,
   "network": "needed (Hugging Face and GitHub)",
-  "minutes": 11.8,
+  "minutes": 10.0,
   "dataset_revision": "340929d694daf97de2fa1b1d0a9338a9af6f2623",
   "tasks": 3181,
   "files": 3926,
@@ -286,7 +316,7 @@
    "Dataset   Hrishi1802/hrishikesh-visual-task-factory at 340929d694da: 3181 tasks, 3926 files (manifest SHA-256 70843c15df64b39a, frozen: yes)",
    "v1 code   commit c3e8ae2, programs 0.2.2: scene hashes 3181/3181, task IDs 3181/3181, answers 3181/3181",
    "Today     programs 0.4.0: answers 3112/3181 the same; different: free_space 69 (programs 0.4.0's free-space rule; v1 is frozen, DECISIONS.md)",
-   "Time      11.8 min (download 219 s)",
+   "Time      10.0 min (download 168 s)",
    "  [ok] manifest.jsonl is the frozen one (FROZEN.json)",
    "  [ok] every settled scene hashes to its tasks' scene_hash",
    "  [ok] every task ID recomputes from its contents",
@@ -297,18 +327,18 @@
  },
  "full": {
   "pass": true,
-  "minutes": 49.2,
-  "judge_minutes": 49.2,
+  "minutes": 35.9,
+  "judge_minutes": 35.8,
   "step_minutes": {
-   "quickstart": 44.4,
+   "quickstart": 32.3,
    "matrix": 0.0,
    "compare": 0.0,
    "rerun_compare": 0.0,
-   "verify": 4.7,
-   "total": 49.2
+   "verify": 3.5,
+   "total": 35.8
   },
-  "build_minutes": 3.0,
-  "image_bytes": 1002352308,
+  "build_minutes": 2.3,
+  "image_bytes": 1011050721,
   "network": "none",
   "scenes": 7,
   "images": 21,
@@ -444,7 +474,7 @@
     "scene_0004_twin_d58d183e58"
    ],
    "truth": "ALL MATCH",
-   "beauty_ssim_min": 0.999995
+   "beauty_ssim_min": 0.999998
   },
   "comparison": {
    "scene_files": "match (7 of 7)",
@@ -483,7 +513,7 @@
    ]
   },
   "versions": {
-   "commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+   "commit": "55ced01cd3832cd9da35b5e9c942dee654e250c6",
    "programs": "0.4.0",
    "validate": "0.3.0",
    "blender": "Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)",
@@ -504,7 +534,7 @@
    "  answers         match        103 of 103 tasks both runs hold",
    "  masks and depth differ       21 of 21 cameras differ (report only: known to differ between the Mac and Linux)",
    "  five hashes (scripts/rerun_compare.py): scene files match, settled scenes match, masks and depth DIFFER, task IDs match, answers match",
-   "Times     quickstart 44.4 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 4.7 min; total 49.2 min",
+   "Times     quickstart 32.3 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 3.5 min; total 35.8 min",
    "  [ok] quickstart finished",
    "  [ok] fake oracle scores 100%",
    "  [ok] every packaged task passed every gate",
@@ -587,8 +617,8 @@
    "amodal masks: 5 pixels differ over 168 masks (0.0002% of mask pixels) on 4 cameras"
   ]
  },
- "image_bytes": 1002359893,
- "image_size_gb": 1.0,
- "build_minutes": 3.0,
+ "image_bytes": 1011051310,
+ "image_size_gb": 1.01,
+ "build_minutes": 2.6,
  "machine": "GitHub-hosted ubuntu-latest, 4 CPU cores, no GPU"
 }
