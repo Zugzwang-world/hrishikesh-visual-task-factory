@@ -303,9 +303,9 @@ def stage_build() -> None:
     subprocess.run(npm, cwd=HERE / "web", check=True, env=env)
 
 
-def stage_record(ch: list[int] | None, url: str | None, jobs: int) -> None:
+def stage_record(ch: list[int] | None, url: str | None, jobs: int, mode: str = "film") -> None:
     cmd = ["uv", "run", "--with", "playwright==1.64.0", "python", str(Path(__file__).parent / "record_film.py"),
-           "--jobs", str(jobs)]  # fmt: skip
+           "--jobs", str(jobs), "--mode", mode]  # fmt: skip
     if ch is not None:
         cmd += ["--ch", ",".join(map(str, ch))]
     if url:
@@ -332,6 +332,12 @@ def main() -> None:
     ap.add_argument("--ch", help="chapters to record, e.g. 3 or 0,1,2 (default all)")
     ap.add_argument("--url", help="record from this origin instead of serving web/out")
     ap.add_argument("--jobs", type=int, default=3, help="recorder processes at once (at most 3)")
+    ap.add_argument(
+        "--mode",
+        choices=["film", "scroll"],
+        default="film",
+        help="scroll: the fallback picture, the story scrolled",
+    )
     ap.add_argument("--no-music", action="store_true")
     ap.add_argument("--skip-build", action="store_true")
     a = ap.parse_args()
@@ -351,7 +357,7 @@ def main() -> None:
     if a.stage == "build" or (a.stage == "all" and not a.skip_build):
         stage_build()
     if a.stage in ("record", "all"):
-        stage_record(chs, a.url, min(3, a.jobs))
+        stage_record(chs, a.url, min(3, a.jobs), a.mode)
     if a.stage in ("assemble", "all"):
         stage_assemble(music=not a.no_music)
 

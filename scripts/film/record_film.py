@@ -27,6 +27,7 @@ import base64
 import functools
 import http.server
 import json
+import math
 import subprocess
 import sys
 import threading
@@ -97,8 +98,48 @@ class Encoder:
             raise SystemExit(f"ffmpeg failed for {self.path}")
 
 
+def ease_cos(x: float) -> float:
+    x = min(max(x, 0.0), 1.0)
+    return 0.5 - 0.5 * math.cos(math.pi * x)
+
+
+class Scroller:
+    """The fallback picture (brief section 10): the story scrolled stop by stop on the stepped clock,
+    each stop's block moved to the top third as its line starts. Used only when film mode is missing."""
+
+    def __init__(self, stops: list[dict], t0: float):
+        self.stops = [(s["start"] - t0, s["id"], s["chapter"]) for s in stops]
+        self.ys: list[float] = []
+        self.y = 0.0
+
+    async def setup(self, page) -> None:
+        self.ys = []
+        for _, sid, ch in self.stops:
+            y = await page.evaluate(
+                """([sid, ch]) => { const el = document.querySelector(`[data-stop="${sid}"]`) ||
+                     document.querySelector(`[data-chapter="${ch}"]`); if (!el) return null;
+                     const r = el.getBoundingClientRect(); return Math.max(0, r.top + scrollY - innerHeight * 0.22); }""",
+                [sid, ch],
+            )
+            self.ys.append(self.ys[-1] if y is None and self.ys else (y or 0.0))
+        if self.ys:  # start on the chapter's head
+            head = await page.evaluate(
+                f"(() => {{ const el = document.querySelector('[data-chapter=\"{self.stops[0][2]}\"]'); return el ? el.getBoundingClientRect().top + scrollY - 40 : 0; }})()"
+            )
+            self.y = max(0.0, head)
+            await page.evaluate(f"scrollTo(0, {self.y:.1f})")
+
+    async def at(self, page, t: float) -> None:
+        y = self.y
+        for (ts, _, _), ty in zip(self.stops, self.ys, strict=False):
+            ts = ts if ts > 0 else 1.2  # the chapter head first, then its first stop
+            if t >= ts:
+                y = y + (ty - y) * ease_cos((t - ts) / 0.9)
+        await page.evaluate(f"scrollTo(0, {y:.1f})")
+
+
 async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str, ready_timeout: float = 90.0,
-                       stills: dict[int, Path] | None = None) -> dict:  # fmt: skip
+                       stills: dict[int, Path] | None = None, scroller: Scroller | None = None) -> dict:  # fmt: skip
     from playwright.async_api import async_playwright
 
     t_start = time.time()
@@ -132,6 +173,9 @@ async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str
                 f"{url}: not ready after {ready_timeout:.0f} s (window.__vtfFilm.ready); page errors: {errors[:3]}"
             )
         t_ready = time.time()
+        if scroller:
+            await scroller.setup(page)
+            await page.clock.run_for(100)
         cdp = await ctx.new_cdp_session(page)
         enc = Encoder(out, fmt)
         shot = {
@@ -148,6 +192,8 @@ async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str
                 ms = int(acc)
                 acc -= ms
                 await page.clock.run_for(ms)
+            if scroller:
+                await scroller.at(page, k / FPS)
             r = await cdp.send("Page.captureScreenshot", shot)
             img = base64.b64decode(r["data"])
             enc.write(img)
@@ -199,8 +245,14 @@ def worker(args) -> None:
         _, count = chapter_frames(tl)[n]
         mid = count // 2
         stills = {mid: FILM / "stills" / f"ch{n}.{args.fmt}"}
-        res = asyncio.run(record_slice(f"{args.origin}/?film=1&ch={n}", SLICES / f"ch{n}.mp4", count, film=True,
-                                       fmt=args.fmt, stills=stills))  # fmt: skip
+        if args.mode == "scroll":
+            c = next(c for c in tl["chapters"] if c["n"] == n)
+            sc = Scroller([s for s in tl["stops"] if s["chapter"] == n], c["start"])
+            res = asyncio.run(record_slice(f"{args.origin}/", SLICES / f"ch{n}.mp4", count, film=False, fmt=args.fmt,
+                                           stills=stills, scroller=sc))  # fmt: skip
+        else:
+            res = asyncio.run(record_slice(f"{args.origin}/?film=1&ch={n}", SLICES / f"ch{n}.mp4", count, film=True,
+                                           fmt=args.fmt, stills=stills))  # fmt: skip
         res["chapter"] = n
     print("RESULT " + json.dumps(res), flush=True)
 
@@ -217,6 +269,8 @@ def main() -> None:
         "--test", help="record this path for --seconds without film mode (a timing test)"
     )
     ap.add_argument("--seconds", type=float, default=10.0)
+    ap.add_argument("--mode", choices=["film", "scroll"], default="film",
+                    help="film: /?film=1&ch=N plays itself; scroll: the fallback, the story scrolled stop by stop")  # fmt: skip
     ap.add_argument("--no-join", action="store_true")
     a = ap.parse_args()
     if a.origin:
@@ -230,7 +284,16 @@ def main() -> None:
             raise SystemExit("no web/out/index.html: run `npm run build` in web/ first")
         httpd = serve(webout, PORT)
         origin = f"http://127.0.0.1:{PORT}"
-    me = [sys.executable, str(Path(__file__).resolve()), "--origin", origin, "--fmt", a.fmt]
+    me = [
+        sys.executable,
+        str(Path(__file__).resolve()),
+        "--origin",
+        origin,
+        "--fmt",
+        a.fmt,
+        "--mode",
+        a.mode,
+    ]
     results = []
     try:
         if a.test is not None:
