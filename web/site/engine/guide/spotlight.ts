@@ -53,6 +53,11 @@ let morphFrom: Rect | null = null;
 let morphK = 1;
 let cancelMorph: () => void = () => {};
 
+/** The focus element (and the control the guide will press), padded, in viewport px; or null. */
+export function focusRect(): Rect | null {
+  return liveRect();
+}
+
 function liveRect(): Rect | null {
   const els = [target, extra].filter((e): e is HTMLElement => !!e && e.isConnected);
   if (!els.length) return null;
@@ -178,22 +183,31 @@ export function clearFocus(opts: { instant?: boolean } = {}) {
   }
 }
 
-/** The zoom that fits: never larger than asked, and the zoomed element stays inside the safe area. */
+/** the furthest the guide shrinks a focus element that is taller than the room it has */
+const MIN_FIT = 0.7;
+
+/**
+ * The zoom that fits: never larger than asked, and the zoomed element stays inside the safe area
+ * (under the chrome, above the caption or the film's subtitles). An element too big for that room
+ * is scaled down to fit (to 0.7 at most), so the caption never has to cover it.
+ */
 export function fitZoom(el: HTMLElement, want: number): number {
-  if (!want || want <= 1) return 1;
   const a = safeArea();
   const r = el.getBoundingClientRect();
-  const w = r.width / (zoomEl && el !== zoomEl && zoomEl.contains(el) ? zoomNow : 1);
-  const h = r.height / (zoomEl && el !== zoomEl && zoomEl.contains(el) ? zoomNow : 1);
+  const inZoom = zoomEl && el !== zoomEl && zoomEl.contains(el) ? zoomNow : 1;
+  const w = r.width / inZoom;
+  const h = r.height / inZoom;
   if (w < 1 || h < 1) return 1;
   const fit = Math.min((a.bottom - a.top) / h, (a.right - a.left) / w);
+  if (fit < 1) return Math.max(MIN_FIT, Math.round(fit * 1000) / 1000);
+  if (!want || want <= 1) return 1;
   return Math.max(1, Math.min(want, fit));
 }
 
 /** Scale the stop's block toward the focus element's centre, on the clock. */
 export async function zoomTo(block: HTMLElement | null, focus: HTMLElement | null, z: number, opts: { instant?: boolean } = {}) {
   if (zoomEl && zoomEl !== block) await unzoom({ instant: true });
-  if (!block || !focus || z <= 1.001) {
+  if (!block || !focus || Math.abs(z - 1) < 0.001) {
     await unzoom(opts);
     return;
   }

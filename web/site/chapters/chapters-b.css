@@ -470,7 +470,7 @@
 }
 .b-example {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   gap: var(--s-24);
   margin-top: var(--s-16);
   align-items: center;
@@ -686,4 +686,15 @@
   .b-thumb {
     width: 88px;
   }
+}
+
+.b-mark text.b-mark-label {
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* when the live stage draws the scene, the flat stand-in steps aside so the 3D settle shows */
+.b-made.b-gone {
+  visibility: hidden;
 }

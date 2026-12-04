@@ -12,7 +12,8 @@ import { closeHood, getState, openHood, setState, useSite } from "./store";
 import { attachScrim, setBottomReserve } from "./guide/spotlight";
 import { attachCursor } from "./guide/cursor";
 import { getUI, setUI, useUI } from "./guide/gstore";
-import { ALL, actPending, back, enterStop, indexOf, jump, leave, load, next, parseHash, save, stopAt } from "./guide/tour";
+import { ALL, actPending, back, enterStop, indexOf, isMoving, jump, leave, load, next, parseHash, save, stopAt } from "./guide/tour";
+import { placeCaption } from "./guide/place";
 import { isFilmURL, runFilm } from "./guide/film";
 
 const INVITED = "vtf.guide.invited";
@@ -175,14 +176,26 @@ function CursorView() {
 /** The invitation: beside the switch, for a first-time visitor. Off, only the switch is left. */
 function Invite() {
   const invited = useUI((g) => g.invited);
+  const chapter = useSite((s) => s.chapter);
+  const full = !invited && chapter === 0;
   const ref = useRef<HTMLElement>(null);
+  // Past chapter 0 the card folds away and only the switch keeps a quiet highlight, so the
+  // invitation never covers a chapter's content.
+  useEffect(() => {
+    document.documentElement.classList.toggle("g-invite-pending", !invited);
+    return () => document.documentElement.classList.remove("g-invite-pending");
+  }, [invited]);
   // sit under the switch, with the notch pointing at it
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const place = () => {
       const sw = document.querySelector<HTMLElement>('[data-focus="guide.switch"]');
-      if (!sw) return;
+      if (!sw || window.innerWidth <= 720) {
+        // a narrow screen: the sheet at the bottom (guide.css) needs no placing
+        el.style.left = el.style.right = el.style.top = "";
+        return;
+      }
       const r = sw.getBoundingClientRect();
       const w = el.offsetWidth;
       const cx = r.left + r.width / 2;
@@ -195,8 +208,8 @@ function Invite() {
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [invited]);
-  if (invited) return null;
+  }, [full]);
+  if (!full) return null;
   const dismiss = () => {
     setUI({ invited: true });
     try {
@@ -262,6 +275,26 @@ function Caption() {
     };
   }, []);
 
+  // Never over the focus element: placed at each stop (tour.ts), and again after the visitor
+  // scrolls or the window changes size.
+  useEffect(() => {
+    placeCaption();
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      if (t) clearTimeout(t);
+      t = setTimeout(() => {
+        if (!isMoving()) placeCaption();
+      }, 160);
+    };
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    return () => {
+      if (t) clearTimeout(t);
+      window.removeEventListener("scroll", later);
+      window.removeEventListener("resize", later);
+    };
+  }, []);
+
   return (
     <div className="g-caption" ref={ref} role="region" aria-label={SITE["chrome.guide"]} aria-live="polite" data-focus="guide.caption">
       <div className="g-meta">
@@ -296,22 +329,25 @@ function Caption() {
         </button>
       </div>
       <p className="g-keys">{SITE["guide.keys"]}</p>
+      <Rail row />
     </div>
   );
 }
 
-/** The chapter rail: where the visitor is, and a jump to any chapter. */
-function Rail() {
+/** The chapter rail: where the visitor is, and a jump to any chapter. On a narrow screen it is
+ *  a row inside the caption (`row`), so it never sits over a chapter's content. */
+function Rail({ row = false }: { row?: boolean }) {
   const chapter = useSite((s) => s.chapter);
+  const id = row ? "guide.railrow" : "guide.rail";
   return (
-    <nav className="g-rail" aria-label={SITE["rail.label"]} data-focus="guide.rail">
+    <nav className={row ? "g-rail-row" : "g-rail"} aria-label={SITE["rail.label"]} data-focus={id}>
       <ol>
         {CHAPTERS.map((c) => (
           <li key={c.id}>
             <button
               className={`g-rail-item${c.n === chapter ? " on" : ""}${c.n < chapter ? " past" : ""}`}
               aria-current={c.n === chapter ? "step" : undefined}
-              data-focus={`guide.rail.${c.n}`}
+              data-focus={`${id}.${c.n}`}
               onClick={() => {
                 if (getUI().busy && c.n === chapter) return;
                 void jump(c.n);

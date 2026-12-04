@@ -119,6 +119,121 @@ def entries() -> dict[str, dict[str, Any]]:
     lead = int((fb - ca).total_seconds())
     n["HOOD_PREDICTION_LEAD_S"] = e(lead, str(lead), HUNT, "prediction_timing.first_batch_at - committed_at (seconds)")
     n["HOOD_PREDICTION_COMMIT"] = e(pt["commit"], pt["commit"], HUNT, "prediction_timing.commit")
+
+    n.update(_h1())
+    n.update(_h2_h5())
+    n.update(_h7())
+    n.update(_h8())
+    return n
+
+
+H1_TASK = "t08138724d906efd6"
+
+
+def _h1() -> dict[str, dict[str, Any]]:
+    """Chapter 1's trap: the program's own trace (G1), G2's pixel recomputation and G4's margins."""
+    rel = f"out/v1/tasks/{H1_TASK}/task.json"
+    if (ROOT / rel).is_file():
+        task = load(rel)
+    else:
+        rel = "web/public/data/scene_0103/scene.json"
+        if not (ROOT / rel).is_file():
+            return {}
+        task = next(t for t in load(rel)["tasks"] if t["task_id"] == H1_TASK)
+        rel = f"{rel} (tasks[task_id={H1_TASK}])"
+    g = task["gates"]
+    tr = g["G1"]["evidence"]["trace"]
+    objs = [s for s in tr if "distance_m" in s]
+    dec = next(s for s in tr if s.get("step") == "decision")
+    sc = next(s for s in tr if s.get("step") == "shortcut")
+    g2 = g["G2"]["evidence"]
+    g4 = g["G4"]["evidence"]
+    near = g2["detail"]["nearest_point_m"]
+    cm = lambda m: round(100 * m, 1)  # noqa: E731
+    k = "gates.G1.evidence.trace"
+    n: dict[str, dict[str, Any]] = {}
+    n["HOOD_H1_TRACE"] = e(
+        {"truth": dec["nearest"], "shortcut": sc["object_id"], "runner_up": dec["runner_up"],
+         "objects": [{"id": s["object_id"], "name": s["name"], "cm": cm(s["distance_m"]), "g2_cm": cm(near[s["object_id"]]) if s["object_id"] in near else None} for s in objs]},
+        "", rel, f"{k}[object_id].distance_m; gates.G2.evidence.detail.nearest_point_m",
+    )  # fmt: skip
+    by = {s["object_id"]: s for s in objs}
+    t, s = by[dec["nearest"]], by[sc["object_id"]]
+    n["HOOD_H1_OBJECTS"] = e(len(objs), str(len(objs)), rel, f"{k} (objects measured)")
+    n["HOOD_H1_TRUTH"] = e(t["name"], t["name"], rel, f"{k}[decision].nearest")
+    n["HOOD_H1_SHORTCUT"] = e(s["name"], s["name"], rel, f"{k}[shortcut].object_id")
+    n["HOOD_H1_TRUTH_CM"] = e(cm(t["distance_m"]), f"{cm(t['distance_m']):.1f}", rel, f"{k}[{t['object_id']}].distance_m")
+    n["HOOD_H1_SHORTCUT_CM"] = e(cm(s["distance_m"]), f"{cm(s['distance_m']):.1f}", rel, f"{k}[{s['object_id']}].distance_m")
+    n["HOOD_H1_RULE"] = e(sc["rule"], sc["rule"], rel, f"{k}[shortcut].rule")
+    n["HOOD_H1_SHORTCUT_PX"] = e(round(sc["footprint_px_distance"], 1), f"{sc['footprint_px_distance']:.1f}", rel, f"{k}[shortcut].footprint_px_distance")
+    n["HOOD_H1_G2_TRUTH_CM"] = e(cm(near[t["object_id"]]), f"{cm(near[t['object_id']]):.1f}", rel, f"gates.G2.evidence.detail.nearest_point_m.{t['object_id']}")
+    n["HOOD_H1_G2_SHORTCUT_CM"] = e(cm(near[s["object_id"]]), f"{cm(near[s['object_id']]):.1f}", rel, f"gates.G2.evidence.detail.nearest_point_m.{s['object_id']}")
+    n["HOOD_H1_G2_AGREE"] = e(g2["agree"], "agrees" if g2["agree"] else "disagrees", rel, "gates.G2.evidence.agree")
+    n["HOOD_H1_MARGIN_CM"] = e(cm(g4["metric_margin_m"]), f"{cm(g4['metric_margin_m']):.1f}", rel, "gates.G4.evidence.metric_margin_m")
+    n["HOOD_H1_MARGIN_MIN_CM"] = e(cm(g4["metric_threshold_m"]), f"{cm(g4['metric_threshold_m']):.0f}", rel, "gates.G4.evidence.metric_threshold_m")
+    n["HOOD_H1_MARGIN_PX"] = e(round(g4["pixel_margin_px"], 1), f"{g4['pixel_margin_px']:.0f}", rel, "gates.G4.evidence.pixel_margin_px")
+    n["HOOD_H1_MARGIN_MIN_PX"] = e(g4["pixel_threshold_px"], f"{g4['pixel_threshold_px']:.0f}", rel, "gates.G4.evidence.pixel_threshold_px")
+    return n
+
+
+def _h2_h5() -> dict[str, dict[str, Any]]:
+    f = load(FINDINGS)
+    n: dict[str, dict[str, Any]] = {}
+    bs = f["bootstrap"]
+    n["HOOD_BOOT_RESAMPLES"] = e(bs["resamples"], c(bs["resamples"]), FINDINGS, "bootstrap.resamples")
+    n["HOOD_BOOT_SCENES"] = e(f["scenes"], c(f["scenes"]) if isinstance(f["scenes"], int) else str(f["scenes"]), FINDINGS, "scenes")
+    lp = f["logit_pooled"]
+    i = lp["columns"].index("conflict")
+    n["HOOD_CONFLICT_LOGODDS"] = e(round(lp["coef"][i], 2), f"{lp['coef'][i]:.2f}".replace("-", "−"), FINDINGS, "logit_pooled.coef[conflict]")
+    n["HOOD_CONFLICT_SE"] = e(round(lp["se_cluster"][i], 2), f"{lp['se_cluster'][i]:.2f}", FINDINGS, "logit_pooled.se_cluster[conflict]")
+    n["HOOD_LOGIT_TERMS"] = e([x for x in lp["columns"] if x != "intercept"], "", FINDINGS, "logit_pooled.columns")
+    rp = f["breaking_point"]["regression_pooled"]
+    n["HOOD_REG_N"] = e(rp["n"], c(rp["n"]), FINDINGS, "breaking_point.regression_pooled.n")
+    n["HOOD_REG_TERMS"] = e({k: {"or": v["odds_ratio"], "ci95": v["or_ci95"]} for k, v in rp["terms"].items()}, "", FINDINGS, "breaking_point.regression_pooled.terms.<term>.{odds_ratio,or_ci95}")
+    rc = load(ROBOT)["source"]
+    n["HOOD_ROBOT_TASKS"] = e(rc["tasks_common"], c(rc["tasks_common"]), ROBOT, "source.tasks_common")
+    return n
+
+
+ROBOT = "docs/reports/improvements/robot_cost.json"
+
+
+def _h7() -> dict[str, dict[str, Any]]:
+    r = load(REAL)
+    n: dict[str, dict[str, Any]] = {}
+    n["HOOD_REAL_MARKERS"] = e(len(r["pose"]["markers"]), str(len(r["pose"]["markers"])), REAL, "pose.markers (count)")
+    n["HOOD_REAL_POSE_PX"] = e(round(r["pose"]["reprojection_rms_px"], 2), f"{r['pose']['reprojection_rms_px']:.2f}", REAL, "pose.reprojection_rms_px")
+    n["HOOD_REAL_G8_PLANNED"] = e(r["g8_planned"]["passed"], r["g8_planned"]["reason"], REAL, "g8_planned.{passed,reason}")
+    ap = r["g8_as_placed"]
+    n["HOOD_REAL_G8_AS_PLACED"] = e(ap, "passed" if ap["passed"] else "failed", REAL, "g8_as_placed")
+    n["HOOD_REAL_SCREENED"] = e(r["questions_screened"], str(r["questions_screened"]), REAL, "questions_screened")
+    tq = r["tape_question"]
+    n["HOOD_REAL_SPARE"] = e(tq["spare_cm"], f"{tq['spare_cm']:.1f}", REAL, "tape_question.spare_cm")
+    n["HOOD_REAL_SPARE_NEEDED"] = e(tq["yes_needs_spare_cm"], f"{tq['yes_needs_spare_cm']:.0f}", REAL, "tape_question.yes_needs_spare_cm")
+    n["HOOD_REAL_QUESTIONS"] = e(len(r["tasks"]), str(len(r["tasks"])), REAL, "tasks (count)")
+    pr = r["preregistered"]
+    n["HOOD_REAL_PREREG"] = e(pr, f"{pr['time'][11:19]} ({pr['commit']})", REAL, "preregistered.{time,commit}")
+    return n
+
+
+def _h8() -> dict[str, dict[str, Any]]:
+    import re
+
+    rel = "docs/reports/improvements/rerun.md"
+    src = (ROOT / rel).read_text()
+    sec = src[src.index("| Truth | Linux against the Mac |"):]
+    rows = []
+    for line in sec.splitlines()[2:]:
+        if not line.startswith("|"):
+            break
+        a, b = (x.strip().replace("**", "") for x in line.strip("|").split("|"))
+        m = re.match(r"(\w+) \((\d+) of (\d+)", b)
+        if m:
+            rows.append({"what": a, "verdict": m.group(1), "n": int(m.group(2)), "of": int(m.group(3))})
+    n: dict[str, dict[str, Any]] = {}
+    n["HOOD_RERUN_ROWS"] = e(rows, "", rel, "table: Truth | Linux against the Mac")
+    ref = load(RERUN)["source"]
+    n["HOOD_RERUN_MAC"] = e(ref["machine"], ref["machine"], RERUN, "source.machine")
     return n
 
 

@@ -146,6 +146,7 @@ function YouAgainst({ words }: { words: ChapterWords }) {
                         <li key={m.setting} className={`b-chip ${role ? `b-${role}` : ""}`} style={{ opacity: 0.15 + 0.85 * k }}>
                           <span className="b-chip-model">{m.label}</span>
                           <span className="b-chip-answer">{m.answer}</span>
+                          {role === "truth" ? <TruthTag /> : role === "shortcut" ? <ShortcutTag /> : null}
                         </li>
                       );
                     })}
@@ -206,6 +207,12 @@ export default function Ch2({ words }: { words: ChapterWords }) {
     setSent(1);
     picks.reset();
     await stage.load(TRAP_SCENE);
+    if (trap) {
+      stage.mark([
+        ...trap.truth_object_ids.map((id) => ({ objectId: id, role: "truth" as const, label: SITE["label.truth"] })),
+        ...trap.shortcut_object_ids.map((id) => ({ objectId: id, role: "shortcut" as const, label: SITE["label.shortcut"] })),
+      ]);
+    }
     const target = trap?.shortcut_object_ids[0];
     if (target) await stage.travel(target);
     await picks.play();

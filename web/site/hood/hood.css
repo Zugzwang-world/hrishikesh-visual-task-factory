@@ -95,6 +95,34 @@
   break-inside: avoid;
 }
 
+/* film: the words sit beside the diagram, and nothing enters the subtitles' bottom 180 px */
+.hood.hood-drawer.is-film {
+  overflow: hidden;
+}
+.hood-drawer.is-film .hood-body {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--s-48);
+}
+.hood-drawer.is-film .hood-scroll > svg,
+.hood-drawer.is-film .hood-scroll > .hood-still {
+  max-height: calc(100vh - var(--chrome-h) - var(--film-safe) - 170px);
+}
+.hood-drawer.is-film .hood-words {
+  font-size: var(--fs-text-s);
+}
+
+/* narrow screens: the header stacks, the diagram scrolls sideways inside its frame */
+@media (max-width: 720px) {
+  .hood-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .hood-scroll > svg,
+  .hood-scroll > .hood-still {
+    max-height: none;
+  }
+}
+
 /* ---- the flow diagrams ---- */
 .flow text {
   font-family: var(--font-text);
@@ -253,4 +281,76 @@
 }
 .h6-obs {
   fill: var(--ink);
+}
+
+/* ---- h1: the trap's trace (blue is the true answer, orange the 2D shortcut, nothing else) ---- */
+.h1-bar {
+  fill: var(--hairline-2);
+}
+.h1-row.tone-truth .h1-bar {
+  fill: var(--truth);
+}
+.h1-row.tone-shortcut .h1-bar {
+  fill: var(--shortcut);
+}
+.flow .h1-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.flow .h1-tag.truth {
+  fill: var(--truth-ink);
+}
+.flow .h1-tag.shortcut {
+  fill: var(--shortcut-ink);
+}
+.h1-flag {
+  fill: var(--ground-2);
+  stroke: var(--hairline-2);
+}
+.h1-min {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* ---- h5: dials and terms ---- */
+.h5-chip {
+  fill: var(--ground-2);
+  stroke: var(--hairline-2);
+}
+.h5-ci {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+
+/* ---- h7: the mat ---- */
+.h7-mat {
+  fill: #12151c;
+  stroke: var(--hairline-2);
+}
+.h7-grid {
+  stroke: var(--hairline);
+  stroke-width: 0.5;
+}
+.h7-grid.bold {
+  stroke: var(--hairline-2);
+  stroke-width: 1.2;
+}
+.h7-move {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+/* ---- h8: the rerun table ---- */
+.flow .h8-verdict {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--ink-muted);
+}
+.flow .h8-verdict.differ {
+  fill: var(--ink);
+  font-weight: 600;
 }

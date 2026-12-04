@@ -169,7 +169,7 @@ async def run() -> dict:
         seen: list[dict] = []
         surface: dict[str, list[str]] = {}
         last = None
-        for _ in range(len(stops) + 6):
+        for _ in range(3 * len(stops) + 6):  # an act takes one press, moving on the next
             st = await page.evaluate("() => { const s = window.__vtfState && window.__vtfState(); return s ? {chapter: s.chapter, stop: s.stop, hood: s.hood} : null }")
             if st is None:
                 break

@@ -1576,6 +1576,18 @@
   "source": "docs/reports/v1/FROZEN.json",
   "key": "versions.blender"
  },
+ "HOOD_BOOT_RESAMPLES": {
+  "value": 2000,
+  "text": "2,000",
+  "source": "docs/reports/v1/findings.json",
+  "key": "bootstrap.resamples"
+ },
+ "HOOD_BOOT_SCENES": {
+  "value": 261,
+  "text": "261",
+  "source": "docs/reports/v1/findings.json",
+  "key": "scenes"
+ },
  "HOOD_BUG_SHARE": {
   "value": 8.6,
   "text": "8.6%",
@@ -1593,6 +1605,18 @@
   "text": "3,360",
   "source": "scripts/make_media_pack.py",
   "key": "FUNNEL: candidate questions - reached the gates"
+ },
+ "HOOD_CONFLICT_LOGODDS": {
+  "value": -1.35,
+  "text": "−1.35",
+  "source": "docs/reports/v1/findings.json",
+  "key": "logit_pooled.coef[conflict]"
+ },
+ "HOOD_CONFLICT_SE": {
+  "value": 0.16,
+  "text": "0.16",
+  "source": "docs/reports/v1/findings.json",
+  "key": "logit_pooled.se_cluster[conflict]"
  },
  "HOOD_DROPS_LOGGED": {
   "value": 4352,
@@ -1640,6 +1664,216 @@
   "text": "178",
   "source": "scripts/make_media_pack.py",
   "key": "FUNNEL: reached the gates - passed G1 to G4, G7"
+ },
+ "HOOD_H1_G2_AGREE": {
+  "value": true,
+  "text": "agrees",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G2.evidence.agree"
+ },
+ "HOOD_H1_G2_SHORTCUT_CM": {
+  "value": 25.0,
+  "text": "25.0",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G2.evidence.detail.nearest_point_m.obj_18"
+ },
+ "HOOD_H1_G2_TRUTH_CM": {
+  "value": 10.0,
+  "text": "10.0",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G2.evidence.detail.nearest_point_m.obj_15"
+ },
+ "HOOD_H1_MARGIN_CM": {
+  "value": 14.6,
+  "text": "14.6",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G4.evidence.metric_margin_m"
+ },
+ "HOOD_H1_MARGIN_MIN_CM": {
+  "value": 5.0,
+  "text": "5",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G4.evidence.metric_threshold_m"
+ },
+ "HOOD_H1_MARGIN_MIN_PX": {
+  "value": 10.0,
+  "text": "10",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G4.evidence.pixel_threshold_px"
+ },
+ "HOOD_H1_MARGIN_PX": {
+  "value": 131.7,
+  "text": "132",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G4.evidence.pixel_margin_px"
+ },
+ "HOOD_H1_OBJECTS": {
+  "value": 19,
+  "text": "19",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace (objects measured)"
+ },
+ "HOOD_H1_RULE": {
+  "value": "image footprint closest to the projected tip",
+  "text": "image footprint closest to the projected tip",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[shortcut].rule"
+ },
+ "HOOD_H1_SHORTCUT": {
+  "value": "brown box",
+  "text": "brown box",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[shortcut].object_id"
+ },
+ "HOOD_H1_SHORTCUT_CM": {
+  "value": 25.0,
+  "text": "25.0",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[obj_18].distance_m"
+ },
+ "HOOD_H1_SHORTCUT_PX": {
+  "value": 63.2,
+  "text": "63.2",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[shortcut].footprint_px_distance"
+ },
+ "HOOD_H1_TRACE": {
+  "value": {
+   "truth": "obj_15",
+   "shortcut": "obj_18",
+   "runner_up": "obj_07",
+   "objects": [
+    {
+     "id": "obj_15",
+     "name": "white jug",
+     "cm": 10.0,
+     "g2_cm": 10.0
+    },
+    {
+     "id": "obj_07",
+     "name": "pink lychee",
+     "cm": 24.6,
+     "g2_cm": 24.6
+    },
+    {
+     "id": "obj_18",
+     "name": "brown box",
+     "cm": 25.0,
+     "g2_cm": 25.0
+    },
+    {
+     "id": "obj_00",
+     "name": "orange pliers",
+     "cm": 31.0,
+     "g2_cm": 31.0
+    },
+    {
+     "id": "obj_14",
+     "name": "grey wrench",
+     "cm": 32.5,
+     "g2_cm": 32.6
+    },
+    {
+     "id": "obj_17",
+     "name": "grey wrench",
+     "cm": 33.3,
+     "g2_cm": 33.3
+    },
+    {
+     "id": "obj_01",
+     "name": "brown screwdriver",
+     "cm": 34.3,
+     "g2_cm": null
+    },
+    {
+     "id": "obj_16",
+     "name": "red apple",
+     "cm": 38.2,
+     "g2_cm": 38.2
+    },
+    {
+     "id": "obj_04",
+     "name": "black cylinder",
+     "cm": 42.2,
+     "g2_cm": 42.2
+    },
+    {
+     "id": "obj_09",
+     "name": "red screwdriver",
+     "cm": 42.4,
+     "g2_cm": 42.8
+    },
+    {
+     "id": "obj_10",
+     "name": "white tape",
+     "cm": 43.8,
+     "g2_cm": 43.9
+    },
+    {
+     "id": "obj_06",
+     "name": "brown bowl",
+     "cm": 45.1,
+     "g2_cm": 45.1
+    },
+    {
+     "id": "obj_05",
+     "name": "white cube",
+     "cm": 45.8,
+     "g2_cm": 45.9
+    },
+    {
+     "id": "obj_13",
+     "name": "white baseball",
+     "cm": 47.3,
+     "g2_cm": 47.3
+    },
+    {
+     "id": "obj_12",
+     "name": "orange cube",
+     "cm": 48.8,
+     "g2_cm": 48.9
+    },
+    {
+     "id": "obj_11",
+     "name": "white ball",
+     "cm": 50.1,
+     "g2_cm": 50.1
+    },
+    {
+     "id": "obj_02",
+     "name": "red tin",
+     "cm": 50.5,
+     "g2_cm": 50.6
+    },
+    {
+     "id": "obj_08",
+     "name": "white bottle",
+     "cm": 51.8,
+     "g2_cm": 51.8
+    },
+    {
+     "id": "obj_03",
+     "name": "brown croissant",
+     "cm": 55.9,
+     "g2_cm": 59.8
+    }
+   ]
+  },
+  "text": "",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[object_id].distance_m; gates.G2.evidence.detail.nearest_point_m"
+ },
+ "HOOD_H1_TRUTH": {
+  "value": "white jug",
+  "text": "white jug",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[decision].nearest"
+ },
+ "HOOD_H1_TRUTH_CM": {
+  "value": 10.0,
+  "text": "10.0",
+  "source": "out/v1/tasks/t08138724d906efd6/task.json",
+  "key": "gates.G1.evidence.trace[obj_15].distance_m"
  },
  "HOOD_HUNT_BALANCE_DROPPED": {
   "value": 256,
@@ -1713,6 +1947,26 @@
   "source": "docs/reports/improvements/hunt.json",
   "key": "screen.with_trap"
  },
+ "HOOD_LOGIT_TERMS": {
+  "value": [
+   "conflict",
+   "visible_fraction_z",
+   "g4_margin_z",
+   "object_count_z",
+   "camera_quality_z",
+   "family=front_to_back",
+   "family=nearest_to_gripper",
+   "family=occlusion",
+   "family=reachability",
+   "family=relation",
+   "model=claude-sonnet-5-5",
+   "model=claude-opus-5-5",
+   "model=claude-opus-5-5-xhigh"
+  ],
+  "text": "",
+  "source": "docs/reports/v1/findings.json",
+  "key": "logit_pooled.columns"
+ },
  "HOOD_PREDICTION_COMMIT": {
   "value": "f80a080",
   "text": "f80a080",
@@ -1730,6 +1984,308 @@
   "text": "21:31:13",
   "source": "docs/reports/improvements/hunt.json",
   "key": "prediction_timing.made_at"
+ },
+ "HOOD_REAL_G8_AS_PLACED": {
+  "value": {
+   "passed": true,
+   "objects": [
+    {
+     "name": "white tape",
+     "measured": false,
+     "error_mm": null
+    },
+    {
+     "name": "white bottle",
+     "measured": false,
+     "error_mm": null
+    },
+    {
+     "name": "red onion",
+     "measured": true,
+     "error_mm": 1.0
+    },
+    {
+     "name": "brown kiwi",
+     "measured": true,
+     "error_mm": 4.1
+    },
+    {
+     "name": "green lime",
+     "measured": true,
+     "error_mm": 1.0
+    }
+   ]
+  },
+  "text": "passed",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "g8_as_placed"
+ },
+ "HOOD_REAL_G8_PLANNED": {
+  "value": false,
+  "text": "brown kiwi: 3.7 cm from its layout position (tolerance 2); green lime: 6.7 cm from its layout position (tolerance 2)",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "g8_planned.{passed,reason}"
+ },
+ "HOOD_REAL_MARKERS": {
+  "value": 4,
+  "text": "4",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "pose.markers (count)"
+ },
+ "HOOD_REAL_POSE_PX": {
+  "value": 0.87,
+  "text": "0.87",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "pose.reprojection_rms_px"
+ },
+ "HOOD_REAL_PREREG": {
+  "value": {
+   "commit": "3eb3737",
+   "time": "2026-12-03 21:44:39 +0530"
+  },
+  "text": "21:44:39 (3eb3737)",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "preregistered.{time,commit}"
+ },
+ "HOOD_REAL_QUESTIONS": {
+  "value": 5,
+  "text": "5",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tasks (count)"
+ },
+ "HOOD_REAL_SCREENED": {
+  "value": 44,
+  "text": "44",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "questions_screened"
+ },
+ "HOOD_REAL_SPARE": {
+  "value": 1.6,
+  "text": "1.6",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.spare_cm"
+ },
+ "HOOD_REAL_SPARE_NEEDED": {
+  "value": 2.0,
+  "text": "2",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.yes_needs_spare_cm"
+ },
+ "HOOD_REG_N": {
+  "value": 6268,
+  "text": "6,268",
+  "source": "docs/reports/v1/findings.json",
+  "key": "breaking_point.regression_pooled.n"
+ },
+ "HOOD_REG_TERMS": {
+  "value": {
+   "intercept": {
+    "or": 1.885,
+    "ci95": [
+     1.268,
+     2.803
+    ]
+   },
+   "objects_per_10": {
+    "or": 0.771,
+    "ci95": [
+     0.674,
+     0.882
+    ]
+   },
+   "hidden_per_25pts": {
+    "or": 0.688,
+    "ci95": [
+     0.599,
+     0.792
+    ]
+   },
+   "camera_mild": {
+    "or": 0.818,
+    "ci95": [
+     0.657,
+     1.017
+    ]
+   },
+   "camera_harsh": {
+    "or": 0.615,
+    "ci95": [
+     0.429,
+     0.88
+    ]
+   },
+   "camera_cctv": {
+    "or": 0.724,
+    "ci95": [
+     0.554,
+     0.947
+    ]
+   },
+   "family=count": {
+    "or": 1.646,
+    "ci95": [
+     1.029,
+     2.632
+    ]
+   },
+   "family=count_attribute": {
+    "or": 1.801,
+    "ci95": [
+     1.14,
+     2.843
+    ]
+   },
+   "family=distance": {
+    "or": 0.377,
+    "ci95": [
+     0.257,
+     0.553
+    ]
+   },
+   "family=free_space": {
+    "or": 2.008,
+    "ci95": [
+     1.275,
+     3.163
+    ]
+   },
+   "family=front_to_back": {
+    "or": 4.159,
+    "ci95": [
+     2.665,
+     6.491
+    ]
+   },
+   "family=gripper_view": {
+    "or": 0.646,
+    "ci95": [
+     0.373,
+     1.12
+    ]
+   },
+   "family=nearest_to_gripper": {
+    "or": 0.467,
+    "ci95": [
+     0.305,
+     0.713
+    ]
+   },
+   "family=occlusion": {
+    "or": 0.731,
+    "ci95": [
+     0.448,
+     1.19
+    ]
+   },
+   "family=reachability": {
+    "or": 0.853,
+    "ci95": [
+     0.538,
+     1.35
+    ]
+   },
+   "family=relation": {
+    "or": 0.648,
+    "ci95": [
+     0.432,
+     0.972
+    ]
+   },
+   "family=support": {
+    "or": 1.293,
+    "ci95": [
+     0.823,
+     2.031
+    ]
+   },
+   "rig=gripper": {
+    "or": 1.113,
+    "ci95": [
+     0.861,
+     1.439
+    ]
+   },
+   "rig=overhead": {
+    "or": 0.758,
+    "ci95": [
+     0.617,
+     0.931
+    ]
+   },
+   "model=claude-sonnet-5-5": {
+    "or": 1.688,
+    "ci95": [
+     1.531,
+     1.861
+    ]
+   },
+   "model=claude-opus-5-5": {
+    "or": 2.041,
+    "ci95": [
+     1.79,
+     2.328
+    ]
+   },
+   "model=claude-opus-5-5-xhigh": {
+    "or": 2.135,
+    "ci95": [
+     1.891,
+     2.41
+    ]
+   }
+  },
+  "text": "",
+  "source": "docs/reports/v1/findings.json",
+  "key": "breaking_point.regression_pooled.terms.<term>.{odds_ratio,or_ci95}"
+ },
+ "HOOD_RERUN_MAC": {
+  "value": "Apple M4 Mac (macOS, arm64), Blender 5.3.0",
+  "text": "Apple M4 Mac (macOS, arm64), Blender 5.3.0",
+  "source": "docs/reports/improvements/rerun_reference.json",
+  "key": "source.machine"
+ },
+ "HOOD_RERUN_ROWS": {
+  "value": [
+   {
+    "what": "Scene files",
+    "verdict": "match",
+    "n": 7,
+    "of": 7
+   },
+   {
+    "what": "Settled scenes",
+    "verdict": "match",
+    "n": 7,
+    "of": 7
+   },
+   {
+    "what": "Masks and depth (decoded pixels)",
+    "verdict": "differ",
+    "n": 21,
+    "of": 21
+   },
+   {
+    "what": "Task IDs",
+    "verdict": "match",
+    "n": 103,
+    "of": 103
+   },
+   {
+    "what": "Answers",
+    "verdict": "match",
+    "n": 103,
+    "of": 103
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/improvements/rerun.md",
+  "key": "table: Truth | Linux against the Mac"
+ },
+ "HOOD_ROBOT_TASKS": {
+  "value": 1567,
+  "text": "1,567",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "source.tasks_common"
  },
  "HOOD_SCENES_GENERATED": {
   "value": 500,

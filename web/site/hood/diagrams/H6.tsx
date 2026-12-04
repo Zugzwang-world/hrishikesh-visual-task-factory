@@ -114,7 +114,7 @@ export default function H6({ run }: { run: number }) {
             <g opacity={ko}>
               <circle cx={px(p.observed)} cy={y} r={4.5} className="h6-obs" />
               <text x={px(hi) + 14} y={y + 12} className="flow-count">
-                {`observed ${p.observed}%`}
+                {`observed ${p.observed}%, ${p.inside ? "inside" : "outside"} the interval`}
               </text>
             </g>
           </g>

@@ -163,7 +163,16 @@
   line-height: 1.4;
 }
 
-/* ---- the caption ---- */
+/* past chapter 0, an unanswered invitation is only a quiet highlight on the switch */
+html.g-invite-pending .chrome-switch:not(.on) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+html.g-invite-pending .chrome-switch:not(.on) .dot {
+  background: var(--accent-ink);
+}
+
+/* ---- the caption: bottom centre, or wherever it leaves the focus element clear ---- */
 .g-caption {
   position: fixed;
   z-index: 45;
@@ -176,6 +185,26 @@
   border: 1px solid var(--hairline-2);
   border-radius: 4px;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+.g-caption[data-slot="top"] {
+  bottom: auto;
+  top: calc(var(--chrome-h) + 8px);
+}
+.g-caption[data-slot="br"],
+.g-caption[data-slot="bl"] {
+  transform: none;
+  width: min(480px, calc(100vw - 32px));
+}
+.g-caption[data-slot="br"] {
+  left: auto;
+  right: 64px; /* clear of the rail */
+}
+.g-caption[data-slot="bl"] {
+  left: 16px;
+}
+.g-caption[data-slot="br"] .g-keys,
+.g-caption[data-slot="bl"] .g-keys {
+  display: none;
 }
 .g-meta {
   display: flex;
@@ -285,11 +314,25 @@ html.film .g-invite {
   display: none;
 }
 
+/* on a narrow screen the rail lives inside the caption, as one row */
+.g-rail-row {
+  display: none;
+}
+
 @media (max-width: 720px) {
-  .g-caption {
-    bottom: 8px;
-    width: calc(100vw - 16px);
+  .g-caption,
+  .g-caption[data-slot] {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    width: auto;
     padding: 12px 12px 10px;
+  }
+  .g-caption[data-slot="top"] {
+    bottom: auto;
+  }
+  .g-caption:not([data-slot="top"]) {
+    bottom: 8px;
   }
   .g-keys {
     display: none;
@@ -298,15 +341,49 @@ html.film .g-invite {
     padding: 8px 12px;
   }
   .g-rail {
-    right: 2px;
-    top: calc(var(--chrome-h) + 8px);
-    transform: none;
+    display: none;
   }
-  .g-rail-item {
-    padding: 3px 2px;
+  .g-rail-row {
+    display: block;
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--hairline);
   }
-  .g-rail-item.on .g-rail-t,
-  .g-rail-item:hover .g-rail-t {
+  .g-rail-row ol {
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .g-rail-row .g-rail-item {
+    width: auto;
+    padding: 4px 2px;
+  }
+  .g-rail-row .g-rail-n {
+    min-width: 0;
+    border-right: 0;
+    border-bottom: 2px solid var(--hairline-2);
+    padding: 2px 3px;
+  }
+  .g-rail-row .g-rail-item.on .g-rail-n {
+    border-bottom-color: var(--accent-ink);
+  }
+  .g-rail-row .g-rail-t,
+  .g-rail-row .g-rail-item.on .g-rail-t,
+  .g-rail-row .g-rail-item:hover .g-rail-t {
+    display: none;
+  }
+  /* the invitation: a sheet at the bottom with the sentence and the two buttons */
+  .g-invite {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+  }
+  .g-invite::before,
+  .g-invite-card {
     display: none;
   }
 }
