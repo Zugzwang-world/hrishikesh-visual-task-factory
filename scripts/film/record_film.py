@@ -35,7 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from eleven import FILM, main_root  # noqa: E402
+from eleven import FILM  # noqa: E402
 
 FPS = 30
 W, H = 1920, 1080

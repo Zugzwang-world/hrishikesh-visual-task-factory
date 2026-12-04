@@ -22,7 +22,7 @@ from pathlib import Path
 
 import audio
 import eleven
-from eleven import FILM, main_root
+from eleven import FILM
 
 HERE = Path(__file__).resolve().parents[2]
 TIMELINE = HERE / "web" / "public" / "site" / "film" / "timeline.json"
