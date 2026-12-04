@@ -70,6 +70,8 @@
     "right": "Right. You beat four AI models.",
     "wrong": "So did every model we tested.",
     "question": "The question, as the models got it",
-    "measured": "Measured from the gripper's tip"
+    "measured": "Measured from the gripper's tip",
+    "wrong_other": "Not that one. Measure it next.",
+    "cm": "cm"
   }
 }
