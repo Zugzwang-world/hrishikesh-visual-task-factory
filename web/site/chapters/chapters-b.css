@@ -825,3 +825,53 @@
 .b-you-next .b-verdict {
   margin: 0;
 }
+
+/* make a scene: what changed is visible */
+.b-made-line {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-text-m);
+  color: var(--ink);
+}
+.b-objlist {
+  margin: 0 0 var(--s-16);
+  font-size: var(--fs-text-s);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.b-objlist .meta {
+  margin: 0 8px 0 0;
+}
+.b-recipe dl > div {
+  padding: 2px 0;
+}
+
+/* the wipe has a handle you can see and grab; the twelve tiles read as buttons */
+.b-wipe-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.b-kind {
+  position: relative;
+  padding-right: 52px;
+}
+.b-kind-open {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  margin: 0;
+  color: var(--accent-ink);
+}
+.b-kind:hover .b-kind-open,
+.b-kind.on .b-kind-open {
+  color: var(--ink);
+}

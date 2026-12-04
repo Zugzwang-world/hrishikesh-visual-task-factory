@@ -246,6 +246,7 @@ def ch3() -> dict[str, dict[str, Any]]:
         out.append({
             "scene": sid, "seed": str(sc["seed"]), "n_objects": d["n_objects"], "clutter": d["clutter"],
             "lighting": d["lighting"], "n_stacks": d["n_stacks"], "n_containers": d["n_containers"],
+            "objects": [o["name"] for o in sc["objects"]],
             "images": {c["camera_id"]: f"/data/{sid}/{c['image']}" for c in sc["cameras"]},
             "known": {"outline": f"/site/media/b/{sid}_front_outline.jpg", "distance": f"/site/media/b/{sid}_front_distance.jpg"},
         })  # fmt: skip
