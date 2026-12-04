@@ -46,15 +46,15 @@ https://github.com/Zugzwang-world/hrishikesh-visual-task-factory
 ### Upload your solution deck
 
 ```text
-docs/slides/vtf_deck.pdf ({{DECK_MISSING}}; the form takes a PDF of at most 5 MB)
+docs/slides/vtf_deck.pdf (0.93 MB; the form takes a PDF of at most 5 MB)
 ```
 
 <!--form:end-->
 
 ## Team
 
-- Team name: <!--ph:TEAM_NAME-->{{TEAM_NAME}}<!--/ph-->
-- Team leader: <!--ph:TEAM_LEADER-->{{TEAM_LEADER}}<!--/ph-->
+- Team name: <!--ph:TEAM_NAME-->Zugzwang<!--/ph-->
+- Team leader: <!--ph:TEAM_LEADER-->Hrishikesh Hundekari<!--/ph-->
 
 ## Links
 
