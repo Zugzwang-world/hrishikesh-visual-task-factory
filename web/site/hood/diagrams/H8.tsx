@@ -20,7 +20,7 @@ const SPEC: FlowSpec = {
     { id: "v2", x: 205, y: 300, w: 170, h: 96, step: 0, title: "Re-render", sub: ["the same scenes"] },
     {
       id: "v3", x: 400, y: 300, w: 365, h: 112, step: 0, tone: "truth", title: "Compare content hashes",
-      sub: ["scene files, settled scenes, object index,", "depth, masks, answers, G7 hashes"], count: ["truth: one verdict; images: SSIM apart"],
+      sub: ["scene files, settled scenes, object index,", "depth, masks, answers, G7 hashes"], count: ["truth verdict; images by SSIM"],
     },
   ],
   edges: [

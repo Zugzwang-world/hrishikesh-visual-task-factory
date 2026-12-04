@@ -19,7 +19,7 @@
   "h2": {
     "title": "How the models were asked and scored",
     "body": [
-      "Every setting got the same tasks: the image and the question, nothing else. A typed scorer, never a model, compares each reply with the program's answer.",
+      "Every setting got the same tasks: the image and the question only. A typed scorer, never a model, compares each reply with the program's answer.",
       "Intervals come from a bootstrap over whole scenes; the trap effect is checked within the same family and camera, and by logistic regression. A fixed rule turns each answer into what a robot would do."
     ]
   },
@@ -27,7 +27,7 @@
     "title": "The factory line",
     "body": [
       "A recipe names the objects, cameras and dials; the seeded sampler turns it into a scene file, so one seed always gives one scene and task IDs are content hashes.",
-      "Headless Blender settles the objects with rigid-body physics and writes the poses back; Cycles renders each camera with its object index, depth and masks."
+      "Headless Blender settles the objects with rigid-body physics and saves the settled poses; Cycles renders each camera with its object index, depth and masks."
     ]
   },
   "h4": {
@@ -41,7 +41,7 @@
     "title": "How a breaking-point curve is made",
     "body": [
       "Each dial's tasks are binned: objects on the table, how much of the evidence is visible, and the camera preset. Each bin's accuracy is adjusted for question kind, so a harder family can't fake a curve.",
-      "A logistic regression over every answer puts the dials side by side; below 1, the odds of a right answer fall."
+      "A logistic regression over every answer puts the dials side by side; below one, the odds of a right answer fall."
     ]
   },
   "h6": {

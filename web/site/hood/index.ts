@@ -33,13 +33,13 @@ function entry(id: string, Component: ComponentType<HoodProps>, moves: boolean):
 
 export const HOODS: Record<string, HoodEntry> = {
   map: entry("map", MapDiagram, true),
-  h1: entry("h1", H1, false),
+  h1: entry("h1", H1, true),
   h2: entry("h2", H2, false),
   h3: entry("h3", H3, true),
   h4: entry("h4", H4, true),
   h5: entry("h5", H5, false),
   h6: entry("h6", H6, true),
-  h7: entry("h7", H7, false),
+  h7: entry("h7", H7, true),
   h8: entry("h8", H8, false),
 };
 

@@ -234,7 +234,7 @@ function CheckStop({ focus, card }: { focus: string; card?: ControlWords }) {
         <div className="c7c-side">
           <div>
             <p className="c-label">{t(7, "planned_question")}</p>
-            <button className="c-btn" data-focus="ch7.check.button" onClick={() => setRuns(runs + 1)}>
+            <button className="c-btn" data-focus="ch7.check.button" data-press onClick={() => setRuns(runs + 1)}>
               {fill(card?.label)}
             </button>
           </div>

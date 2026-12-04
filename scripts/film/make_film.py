@@ -63,6 +63,7 @@ PACE = (150.0, 160.0)
 LEAD = 0.6
 MIN_HOLD = 0.4
 CLOSE_HOLD = 2.0  # the closing line's hold never goes below this
+MARGIN = 3.0  # seconds kept under 3:00 for the join
 FPS = 30
 LENGTH = (150.0, 180.0)
 TARGET_SHORT = 152.0  # aim a little inside 2:30 when lengthening
@@ -239,7 +240,7 @@ def stage_timeline(stops: list[story.Stop]) -> dict:
         # The last line keeps a closing hold; every other hold may go down to MIN_HOLD.
         last = stops[-1].id
         low = {k: min(v, CLOSE_HOLD if k == last else MIN_HOLD) for k, v in orig.items()}
-        aim = LENGTH[1] - 0.5
+        aim = LENGTH[1] - MARGIN
         # 1. shorten holds first; 2. only if the shortest holds still run over, drop cut 1, 2, 3 in turn.
         for c in (1, 2, 3):
             if _layout(kept, low, speak) <= aim:

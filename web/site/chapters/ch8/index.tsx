@@ -71,7 +71,7 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
         <pre className="c8-pre">
           <code>{cmd}</code>
         </pre>
-        <button className="c-btn" data-focus="ch8.copy.button" onClick={() => void press()}>
+        <button className="c-btn" data-focus="ch8.copy" data-press onClick={() => void press()}>
           {copied ? t(8, "copied") : fill(card?.label)}
         </button>
       </div>

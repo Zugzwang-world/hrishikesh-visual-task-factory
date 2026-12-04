@@ -33,7 +33,7 @@ const spec = (labels: string[]): FlowSpec => ({
     {
       id: "robot", x: 690, y: 300, w: 580, h: 120, step: 0, title: "From an answer to a robot's action, by rule",
       sub: ["nearest to gripper: right pick, wrong grasp, names no object, no usable answer", "free space: collision, missed placement"],
-      count: ["{{WRONG_GRASP_RANGE}} wrong grasps per 100 picks"],
+      count: ["{{WRONG_GRASP_RANGE}} wrong grasps in a hundred picks"],
     },
   ],
   edges: [

@@ -40,7 +40,7 @@ export const MAP: FlowSpec = {
     },
     {
       id: "rejected", x: 865, y: 420, w: 175, h: 96, step: 10, tone: "drop",
-      title: "Rejected log", sub: ["one row per drop", "with its reason"],
+      title: "Rejected log", sub: ["every drop logged", "with its reason"],
       count: ["{{HOOD_DROPS_LOGGED}} drops"],
     },
     {
