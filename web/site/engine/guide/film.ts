@@ -277,8 +277,11 @@ async function filmAct(chapter: number, index: number) {
   const s = stopAt({ chapter, stop: index });
   if (!s?.act) return;
   if (getState().chapter !== chapter) return;
-  await performAct(s.act, { film: true });
-  // a beat later the dim lifts on everything the stop shows (what the act produced)
-  await wait(500);
-  if (getState().chapter === chapter && getState().stop === index) reveal(s);
+  // a beat after the press the dim lifts on everything the stop shows (what the act produced)
+  await performAct(s.act, {
+    film: true,
+    afterPress: () => {
+      if (getState().chapter === chapter && getState().stop === index) reveal(s);
+    },
+  });
 }

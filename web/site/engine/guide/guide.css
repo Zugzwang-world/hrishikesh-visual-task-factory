@@ -193,7 +193,7 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
 .g-caption[data-slot="br"],
 .g-caption[data-slot="bl"] {
   transform: none;
-  width: min(480px, calc(100vw - 32px));
+  width: min(540px, calc(100vw - 56px));
 }
 .g-caption[data-slot="br"] {
   left: auto;
@@ -205,6 +205,48 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
 .g-caption[data-slot="br"] .g-keys,
 .g-caption[data-slot="bl"] .g-keys {
   display: none;
+}
+/* folded to one line (every place would cover the stop): the sentence, then back and next */
+.g-caption[data-compact] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 16px;
+}
+.g-caption[data-compact] .g-meta,
+.g-caption[data-compact] .g-press,
+.g-caption[data-compact] .g-done,
+.g-caption[data-compact] .g-keys,
+.g-caption[data-compact] .g-rail-row,
+.g-caption[data-compact] .g-grow,
+.g-caption[data-compact] .g-link {
+  display: none;
+}
+.g-caption[data-compact] .g-say {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.g-caption[data-compact] .g-row {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+.g-done {
+  margin: 0 0 10px;
+  font-size: var(--fs-text-s);
+  color: var(--ink-2);
+}
+.g-done strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+a.g-btn {
+  text-decoration: none;
 }
 .g-meta {
   display: flex;

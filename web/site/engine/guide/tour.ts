@@ -116,12 +116,69 @@ export function forgetChapter() {
 
 /** Make the focus element sit inside the safe area (under the chrome, above the caption). */
 async function settleView(el: HTMLElement, z: number, instant?: boolean) {
-  const a = safeArea();
   const r = el.getBoundingClientRect();
   const h = r.height * z;
   const cy = r.top + r.height / 2;
-  const top = cy - h / 2;
-  const bottom = cy + h / 2;
+  await settleRect(cy - h / 2, cy + h / 2, instant);
+}
+
+function isLarge(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  return r.width * r.height >= 0.4 * window.innerWidth * window.innerHeight;
+}
+
+/**
+ * The visitor changed a control by hand: the view does not jump. If what it produced now runs
+ * below the free room, the page eases just far enough to show it (never past the stop's top).
+ */
+export async function keepInView(s: Stop | undefined) {
+  if (!s || moving) return;
+  const my = seq;
+  await wait(DUR.beat);
+  if (my !== seq || moving) return;
+  const c = unionRect(contentOf(blockEl(s)));
+  if (!c) return;
+  const a = safeArea();
+  const over = c.y + c.h - a.bottom;
+  if (over <= 2) return;
+  const dy = Math.min(over, Math.max(0, c.y - a.top));
+  if (dy < 2) return;
+  await scrollToY(window.scrollY + dy, DUR.move);
+}
+
+/** the furthest the guide shrinks a stop so that all of it shows above the caption */
+const MIN_FIT = 0.7;
+/** this stop's whole content fits in view (so its act's result is in view too) */
+let fitsWhole = false;
+
+/**
+ * How far to zoom at a stop, and the span (viewport px, once zoomed) the view must show.
+ * The stop's whole content (focus included) is kept in view above the caption when it can be:
+ * it zooms in toward the focus only as far as everything still fits, and a stop taller than the
+ * room is scaled down to fit (to 0.7 at most). A stop too big even then falls back to the focus
+ * element alone.
+ */
+function planZoom(el: HTMLElement, block: HTMLElement | null, want: number): { z: number; top: number; bottom: number; whole: boolean } {
+  const a = safeArea();
+  const f = el.getBoundingClientRect();
+  const oy = f.top + f.height / 2;
+  const c = unionRect([el, ...contentOf(block)]);
+  if (c && c.h > 0 && c.w > 0) {
+    const fit = Math.min((a.bottom - a.top) / c.h, (a.right - a.left) / c.w);
+    if (fit >= MIN_FIT) {
+      const z = Math.round(Math.min(Math.max(1, want), fit) * 1000) / 1000;
+      return { z, top: oy + z * (c.y - oy), bottom: oy + z * (c.y + c.h - oy), whole: true };
+    }
+  }
+  const z = fitZoom(el, want);
+  return { z, top: oy - (f.height * z) / 2, bottom: oy + (f.height * z) / 2, whole: false };
+}
+
+/** Scroll so a span (viewport px) sits inside the safe area: centred if it fits, else its top. */
+async function settleRect(top: number, bottom: number, instant?: boolean) {
+  const a = safeArea();
+  const h = bottom - top;
+  const cy = (top + bottom) / 2;
   if (top >= a.top && bottom <= a.bottom) return;
   const room = a.bottom - a.top;
   const want = h <= room ? (a.top + a.bottom) / 2 : a.top + h / 2;
@@ -154,8 +211,20 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   if (my !== seq) return;
   const el = focusEl(s);
   const block = blockEl(s);
-  const z = el ? fitZoom(el, s.zoom ?? 1) : 1;
-  if (el) await settleView(el, z, opts.instant);
+  // A stop whose focus is a whole block over the 3D stage (the arrival, the close): no cut-out
+  // box through the scene and no zoom; the dim simply lifts.
+  if (el && s.shot && isLarge(el)) {
+    fitsWhole = true;
+    focusOn(null, { instant: opts.instant });
+    placeForStop(null, null, block, 1);
+    await zoomTo(block, el, 1, { instant: opts.instant });
+    if (my === seq) moving = false;
+    return;
+  }
+  const plan = el ? planZoom(el, block, s.zoom ?? 1) : null;
+  const z = plan ? plan.z : 1;
+  fitsWhole = !!plan?.whole;
+  if (plan) await settleRect(plan.top, plan.bottom, opts.instant);
   if (my !== seq) return;
   const act = s.act && actEl(s.act);
   focusOn(el, { instant: opts.instant, also: act && block?.contains(act) ? act : null });
@@ -205,7 +274,7 @@ export function reveal(s: Stop | undefined, opts: { still?: boolean } = {}) {
   if (!block) return;
   revealed = s.id;
   liftTo(contentOf(block));
-  if (!opts.still && zoomOf(block) > 1.001) void unzoom({ dur: DUR.move });
+  if (!opts.still && !fitsWhole && zoomOf(block) > 1.001) void unzoom({ dur: DUR.move });
 }
 
 /** The tour is moving the view (scroll-end placement waits for it). */
@@ -247,9 +316,17 @@ export function actPending(s: Stop | undefined): boolean {
  * The cursor moves to the act's control and presses it, as a visitor would. A value between 0 and
  * 1 on a control that already holds a number is a drag: the cursor carries it across.
  */
-export async function performAct(a: Act, opts: { from?: { x: number; y: number }; film?: boolean } = {}): Promise<void> {
+export async function performAct(
+  a: Act,
+  opts: { from?: { x: number; y: number }; film?: boolean; afterPress?: () => void } = {},
+): Promise<void> {
   const el = actEl(a);
   if (!el && !hasAction(a.control)) return;
+  // what follows the press (the dim lifting on the whole stop) comes a beat after it, without
+  // waiting for the picture the press starts to finish
+  const pressed = () => {
+    if (opts.afterPress) void wait(500).then(opts.afterPress);
+  };
   if (el) alsoShow(el);
   const cur = getControl<unknown>(a.control);
   const v = a.value;
@@ -285,11 +362,14 @@ export async function performAct(a: Act, opts: { from?: { x: number; y: number }
       },
     });
     cursor.holdRing(false);
-    await press(a.control, v);
+    const p = press(a.control, v);
+    pressed();
+    await p;
   } else {
     await cursor.moveTo(centre, opts.film ? 700 : undefined);
     void cursor.pressRing();
     const p = hasAction(a.control) ? press(a.control, v) : Promise.resolve(el?.click());
+    pressed();
     await Promise.race([p, wait(opts.film ? 0 : 3500)]);
   }
 }
@@ -308,8 +388,13 @@ export async function next(): Promise<void> {
     if (s?.act && actPending(s)) {
       const btn = q('[data-focus="guide.next"]');
       const r = btn?.getBoundingClientRect();
-      await performAct(s.act, { from: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined });
-      reveal(s);
+      const here = seq;
+      await performAct(s.act, {
+        from: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined,
+        afterPress: () => {
+          if (here === seq) reveal(s);
+        },
+      });
       await beat(DUR.beat + 900);
       cursor.hide();
     }

@@ -20,6 +20,7 @@ import {
   indexOf,
   isMoving,
   jump,
+  keepInView,
   leave,
   load,
   next,
@@ -140,7 +141,9 @@ export default function Guide() {
         (t.isContentEditable ||
           t.tagName === "TEXTAREA" ||
           t.tagName === "SELECT" ||
-          (t.tagName === "INPUT" && !["button", "checkbox", "radio", "submit"].includes((t as HTMLInputElement).type)));
+          (t.tagName === "INPUT" && !["button", "checkbox", "radio", "submit"].includes((t as HTMLInputElement).type)) ||
+          // a control that takes the arrow keys itself (a wipe, a slider, a dial)
+          !!t.closest?.('[role="slider"],[role="spinbutton"],[role="radiogroup"],[role="tablist"],[role="listbox"]'));
       if (e.key === "Escape") {
         e.preventDefault();
         if (s.hood) closeHood();
@@ -291,6 +294,11 @@ function Caption() {
   const say = fill(s?.say) || fill(c?.line);
   const pendingAct = actPending(s);
   const hood = s?.hood ?? c?.hood ?? "map";
+  // "Press “<the control's own label>”", so it is plain what to press
+  const label = s?.act ? (c?.controls?.[s.act.control]?.label as string | undefined) : undefined;
+  const pressLine = label && SITE["guide.press_named"] ? SITE["guide.press_named"].replace("{label}", fill(label)) : SITE["guide.press"];
+  // the last stop: the tour says it is done, and next becomes the way to the judges' page
+  const last = i >= ALL.length - 1 && !pendingAct;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -325,7 +333,10 @@ function Caption() {
   // The visitor did the stop's thing by hand: the dim lifts on the whole stop (nothing moves).
   const doneByHand = !!s?.act && touched(s.act.control) && !busy;
   useEffect(() => {
-    if (doneByHand && !isMoving()) reveal(s, { still: true });
+    if (doneByHand && !isMoving()) {
+      reveal(s, { still: true });
+      void keepInView(s);
+    }
   }, [doneByHand, s]);
 
   return (
@@ -339,20 +350,25 @@ function Caption() {
         </span>
       </div>
       <p className="g-say">{say}</p>
-      {pendingAct ? <p className="g-press">{SITE["guide.press"]}</p> : null}
+      {pendingAct ? <p className="g-press">{pressLine}</p> : null}
+      {last ? (
+        <p className="g-done">
+          <strong>{SITE["guide.done"]}</strong> {SITE["guide.done_line"]}
+        </p>
+      ) : null}
       <div className="g-row">
         <button className="g-btn" data-focus="guide.back" onClick={() => void back()} disabled={i <= 0 || busy}>
           <span aria-hidden="true">←</span> {SITE["guide.back"]}
         </button>
-        <button
-          className="g-btn g-btn-primary"
-          data-focus="guide.next"
-          onClick={() => void next()}
-          disabled={i >= ALL.length - 1 && !pendingAct}
-          aria-busy={busy}
-        >
-          {SITE["guide.next"]} <span aria-hidden="true">→</span>
-        </button>
+        {last ? (
+          <a className="g-btn g-btn-primary" data-focus="guide.finish" href="/judges/">
+            {SITE["guide.finish"]} <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <button className="g-btn g-btn-primary" data-focus="guide.next" onClick={() => void next()} aria-busy={busy}>
+            {SITE["guide.next"]} <span aria-hidden="true">→</span>
+          </button>
+        )}
         <span className="g-grow" />
         <button className="g-link" data-focus="guide.hood" onClick={() => openHood(hood)}>
           {SITE["chrome.hood"]}
