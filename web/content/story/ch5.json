@@ -59,6 +59,9 @@
     "visible_example": "The question's least visible object is {pct}% in view.",
     "objects_example": "{n} objects on this table.",
     "camera_example": "The same picture, through this camera.",
-    "models": "Each line is one Claude setting we tested, measured at every level."
+    "models": "Each line is one Claude setting we tested, measured at every level.",
+    "visible_all": "All in view",
+    "visible_level": "{bin} in view",
+    "objects_level": "{bin} objects"
   }
 }

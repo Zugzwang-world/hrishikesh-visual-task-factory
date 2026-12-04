@@ -124,20 +124,24 @@
 /* ---- chapter 5: the dials ---- */
 .c5-figure {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
   gap: var(--s-32);
   align-items: start;
 }
 .c5-dials {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-16);
+  grid-template-columns: 1fr;
+  gap: 6px;
   margin-top: var(--s-24);
   padding-top: var(--s-16);
   border-top: 1px solid var(--hairline);
 }
 .c5-dial {
-  padding: var(--s-8) 0;
+  padding: 2px 0;
+  display: grid;
+  grid-template-columns: 13em 1fr;
+  align-items: center;
+  gap: var(--s-16);
 }
 .c5-dial.on .c-label {
   color: var(--ink);
@@ -150,23 +154,24 @@
 .c-seg-btn {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 8px;
-  border: 1px solid var(--hairline-2);
-  background: var(--ground-2);
-  color: var(--ink-muted);
+  padding: 10px 12px;
+  border: 1px solid var(--ink-faint);
+  background: var(--ground-3);
+  color: var(--ink);
   border-radius: var(--radius);
   cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 .c-seg-btn:hover {
   color: var(--ink);
-  border-color: var(--ink-muted);
+  border-color: var(--ink-2);
 }
 .c-seg-btn.sel {
-  color: var(--ink-2);
-  border-color: var(--ink-faint);
+  color: var(--ink);
+  border-color: var(--ink-2);
 }
 .c-seg-btn.on {
   color: var(--ground);
@@ -186,7 +191,7 @@
 .c-tick {
   fill: var(--ink-faint);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .c-tick.on {
   fill: var(--ink);
@@ -308,6 +313,10 @@
   .c5-figure {
     grid-template-columns: 1fr;
     gap: var(--s-16);
+  }
+  .c5-dial {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
   .c5-dials {
     grid-template-columns: 1fr;
@@ -620,11 +629,11 @@
   flex-direction: column;
   gap: 8px;
   text-decoration: none;
-  color: var(--ink-2);
-  font-size: 0.82rem;
+  color: var(--ink);
+  font-size: 0.86rem;
   padding: 8px;
-  border: 1px solid var(--hairline);
-  background: var(--ground);
+  border: 1px solid var(--hairline-2);
+  background: var(--ground-2);
 }
 .c6c-case:hover {
   border-color: var(--ink-muted);
@@ -964,6 +973,31 @@
 }
 .c8-verdict.differ {
   color: var(--ink-2);
+}
+.c8-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.c8-copied {
+  min-height: 1.9em;
+  padding: 4px 12px;
+  border: 1px solid var(--accent-ink);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.c8-empty {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-faint);
+  vertical-align: middle;
 }
 .c8-links {
   list-style: none;
