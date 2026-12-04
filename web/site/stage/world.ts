@@ -1402,7 +1402,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         inflight--;
       });
       pending = p.catch(() => {});
-      return p;
+      // a scene that will not load leaves the current one on stage; callers never see a throw
+      return pending;
     },
 
     async shot(name, opts) {
