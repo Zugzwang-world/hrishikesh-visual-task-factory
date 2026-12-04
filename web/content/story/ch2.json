@@ -7,10 +7,14 @@
   "stops": [
     {
       "id": "ch2.gap",
-      "say": "This is not one bad picture. On {{CONFLICT_TASKS}} tasks where the flat picture misleads, every model loses about {{GAP_ABOUT}} points. Letting the strongest one think longer doesn't close the gap.",
+      "say": "On {{CONFLICT_TASKS}} tasks where the flat picture misleads, every model loses about {{GAP_ABOUT}} points. Letting the strongest one think longer doesn't close the gap.",
       "focus": "ch2.gap",
       "zoom": 1.1,
-      "act": { "control": "ch2.think", "value": true, "at": 7.5 },
+      "act": {
+        "control": "ch2.think",
+        "value": true,
+        "at": 7.5
+      },
       "hood": "h2",
       "hold": 1.4,
       "film": true
@@ -21,7 +25,10 @@
       "focus": "ch2.send",
       "zoom": 1,
       "shot": "pullback",
-      "act": { "control": "ch2.send", "at": 0.6 },
+      "act": {
+        "control": "ch2.send",
+        "at": 0.6
+      },
       "hood": "h2",
       "hold": 2.6,
       "film": true
@@ -80,6 +87,7 @@
     "you": "You",
     "score": "Your score beside the models'",
     "start": "Start",
-    "next_trap": "Next trap"
+    "next_trap": "Next trap",
+    "of": "of"
   }
 }

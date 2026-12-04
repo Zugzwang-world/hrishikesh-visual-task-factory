@@ -67,6 +67,786 @@
   "source": "out/v1/baselines/prior.json",
   "key": "after.accuracy"
  },
+ "B_CHECK": {
+  "value": {
+   "task": {
+    "scene": "scene_0046",
+    "task_id": "td5984c012527a9cd",
+    "family": "front_to_back",
+    "camera": "front",
+    "image": "/data/scene_0046/front.jpg",
+    "question": "Of the elephant and the cube, which one is nearer to the camera?",
+    "truth": "elephant",
+    "shortcut": "cube",
+    "truth_object_ids": [
+     "obj_01"
+    ],
+    "shortcut_object_ids": [
+     "obj_00"
+    ],
+    "choices": [
+     "tin",
+     "cube",
+     "can",
+     "elephant"
+    ],
+    "models": [
+     {
+      "setting": "claude-haiku-5-5",
+      "label": "Haiku 5.5",
+      "answer": "cube",
+      "correct": false,
+      "took_shortcut": true
+     },
+     {
+      "setting": "claude-sonnet-5-5",
+      "label": "Sonnet 5.5",
+      "answer": "cube",
+      "correct": false,
+      "took_shortcut": true
+     },
+     {
+      "setting": "claude-opus-5-5",
+      "label": "Opus 5.5",
+      "answer": "cube",
+      "correct": false,
+      "took_shortcut": true
+     },
+     {
+      "setting": "claude-opus-5-5-xhigh",
+      "label": "Opus 5.5, thinking harder",
+      "answer": "cube",
+      "correct": false,
+      "took_shortcut": true
+     }
+    ]
+   },
+   "gates": [
+    {
+     "gate": "G1",
+     "pass": true
+    },
+    {
+     "gate": "G2",
+     "pass": true
+    },
+    {
+     "gate": "G3",
+     "pass": true
+    },
+    {
+     "gate": "G4",
+     "pass": true
+    },
+    {
+     "gate": "G5",
+     "pass": true
+    },
+    {
+     "gate": "G6",
+     "pass": true
+    },
+    {
+     "gate": "G7",
+     "pass": true
+    }
+   ]
+  },
+  "text": "Of the elephant and the cube, which one is nearer to the camera?",
+  "source": "web/public/data/scene_0046/scene.json",
+  "key": "tasks[0].gates.{G1..G7}.pass"
+ },
+ "B_FUNNEL": {
+  "value": [
+   {
+    "count": 7013,
+    "text": "7,013"
+   },
+   {
+    "count": 3653,
+    "text": "3,653",
+    "change": -3360,
+    "change_text": "3,360"
+   },
+   {
+    "count": 3475,
+    "text": "3,475",
+    "change": -178,
+    "change_text": "178"
+   },
+   {
+    "count": 3959,
+    "text": "3,959",
+    "change": 484,
+    "change_text": "484"
+   },
+   {
+    "count": 3181,
+    "text": "3,181",
+    "change": -778,
+    "change_text": "778"
+   }
+  ],
+  "text": "7,013 → 3,653 → 3,475 → 3,959 → 3,181",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL (counts; change = each step minus the one before)"
+ },
+ "B_KINDS": {
+  "value": [
+   {
+    "family": "count",
+    "scene": "scene_0040",
+    "task_id": "tdcae6cd8d549339c",
+    "camera": "front",
+    "image": "/data/scene_0040/front.jpg",
+    "question": "How many cylinders are on the table, including stacked ones and ones inside containers?",
+    "truth": "1"
+   },
+   {
+    "family": "count_attribute",
+    "scene": "scene_0014",
+    "task_id": "t9e8766af53fc350f",
+    "camera": "gripper",
+    "image": "/data/scene_0014/gripper.jpg",
+    "question": "How many red objects are on the table, including stacked objects and objects inside containers?",
+    "truth": "2"
+   },
+   {
+    "family": "nearest_to_gripper",
+    "scene": "scene_0014",
+    "task_id": "t21f41f8b1821b676",
+    "camera": "overhead",
+    "image": "/data/scene_0014/overhead.jpg",
+    "question": "Which object is nearest to the gripper's tip?",
+    "truth": "rock"
+   },
+   {
+    "family": "distance",
+    "scene": "scene_0014",
+    "task_id": "t525d3d2497ccd6b8",
+    "camera": "overhead",
+    "image": "/data/scene_0014/overhead.jpg",
+    "question": "In centimetres, how far apart are the centres of the croissant and the wrench, measured along the table?",
+    "truth": "84.4 cm"
+   },
+   {
+    "family": "front_to_back",
+    "scene": "scene_0014",
+    "task_id": "t055a4c7eaf4fe015",
+    "camera": "front",
+    "image": "/data/scene_0014/front.jpg",
+    "question": "Of the duck and the wrench, which one is nearer to the camera?",
+    "truth": "duck"
+   },
+   {
+    "family": "relation",
+    "scene": "scene_0014",
+    "task_id": "t77202064107600ce",
+    "camera": "front",
+    "image": "/data/scene_0014/front.jpg",
+    "question": "From the camera's view, looking directly to the left of the box, which object is closest to it?",
+    "truth": "wrench"
+   },
+   {
+    "family": "support",
+    "scene": "scene_0014",
+    "task_id": "td003665c9213fc6e",
+    "camera": "overhead",
+    "image": "/data/scene_0014/overhead.jpg",
+    "question": "What is the rock resting on?",
+    "truth": "red block"
+   },
+   {
+    "family": "containment",
+    "scene": "scene_0014",
+    "task_id": "tf60c75b233801b51",
+    "camera": "overhead",
+    "image": "/data/scene_0014/overhead.jpg",
+    "question": "List the objects that are inside the basket.",
+    "truth": "none"
+   },
+   {
+    "family": "occlusion",
+    "scene": "scene_0014",
+    "task_id": "t2b940b8c29f9f910",
+    "camera": "front",
+    "image": "/data/scene_0014/front.jpg",
+    "question": "From the camera's view, which object does the box block from view the most?",
+    "truth": "wrench"
+   },
+   {
+    "family": "reachability",
+    "scene": "scene_0014",
+    "task_id": "tc318bd2631774d4d",
+    "camera": "front",
+    "image": "/data/scene_0014/front.jpg",
+    "question": "Which objects have their centre inside the green reach zone marked on the table?",
+    "truth": "pliers"
+   },
+   {
+    "family": "free_space",
+    "scene": "scene_0040",
+    "task_id": "tee80125129eedf2a",
+    "camera": "front",
+    "image": "/data/scene_0040/front.jpg",
+    "question": "Is there room to place the tin on the table between the onion and the lime?",
+    "truth": "yes"
+   },
+   {
+    "family": "gripper_view",
+    "scene": "scene_0017",
+    "task_id": "t481eca123fca4eaf",
+    "camera": "gripper",
+    "image": "/data/scene_0017/gripper.jpg",
+    "question": "In the gripper camera's view, which object is at the centre of the image?",
+    "truth": "plate"
+   }
+  ],
+  "text": "12",
+  "source": "web/public/data/index.json",
+  "key": "families; first unflagged task of each family in scene order from <scene>/scene.json tasks[]"
+ },
+ "B_MAKE": {
+  "value": [
+   {
+    "scene": "scene_0014",
+    "seed": "1209203707558070021",
+    "n_objects": 19,
+    "clutter": "high",
+    "lighting": "coloured",
+    "n_stacks": 2,
+    "n_containers": 2,
+    "images": {
+     "overhead": "/data/scene_0014/overhead.jpg",
+     "front": "/data/scene_0014/front.jpg",
+     "gripper": "/data/scene_0014/gripper.jpg"
+    },
+    "known": {
+     "outline": "/site/media/b/scene_0014_front_outline.jpg",
+     "distance": "/site/media/b/scene_0014_front_distance.jpg"
+    }
+   },
+   {
+    "scene": "scene_0040",
+    "seed": "4559983268610660303",
+    "n_objects": 8,
+    "clutter": "low",
+    "lighting": "normal",
+    "n_stacks": 1,
+    "n_containers": 1,
+    "images": {
+     "overhead": "/data/scene_0040/overhead.jpg",
+     "front": "/data/scene_0040/front.jpg",
+     "gripper": "/data/scene_0040/gripper.jpg"
+    },
+    "known": {
+     "outline": "/site/media/b/scene_0040_front_outline.jpg",
+     "distance": "/site/media/b/scene_0040_front_distance.jpg"
+    }
+   },
+   {
+    "scene": "scene_0251",
+    "seed": "1161969926076281241",
+    "n_objects": 23,
+    "clutter": "high",
+    "lighting": "normal",
+    "n_stacks": 2,
+    "n_containers": 2,
+    "images": {
+     "overhead": "/data/scene_0251/overhead.jpg",
+     "front": "/data/scene_0251/front.jpg",
+     "gripper": "/data/scene_0251/gripper.jpg"
+    },
+    "known": {
+     "outline": "/site/media/b/scene_0251_front_outline.jpg",
+     "distance": "/site/media/b/scene_0251_front_distance.jpg"
+    }
+   }
+  ],
+  "text": "scene_0014, scene_0040, scene_0251",
+  "source": "web/public/data/index.json",
+  "key": "scenes (first three with gltf and not gallery); <scene>/scene.json seed, difficulty, cameras"
+ },
+ "B_TRAP": {
+  "value": {
+   "scene": "scene_0103",
+   "task_id": "t08138724d906efd6",
+   "family": "nearest_to_gripper",
+   "camera": "front",
+   "image": "/data/scene_0103/front.jpg",
+   "question": "Which object is nearest to the gripper's tip?",
+   "truth": "jug",
+   "shortcut": "box",
+   "truth_object_ids": [
+    "obj_15"
+   ],
+   "shortcut_object_ids": [
+    "obj_18"
+   ],
+   "choices": [
+    "baseball",
+    "cylinder",
+    "tape",
+    "lychee",
+    "jug",
+    "box"
+   ],
+   "models": [
+    {
+     "setting": "claude-haiku-5-5",
+     "label": "Haiku 5.5",
+     "answer": "box",
+     "correct": false,
+     "took_shortcut": true
+    },
+    {
+     "setting": "claude-sonnet-5-5",
+     "label": "Sonnet 5.5",
+     "answer": "box",
+     "correct": false,
+     "took_shortcut": true
+    },
+    {
+     "setting": "claude-opus-5-5",
+     "label": "Opus 5.5",
+     "answer": "box",
+     "correct": false,
+     "took_shortcut": true
+    },
+    {
+     "setting": "claude-opus-5-5-xhigh",
+     "label": "Opus 5.5, thinking harder",
+     "answer": "box",
+     "correct": false,
+     "took_shortcut": true
+    }
+   ],
+   "tip_uv": [
+    0.4232,
+    0.3144
+   ],
+   "image_size": [
+    1024,
+    768
+   ],
+   "marks": [
+    {
+     "object_id": "obj_15",
+     "role": "truth",
+     "name": "white jug",
+     "uv": [
+      0.5807,
+      0.5039
+     ]
+    },
+    {
+     "object_id": "obj_18",
+     "role": "shortcut",
+     "name": "brown box",
+     "uv": [
+      0.3614,
+      0.4206
+     ]
+    }
+   ]
+  },
+  "text": "Which object is nearest to the gripper's tip?",
+  "source": "web/public/data/scene_0103/scene.json",
+  "key": "tasks[3] (question, answer, shortcut_answer, models, objects); G1 trace gripper_tip image_point; web/public/data/index.json gallery[t08138724d906efd6].marks"
+ },
+ "B_TRAP_SETTINGS": {
+  "value": 4,
+  "text": "four",
+  "source": "web/public/data/scene_0103/scene.json",
+  "key": "tasks[3].models (count)"
+ },
+ "B_TRAP_SHORTCUT_CM": {
+  "value": 25.0,
+  "text": "25.0",
+  "source": "web/public/data/scene_0103/scene.json",
+  "key": "tasks[3].gates.G1.evidence.trace[object_id=obj_18].distance_m (x100, cm)"
+ },
+ "B_TRAP_TOOK_SHORTCUT": {
+  "value": 4,
+  "text": "four",
+  "source": "web/public/data/scene_0103/scene.json",
+  "key": "tasks[3].models[].took_shortcut (count)"
+ },
+ "B_TRAP_TRUTH_CM": {
+  "value": 10.0,
+  "text": "10.0",
+  "source": "web/public/data/scene_0103/scene.json",
+  "key": "tasks[3].gates.G1.evidence.trace[object_id=obj_15].distance_m (x100, cm)"
+ },
+ "B_TWIN": {
+  "value": {
+   "question": "Of the elephant and the cube, which one is nearer to the camera?",
+   "camera": "front",
+   "moved": "red cube",
+   "moved_id": "obj_00",
+   "before": {
+    "task_id": "td5984c012527a9cd",
+    "truth": "elephant",
+    "image": "/site/media/b/twin_before.jpg"
+   },
+   "after": {
+    "task_id": "t900793bbf8106bfa",
+    "truth": "cube",
+    "image": "/site/media/b/twin_after.jpg"
+   },
+   "models": [
+    {
+     "setting": "claude-haiku-5-5",
+     "label": "Haiku 5.5",
+     "before": "cube",
+     "before_correct": false,
+     "after": "cube",
+     "after_correct": true
+    },
+    {
+     "setting": "claude-sonnet-5-5",
+     "label": "Sonnet 5.5",
+     "before": "cube",
+     "before_correct": false,
+     "after": "cube",
+     "after_correct": true
+    },
+    {
+     "setting": "claude-opus-5-5",
+     "label": "Opus 5.5",
+     "before": "cube",
+     "before_correct": false,
+     "after": "cube",
+     "after_correct": true
+    },
+    {
+     "setting": "claude-opus-5-5-xhigh",
+     "label": "Opus 5.5, thinking harder",
+     "before": "cube",
+     "before_correct": false,
+     "after": "cube",
+     "after_correct": true
+    }
+   ]
+  },
+  "text": "Of the elephant and the cube, which one is nearer to the camera?",
+  "source": "web/public/data/scene_0046/scene.json; out/v1/tasks/t900793bbf8106bfa/task.json; out/v1/sweep*/<setting>/results.jsonl",
+  "key": "tasks[0].gates.G6.key (moved object); answer; twin answer; parsed answers"
+ },
+ "B_TWIN_MOVED_CM": {
+  "value": 60,
+  "text": "60",
+  "source": "web/public/data/scene_0046/scene.json",
+  "key": "tasks[0].gates.G6.key['distance moved m'] (x100, cm)"
+ },
+ "B_YOU": {
+  "value": {
+   "tasks": [
+    {
+     "scene": "scene_0167_twin_dc9ca93fee",
+     "task_id": "t1d7f93a2f7d157f9",
+     "family": "nearest_to_gripper",
+     "camera": "front",
+     "image": "/data/scene_0167_twin_dc9ca93fee/front.jpg",
+     "question": "Which object is nearest to the gripper's tip?",
+     "truth": "rock",
+     "shortcut": "wrench",
+     "truth_object_ids": [
+      "obj_00"
+     ],
+     "shortcut_object_ids": [
+      "obj_02"
+     ],
+     "choices": [
+      "pliers",
+      "pot",
+      "ball",
+      "wrench",
+      "rock",
+      "cube"
+     ],
+     "models": [
+      {
+       "setting": "claude-haiku-5-5",
+       "label": "Haiku 5.5",
+       "answer": "wrench",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-sonnet-5-5",
+       "label": "Sonnet 5.5",
+       "answer": "wrench",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5",
+       "label": "Opus 5.5",
+       "answer": "wrench",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5-xhigh",
+       "label": "Opus 5.5, thinking harder",
+       "answer": "wrench",
+       "correct": false,
+       "took_shortcut": true
+      }
+     ]
+    },
+    {
+     "scene": "scene_0173",
+     "task_id": "t5773b8fb3c62013d",
+     "family": "front_to_back",
+     "camera": "overhead",
+     "image": "/data/scene_0173/overhead.jpg",
+     "question": "Of the bowl and the lime, which one is nearer to the camera?",
+     "truth": "lime",
+     "shortcut": "bowl",
+     "truth_object_ids": [
+      "obj_09"
+     ],
+     "shortcut_object_ids": [
+      "obj_08"
+     ],
+     "choices": [
+      "lemon",
+      "croissant",
+      "rock",
+      "can",
+      "lime",
+      "bowl"
+     ],
+     "models": [
+      {
+       "setting": "claude-haiku-5-5",
+       "label": "Haiku 5.5",
+       "answer": "bowl",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-sonnet-5-5",
+       "label": "Sonnet 5.5",
+       "answer": "bowl",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5",
+       "label": "Opus 5.5",
+       "answer": "bowl",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5-xhigh",
+       "label": "Opus 5.5, thinking harder",
+       "answer": "bowl",
+       "correct": false,
+       "took_shortcut": true
+      }
+     ]
+    },
+    {
+     "scene": "scene_0183",
+     "task_id": "t87c6cb5824e95535",
+     "family": "relation",
+     "camera": "overhead",
+     "image": "/data/scene_0183/overhead.jpg",
+     "question": "From the camera's view, which object is the nearest one directly to the left of the pliers?",
+     "truth": "cylinder",
+     "shortcut": "hammer",
+     "truth_object_ids": [
+      "obj_10"
+     ],
+     "shortcut_object_ids": [
+      "obj_04"
+     ],
+     "choices": [
+      "stapler",
+      "cylinder",
+      "wrench",
+      "hammer",
+      "cube",
+      "rock"
+     ],
+     "models": [
+      {
+       "setting": "claude-haiku-5-5",
+       "label": "Haiku 5.5",
+       "answer": "hammer",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-sonnet-5-5",
+       "label": "Sonnet 5.5",
+       "answer": "hammer",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5",
+       "label": "Opus 5.5",
+       "answer": "hammer",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5-xhigh",
+       "label": "Opus 5.5, thinking harder",
+       "answer": "hammer",
+       "correct": false,
+       "took_shortcut": true
+      }
+     ]
+    },
+    {
+     "scene": "scene_0261",
+     "task_id": "t0c8203cdf5af676f",
+     "family": "occlusion",
+     "camera": "front",
+     "image": "/data/scene_0261/front.jpg",
+     "question": "From the camera's view, which object is partly hidden by the bowl? If several are, name the one it hides most.",
+     "truth": "tape",
+     "shortcut": "blue cube",
+     "truth_object_ids": [
+      "obj_11"
+     ],
+     "shortcut_object_ids": [
+      "obj_05"
+     ],
+     "choices": [
+      "bowl",
+      "can",
+      "spoon",
+      "hammer",
+      "blue cube",
+      "tape"
+     ],
+     "models": [
+      {
+       "setting": "claude-haiku-5-5",
+       "label": "Haiku 5.5",
+       "answer": "green cube",
+       "correct": false,
+       "took_shortcut": false
+      },
+      {
+       "setting": "claude-sonnet-5-5",
+       "label": "Sonnet 5.5",
+       "answer": "green cube",
+       "correct": false,
+       "took_shortcut": false
+      },
+      {
+       "setting": "claude-opus-5-5",
+       "label": "Opus 5.5",
+       "answer": "blue cube",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-opus-5-5-xhigh",
+       "label": "Opus 5.5, thinking harder",
+       "answer": "blue cube",
+       "correct": false,
+       "took_shortcut": true
+      }
+     ]
+    },
+    {
+     "scene": "scene_0090",
+     "task_id": "tcbd127d0f24a21cf",
+     "family": "free_space",
+     "camera": "gripper",
+     "image": "/data/scene_0090/gripper.jpg",
+     "question": "Would the apple fit on the table in the gap between the block and the tape?",
+     "truth": "no",
+     "shortcut": "yes",
+     "truth_object_ids": [
+      "obj_03",
+      "obj_00",
+      "obj_08",
+      "obj_10"
+     ],
+     "shortcut_object_ids": [],
+     "choices": [
+      "yes",
+      "no"
+     ],
+     "models": [
+      {
+       "setting": "claude-haiku-5-5",
+       "label": "Haiku 5.5",
+       "answer": "yes",
+       "correct": false,
+       "took_shortcut": true
+      },
+      {
+       "setting": "claude-sonnet-5-5",
+       "label": "Sonnet 5.5",
+       "answer": "no",
+       "correct": true,
+       "took_shortcut": false
+      },
+      {
+       "setting": "claude-opus-5-5",
+       "label": "Opus 5.5",
+       "answer": "no",
+       "correct": true,
+       "took_shortcut": false
+      },
+      {
+       "setting": "claude-opus-5-5-xhigh",
+       "label": "Opus 5.5, thinking harder",
+       "answer": "no",
+       "correct": true,
+       "took_shortcut": false
+      }
+     ]
+    }
+   ],
+   "models": [
+    {
+     "setting": "claude-haiku-5-5",
+     "label": "Haiku 5.5",
+     "right": 0,
+     "of": 5
+    },
+    {
+     "setting": "claude-sonnet-5-5",
+     "label": "Sonnet 5.5",
+     "right": 1,
+     "of": 5
+    },
+    {
+     "setting": "claude-opus-5-5",
+     "label": "Opus 5.5",
+     "right": 1,
+     "of": 5
+    },
+    {
+     "setting": "claude-opus-5-5-xhigh",
+     "label": "Opus 5.5, thinking harder",
+     "right": 1,
+     "of": 5
+    }
+   ]
+  },
+  "text": "5",
+  "source": "web/public/data/index.json",
+  "key": "gallery (first of each family in gallery order, scene_0103 and audit-flagged tasks skipped); each task from <scene>/scene.json tasks[].models"
+ },
+ "B_YOU_N": {
+  "value": 5,
+  "text": "five",
+  "source": "web/public/data/index.json",
+  "key": "gallery (the tasks chosen, count)"
+ },
  "CAMERAS": {
   "value": 3,
   "text": "3",
@@ -566,6 +1346,81 @@
   "source": "docs/reports/v1/findings.json",
   "key": "breaking_point.axes.{visible,camera,objects}.models.<setting>.adjusted"
  },
+ "DIAL_OBJECT_EXAMPLES": {
+  "value": [
+   {
+    "role": "fewest",
+    "scene": "scene_0045",
+    "n_objects": 4,
+    "bin": 0,
+    "image": "/data/scene_0045/overhead.jpg"
+   },
+   {
+    "role": "middle",
+    "scene": "scene_0173",
+    "n_objects": 13,
+    "bin": 2,
+    "image": "/data/scene_0173/overhead.jpg"
+   },
+   {
+    "role": "most",
+    "scene": "scene_0194",
+    "n_objects": 24,
+    "bin": 4,
+    "image": "/data/scene_0194/overhead.jpg"
+   }
+  ],
+  "text": "",
+  "source": "web/public/data/index.json",
+  "key": "scenes.<i>.n_objects (fewest, middle, most; twins left out)"
+ },
+ "DIAL_VISIBLE_EXAMPLES": {
+  "value": [
+   {
+    "bin": 0,
+    "label": "fully",
+    "scene": "scene_0040",
+    "task_id": "t26c461b9d1ec54bf",
+    "camera": "front",
+    "visible": 100,
+    "question": "How many green objects are in the scene?",
+    "image": "/data/scene_0040/front.jpg"
+   },
+   {
+    "bin": 1,
+    "label": "80–99%",
+    "scene": "scene_0014",
+    "task_id": "t055a4c7eaf4fe015",
+    "camera": "front",
+    "visible": 90,
+    "question": "Of the duck and the wrench, which one is nearer to the camera?",
+    "image": "/data/scene_0014/front.jpg"
+   },
+   {
+    "bin": 2,
+    "label": "60–79%",
+    "scene": "scene_0014",
+    "task_id": "td003665c9213fc6e",
+    "camera": "overhead",
+    "visible": 62,
+    "question": "What is the rock resting on?",
+    "image": "/data/scene_0014/overhead.jpg"
+   },
+   {
+    "bin": 3,
+    "label": "under 60%",
+    "scene": "scene_0014",
+    "task_id": "t3511671422a3e658",
+    "camera": "gripper",
+    "visible": 55,
+    "question": "Which is closer to the gripper camera, the red block or the rock?",
+    "image": "/data/scene_0014/gripper.jpg"
+   }
+  ],
+  "text": "",
+  "source": "web/public/data/index.json",
+  "key": "scenes -> scene.json tasks.<i>.difficulty.min_visible_fraction (first per bin; audit_robustness.json flags skipped)"
+ },
  "FAMILIES": {
   "value": 12,
   "text": "12",
@@ -658,6 +1513,12 @@
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates"
  },
+ "HARD_CASES": {
+  "value": 12,
+  "text": "12",
+  "source": "web/public/data_hard/index.json",
+  "key": "gallery (count)"
+ },
  "HARSH_COST": {
   "value": "12 to 16",
   "text": "12 to 16",
@@ -669,6 +1530,246 @@
   "text": "10 to 13",
   "source": "docs/reports/v1/findings.json",
   "key": "breaking_point.axes.visible.models.<setting>.last_minus_first.adjusted"
+ },
+ "HOOD_AUDIT_AMBIGUOUS": {
+  "value": 21,
+  "text": "21",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "labels.summary.<kind>.ambiguous (sum)"
+ },
+ "HOOD_AUDIT_BUGS": {
+  "value": 2,
+  "text": "two",
+  "source": "docs/reports/v1/audit_robustness.json",
+  "key": "patterns.<id>.kind == bug (count)"
+ },
+ "HOOD_AUDIT_BUG_NAMES": {
+  "value": {
+   "frame_cut": "an object the question needs is mostly outside the picture",
+   "blocker_leaves_room": "free space says no, but the item fits beside the object in the way"
+  },
+  "text": "",
+  "source": "docs/reports/v1/audit_robustness.json",
+  "key": "patterns.<id>.why (bugs)"
+ },
+ "HOOD_AUDIT_CANT_TELL": {
+  "value": 11,
+  "text": "11",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "cant_tell.n"
+ },
+ "HOOD_AUDIT_HUMAN_ERROR": {
+  "value": 14,
+  "text": "14",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "labels.summary.<kind>.human_error (sum)"
+ },
+ "HOOD_AUDIT_OUR_BUG": {
+  "value": 7,
+  "text": "7",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "labels.summary.<kind>.our_bug (sum)"
+ },
+ "HOOD_BLENDER": {
+  "value": "5.3.0",
+  "text": "5.3",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "versions.blender"
+ },
+ "HOOD_BUG_SHARE": {
+  "value": 8.6,
+  "text": "8.6%",
+  "source": "docs/reports/v1/audit_robustness.json",
+  "key": "bugs_only.v1_share"
+ },
+ "HOOD_BUG_TASKS": {
+  "value": 274,
+  "text": "274",
+  "source": "docs/reports/v1/audit_robustness.json",
+  "key": "bugs_only.v1_tasks"
+ },
+ "HOOD_COMPILE_DROPPED": {
+  "value": 3360,
+  "text": "3,360",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL: candidate questions - reached the gates"
+ },
+ "HOOD_DROPS_LOGGED": {
+  "value": 4352,
+  "text": "4,352",
+  "source": "docs/reports/v1/report_data.json",
+  "key": "tiles.rejected"
+ },
+ "HOOD_G2_REJECTED": {
+  "value": 167,
+  "text": "167",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "gates.G2.run - gates.G2.pass"
+ },
+ "HOOD_G3_REJECTED": {
+  "value": 20,
+  "text": "20",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "gates.G3.run - gates.G3.pass"
+ },
+ "HOOD_G4_REJECTED": {
+  "value": 4,
+  "text": "4",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "gates.G4.run - gates.G4.pass"
+ },
+ "HOOD_G5_DROPPED": {
+  "value": 778,
+  "text": "778",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL: with G6 twins - shipped (frozen v1)"
+ },
+ "HOOD_GAP_WITHOUT_BUGS": {
+  "value": [
+   28,
+   26,
+   25,
+   24
+  ],
+  "text": "24 to 28",
+  "source": "docs/reports/v1/audit_robustness.json",
+  "key": "bugs_only.gap_without.<setting>.gap.points"
+ },
+ "HOOD_GATE_REJECTED": {
+  "value": 178,
+  "text": "178",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL: reached the gates - passed G1 to G4, G7"
+ },
+ "HOOD_HUNT_BALANCE_DROPPED": {
+  "value": 256,
+  "text": "256",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.balance.dropped"
+ },
+ "HOOD_HUNT_MAX_PER_CAMERA": {
+  "value": 3,
+  "text": "3",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "screen.rules.max_per_camera"
+ },
+ "HOOD_HUNT_PASSED": {
+  "value": 1121,
+  "text": "1,121",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.passed_g1_g4_g7"
+ },
+ "HOOD_HUNT_PINNED": {
+  "value": 1080,
+  "text": "1,080",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "screen.traps_pinned"
+ },
+ "HOOD_HUNT_PINNED_SHIPPED": {
+  "value": 513,
+  "text": "513",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "pinned_shipped.shipped"
+ },
+ "HOOD_HUNT_QUESTIONS": {
+  "value": 1890,
+  "text": "1,890",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.candidate_questions"
+ },
+ "HOOD_HUNT_REACHED": {
+  "value": 1440,
+  "text": "1,440",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.reached_gates"
+ },
+ "HOOD_HUNT_RENDERED": {
+  "value": 120,
+  "text": "120",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.scenes_rendered"
+ },
+ "HOOD_HUNT_SETTLE": {
+  "value": 24,
+  "text": "24",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.scene_status.settle"
+ },
+ "HOOD_HUNT_STILL_TRAP": {
+  "value": 509,
+  "text": "509",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "pinned_shipped.shipped_still_a_trap"
+ },
+ "HOOD_HUNT_TWINS": {
+  "value": 211,
+  "text": "211",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.twin_tasks"
+ },
+ "HOOD_HUNT_WITH_TRAP": {
+  "value": 1752,
+  "text": "1,752",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "screen.with_trap"
+ },
+ "HOOD_PREDICTION_COMMIT": {
+  "value": "f80a080",
+  "text": "f80a080",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "prediction_timing.commit"
+ },
+ "HOOD_PREDICTION_LEAD_S": {
+  "value": 19,
+  "text": "19",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "prediction_timing.first_batch_at - committed_at (seconds)"
+ },
+ "HOOD_PREDICTION_MADE": {
+  "value": "2026-12-01T21:31:13+05:30",
+  "text": "21:31:13",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "prediction_timing.made_at"
+ },
+ "HOOD_SCENES_GENERATED": {
+  "value": 500,
+  "text": "500",
+  "source": "docs/reports/v1/report_data.json",
+  "key": "tiles.scenes"
+ },
+ "HOOD_SCENES_SETTLE": {
+  "value": 36,
+  "text": "36",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scene_status.settle"
+ },
+ "HOOD_SCENES_V1": {
+  "value": 300,
+  "text": "300",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scene_status (sum: validated + settle + validation_failed)"
+ },
+ "HOOD_SCENES_VALIDATED": {
+  "value": 261,
+  "text": "261",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scene_status.validated"
+ },
+ "HOOD_SHIPPED_BY_RIG": {
+  "value": {
+   "front": 1253,
+   "overhead": 1235,
+   "gripper": 693
+  },
+  "text": "front 1,253, overhead 1,235, gripper 693",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "tasks.by_rig"
+ },
+ "HOOD_SHIPPED_SHARE": {
+  "value": 45,
+  "text": "45%",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL: shipped / candidate questions"
  },
  "HUNT_CANDIDATES": {
   "value": 1844,
@@ -780,17 +1881,45 @@
   "source": "docs/reports/improvements/hunt.json",
   "key": "prediction_timing.first_batch_at"
  },
+ "QUICKSTART_COMMAND": {
+  "value": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
+  "text": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
+  "source": "README.md",
+  "key": "## Quickstart (first bash block)"
+ },
  "REACHED_GATES": {
   "value": 3653,
   "text": "3,653",
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates.G1.run"
  },
+ "REAL_CHOSEN": {
+  "value": {
+   "scene": "hero_0297_asplaced",
+   "task_index": 0,
+   "task_id": "ta760410314b92fd6",
+   "question": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the lime fit on the table in the gap between the tape and the onion?",
+   "answer": "yes",
+   "margin_cm": 9.55
+  },
+  "text": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the lime fit on the table in the gap between the tape and the onion?",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "chosen.params, matched to web/public/data_real scene.json tasks.<i>.program.params"
+ },
  "REAL_GAP": {
   "value": 7.3,
   "text": "7.3",
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.spot_gap_cm"
+ },
+ "REAL_MAT_CM": {
+  "value": [
+   40.0,
+   28.0
+  ],
+  "text": "40 by 28",
+  "source": "web/public/data_real/hero_0297_asplaced/scene.json",
+  "key": "table.size_xy (m, as cm)"
  },
  "REAL_MOVES": {
   "value": [
@@ -868,6 +1997,33 @@
   "source": "docs/reports/improvements/real_h1.json",
   "key": "objects.<id>"
  },
+ "REAL_OBJECT_SIZES": {
+  "value": {
+   "obj_00": {
+    "across_cm": 5.7,
+    "planned_across_cm": 4.52
+   },
+   "obj_01": {
+    "across_cm": 6.94,
+    "planned_across_cm": 8.92
+   },
+   "obj_02": {
+    "across_cm": 7.05,
+    "planned_across_cm": 7.05
+   },
+   "obj_03": {
+    "across_cm": 7.98,
+    "planned_across_cm": 7.98
+   },
+   "obj_04": {
+    "across_cm": 4.07,
+    "planned_across_cm": 6.07
+   }
+  },
+  "text": "",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "objects.<id>.{across_cm,planned_across_cm}"
+ },
  "REAL_PHOTO_RIGHT": {
   "value": 20,
   "text": "20 of 20",
@@ -880,17 +2036,66 @@
   "source": "docs/reports/improvements/real_h1.json",
   "key": "right_of.<setting>.render (sum)"
  },
+ "REAL_SPARE": {
+  "value": 1.6,
+  "text": "1.6",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.spare_cm"
+ },
  "REAL_TAPE": {
   "value": 5.7,
   "text": "5.7",
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.tape_cm"
  },
+ "REAL_YES_NEEDS": {
+  "value": 2.0,
+  "text": "2",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.yes_needs_spare_cm"
+ },
  "RERUN_IMAGES": {
   "value": 21,
   "text": "21",
   "source": "docs/reports/improvements/rerun_reference.json",
   "key": "counts.masks_depth"
+ },
+ "RERUN_ROWS": {
+  "value": [
+   {
+    "truth": "Scene files",
+    "status": "match",
+    "n": 7,
+    "of": 7
+   },
+   {
+    "truth": "Settled scenes",
+    "status": "match",
+    "n": 7,
+    "of": 7
+   },
+   {
+    "truth": "Masks and depth (decoded pixels)",
+    "status": "differ",
+    "n": 21,
+    "of": 21
+   },
+   {
+    "truth": "Task IDs",
+    "status": "match",
+    "n": 103,
+    "of": 103
+   },
+   {
+    "truth": "Answers",
+    "status": "match",
+    "n": 103,
+    "of": 103
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/improvements/rerun.md",
+  "key": "Linux against the Mac (table)"
  },
  "RERUN_SCENES": {
   "value": 7,
@@ -934,11 +2139,53 @@
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates.G6.pass"
  },
+ "V1_GENERATED": {
+  "value": 500,
+  "text": "500",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scenes_in_v1"
+ },
+ "V1_SCENES": {
+  "value": 300,
+  "text": "300",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scenes_in_v1"
+ },
  "V1_SETTINGS": {
   "value": 4,
   "text": "four",
   "source": "docs/reports/v1/findings.json",
   "key": "models (four settings)"
+ },
+ "WEIGHT_J1": {
+  "value": 25,
+  "text": "25%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J1 criterion weight"
+ },
+ "WEIGHT_J2": {
+  "value": 25,
+  "text": "25%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J2 criterion weight"
+ },
+ "WEIGHT_J3": {
+  "value": 20,
+  "text": "20%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J3 criterion weight"
+ },
+ "WEIGHT_J4": {
+  "value": 15,
+  "text": "15%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J4 criterion weight"
+ },
+ "WEIGHT_J5": {
+  "value": 15,
+  "text": "15%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J5 criterion weight"
  },
  "WITH_TWINS": {
   "value": 3959,
