@@ -117,6 +117,17 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   }, [atMake]); // eslint-disable-line react-hooks/exhaustive-deps
   const atCams = useAt(3, 1);
   const live = useStageLive();
+  // the three pictures sit low; the stage's lit cameras are framed in the clear band above them
+  const camsRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!atCams) return;
+    const el = camsRow.current;
+    const stop = el?.closest<HTMLElement>("[data-stop]");
+    if (el && stop && window.innerWidth >= 860) {
+      const top = el.getBoundingClientRect().top - stop.getBoundingClientRect().top;
+      stage.inset({ x: 0, y: 56, w: window.innerWidth, h: Math.max(200, top - 56 - 16) });
+    } else stage.inset(null);
+  }, [atCams]);
   useEffect(() => {
     if (atCams && !camsOn) void refs.current.showCams();
     if (!atCams) stage.cameras(false);
@@ -215,7 +226,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch3.cameras" className="b-cams-stop">
-        <div className="b-cams" data-focus="ch3.cameras">
+        <div className="b-cams" data-focus="ch3.cameras" ref={camsRow}>
           {CAMS.map((c, i) => {
             const kk = camsOn ? seg(cams.k, i * 0.25, i * 0.25 + 0.5) : 0;
             return (
