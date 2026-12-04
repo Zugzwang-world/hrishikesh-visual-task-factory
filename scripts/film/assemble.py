@@ -245,24 +245,19 @@ def mux(video: Path, aud: Path, out: Path, total: float) -> None:
 
 
 def blank_frames(video: Path) -> list[float]:
-    """Times (sampled twice a second) whose luma range is under 12 levels: a flat, empty frame."""
+    """Times (sampled once a second, before the subtitles) with no edges at all: an empty frame. A frame
+    with any text, line or object has edges; a flat colour or a smooth gradient has none."""
     err = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf",
-                          "fps=2,signalstats,metadata=print:key=lavfi.signalstats.YMIN:key=lavfi.signalstats.YMAX",
+                          "fps=1,scale=480:-2,edgedetect=low=0.08:high=0.2,signalstats,metadata=print:key=lavfi.signalstats.YAVG",
                           "-f", "null", "-"], capture_output=True, text=True).stderr  # fmt: skip
-    times, out = [], []
-    cur_t, ymin = None, None
+    out, cur_t = [], None
     for line in err.splitlines():
         m = re.search(r"pts_time:([\d.]+)", line)
         if m:
             cur_t = float(m.group(1))
-        m = re.search(r"signalstats.YMIN=(\d+)", line)
-        if m:
-            ymin = int(m.group(1))
-        m = re.search(r"signalstats.YMAX=(\d+)", line)
-        if m and ymin is not None and cur_t is not None:
-            times.append(cur_t)
-            if int(m.group(1)) - ymin < 12:
-                out.append(cur_t)
+        m = re.search(r"signalstats.YAVG=([\d.]+)", line)
+        if m and cur_t is not None and float(m.group(1)) < 0.02:
+            out.append(round(cur_t, 1))
     return out
 
 
@@ -346,7 +341,7 @@ def run(music: bool = True) -> dict:
     checks = {
         "length_s": round(length, 2), "length_ok": 150 <= length <= 180.5,
         "subtitles_burned": burned, "caption_cards": len(ev), "longest_caption_line": longest,
-        "music": bed is not None, "blank_frames_at": blank_frames(picture),
+        "music": bed is not None, "blank_seconds_at": (blank := blank_frames(picture)), "blank_seconds": len(blank),
         "loudness_tour": audio.loudness(tour), "loudness_voice_only": audio.loudness(tour_v),
         "audio_stream": bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(tour)], capture_output=True, text=True).stdout.strip()),
         "stills": made, "contact_sheet": str(CONTACT), "listened": False,
