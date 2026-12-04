@@ -404,7 +404,7 @@
 .c6p-card {
   border: 1px dashed var(--hairline-2);
   padding: var(--s-24);
-  margin-bottom: var(--s-24);
+  margin-bottom: var(--s-8);
   max-width: 820px;
 }
 .c6p-card.open {
@@ -432,6 +432,7 @@
 .c6p-rows {
   display: grid;
   gap: 14px;
+  margin-top: var(--s-24);
 }
 .c6p-legend {
   display: flex;
@@ -672,7 +673,7 @@
   stroke-width: 1;
 }
 .c7-planned {
-  fill: none;
+  fill: rgba(242, 239, 232, 0.07);
   stroke: var(--ink-muted);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
