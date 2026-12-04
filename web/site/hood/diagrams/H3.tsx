@@ -14,7 +14,7 @@ export const LINE: FlowSpec = {
     {
       id: "scene", x: 650, y: 40, w: 220, h: 110, step: 4, tone: "truth", tag: "the truth",
       title: "Scene file", sub: ["every pose, size, material", "renderer-independent JSON"],
-      count: ["{{HOOD_SCENES_GENERATED}} sampled for v1"],
+      count: ["{{HOOD_SCENES_V1}} scenes in frozen v1"],
     },
     {
       id: "settle", x: 970, y: 40, w: 300, h: 110, step: 6,
@@ -23,7 +23,7 @@ export const LINE: FlowSpec = {
     },
     {
       id: "settled", x: 10, y: 330, w: 220, h: 110, step: 8,
-      title: "Settled scene", sub: ["poses written back", "to the scene file"], count: ["{{HOOD_SCENES_VALIDATED}} validated"],
+      title: "Settled scene", sub: ["settled poses saved", "as a scene file"], count: ["{{HOOD_SCENES_VALIDATED}} validated"],
     },
     {
       id: "cycles", x: 330, y: 250, w: 300, h: 110, step: 10,

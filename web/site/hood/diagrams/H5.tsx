@@ -75,9 +75,6 @@ export default function H5() {
           </g>
         );
       })}
-      <text x={10} y={440} className="flow-sub">
-        The camera presets are the last dial
-      </text>
 
       <text x={CX} y={26} className="hood-axis">
         Camera dial: accuracy per bin, adjusted for question kind
