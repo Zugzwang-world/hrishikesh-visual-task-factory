@@ -156,7 +156,7 @@ async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str
         deadline = time.time() + ready_timeout
         ready = False
         while time.time() < deadline:
-            await page.clock.run_for(50)
+            await page.clock.run_for(10)  # small steps: the film starts within 10 ms of ready
             if film:
                 ready = await page.evaluate("!!(window.__vtfFilm && window.__vtfFilm.ready)")
             else:
@@ -166,13 +166,15 @@ async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str
                 )
             if ready:
                 break
-            await asyncio.sleep(0.05)
+            await asyncio.sleep(0.02)
         if not ready:
             await browser.close()
             raise SystemExit(
                 f"{url}: not ready after {ready_timeout:.0f} s (window.__vtfFilm.ready); page errors: {errors[:3]}"
             )
         t_ready = time.time()
+        film_t = "window.__vtfFilm && window.__vtfFilm.time ? window.__vtfFilm.time() : null"
+        t_film0 = await page.evaluate(film_t) if film else None
         if scroller:
             await scroller.setup(page)
             await page.clock.run_for(100)
@@ -206,12 +208,19 @@ async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str
             if film and ended_at is None and k % 15 == 0:
                 if await page.evaluate("!!(window.__vtfFilm && window.__vtfFilm.ended)"):
                     ended_at = k
+        t_film_end = await page.evaluate(film_t) if film else None
+        page_err = (
+            await page.evaluate("window.__vtfFilm && window.__vtfFilm.error || null")
+            if film
+            else None
+        )
         enc.close()
         t_end = time.time()
         await browser.close()
     per = (t_end - t_ready) / max(frames, 1)
     return {"url": url, "out": str(out), "frames": frames, "seconds": round(frames / FPS, 3), "load_s": round(t_ready - t_start, 2),
-            "record_s": round(t_end - t_ready, 2), "per_frame_s": round(per, 4), "ended_frame": ended_at, "page_errors": errors[:5]}  # fmt: skip
+            "record_s": round(t_end - t_ready, 2), "per_frame_s": round(per, 4), "ended_frame": ended_at,
+            "film_time_first": t_film0, "film_time_last": t_film_end, "film_error": page_err, "page_errors": errors[:5]}  # fmt: skip
 
 
 # ---------------------------------------------------------------- chapters
