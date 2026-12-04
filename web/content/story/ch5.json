@@ -55,6 +55,10 @@
   "text": {
     "accuracy": "Right answers",
     "level": "Level",
-    "none_example": "No real example at this level. The curve is measured."
+    "none_example": "No real example at this level. The curve is measured.",
+    "visible_example": "The question's least visible object is {pct}% in view.",
+    "objects_example": "{n} objects on this table.",
+    "camera_example": "The same picture, through this camera.",
+    "models": "Each line is one Claude setting we tested, measured at every level."
   }
 }
