@@ -25,6 +25,9 @@ MATRIX = "docs/reports/validation_matrix.json"
 MUTATION = "docs/reports/mutation.json"
 GATE = "docs/reports/lock/gate.json"
 HARBOR = "docs/reports/harbor.json"
+ROBOT = "docs/reports/improvements/robot_cost.json"
+EXPLORER = "web/public/data/index.json"  # the Explorer's v1 pack (vtf.package.explorer)
+V1_SETTINGS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5-5-xhigh"]
 GATES_DIR = "packages/vtf/src/vtf/validate/gates"
 ASSETS = "assets/manifest.json"
 RECIPE = "recipes/v1.yaml"
@@ -187,18 +190,29 @@ def entries() -> dict[str, dict[str, Any]]:
                 v = lay[part]
                 n[f"MUT_{label}_{part.upper()}"] = e(v, f"{v:,}", MUTATION, f"layers.{key}.{part}")
 
-    ex = load(
-        "web/public/data/index.json"
-    )  # the Explorer's v1 pack (exported by vtf.package.explorer)
+    rc = load(ROBOT)
+    if rc:  # the rest of the nearest-to-gripper picks, beside the wrong grasps (audit-sound tasks)
+        for outcome, token in (
+            ("right_pick", "ROBOT_RIGHT_PICK"),
+            ("names_no_object", "ROBOT_NAMES_NO_OBJECT"),
+            ("no_usable_answer", "ROBOT_NO_USABLE"),
+        ):
+            vals = [
+                rc["settings"][k]["nearest_to_gripper"]["audit_sound"]["all"][outcome]["per_100"]
+                for k in V1_SETTINGS
+            ]
+            lo, hi = round(min(vals)), round(max(vals))
+            key = f"settings.<setting>.nearest_to_gripper.audit_sound.all.{outcome}.per_100"
+            n[token] = e(
+                [round(v) for v in vals], f"{lo} to {hi}" if lo != hi else str(lo), ROBOT, key
+            )
+
+    ex = load(EXPLORER)
     if ex and ex.get("scenes"):
         sc = ex["scenes"]
         tasks = sum(s.get("n_tasks", 0) for s in sc)
-        n["EXPLORER_SCENES"] = e(
-            len(sc), str(len(sc)), "web/public/data/index.json", "scenes (count)"
-        )
-        n["EXPLORER_TASKS"] = e(
-            tasks, f"{tasks:,}", "web/public/data/index.json", "scenes[].n_tasks (sum)"
-        )
+        n["EXPLORER_SCENES"] = e(len(sc), str(len(sc)), EXPLORER, "scenes (count)")
+        n["EXPLORER_TASKS"] = e(tasks, f"{tasks:,}", EXPLORER, "scenes[].n_tasks (sum)")
 
     g = load(GATE)
     if g and dig(g, "tests.passed") is not None:

@@ -21,7 +21,7 @@ The short check takes <!--n:DOCKER_CHECK_MIN-->9 to 12<!--/n--> minutes on a 4-c
 
 Where things live: [the repository map](#repository).
 
-A factory that keeps producing new visual tasks for robot perception, each with an answer that is proved, not guessed. It builds photoreal 3D tabletop scenes in Blender, looks at them through a robot's front, overhead and gripper cameras, asks the questions a robot needs answered exactly (what is nearest the gripper, what is in front of what, what is hidden, what sits on or inside what, what is inside the reach zone, how many), computes every answer with a program run on the 3D scene file, checks it with eight model-free gates, and then measures where frontier vision models break.
+A factory that keeps producing new visual tasks for robot perception, each with an answer that is proved, not guessed. It builds photoreal 3D tabletop scenes in Blender, looks at them through a robot's front, overhead and gripper cameras, asks the questions a robot needs answered exactly (what is nearest the gripper, what is in front of what, what is hidden, what sits on or inside what, what is inside the reach zone, how many), computes every answer with a program run on the 3D scene file, checks it with model-free gates (five on every task, counterfactual twins on a sample, answer balance over the set, and an eighth for real photos), and then measures where frontier vision models break.
 
 Built for the Innodata AI Hackathon, Visual Task Factory track. No AI model writes or checks an answer, and no AI image generator is anywhere in the image path.
 
@@ -50,7 +50,7 @@ Supporting findings: breaking-point curves and counterfactual twins (see [findin
 
 ![What a wrong answer costs a robot: wrong grasps and collisions per 100 decisions](docs/media/robot_cost.png)
 
-The same answers, turned into what a robot acting on them would do, by rule. Sent to pick the object nearest its gripper, a robot following the Claude models we tested closes on the wrong object 25 to 27 times in 100, and 39 to 64 times in 100 on the trap tasks; 64 of those 77 wrong grasps go to the object nearest in the image. Placing an item in a gap, it would cause a collision 2 to 9 times in 100 and turn down a placement that fits 5 to 9 times in 100. These rates count only the tasks the founder's blind audit found sound. Definitions and every number, with 95% scene intervals: [robot_cost.md](docs/reports/improvements/robot_cost.md).
+The same answers, turned into what a robot acting on them would do, by rule. Sent to pick the object nearest its gripper, a robot following the Claude models we tested closes on the wrong object 25 to 27 times in 100, and 39 to 64 times in 100 on the trap tasks (of the other picks, it takes the right object <!--n:ROBOT_RIGHT_PICK-->26 to 50<!--/n--> times in 100, names no object on the table <!--n:ROBOT_NAMES_NO_OBJECT-->11 to 42<!--/n--> times and gives no usable answer <!--n:ROBOT_NO_USABLE-->6 to 14<!--/n--> times); 64 of those 77 wrong grasps go to the object nearest in the image. Placing an item in a gap, it would cause a collision 2 to 9 times in 100 and turn down a placement that fits 5 to 9 times in 100. These rates count only the tasks the founder's blind audit found sound. Definitions and every number, with 95% scene intervals: [robot_cost.md](docs/reports/improvements/robot_cost.md).
 
 ## Hunt mode: ask the factory for the tasks a model fails
 

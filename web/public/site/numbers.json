@@ -3383,6 +3383,39 @@
   "source": "docs/reports/improvements/rerun_reference.json",
   "key": "counts.task_ids"
  },
+ "ROBOT_NAMES_NO_OBJECT": {
+  "value": [
+   42,
+   18,
+   17,
+   11
+  ],
+  "text": "11 to 42",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.all.names_no_object.per_100"
+ },
+ "ROBOT_NO_USABLE": {
+  "value": [
+   6,
+   8,
+   10,
+   14
+  ],
+  "text": "6 to 14",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.all.no_usable_answer.per_100"
+ },
+ "ROBOT_RIGHT_PICK": {
+  "value": [
+   26,
+   47,
+   47,
+   50
+  ],
+  "text": "26 to 50",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.all.right_pick.per_100"
+ },
  "SHIPPED": {
   "value": 3181,
   "text": "3,181",
