@@ -106,6 +106,11 @@
     "photo": "What the camera sees",
     "known": "What the factory knows",
     "outlines": "Every object's outline",
-    "distance": "Every point's distance"
+    "distance": "Every point's distance",
+    "r_objects": "Objects",
+    "r_clutter": "Clutter",
+    "r_lighting": "Light",
+    "r_stacks": "Stacks",
+    "r_containers": "Containers"
   }
 }

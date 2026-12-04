@@ -3,7 +3,8 @@
 // scene_0103, front camera, task t08138724d906efd6, read through numbers.json (B_TRAP and the two
 // lengths from the program's own trace; scripts/site/numbers_b.py). Nothing is recomputed here.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { tween, DUR } from "../../engine/clock";
 import type { ChapterWords } from "../../engine/types";
 import { fill, num, t, SITE } from "../../engine/words";
 import { registerAction, useControl, getState } from "../../engine/store";
@@ -99,11 +100,28 @@ export default function Ch1({ words }: { words: ChapterWords }) {
       { from: "gripper", toObject: card.truth_object_ids[0], role: "truth", cm: truthCm, label: card.truth },
       { from: "gripper", toObject: card.shortcut_object_ids[0], role: "shortcut", cm: shortCm, label: card.shortcut },
     ]);
-    void stage.lens(true, { camera: "front" });
+    // the lens move: the flat picture gives way to the 3D world as the camera pulls back
+    // (from its start each time: the picture over the 3D view, then the pull-back)
+    lensCancel.current();
+    lensRef.current = 0;
+    setLensK(0);
+    void stage.lens(false, { camera: "front", dur: 0 }).then(() => stage.lens(true, { camera: "front", dur: DUR.camera }));
+    lensTo(1);
     setMeasured(getState().controls["ch1.measure"] ? (getState().controls["ch1.measure"] as number) + 1 : 1);
     void bars.play();
     await lines.play();
   };
+  // 0 = the flat picture is up; 1 = it has given way to the 3D scene (only when the stage is live)
+  const [lensK, setLensK] = useState(0);
+  const lensCancel = useRef<() => void>(() => {});
+  const lensRef = useRef(0);
+  lensRef.current = lensK;
+  const lensTo = (target: number) => {
+    lensCancel.current();
+    const from = lensRef.current;
+    lensCancel.current = tween({ dur: DUR.camera, onUpdate: (k) => setLensK(from + (target - from) * k) });
+  };
+  useEffect(() => () => lensCancel.current(), []);
   const runRef = useRef(runMeasure);
   runRef.current = runMeasure;
 
@@ -131,8 +149,21 @@ export default function Ch1({ words }: { words: ChapterWords }) {
     if (inCh) void stage.load(SCENE);
   }, [inCh]);
   useEffect(() => {
-    if (atPull && !measured) void runRef.current();
+    if (!atPull) return;
+    if (!measured) void runRef.current();
+    else if (lensRef.current < 1) {
+      void stage.lens(true, { camera: "front", dur: DUR.camera });
+      lensTo(1);
+    }
   }, [atPull]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the reverse move: back at the question, the 3D world gives way to the flat picture again
+  const atAsk = useAt(1, 0);
+  useEffect(() => {
+    if (atAsk && lensRef.current > 0) {
+      void stage.lens(false, { camera: "front", dur: DUR.camera });
+      lensTo(0);
+    }
+  }, [atAsk]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (atModels && !shown) void modelsRef.current();
   }, [atModels]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -194,7 +225,9 @@ export default function Ch1({ words }: { words: ChapterWords }) {
 
       <StopBlock id="ch1.pullback">
         <div className="b-split">
-          <Photo c={c} show={1} lines={lines.k} />
+          <div className="b-lens" style={{ opacity: stage.live ? 1 - lensK : 1 }} aria-hidden={stage.live && lensK >= 1}>
+            <Photo c={c} show={1} lines={lines.k} />
+          </div>
           <div className="b-side" data-focus="ch1.turn">
             <p className="b-head">{fill(turnW.label)}</p>
             <p className="meta">{t(1, "measured")}</p>
