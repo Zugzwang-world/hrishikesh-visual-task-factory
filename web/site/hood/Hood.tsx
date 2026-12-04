@@ -37,7 +37,8 @@ export default function Hood() {
   useEffect(() => {
     if (!id) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const inFrame = (e.target as HTMLElement | null)?.classList?.contains("hood-scroll");
+      if (e.key === "Escape" || ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !inFrame)) {
         e.preventDefault();
         e.stopImmediatePropagation();
         closeHood();

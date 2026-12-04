@@ -125,11 +125,23 @@ export default function Ch4({ words }: { words: ChapterWords }) {
               {funnel.map((s, i) => {
                 const k = kf(i);
                 const add = (s.change ?? 0) > 0;
+                const last = i === funnel.length - 1;
+                if (add) {
+                  // the twins join from the side: a branch, not a wider bar, so the funnel only narrows
+                  return (
+                    <div key={i} className="b-fbranch" style={{ opacity: 0.2 + 0.8 * k }}>
+                      <div className="b-fbranch-bar" style={{ width: `${(100 * (s.change ?? 0) * k) / maxN}%` }} />
+                      <p className="b-fchange add meta">
+                        +{s.change_text} {t(4, `d${i}`)}
+                      </p>
+                    </div>
+                  );
+                }
                 return (
-                  <div key={i} className={`b-fstep ${i === funnel.length - 1 ? "last" : ""}`} style={{ opacity: 0.2 + 0.8 * k }}>
+                  <div key={i} className={`b-fstep ${last ? "last" : ""}`} style={{ opacity: 0.2 + 0.8 * k }}>
                     {s.change !== undefined ? (
-                      <p className={`b-fchange meta ${add ? "add" : ""}`}>
-                        {add ? "+" : "−"}
+                      <p className="b-fchange meta">
+                        {"−"}
                         {s.change_text} {t(4, `d${i}`)}
                       </p>
                     ) : null}
@@ -137,9 +149,15 @@ export default function Ch4({ words }: { words: ChapterWords }) {
                       <div className="b-bartrack">
                         <div className="b-bar" style={{ width: `${(100 * s.count * k) / maxN}%` }} />
                       </div>
-                      <span className="number b-fcount">{s.text}</span>
+                      {last ? null : <span className="number b-fcount">{s.text}</span>}
                     </div>
-                    <p className="b-flabel">{t(4, `f${i}`)}</p>
+                    {last ? (
+                      <p className="b-shipped">
+                        <span className="number">{fill("{{SHIPPED}}")}</span> <span className="b-flabel">{t(4, `f${i}`)}</span>
+                      </p>
+                    ) : (
+                      <p className="b-flabel">{t(4, `f${i}`)}</p>
+                    )}
                   </div>
                 );
               })}

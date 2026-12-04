@@ -60,6 +60,8 @@
     "bar_gap": "The gap",
     "bar_tape": "The tape",
     "bar_spare": "{{REAL_SPARE}} cm to spare",
-    "bar_yes": "A clear yes needs {{REAL_YES_NEEDS}} cm to spare"
+    "bar_yes": "A clear yes needs {{REAL_YES_NEEDS}} cm to spare",
+    "mat_gap": "{{REAL_GAP}} cm gap",
+    "mat_tape": "{{REAL_TAPE}} cm tape"
   }
 }
