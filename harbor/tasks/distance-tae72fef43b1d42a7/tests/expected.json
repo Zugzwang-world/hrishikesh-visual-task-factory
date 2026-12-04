@@ -1,0 +1,181 @@
+{
+ "task_id": "tae72fef43b1d42a7",
+ "family": "distance",
+ "answer": 44.0,
+ "answer_type": "number",
+ "tolerance": 4.4,
+ "scene_objects": [
+  {
+   "id": "obj_00",
+   "name": "cube",
+   "category": "cube",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_01",
+   "name": "red cylinder",
+   "category": "cylinder",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_02",
+   "name": "hammer",
+   "category": "hammer",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_03",
+   "name": "apple",
+   "category": "apple",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_04",
+   "name": "tin",
+   "category": "tin",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_05",
+   "name": "blue block",
+   "category": "block",
+   "color_name": "blue",
+   "size_word": null
+  },
+  {
+   "id": "obj_06",
+   "name": "kiwi",
+   "category": "kiwi",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_07",
+   "name": "croissant",
+   "category": "croissant",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_08",
+   "name": "onion",
+   "category": "onion",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_09",
+   "name": "brown box",
+   "category": "box",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_10",
+   "name": "elephant",
+   "category": "elephant",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_11",
+   "name": "red block",
+   "category": "block",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_12",
+   "name": "yellow cylinder",
+   "category": "cylinder",
+   "color_name": "yellow",
+   "size_word": null
+  },
+  {
+   "id": "obj_13",
+   "name": "brown box",
+   "category": "box",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_14",
+   "name": "rock",
+   "category": "rock",
+   "color_name": "grey",
+   "size_word": null
+  },
+  {
+   "id": "obj_15",
+   "name": "brown can",
+   "category": "can",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_16",
+   "name": "wrench",
+   "category": "wrench",
+   "color_name": "grey",
+   "size_word": null
+  },
+  {
+   "id": "obj_17",
+   "name": "blue can",
+   "category": "can",
+   "color_name": "blue",
+   "size_word": null
+  },
+  {
+   "id": "obj_18",
+   "name": "brown box",
+   "category": "box",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_19",
+   "name": "white block",
+   "category": "block",
+   "color_name": "white",
+   "size_word": null
+  },
+  {
+   "id": "obj_20",
+   "name": "blue cylinder",
+   "category": "cylinder",
+   "color_name": "blue",
+   "size_word": null
+  },
+  {
+   "id": "obj_21",
+   "name": "screwdriver",
+   "category": "screwdriver",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_22",
+   "name": "spoon",
+   "category": "spoon",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_23",
+   "name": "tape",
+   "category": "tape",
+   "color_name": "white",
+   "size_word": null
+  }
+ ],
+ "vendored_sha256": {
+  "vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837",
+  "vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a"
+ }
+}

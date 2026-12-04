@@ -1,0 +1,90 @@
+{
+ "task_id": "t7cc2dbd2bbaa1e56",
+ "family": "nearest_to_gripper",
+ "answer": "duck",
+ "answer_type": "object",
+ "tolerance": null,
+ "scene_objects": [
+  {
+   "id": "obj_00",
+   "name": "duck",
+   "category": "duck",
+   "color_name": "yellow",
+   "size_word": null
+  },
+  {
+   "id": "obj_01",
+   "name": "stapler",
+   "category": "stapler",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_02",
+   "name": "pliers",
+   "category": "pliers",
+   "color_name": "black",
+   "size_word": null
+  },
+  {
+   "id": "obj_03",
+   "name": "lemon",
+   "category": "lemon",
+   "color_name": "yellow",
+   "size_word": null
+  },
+  {
+   "id": "obj_04",
+   "name": "cylinder",
+   "category": "cylinder",
+   "color_name": "black",
+   "size_word": null
+  },
+  {
+   "id": "obj_05",
+   "name": "purple block",
+   "category": "block",
+   "color_name": "purple",
+   "size_word": null
+  },
+  {
+   "id": "obj_06",
+   "name": "screwdriver",
+   "category": "screwdriver",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_07",
+   "name": "red block",
+   "category": "block",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_08",
+   "name": "lychee",
+   "category": "lychee",
+   "color_name": "pink",
+   "size_word": null
+  },
+  {
+   "id": "obj_09",
+   "name": "kiwi",
+   "category": "kiwi",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_10",
+   "name": "hammer",
+   "category": "hammer",
+   "color_name": "brown",
+   "size_word": null
+  }
+ ],
+ "vendored_sha256": {
+  "vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837",
+  "vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a"
+ }
+}

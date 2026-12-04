@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/answer.json"]
+
+[task]
+name = "vtf/count-t46279db2cc75aade"
+version = "1.0.0"
+description = "How many limes are in the scene?"
+keywords = ["vision", "spatial-reasoning", "robotics", "count"]
+
+[metadata]
+vtf_task_id = "t46279db2cc75aade"
+vtf_family = "count"
+vtf_answer_type = "int"
+vtf_camera = "overhead"
+vtf_scene_id = "scene_0082"
+vtf_task_version = "0.2.0"
+vtf_programs_version = "0.2.2"
+vtf_source = "out/v1/tasks/t46279db2cc75aade/task.json"
+vtf_image_sha256 = "7bc2f9e2ce35223c283a80f12ae74ffa72396bd355b534bd6094180707f6c121"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+os = "linux"

@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/answer.json"]
+
+[task]
+name = "vtf/count_attribute-t717c524b44a84136"
+version = "1.0.0"
+description = "Count the brown objects that are inside the plate. How many are there?"
+keywords = ["vision", "spatial-reasoning", "robotics", "count_attribute"]
+
+[metadata]
+vtf_task_id = "t717c524b44a84136"
+vtf_family = "count_attribute"
+vtf_answer_type = "int"
+vtf_camera = "overhead"
+vtf_scene_id = "scene_0008"
+vtf_task_version = "0.2.0"
+vtf_programs_version = "0.2.2"
+vtf_source = "out/v1/tasks/t717c524b44a84136/task.json"
+vtf_image_sha256 = "a02a0b64df195ee957f11fabc2ecaedfc136588ba49b5e9bbaed2016d42a0735"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+os = "linux"

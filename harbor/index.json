@@ -1,0 +1,168 @@
+{
+ "what": "Frozen v1 tasks packaged as Harbor task folders (scripts/harbor_export.py)",
+ "harbor": "harbor==0.25.*",
+ "task_schema_version": "1.4",
+ "selection": "one task per family from out/v1/manifest.jsonl, leaving out every task in docs/reports/v1/audit/labels.json and every task_id/audit_task in docs/reports/v1/audit_robustness.json patterns; per family the smallest sha256('vtf-harbor|seed=1|<task_id>')",
+ "seed": 1,
+ "flagged_left_out": 639,
+ "vendored_sha256": {
+  "packages/vtf/src/vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a",
+  "packages/vtf/src/vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837"
+ },
+ "local_parity": {
+  "replies_compared": 178,
+  "what": "outside Docker, each packaged tests/check.py scored the oracle 1 and a missing answer 0, and matched the repo's scorer (parse_ok, correct) on every reply of a battery: the truth said differently, wrong answers, malformed replies"
+ },
+ "images_total_bytes": 8897185,
+ "tasks": [
+  {
+   "folder": "containment-td1fb023ae1a33066",
+   "harbor_name": "vtf/containment-td1fb023ae1a33066",
+   "task_id": "td1fb023ae1a33066",
+   "family": "containment",
+   "answer_type": "set",
+   "camera": "front",
+   "question": "Which objects are inside the plate?",
+   "answer": [
+    "rock"
+   ],
+   "tolerance": null,
+   "image_bytes": 760070
+  },
+  {
+   "folder": "count-t46279db2cc75aade",
+   "harbor_name": "vtf/count-t46279db2cc75aade",
+   "task_id": "t46279db2cc75aade",
+   "family": "count",
+   "answer_type": "int",
+   "camera": "overhead",
+   "question": "How many limes are in the scene?",
+   "answer": 1,
+   "tolerance": null,
+   "image_bytes": 655951
+  },
+  {
+   "folder": "count_attribute-t717c524b44a84136",
+   "harbor_name": "vtf/count_attribute-t717c524b44a84136",
+   "task_id": "t717c524b44a84136",
+   "family": "count_attribute",
+   "answer_type": "int",
+   "camera": "overhead",
+   "question": "Count the brown objects that are inside the plate. How many are there?",
+   "answer": 0,
+   "tolerance": null,
+   "image_bytes": 692356
+  },
+  {
+   "folder": "distance-tae72fef43b1d42a7",
+   "harbor_name": "vtf/distance-tae72fef43b1d42a7",
+   "task_id": "tae72fef43b1d42a7",
+   "family": "distance",
+   "answer_type": "number",
+   "camera": "front",
+   "question": "On the table, what is the horizontal distance between the centre of the spoon and the centre of the croissant, in centimetres?",
+   "answer": 44.0,
+   "tolerance": 4.4,
+   "image_bytes": 726281
+  },
+  {
+   "folder": "free_space-ta470100093d6c636",
+   "harbor_name": "vtf/free_space-ta470100093d6c636",
+   "task_id": "ta470100093d6c636",
+   "family": "free_space",
+   "answer_type": "bool",
+   "camera": "overhead",
+   "question": "Is there room to place the pot on the table between the lychee and the purple ball?",
+   "answer": false,
+   "tolerance": null,
+   "image_bytes": 654276
+  },
+  {
+   "folder": "front_to_back-t837589732be033c2",
+   "harbor_name": "vtf/front_to_back-t837589732be033c2",
+   "task_id": "t837589732be033c2",
+   "family": "front_to_back",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "Of the cube and the can, which one is nearer to the camera?",
+   "answer": "can",
+   "tolerance": null,
+   "image_bytes": 827855
+  },
+  {
+   "folder": "gripper_view-t7b1db4e73d715959",
+   "harbor_name": "vtf/gripper_view-t7b1db4e73d715959",
+   "task_id": "t7b1db4e73d715959",
+   "family": "gripper_view",
+   "answer_type": "object",
+   "camera": "gripper",
+   "question": "In the gripper camera's view, which object is at the centre of the image?",
+   "answer": "pot",
+   "tolerance": null,
+   "image_bytes": 1280394
+  },
+  {
+   "folder": "nearest_to_gripper-t7cc2dbd2bbaa1e56",
+   "harbor_name": "vtf/nearest_to_gripper-t7cc2dbd2bbaa1e56",
+   "task_id": "t7cc2dbd2bbaa1e56",
+   "family": "nearest_to_gripper",
+   "answer_type": "object",
+   "camera": "overhead",
+   "question": "Which object is nearest to the gripper's tip?",
+   "answer": "duck",
+   "tolerance": null,
+   "image_bytes": 545545
+  },
+  {
+   "folder": "occlusion-td6753dc30efac1c9",
+   "harbor_name": "vtf/occlusion-td6753dc30efac1c9",
+   "task_id": "td6753dc30efac1c9",
+   "family": "occlusion",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "From the camera's view, which object does the white bottle block from view the most?",
+   "answer": "pot",
+   "tolerance": null,
+   "image_bytes": 888188
+  },
+  {
+   "folder": "reachability-taac26254dd62ea72",
+   "harbor_name": "vtf/reachability-taac26254dd62ea72",
+   "task_id": "taac26254dd62ea72",
+   "family": "reachability",
+   "answer_type": "set",
+   "camera": "front",
+   "question": "Which objects have their centre inside the yellow reach zone marked on the table?",
+   "answer": [
+    "box",
+    "elephant"
+   ],
+   "tolerance": null,
+   "image_bytes": 606347
+  },
+  {
+   "folder": "relation-td5a949e90a3339a0",
+   "harbor_name": "vtf/relation-td5a949e90a3339a0",
+   "task_id": "td5a949e90a3339a0",
+   "family": "relation",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "From the camera's view, looking directly to the right of the red screwdriver, which object is closest to it?",
+   "answer": "kiwi",
+   "tolerance": null,
+   "image_bytes": 612889
+  },
+  {
+   "folder": "support-tabda500d327aed08",
+   "harbor_name": "vtf/support-tabda500d327aed08",
+   "task_id": "tabda500d327aed08",
+   "family": "support",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "What is directly supporting the purple ball: another object, or the table?",
+   "answer": "table",
+   "tolerance": null,
+   "image_bytes": 647033
+  }
+ ]
+}
