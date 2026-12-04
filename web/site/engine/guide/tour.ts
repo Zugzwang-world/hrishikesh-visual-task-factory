@@ -7,7 +7,7 @@ import type { Act, Stop } from "../types";
 import { CHAPTERS } from "../words";
 import { getControl, getState, goTo, hasAction, press, resetChapter, setState, touched } from "../store";
 import { DUR, play, scrollToY, wait } from "../clock";
-import { alsoShow, clearFocus, fitZoom, focusOn, safeArea, unzoom, zoomTo } from "./spotlight";
+import { alsoShow, clearFocus, fitZoom, focusOn, freeze, safeArea, unzoom, zoomTo } from "./spotlight";
 import * as cursor from "./cursor";
 import { getUI, setUI } from "./gstore";
 
@@ -123,10 +123,9 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   lastChapter = p.chapter;
   setState({ focus: s.focus });
   save({ chapter: p.chapter, stop: p.stop });
-  alsoShow(null);
-  // the previous stop's zoom eases back while the view moves
+  // the cut-out holds still and the previous stop's zoom eases back while the view moves
+  freeze();
   void unzoom({ instant: opts.instant });
-  focusOn(null, { instant: true });
   await goTo(p.chapter, p.stop, { instant: opts.instant });
   if (my !== seq) return;
   const el = focusEl(s);

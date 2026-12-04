@@ -44,7 +44,16 @@ export function attachScrim(el: HTMLDivElement | null) {
   paint();
 }
 
-function holeRect(): { x: number; y: number; w: number; h: number } | null {
+type Rect = { x: number; y: number; w: number; h: number };
+
+/** the rect last painted, a rect held still while the view moves, and a morph between two */
+let shown: Rect | null = null;
+let frozen: Rect | null = null;
+let morphFrom: Rect | null = null;
+let morphK = 1;
+let cancelMorph: () => void = () => {};
+
+function liveRect(): Rect | null {
   const els = [target, extra].filter((e): e is HTMLElement => !!e && e.isConnected);
   if (!els.length) return null;
   let x0 = Infinity,
@@ -69,10 +78,30 @@ function holeRect(): { x: number; y: number; w: number; h: number } | null {
   return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
 }
 
+function holeRect(): Rect | null {
+  const live = liveRect();
+  if (!live) return frozen;
+  if (morphFrom && morphK < 1) {
+    const a = morphFrom;
+    const k = morphK;
+    return { x: a.x + (live.x - a.x) * k, y: a.y + (live.y - a.y) * k, w: a.w + (live.w - a.w) * k, h: a.h + (live.h - a.h) * k };
+  }
+  return live;
+}
+
+/** Hold the cut-out still where it is while the view moves to the next stop. */
+export function freeze() {
+  frozen = shown;
+  target = null;
+  extra = null;
+  paint();
+}
+
 function paint() {
   const el = scrimEl;
   if (!el) return;
   const r = holeRect();
+  shown = r;
   if (!r || level <= 0.001) {
     el.style.display = "none";
     return;
@@ -91,9 +120,31 @@ function track() {
 
 /** Put the focus on an element (null: no cut-out, no scrim). */
 export function focusOn(el: HTMLElement | null, opts: { instant?: boolean; also?: HTMLElement | null } = {}) {
+  const prev = shown;
+  if (!el) frozen = prev;
   target = el;
   extra = opts.also ?? null;
   track();
+  cancelMorph();
+  if (el && prev && level > 0.01 && !opts.instant) {
+    // the cut-out travels from where it was to the new element, rather than blinking
+    morphFrom = prev;
+    morphK = 0;
+    cancelMorph = tween({
+      dur: DUR.quick + 160,
+      onUpdate: (k) => {
+        morphK = k;
+      },
+      onDone: () => {
+        morphFrom = null;
+        morphK = 1;
+      },
+    });
+  } else {
+    morphFrom = null;
+    morphK = 1;
+  }
+  if (el) frozen = null;
   cancelLevel();
   const from = level;
   const to = el ? 1 : 0;
