@@ -1347,6 +1347,81 @@
   "source": "docs/reports/v1/findings.json",
   "key": "breaking_point.axes.{visible,camera,objects}.models.<setting>.adjusted"
  },
+ "DIAL_OBJECT_EXAMPLES": {
+  "value": [
+   {
+    "role": "fewest",
+    "scene": "scene_0045",
+    "n_objects": 4,
+    "bin": 0,
+    "image": "/data/scene_0045/overhead.jpg"
+   },
+   {
+    "role": "middle",
+    "scene": "scene_0173",
+    "n_objects": 13,
+    "bin": 2,
+    "image": "/data/scene_0173/overhead.jpg"
+   },
+   {
+    "role": "most",
+    "scene": "scene_0194",
+    "n_objects": 24,
+    "bin": 4,
+    "image": "/data/scene_0194/overhead.jpg"
+   }
+  ],
+  "text": "",
+  "source": "web/public/data/index.json",
+  "key": "scenes.<i>.n_objects (fewest, middle, most; twins left out)"
+ },
+ "DIAL_VISIBLE_EXAMPLES": {
+  "value": [
+   {
+    "bin": 0,
+    "label": "fully",
+    "scene": "scene_0040",
+    "task_id": "t26c461b9d1ec54bf",
+    "camera": "front",
+    "visible": 100,
+    "question": "How many green objects are in the scene?",
+    "image": "/data/scene_0040/front.jpg"
+   },
+   {
+    "bin": 1,
+    "label": "80–99%",
+    "scene": "scene_0014",
+    "task_id": "t055a4c7eaf4fe015",
+    "camera": "front",
+    "visible": 90,
+    "question": "Of the duck and the wrench, which one is nearer to the camera?",
+    "image": "/data/scene_0014/front.jpg"
+   },
+   {
+    "bin": 2,
+    "label": "60–79%",
+    "scene": "scene_0014",
+    "task_id": "td003665c9213fc6e",
+    "camera": "overhead",
+    "visible": 62,
+    "question": "What is the rock resting on?",
+    "image": "/data/scene_0014/overhead.jpg"
+   },
+   {
+    "bin": 3,
+    "label": "under 60%",
+    "scene": "scene_0014",
+    "task_id": "t3511671422a3e658",
+    "camera": "gripper",
+    "visible": 55,
+    "question": "Which is closer to the gripper camera, the red block or the rock?",
+    "image": "/data/scene_0014/gripper.jpg"
+   }
+  ],
+  "text": "",
+  "source": "web/public/data/index.json",
+  "key": "scenes -> scene.json tasks.<i>.difficulty.min_visible_fraction (first per bin; audit_robustness.json flags skipped)"
+ },
  "FAMILIES": {
   "value": 12,
   "text": "12",
@@ -1438,6 +1513,12 @@
   "text": "",
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates"
+ },
+ "HARD_CASES": {
+  "value": 12,
+  "text": "12",
+  "source": "web/public/data_hard/index.json",
+  "key": "gallery (count)"
  },
  "HARSH_COST": {
   "value": "12 to 16",
@@ -1801,17 +1882,45 @@
   "source": "docs/reports/improvements/hunt.json",
   "key": "prediction_timing.first_batch_at"
  },
+ "QUICKSTART_COMMAND": {
+  "value": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
+  "text": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
+  "source": "README.md",
+  "key": "## Quickstart (first bash block)"
+ },
  "REACHED_GATES": {
   "value": 3653,
   "text": "3,653",
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates.G1.run"
  },
+ "REAL_CHOSEN": {
+  "value": {
+   "scene": "hero_0297_asplaced",
+   "task_index": 0,
+   "task_id": "ta760410314b92fd6",
+   "question": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the lime fit on the table in the gap between the tape and the onion?",
+   "answer": "yes",
+   "margin_cm": 9.55
+  },
+  "text": "The table has a printed grid of 1 cm squares with bold lines every 10 cm. Would the lime fit on the table in the gap between the tape and the onion?",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "chosen.params, matched to web/public/data_real scene.json tasks.<i>.program.params"
+ },
  "REAL_GAP": {
   "value": 7.3,
   "text": "7.3",
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.spot_gap_cm"
+ },
+ "REAL_MAT_CM": {
+  "value": [
+   40.0,
+   28.0
+  ],
+  "text": "40 by 28",
+  "source": "web/public/data_real/hero_0297_asplaced/scene.json",
+  "key": "table.size_xy (m, as cm)"
  },
  "REAL_MOVES": {
   "value": [
@@ -1889,6 +1998,33 @@
   "source": "docs/reports/improvements/real_h1.json",
   "key": "objects.<id>"
  },
+ "REAL_OBJECT_SIZES": {
+  "value": {
+   "obj_00": {
+    "across_cm": 5.7,
+    "planned_across_cm": 4.52
+   },
+   "obj_01": {
+    "across_cm": 6.94,
+    "planned_across_cm": 8.92
+   },
+   "obj_02": {
+    "across_cm": 7.05,
+    "planned_across_cm": 7.05
+   },
+   "obj_03": {
+    "across_cm": 7.98,
+    "planned_across_cm": 7.98
+   },
+   "obj_04": {
+    "across_cm": 4.07,
+    "planned_across_cm": 6.07
+   }
+  },
+  "text": "",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "objects.<id>.{across_cm,planned_across_cm}"
+ },
  "REAL_PHOTO_RIGHT": {
   "value": 20,
   "text": "20 of 20",
@@ -1901,17 +2037,66 @@
   "source": "docs/reports/improvements/real_h1.json",
   "key": "right_of.<setting>.render (sum)"
  },
+ "REAL_SPARE": {
+  "value": 1.6,
+  "text": "1.6",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.spare_cm"
+ },
  "REAL_TAPE": {
   "value": 5.7,
   "text": "5.7",
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.tape_cm"
  },
+ "REAL_YES_NEEDS": {
+  "value": 2.0,
+  "text": "2",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.yes_needs_spare_cm"
+ },
  "RERUN_IMAGES": {
   "value": 21,
   "text": "21",
   "source": "docs/reports/improvements/rerun_reference.json",
   "key": "counts.masks_depth"
+ },
+ "RERUN_ROWS": {
+  "value": [
+   {
+    "truth": "Scene files",
+    "status": "match",
+    "n": 7,
+    "of": 7
+   },
+   {
+    "truth": "Settled scenes",
+    "status": "match",
+    "n": 7,
+    "of": 7
+   },
+   {
+    "truth": "Masks and depth (decoded pixels)",
+    "status": "differ",
+    "n": 21,
+    "of": 21
+   },
+   {
+    "truth": "Task IDs",
+    "status": "match",
+    "n": 103,
+    "of": 103
+   },
+   {
+    "truth": "Answers",
+    "status": "match",
+    "n": 103,
+    "of": 103
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/improvements/rerun.md",
+  "key": "Linux against the Mac (table)"
  },
  "RERUN_SCENES": {
   "value": 7,
@@ -1955,11 +2140,53 @@
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates.G6.pass"
  },
+ "V1_GENERATED": {
+  "value": 500,
+  "text": "500",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scenes_in_v1"
+ },
+ "V1_SCENES": {
+  "value": 300,
+  "text": "300",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "scenes_in_v1"
+ },
  "V1_SETTINGS": {
   "value": 4,
   "text": "four",
   "source": "docs/reports/v1/findings.json",
   "key": "models (four settings)"
+ },
+ "WEIGHT_J1": {
+  "value": 25,
+  "text": "25%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J1 criterion weight"
+ },
+ "WEIGHT_J2": {
+  "value": 25,
+  "text": "25%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J2 criterion weight"
+ },
+ "WEIGHT_J3": {
+  "value": 20,
+  "text": "20%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J3 criterion weight"
+ },
+ "WEIGHT_J4": {
+  "value": 15,
+  "text": "15%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J4 criterion weight"
+ },
+ "WEIGHT_J5": {
+  "value": 15,
+  "text": "15%",
+  "source": "docs/thinking-partner/CHECKLIST.md",
+  "key": "J5 criterion weight"
  },
  "WITH_TWINS": {
   "value": 3959,
