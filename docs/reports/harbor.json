@@ -1,0 +1,273 @@
+{
+ "what": "A dozen frozen v1 tasks, one per family, run in Harbor 0.25 with the nop and oracle agents (brief VTF-13, 4.7)",
+ "status": "green",
+ "harbor": {
+  "pin": "harbor==0.25.*",
+  "installed_on_runner": "0.25.0",
+  "task_schema_version": "1.4"
+ },
+ "format_checked_against": [
+  "https://docs.harborframework.com/tasks/overview (harborframework.com/docs/tasks redirects here)",
+  "https://docs.harborframework.com/tasks/configuration",
+  "https://docs.harborframework.com/tasks/verifier",
+  "https://docs.harborframework.com/tasks/solution",
+  "https://docs.harborframework.com/tasks/environment",
+  "https://pypi.org/project/harbor/ (0.25.0 released 25 Oct 2026; newest stable 0.28.0, 3 Dec 2026)",
+  "harbor 0.25.0 itself: `harbor task init` scaffold, the TaskConfig model, `harbor run --help`, `harbor lint`"
+ ],
+ "commands": {
+  "nop": "harbor run -p harbor/tasks -a nop -y",
+  "oracle": "harbor run -p harbor/tasks -a oracle -y",
+  "workflow_form": "harbor run -p harbor/tasks -a <nop|oracle> -y -o jobs --job-name <nop|oracle> -n 4",
+  "check": "python3 harbor/check_rewards.py jobs/<nop|oracle> <0|1>",
+  "pack": "uv run python scripts/harbor_export.py",
+  "pack_check": "uv run python scripts/harbor_export.py --check"
+ },
+ "runs": [
+  {
+   "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47418606591",
+   "conclusion": "success",
+   "event": "push",
+   "head_sha": "958169f17ebcab95d643681c9ab9343ba1109ed9",
+   "date": "2026-12-04",
+   "runner": "ubuntu-latest",
+   "docker": "29.4.2",
+   "docker_compose": "v5.1.3",
+   "workflow_seconds": 203,
+   "nop_job_runtime": "1m 30s",
+   "oracle_job_runtime": "1m 22s",
+   "nop": "12 of 12 scored 0.0, no errors",
+   "oracle": "12 of 12 scored 1.0, no errors"
+  },
+  {
+   "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140",
+   "conclusion": "success",
+   "event": "push",
+   "head_sha": "8359d979cd488dcdbad42a33dc5a57b54743a0a3",
+   "date": "2026-12-04",
+   "runner": "ubuntu-latest",
+   "docker": "29.4.2",
+   "docker_compose": "v5.1.3",
+   "workflow_seconds": 191,
+   "nop_job_runtime": "1m 22s",
+   "oracle_job_runtime": "1m 18s",
+   "nop": "12 of 12 scored 0.0, no errors",
+   "oracle": "12 of 12 scored 1.0, no errors",
+   "note": "same task folders as run 1; this commit added only the report"
+  }
+ ],
+ "lint": {
+  "default_rules": "clean (harbor lint harbor/tasks/*, exit 0; a workflow step)",
+  "select_all": "12 findings, all root-agent: the agent runs as the container's default user (root)"
+ },
+ "verifier": {
+  "mode": "separate: tests/ is its own container; task.toml artifacts carries /app/answer.json across",
+  "scorer": "tests/vtf/eval/scorer.py and tests/vtf/core/vocab.py are byte copies of the repo's (cmp step in the workflow)",
+  "stand_ins": "tests/vtf/core/program.py (two type aliases, copied line for line) and tests/vtf/core/assets.py (vocab's noun table from asset_nouns.json, a snapshot of the repo's)",
+  "vendored_sha256": {
+   "packages/vtf/src/vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a",
+   "packages/vtf/src/vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837"
+  },
+  "local_parity": {
+   "replies_compared": 178,
+   "what": "outside Docker, each packaged tests/check.py scored the oracle 1 and a missing answer 0, and matched the repo's scorer (parse_ok, correct) on every reply of a battery: the truth said differently, wrong answers, malformed replies"
+  }
+ },
+ "selection": "one task per family from out/v1/manifest.jsonl, leaving out every task in docs/reports/v1/audit/labels.json and every task_id/audit_task in docs/reports/v1/audit_robustness.json patterns; per family the smallest sha256('vtf-harbor|seed=1|<task_id>')",
+ "flagged_left_out": 639,
+ "images_total_bytes": 8897185,
+ "tasks": [
+  {
+   "folder": "harbor/tasks/containment-td1fb023ae1a33066",
+   "family": "containment",
+   "task_id": "td1fb023ae1a33066",
+   "answer_type": "set",
+   "camera": "front",
+   "question": "Which objects are inside the plate?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/count-t46279db2cc75aade",
+   "family": "count",
+   "task_id": "t46279db2cc75aade",
+   "answer_type": "int",
+   "camera": "overhead",
+   "question": "How many limes are in the scene?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/count_attribute-t717c524b44a84136",
+   "family": "count_attribute",
+   "task_id": "t717c524b44a84136",
+   "answer_type": "int",
+   "camera": "overhead",
+   "question": "Count the brown objects that are inside the plate. How many are there?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/distance-tae72fef43b1d42a7",
+   "family": "distance",
+   "task_id": "tae72fef43b1d42a7",
+   "answer_type": "number",
+   "camera": "front",
+   "question": "On the table, what is the horizontal distance between the centre of the spoon and the centre of the croissant, in centimetres?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/free_space-ta470100093d6c636",
+   "family": "free_space",
+   "task_id": "ta470100093d6c636",
+   "answer_type": "bool",
+   "camera": "overhead",
+   "question": "Is there room to place the pot on the table between the lychee and the purple ball?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/front_to_back-t837589732be033c2",
+   "family": "front_to_back",
+   "task_id": "t837589732be033c2",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "Of the cube and the can, which one is nearer to the camera?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/gripper_view-t7b1db4e73d715959",
+   "family": "gripper_view",
+   "task_id": "t7b1db4e73d715959",
+   "answer_type": "object",
+   "camera": "gripper",
+   "question": "In the gripper camera's view, which object is at the centre of the image?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/nearest_to_gripper-t7cc2dbd2bbaa1e56",
+   "family": "nearest_to_gripper",
+   "task_id": "t7cc2dbd2bbaa1e56",
+   "answer_type": "object",
+   "camera": "overhead",
+   "question": "Which object is nearest to the gripper's tip?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/occlusion-td6753dc30efac1c9",
+   "family": "occlusion",
+   "task_id": "td6753dc30efac1c9",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "From the camera's view, which object does the white bottle block from view the most?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/reachability-taac26254dd62ea72",
+   "family": "reachability",
+   "task_id": "taac26254dd62ea72",
+   "answer_type": "set",
+   "camera": "front",
+   "question": "Which objects have their centre inside the yellow reach zone marked on the table?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/relation-td5a949e90a3339a0",
+   "family": "relation",
+   "task_id": "td5a949e90a3339a0",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "From the camera's view, looking directly to the right of the red screwdriver, which object is closest to it?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "folder": "harbor/tasks/support-tabda500d327aed08",
+   "family": "support",
+   "task_id": "tabda500d327aed08",
+   "answer_type": "object",
+   "camera": "front",
+   "question": "What is directly supporting the purple ball: another object, or the table?",
+   "nop_reward": [
+    0.0,
+    0.0
+   ],
+   "oracle_reward": [
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/answer.json"]
+
+[task]
+name = "vtf/nearest_to_gripper-t7cc2dbd2bbaa1e56"
+version = "1.0.0"
+description = "Which object is nearest to the gripper's tip?"
+keywords = ["vision", "spatial-reasoning", "robotics", "nearest_to_gripper"]
+
+[metadata]
+vtf_task_id = "t7cc2dbd2bbaa1e56"
+vtf_family = "nearest_to_gripper"
+vtf_answer_type = "object"
+vtf_camera = "overhead"
+vtf_scene_id = "scene_0205_twin_570d8733d3"
+vtf_task_version = "0.2.0"
+vtf_programs_version = "0.2.2"
+vtf_source = "out/v1/tasks/t7cc2dbd2bbaa1e56/task.json"
+vtf_image_sha256 = "21292575b588284c340423312f48285f85ca52de35305b108ccefd82f197b138"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+os = "linux"

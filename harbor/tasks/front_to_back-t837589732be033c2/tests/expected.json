@@ -1,0 +1,55 @@
+{
+ "task_id": "t837589732be033c2",
+ "family": "front_to_back",
+ "answer": "can",
+ "answer_type": "object",
+ "tolerance": null,
+ "scene_objects": [
+  {
+   "id": "obj_00",
+   "name": "cube",
+   "category": "cube",
+   "color_name": "blue",
+   "size_word": null
+  },
+  {
+   "id": "obj_01",
+   "name": "stapler",
+   "category": "stapler",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_02",
+   "name": "stapler",
+   "category": "stapler",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_03",
+   "name": "can",
+   "category": "can",
+   "color_name": "blue",
+   "size_word": null
+  },
+  {
+   "id": "obj_04",
+   "name": "stapler",
+   "category": "stapler",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_05",
+   "name": "onion",
+   "category": "onion",
+   "color_name": "brown",
+   "size_word": null
+  }
+ ],
+ "vendored_sha256": {
+  "vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837",
+  "vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a"
+ }
+}

@@ -1,0 +1,183 @@
+{
+ "task_id": "td1fb023ae1a33066",
+ "family": "containment",
+ "answer": [
+  "rock"
+ ],
+ "answer_type": "set",
+ "tolerance": null,
+ "scene_objects": [
+  {
+   "id": "obj_01",
+   "name": "plate",
+   "category": "plate",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_02",
+   "name": "jug",
+   "category": "jug",
+   "color_name": "white",
+   "size_word": null
+  },
+  {
+   "id": "obj_03",
+   "name": "kiwi",
+   "category": "kiwi",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_04",
+   "name": "red screwdriver",
+   "category": "screwdriver",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_05",
+   "name": "tin",
+   "category": "tin",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_06",
+   "name": "duck",
+   "category": "duck",
+   "color_name": "yellow",
+   "size_word": null
+  },
+  {
+   "id": "obj_07",
+   "name": "purple bottle",
+   "category": "bottle",
+   "color_name": "purple",
+   "size_word": null
+  },
+  {
+   "id": "obj_08",
+   "name": "cylinder",
+   "category": "cylinder",
+   "color_name": "purple",
+   "size_word": null
+  },
+  {
+   "id": "obj_09",
+   "name": "brown screwdriver",
+   "category": "screwdriver",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_10",
+   "name": "can",
+   "category": "can",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_11",
+   "name": "spoon",
+   "category": "spoon",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_12",
+   "name": "apple",
+   "category": "apple",
+   "color_name": "red",
+   "size_word": null
+  },
+  {
+   "id": "obj_13",
+   "name": "baseball",
+   "category": "baseball",
+   "color_name": "white",
+   "size_word": null
+  },
+  {
+   "id": "obj_14",
+   "name": "croissant",
+   "category": "croissant",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_15",
+   "name": "lime",
+   "category": "lime",
+   "color_name": "green",
+   "size_word": null
+  },
+  {
+   "id": "obj_16",
+   "name": "wrench",
+   "category": "wrench",
+   "color_name": "grey",
+   "size_word": null
+  },
+  {
+   "id": "obj_17",
+   "name": "white bottle",
+   "category": "bottle",
+   "color_name": "white",
+   "size_word": null
+  },
+  {
+   "id": "obj_18",
+   "name": "pliers",
+   "category": "pliers",
+   "color_name": "black",
+   "size_word": null
+  },
+  {
+   "id": "obj_19",
+   "name": "basket",
+   "category": "basket",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_20",
+   "name": "vase",
+   "category": "vase",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_21",
+   "name": "onion",
+   "category": "onion",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_22",
+   "name": "rock",
+   "category": "rock",
+   "color_name": "grey",
+   "size_word": null
+  },
+  {
+   "id": "obj_23",
+   "name": "ball",
+   "category": "ball",
+   "color_name": "yellow",
+   "size_word": null
+  },
+  {
+   "id": "obj_24",
+   "name": "elephant",
+   "category": "elephant",
+   "color_name": "brown",
+   "size_word": null
+  }
+ ],
+ "vendored_sha256": {
+  "vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837",
+  "vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a"
+ }
+}

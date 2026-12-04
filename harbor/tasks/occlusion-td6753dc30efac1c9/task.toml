@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/answer.json"]
+
+[task]
+name = "vtf/occlusion-td6753dc30efac1c9"
+version = "1.0.0"
+description = "From the camera's view, which object does the white bottle block from view the most?"
+keywords = ["vision", "spatial-reasoning", "robotics", "occlusion"]
+
+[metadata]
+vtf_task_id = "td6753dc30efac1c9"
+vtf_family = "occlusion"
+vtf_answer_type = "object"
+vtf_camera = "front"
+vtf_scene_id = "scene_0231"
+vtf_task_version = "0.2.0"
+vtf_programs_version = "0.2.2"
+vtf_source = "out/v1/tasks/td6753dc30efac1c9/task.json"
+vtf_image_sha256 = "3890ba0e0aa681f3e1575613edbe934939a4448f9d5f6808f7b410d1ea12ace4"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+os = "linux"

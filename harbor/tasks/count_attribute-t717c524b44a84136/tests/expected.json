@@ -1,0 +1,48 @@
+{
+ "task_id": "t717c524b44a84136",
+ "family": "count_attribute",
+ "answer": 0,
+ "answer_type": "int",
+ "tolerance": null,
+ "scene_objects": [
+  {
+   "id": "obj_00",
+   "name": "box",
+   "category": "box",
+   "color_name": "brown",
+   "size_word": null
+  },
+  {
+   "id": "obj_01",
+   "name": "small croissant",
+   "category": "croissant",
+   "color_name": "brown",
+   "size_word": "small"
+  },
+  {
+   "id": "obj_02",
+   "name": "block",
+   "category": "block",
+   "color_name": "black",
+   "size_word": null
+  },
+  {
+   "id": "obj_03",
+   "name": "plate",
+   "category": "plate",
+   "color_name": null,
+   "size_word": null
+  },
+  {
+   "id": "obj_04",
+   "name": "large croissant",
+   "category": "croissant",
+   "color_name": "brown",
+   "size_word": "large"
+  }
+ ],
+ "vendored_sha256": {
+  "vtf/core/vocab.py": "13542c85f15cd15cc4ae2c9661537698c45db8eff8b15d11a6762ad87edeb837",
+  "vtf/eval/scorer.py": "13096689d35a93195600e70e13cfe12b088b269f54887a5249bf260a1f6fd50a"
+ }
+}
