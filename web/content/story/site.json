@@ -25,5 +25,7 @@
   "hood.close": "Back to the story",
   "hood.map": "The whole system",
   "rail.label": "Chapters",
-  "fallback.still": "A still from the scene, shown because this browser can't draw it in 3D."
+  "fallback.still": "A still from the scene, shown because this browser can't draw it in 3D.",
+  "guide.start": "Take the tour",
+  "guide.dismiss": "Not now"
 }
