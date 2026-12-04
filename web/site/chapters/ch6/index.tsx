@@ -388,7 +388,10 @@ function CasesStop({ focus, card }: { focus: string; card?: ControlWords }) {
   }, []);
   return (
     <div className="c-panel c6c" data-focus={focus}>
-      <p className="c6c-line">{t(6, "hardest")}</p>
+      <div className="c6c-top">
+        <p className="c6c-line">{t(6, "hardest")}</p>
+        <ControlCard card={card?.card} focus="ch6.cases" />
+      </div>
       <div className="c6c-grid">
         {cases.map((c) => (
           <a
@@ -413,7 +416,6 @@ function CasesStop({ focus, card }: { focus: string; card?: ControlWords }) {
           </a>
         ))}
       </div>
-      <ControlCard card={card?.card} focus="ch6.cases" />
     </div>
   );
 }
