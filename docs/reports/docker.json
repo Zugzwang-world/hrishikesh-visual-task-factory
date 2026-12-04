@@ -1,0 +1,594 @@
+{
+ "what": "Docker: the judge's check and the full quickstart, built and run on GitHub's machines (.github/workflows/docker.yml); written by scripts/docker/make_report.py from the runs' artifacts. See docs/reports/docker.md.",
+ "runs": {
+  "check_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
+  "check_job_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
+  "check_commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+  "check_date": "2026-12-04",
+  "full_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115",
+  "full_job_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319922409",
+  "full_commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+  "full_date": "2026-12-04",
+  "also_green": [
+   {
+    "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47405401483",
+    "commit": "b05587ca973f1c621d4668867633850cbaa97046",
+    "check_minutes": 9.7,
+    "check_build_minutes": 3.6,
+    "full_minutes": 37.0,
+    "full_build_minutes": 2.5
+   }
+  ]
+ },
+ "commands": {
+  "build": "docker build -t vtf .",
+  "check": "docker run --rm vtf",
+  "check_keep_results": "docker run --rm -v \"$PWD/out:/vtf/out\" vtf",
+  "full": "docker run --rm vtf full",
+  "tests": "docker run --rm vtf tests",
+  "truth": "docker run --rm vtf truth",
+  "mutation": "docker run --rm vtf mutation",
+  "help": "docker run --rm vtf help",
+  "plain_ubuntu": "bash scripts/docker/setup_linux.sh && scripts/docker/entrypoint.sh check"
+ },
+ "check": {
+  "pass": true,
+  "minutes": 12.0,
+  "judge_minutes": 11.9,
+  "step_minutes": {
+   "quickstart": 10.9,
+   "matrix": 0.0,
+   "compare": 0.0,
+   "verify": 1.0,
+   "total": 11.9
+  },
+  "build_minutes": 2.7,
+  "image_bytes": 1002359893,
+  "network": "none",
+  "scenes": 1,
+  "images": 3,
+  "tasks": 10,
+  "twin_tasks": 6,
+  "tasks_in_manifest": 16,
+  "rejected": 3,
+  "candidates": 13,
+  "families": 8,
+  "tasks_by_family": {
+   "containment": 2,
+   "count": 1,
+   "count_attribute": 1,
+   "distance": 2,
+   "free_space": 1,
+   "front_to_back": 1,
+   "relation": 1,
+   "support": 1
+  },
+  "gates": {
+   "G1": {
+    "pass": 10,
+    "run": 10
+   },
+   "G2": {
+    "pass": 10,
+    "run": 10
+   },
+   "G3": {
+    "pass": 10,
+    "run": 10
+   },
+   "G4": {
+    "pass": 10,
+    "run": 10
+   },
+   "G6": {
+    "pass": 6,
+    "run": 6,
+    "sampled": 10,
+    "statuses": {
+     "changed": 6,
+     "no_twin_rule": 2,
+     "twin_invalid": 2
+    }
+   },
+   "G7": {
+    "pass": 10,
+    "run": 10
+   }
+  },
+  "every_task_passed_every_gate": true,
+  "fake_oracle": {
+   "n": 16,
+   "accuracy": 1.0
+  },
+  "matrix": {
+   "pass": true,
+   "tasks": 16,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "families": {
+    "containment": {
+     "n": 2,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "count": {
+     "n": 2,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "count_attribute": {
+     "n": 2,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "distance": {
+     "n": 4,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "free_space": {
+     "n": 2,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "front_to_back": {
+     "n": 1,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "relation": {
+     "n": 2,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "support": {
+     "n": 1,
+     "nop": 0.0,
+     "oracle": 1.0
+    }
+   }
+  },
+  "verify": {
+   "sampled": [
+    "scene_0000_twin_8450400860"
+   ],
+   "truth": "ALL MATCH",
+   "beauty_ssim_min": 1.0
+  },
+  "comparison": {
+   "scene_files": "match (1 of 1)",
+   "scene_files_match": 1,
+   "scene_files_of": 1,
+   "settled_scenes": "match (1 of 1)",
+   "settled_scenes_match": 1,
+   "settled_scenes_of": 1,
+   "task_ids": "match (14 of 14)",
+   "task_ids_match": 14,
+   "task_ids_of": 14,
+   "answers": "match (13 of 13)",
+   "answers_match": 13,
+   "answers_of": 13,
+   "masks_depth": "differ (3 of 3)",
+   "masks_depth_match": 0,
+   "masks_depth_of": 3,
+   "gated_tasks_match": 10,
+   "twin_decisions_match": 4,
+   "twin_decisions_of": 4,
+   "twins_sampled_only_here": 6,
+   "twins_sampled_only_on_mac": 0,
+   "pass": true
+  },
+  "versions": {
+   "commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+   "programs": "0.4.0",
+   "validate": "0.3.0",
+   "blender": "Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)",
+   "python": "3.12.15"
+  },
+  "checks": {
+   "quickstart finished": true,
+   "fake oracle scores 100%": true,
+   "every packaged task passed every gate": true,
+   "matrix: nop 0 and oracle 1 on every family": true,
+   "Mac reference: scene files, settled scenes, task IDs, answers match": true,
+   "verify: truth ALL MATCH": true
+  },
+  "tail": [
+   "Against the Mac reference (Apple M4 Mac (macOS, arm64), Blender 5.3.0, cpu, code 7101949): 1 of its 7 scenes",
+   "  scene files     match        1 of 1 scenes",
+   "  settled scenes  match        1 of 1 scenes",
+   "  task IDs        match        10 of 10 tasks that passed their scene's gates; 4 of 4 twin decisions both runs made (6 sampled for a twin only here, 0 only on the Mac: the sample is drawn per batch)",
+   "  answers         match        13 of 13 tasks both runs hold (3 twin tasks of twins sampled only here)",
+   "  masks and depth differ       3 of 3 cameras differ (report only: known to differ between the Mac and Linux)",
+   "Times     quickstart 10.9 min, matrix 1 s, compare 0 s, verify 58 s; total 11.9 min",
+   "  [ok] quickstart finished",
+   "  [ok] fake oracle scores 100%",
+   "  [ok] every packaged task passed every gate",
+   "  [ok] matrix: nop 0 and oracle 1 on every family",
+   "  [ok] Mac reference: scene files, settled scenes, task IDs, answers match",
+   "  [ok] verify: truth ALL MATCH",
+   "Summary   out/docker/check/judge/summary.json",
+   "PASS"
+  ],
+  "green": true,
+  "masks_depth_detail": {
+   "available": true,
+   "cameras": 3,
+   "cameras_any_difference": 3,
+   "index": {
+    "cameras_differ": 0,
+    "px_differ": 0,
+    "share_of_pixels": 0.0,
+    "max_px_one_camera": 0
+   },
+   "depth": {
+    "cameras_differ": 3,
+    "px_differ": 198350,
+    "share_of_pixels": 0.08407168918185765,
+    "finite_mismatch_px": 0,
+    "max_abs_m": 1.3828277587890625e-05,
+    "max_p99_abs_m": 1.430511474609375e-06,
+    "px_over_1mm": 0,
+    "px_over_1mm_index_differs": 0,
+    "max_abs_m_index_same": 1.3828277587890625e-05
+   },
+   "amodal": {
+    "masks": 18,
+    "cameras_differ": 0,
+    "px_differ": 0,
+    "share_of_mask_pixels": 0.0
+   },
+   "pixels_per_pass": 2359296,
+   "lines": [
+    "3 of 3 cameras differ in at least one pass",
+    "object index: 0 of 2359296 pixels differ (0.0000%; at most 0 in one camera), on 0 cameras",
+    "depth: 198350 pixels differ (8.41%) on 3 cameras, by at most 0.0014 mm at each camera's 99th percentile; 0 pixels by more than 1 mm (0 where the object index differs too; elsewhere at most 0.0 mm; largest 0.0 mm); 0 pixels see the background on one machine only",
+    "amodal masks: 0 pixels differ over 18 masks (0.0000% of mask pixels) on 0 cameras"
+   ]
+  }
+ },
+ "tests": {
+  "pass": true,
+  "minutes": 4.3,
+  "passed": 313,
+  "tail": [
+   "=== tests: exit 0 in 4.3 min",
+   "tests: 4.3 min, summary out/docker/tests/judge/summary.json",
+   "PASS"
+  ]
+ },
+ "mutation_in_image": {
+  "tail": [
+   "mutation: scripts/proof/mutation.py is not in this image (the mutation suite has not landed in this commit), so there is nothing to run."
+  ]
+ },
+ "truth": {
+  "pass": true,
+  "network": "needed (Hugging Face and GitHub)",
+  "minutes": 11.8,
+  "dataset_revision": "340929d694daf97de2fa1b1d0a9338a9af6f2623",
+  "tasks": 3181,
+  "files": 3926,
+  "manifest_matches_frozen": true,
+  "v1_commit": "c3e8ae234f5a8c0c67a244ded2830ec54cc5f713",
+  "v1_programs": "0.2.2",
+  "v1_scene_hashes_ok": 3181,
+  "v1_task_ids_ok": 3181,
+  "v1_answers_ok": 3181,
+  "today_programs": "0.4.0",
+  "today_answers_same": 3112,
+  "today_differs_by_family": {
+   "free_space": 69
+  },
+  "tail": [
+   "VTF truth: frozen v1, every shipped answer recomputed from the published scene files",
+   "==============================================================================",
+   "Dataset   Hrishi1802/hrishikesh-visual-task-factory at 340929d694da: 3181 tasks, 3926 files (manifest SHA-256 70843c15df64b39a, frozen: yes)",
+   "v1 code   commit c3e8ae2, programs 0.2.2: scene hashes 3181/3181, task IDs 3181/3181, answers 3181/3181",
+   "Today     programs 0.4.0: answers 3112/3181 the same; different: free_space 69 (programs 0.4.0's free-space rule; v1 is frozen, DECISIONS.md)",
+   "Time      11.8 min (download 219 s)",
+   "  [ok] manifest.jsonl is the frozen one (FROZEN.json)",
+   "  [ok] every settled scene hashes to its tasks' scene_hash",
+   "  [ok] every task ID recomputes from its contents",
+   "  [ok] every answer recomputes with the programs that made v1",
+   "Summary   out/docker/truth/judge/summary.json",
+   "PASS"
+  ]
+ },
+ "full": {
+  "pass": true,
+  "minutes": 49.2,
+  "judge_minutes": 49.2,
+  "step_minutes": {
+   "quickstart": 44.4,
+   "matrix": 0.0,
+   "compare": 0.0,
+   "rerun_compare": 0.0,
+   "verify": 4.7,
+   "total": 49.2
+  },
+  "build_minutes": 3.0,
+  "image_bytes": 1002352308,
+  "network": "none",
+  "scenes": 7,
+  "images": 21,
+  "tasks": 92,
+  "twin_tasks": 11,
+  "tasks_in_manifest": 103,
+  "rejected": 87,
+  "candidates": 179,
+  "families": 12,
+  "tasks_by_family": {
+   "containment": 13,
+   "count": 11,
+   "count_attribute": 14,
+   "distance": 10,
+   "free_space": 8,
+   "front_to_back": 6,
+   "gripper_view": 2,
+   "nearest_to_gripper": 6,
+   "occlusion": 4,
+   "reachability": 4,
+   "relation": 4,
+   "support": 10
+  },
+  "gates": {
+   "G1": {
+    "pass": 100,
+    "run": 100
+   },
+   "G2": {
+    "pass": 95,
+    "run": 100
+   },
+   "G3": {
+    "pass": 96,
+    "run": 100
+   },
+   "G4": {
+    "pass": 100,
+    "run": 100
+   },
+   "G6": {
+    "pass": 11,
+    "run": 11,
+    "sampled": 28,
+    "statuses": {
+     "changed": 11,
+     "no_twin_rule": 12,
+     "not_sampled": 64,
+     "twin_invalid": 5
+    }
+   },
+   "G7": {
+    "pass": 100,
+    "run": 100
+   }
+  },
+  "every_task_passed_every_gate": true,
+  "fake_oracle": {
+   "n": 103,
+   "accuracy": 1.0
+  },
+  "matrix": {
+   "pass": true,
+   "tasks": 103,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "families": {
+    "containment": {
+     "n": 14,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "count": {
+     "n": 12,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "count_attribute": {
+     "n": 16,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "distance": {
+     "n": 12,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "free_space": {
+     "n": 8,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "front_to_back": {
+     "n": 7,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "gripper_view": {
+     "n": 2,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "nearest_to_gripper": {
+     "n": 6,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "occlusion": {
+     "n": 4,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "reachability": {
+     "n": 6,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "relation": {
+     "n": 6,
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "support": {
+     "n": 10,
+     "nop": 0.0,
+     "oracle": 1.0
+    }
+   }
+  },
+  "verify": {
+   "sampled": [
+    "scene_0004",
+    "scene_0004_twin_d58d183e58"
+   ],
+   "truth": "ALL MATCH",
+   "beauty_ssim_min": 0.999995
+  },
+  "comparison": {
+   "scene_files": "match (7 of 7)",
+   "scene_files_match": 7,
+   "scene_files_of": 7,
+   "settled_scenes": "match (7 of 7)",
+   "settled_scenes_match": 7,
+   "settled_scenes_of": 7,
+   "task_ids": "match (120 of 120)",
+   "task_ids_match": 120,
+   "task_ids_of": 120,
+   "answers": "match (103 of 103)",
+   "answers_match": 103,
+   "answers_of": 103,
+   "masks_depth": "differ (21 of 21)",
+   "masks_depth_match": 0,
+   "masks_depth_of": 21,
+   "gated_tasks_match": 92,
+   "twin_decisions_match": 28,
+   "twin_decisions_of": 28,
+   "twins_sampled_only_here": 0,
+   "twins_sampled_only_on_mac": 0,
+   "five_hashes": {
+    "scene_files": "match",
+    "settled_scenes": "match",
+    "masks_depth": "differ",
+    "task_ids": "match",
+    "answers": "match"
+   },
+   "pass": true,
+   "masks_depth_detail": [
+    "21 of 21 cameras differ in at least one pass",
+    "object index: 4 of 16515072 pixels differ (0.0000%; at most 1 in one camera), on 4 cameras",
+    "depth: 2492564 pixels differ (15.09%) on 21 cameras, by at most 0.0029 mm at each camera's 99th percentile; 8 pixels by more than 1 mm (4 where the object index differs too; elsewhere at most 15.4 mm; largest 748.6 mm); 0 pixels see the background on one machine only",
+    "amodal masks: 5 pixels differ over 168 masks (0.0002% of mask pixels) on 4 cameras"
+   ]
+  },
+  "versions": {
+   "commit": "41f4601c1be0c76c96c0479fc49d7ae3d005a283",
+   "programs": "0.4.0",
+   "validate": "0.3.0",
+   "blender": "Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)",
+   "python": "3.12.15"
+  },
+  "checks": {
+   "quickstart finished": true,
+   "fake oracle scores 100%": true,
+   "every packaged task passed every gate": true,
+   "matrix: nop 0 and oracle 1 on every family": true,
+   "Mac reference: scene files, settled scenes, task IDs, answers match": true,
+   "verify: truth ALL MATCH": true
+  },
+  "tail": [
+   "  scene files     match        7 of 7 scenes",
+   "  settled scenes  match        7 of 7 scenes",
+   "  task IDs        match        92 of 92 tasks that passed their scene's gates; 28 of 28 twin decisions both runs made",
+   "  answers         match        103 of 103 tasks both runs hold",
+   "  masks and depth differ       21 of 21 cameras differ (report only: known to differ between the Mac and Linux)",
+   "  five hashes (scripts/rerun_compare.py): scene files match, settled scenes match, masks and depth DIFFER, task IDs match, answers match",
+   "Times     quickstart 44.4 min, matrix 1 s, compare 1 s, rerun_compare 1 s, verify 4.7 min; total 49.2 min",
+   "  [ok] quickstart finished",
+   "  [ok] fake oracle scores 100%",
+   "  [ok] every packaged task passed every gate",
+   "  [ok] matrix: nop 0 and oracle 1 on every family",
+   "  [ok] Mac reference: scene files, settled scenes, task IDs, answers match",
+   "  [ok] verify: truth ALL MATCH",
+   "Summary   out/docker/full/judge/summary.json",
+   "PASS"
+  ],
+  "green": true,
+  "masks_depth_detail": {
+   "available": true,
+   "cameras": 21,
+   "cameras_any_difference": 21,
+   "index": {
+    "cameras_differ": 4,
+    "px_differ": 4,
+    "share_of_pixels": 2.422030009920635e-07,
+    "max_px_one_camera": 1
+   },
+   "depth": {
+    "cameras_differ": 21,
+    "px_differ": 2492564,
+    "share_of_pixels": 0.15092662024119544,
+    "finite_mismatch_px": 0,
+    "max_abs_m": 0.748573899269104,
+    "max_p99_abs_m": 2.86102294921875e-06,
+    "px_over_1mm": 8,
+    "px_over_1mm_index_differs": 4,
+    "max_abs_m_index_same": 0.01539754867553711
+   },
+   "amodal": {
+    "masks": 168,
+    "cameras_differ": 4,
+    "px_differ": 5,
+    "share_of_mask_pixels": 1.7012901904288135e-06
+   },
+   "pixels_per_pass": 16515072,
+   "lines": [
+    "21 of 21 cameras differ in at least one pass",
+    "object index: 4 of 16515072 pixels differ (0.0000%; at most 1 in one camera), on 4 cameras",
+    "depth: 2492564 pixels differ (15.09%) on 21 cameras, by at most 0.0029 mm at each camera's 99th percentile; 8 pixels by more than 1 mm (4 where the object index differs too; elsewhere at most 15.4 mm; largest 748.6 mm); 0 pixels see the background on one machine only",
+    "amodal masks: 5 pixels differ over 168 masks (0.0002% of mask pixels) on 4 cameras"
+   ]
+  }
+ },
+ "comparison": {
+  "scene_files": "match (7 of 7)",
+  "scene_files_match": 7,
+  "scene_files_of": 7,
+  "settled_scenes": "match (7 of 7)",
+  "settled_scenes_match": 7,
+  "settled_scenes_of": 7,
+  "task_ids": "match (120 of 120)",
+  "task_ids_match": 120,
+  "task_ids_of": 120,
+  "answers": "match (103 of 103)",
+  "answers_match": 103,
+  "answers_of": 103,
+  "masks_depth": "differ (21 of 21)",
+  "masks_depth_match": 0,
+  "masks_depth_of": 21,
+  "gated_tasks_match": 92,
+  "twin_decisions_match": 28,
+  "twin_decisions_of": 28,
+  "twins_sampled_only_here": 0,
+  "twins_sampled_only_on_mac": 0,
+  "five_hashes": {
+   "scene_files": "match",
+   "settled_scenes": "match",
+   "masks_depth": "differ",
+   "task_ids": "match",
+   "answers": "match"
+  },
+  "pass": true,
+  "masks_depth_detail": [
+   "21 of 21 cameras differ in at least one pass",
+   "object index: 4 of 16515072 pixels differ (0.0000%; at most 1 in one camera), on 4 cameras",
+   "depth: 2492564 pixels differ (15.09%) on 21 cameras, by at most 0.0029 mm at each camera's 99th percentile; 8 pixels by more than 1 mm (4 where the object index differs too; elsewhere at most 15.4 mm; largest 748.6 mm); 0 pixels see the background on one machine only",
+   "amodal masks: 5 pixels differ over 168 masks (0.0002% of mask pixels) on 4 cameras"
+  ]
+ },
+ "image_bytes": 1002359893,
+ "image_size_gb": 1.0,
+ "build_minutes": 3.0,
+ "machine": "GitHub-hosted ubuntu-latest, 4 CPU cores, no GPU"
+}

@@ -1,0 +1,260 @@
+{
+ "made_from": "out/quick_ref",
+ "reference": "docs/reports/improvements/rerun_reference.json",
+ "reference_hashes": {
+  "answers": "2223d3fbd2f9d4fca4a2ca1a062b3ce82f67b7a0a43e2f471266bb11804da409",
+  "masks_depth": "b70347ce7355839479331d689e4ee7d244463fd515d267b0740f542d47691b43",
+  "scene_files": "f4039705fea5306f0c64b3f1003910328cd03662fa4e3d48d57947f6d15ebb42",
+  "settled_scenes": "8477777c0568558a4e90fc8e1c82cd7f126d397dc361618c8c52ae6b2b9f7b5a",
+  "task_ids": "b155d82a09b06d305fcacb009d15f8e8865e92110c1baf68f9525ee10b708792"
+ },
+ "scenes": {
+  "scene_0000": {
+   "gated": [
+    "t1b1b6ce69942dc90",
+    "t32be20bfa787ce91",
+    "t340553b659220641",
+    "t398b4bb9e248dc86",
+    "t6ce08590353bda16",
+    "t84504008600b7b1c",
+    "t8f34a8a7ecf2be9f",
+    "tae6f928f498abeb4",
+    "teecc9ddea045b34c",
+    "tf2b0f5edb7d02323"
+   ],
+   "twins": {
+    "t398b4bb9e248dc86": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "t84504008600b7b1c": {
+     "status": "changed",
+     "twin_task_id": "ta6b745b14ed50d55"
+    },
+    "tae6f928f498abeb4": {
+     "status": "changed",
+     "twin_task_id": "t0cd629b556fadba7"
+    },
+    "tf2b0f5edb7d02323": {
+     "status": "changed",
+     "twin_task_id": "t63fd093de314abba"
+    }
+   }
+  },
+  "scene_0001": {
+   "gated": [
+    "t23d328c913c0851b",
+    "t2a83d7913566f780",
+    "t339acc32701d17e0",
+    "t86175af26047a94b",
+    "t8992cb2eb53e22d2",
+    "t8e9d989b74b4e668",
+    "tc6510b47c9eb744c",
+    "td1cf2c46d76bd88f",
+    "te4e4a1ae44233c9a",
+    "tf371d3712f397c29"
+   ],
+   "twins": {
+    "t339acc32701d17e0": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "t8992cb2eb53e22d2": {
+     "status": "changed",
+     "twin_task_id": "t232a86bbe3bfe557"
+    },
+    "td1cf2c46d76bd88f": {
+     "status": "twin_invalid",
+     "twin_task_id": null
+    }
+   }
+  },
+  "scene_0002": {
+   "gated": [
+    "t085c8849511e172d",
+    "t1a3877ba3ba6a50f",
+    "t2c761f29712ac395",
+    "t41d4a4fa69af00ab",
+    "t5cb3dbc3108d7910",
+    "t602a479b3b3b9d10",
+    "t6fe5d005752d5866",
+    "t7dd86b96d39ffe53",
+    "t7eb05dbc7eb3522c",
+    "t8205329a94f6a57f",
+    "tbab09ac47d9e4435",
+    "tc048ecb9fd44cbd9",
+    "tce56b7ac83dcb4a0",
+    "tda752a271e8c4d89",
+    "te119faf5cc5da5b2"
+   ],
+   "twins": {
+    "t5cb3dbc3108d7910": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "t7eb05dbc7eb3522c": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    }
+   }
+  },
+  "scene_0003": {
+   "gated": [
+    "t05385966a9ccc165",
+    "t33ecd5ec5d3a4a89",
+    "t573b4c28d8095bb9",
+    "t609d312a8011bfdf",
+    "t63d97e36e0c15798",
+    "t6870fceb132ff004",
+    "t6d1a2e63ca1745a0",
+    "t6dbc88a8bc997ff0",
+    "t92fc733de3bb80c2",
+    "tab8abaf44f80dca1",
+    "tc2889f69de34b7e5",
+    "td75889f374effbe4",
+    "te6e1b8f802d3aeed",
+    "tf13f273c8aa4a99b",
+    "tf150efc8af73cad9"
+   ],
+   "twins": {
+    "t609d312a8011bfdf": {
+     "status": "twin_invalid",
+     "twin_task_id": null
+    },
+    "t6d1a2e63ca1745a0": {
+     "status": "changed",
+     "twin_task_id": "t6a82625539b0f73f"
+    },
+    "t92fc733de3bb80c2": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "tab8abaf44f80dca1": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "td75889f374effbe4": {
+     "status": "changed",
+     "twin_task_id": "t1f7dbd98202e612c"
+    },
+    "te6e1b8f802d3aeed": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "tf150efc8af73cad9": {
+     "status": "changed",
+     "twin_task_id": "tbb7e66afc5e35f78"
+    }
+   }
+  },
+  "scene_0004": {
+   "gated": [
+    "t07c528cc578a3857",
+    "t352d102c5e9aca6e",
+    "t3c1e877636e550c2",
+    "t4a263325169d6760",
+    "t4e451402455dfd2c",
+    "t6337fb6cf557e3f8",
+    "t7fa76cd472c7abed",
+    "tb61b43493b44bdf2",
+    "tbf51c9f838fd2827",
+    "td45a2b8db715274d",
+    "td58d183e58abebc0",
+    "tda4c55730adbec4a",
+    "te4395c94e144afa4",
+    "tf1baadbef24f28a1"
+   ],
+   "twins": {
+    "t4e451402455dfd2c": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "tbf51c9f838fd2827": {
+     "status": "twin_invalid",
+     "twin_task_id": null
+    },
+    "td58d183e58abebc0": {
+     "status": "changed",
+     "twin_task_id": "t4c22975bf49c3c17"
+    }
+   }
+  },
+  "scene_0005": {
+   "gated": [
+    "t07aebd6e4cd09e94",
+    "t0ea4b5569eb0d1f4",
+    "t1a3004ba7ed58c17",
+    "t1f4f0e80c859b3a2",
+    "t35ac86b1d13832a8",
+    "t4120d79682f72d87",
+    "t468b58cac34d048a",
+    "t68ee518370eae5fd",
+    "t7197bd2731271730",
+    "t9105b3f8327059b3",
+    "ta298f3ef49453c1a",
+    "te8d98e2dea984a24",
+    "tea801cddf5b87965",
+    "tf133c32c22f24ac3"
+   ],
+   "twins": {
+    "t4120d79682f72d87": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "t68ee518370eae5fd": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "t9105b3f8327059b3": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "tf133c32c22f24ac3": {
+     "status": "changed",
+     "twin_task_id": "t62defb8c6e171c57"
+    }
+   }
+  },
+  "scene_0006": {
+   "gated": [
+    "t25d8b1c4b729540d",
+    "t40960f79e6bec2b0",
+    "t42bb122e1a73e92d",
+    "t52ee179f33919be6",
+    "t5555b1d6636699b0",
+    "t64da6bee6897c2af",
+    "t6d6fde1ee553bfff",
+    "t8a36779fcb56af3b",
+    "tb9158721e46e1a86",
+    "tbec2ffdf7ea1a867",
+    "tbeed858f7196d4cf",
+    "tc25a895d1a66e041",
+    "tf1387b4407805283",
+    "tf346f11ba7b818ac"
+   ],
+   "twins": {
+    "t25d8b1c4b729540d": {
+     "status": "no_twin_rule",
+     "twin_task_id": null
+    },
+    "t42bb122e1a73e92d": {
+     "status": "changed",
+     "twin_task_id": "t2cd234a164ae80df"
+    },
+    "t6d6fde1ee553bfff": {
+     "status": "changed",
+     "twin_task_id": "t878af1c7f579aa5e"
+    },
+    "tb9158721e46e1a86": {
+     "status": "twin_invalid",
+     "twin_task_id": null
+    },
+    "tbec2ffdf7ea1a867": {
+     "status": "twin_invalid",
+     "twin_task_id": null
+    }
+   }
+  }
+ },
+ "what": "Which task of the Mac reference run belongs to which scene, and its G6 twin decisions (scripts/docker/compare_reference.py)"
+}
