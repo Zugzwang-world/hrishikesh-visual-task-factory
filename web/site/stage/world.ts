@@ -1254,8 +1254,11 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   window.addEventListener("pointercancel", onUp);
 
   // ---- the render loop: draws only when something changed ----
+  let frame = 0;
   const stopLoop = onFrame(() => {
     if (disposed || !dirty) return;
+    // behind flat content the drift needs only every other frame (never in film mode)
+    if (dimLevel > 0.5 && !film && ++frame % 2) return;
     dirty = false;
     if (dimLevel >= 0.999) return;
     renderer.render(scene, camera);
