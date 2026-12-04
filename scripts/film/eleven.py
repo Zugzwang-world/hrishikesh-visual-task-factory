@@ -152,6 +152,9 @@ def _post_audio(endpoint: str, path: str, body: dict, *, voice: str, chars: int,
     except urllib.error.HTTPError as e:
         msg = e.read().decode(errors="replace")[:400]
         record(endpoint, f"HTTP {e.code}", voice, chars, key, kind, error=msg)
+        if _quota(msg, e.code) and kind == "music":
+            # Music has its own price: a refusal there means voice only, not the end of narration.
+            raise QuotaStop(msg) from None
         if _quota(msg, e.code):
             QUOTA_STOP.write_text(
                 f"{datetime.now().isoformat(timespec='seconds')} HTTP {e.code}: {msg}\n"

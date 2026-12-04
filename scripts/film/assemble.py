@@ -57,29 +57,62 @@ def wrap(text: str, width: int = LINE) -> list[str]:
     return lines
 
 
+def card(text: str) -> list[str] | None:
+    """One caption card: one line if it fits, else two balanced lines of at most 42; None if it can't fit."""
+    if len(text) <= LINE:
+        return [text]
+    words = text.split()
+    best = None
+    for i in range(1, len(words)):
+        a, b = " ".join(words[:i]), " ".join(words[i:])
+        if len(a) <= LINE and len(b) <= LINE:
+            score = abs(len(a) - len(b)) - (6 if a.endswith((",", ":", ";")) else 0)
+            if best is None or score < best[0]:
+                best = (score, [a, b])
+    return best[1] if best else None
+
+
+def split_even(words: list[str], n: int) -> list[str]:
+    """Words into n runs of about equal length, cut where a comma falls when one is near."""
+    text_len = len(" ".join(words))
+    runs, cur, target = [], [], text_len / n
+    for w in words:
+        cur.append(w)
+        done = len(" ".join(cur))
+        if len(runs) < n - 1 and (
+            done >= target * 0.98 or (w.endswith(",") and done >= target * 0.7)
+        ):
+            runs.append(" ".join(cur))
+            cur = []
+    if cur:
+        runs.append(" ".join(cur))
+    return runs
+
+
 def chunks(say: str) -> list[list[str]]:
-    """The line as caption cards of at most two lines of 42 characters, broken at sentences where possible."""
-    sentences = [p.strip() for p in re.split(r"(?<=[.?!:])\s+", say) if p.strip()]
+    """The line as caption cards of at most two lines of 42 characters: a card per sentence where it fits,
+    a long sentence split into even cards (no one-word orphans), two short sentences sharing a card."""
+    sentences = [p.strip() for p in re.split(r"(?<=[.?!])\s+", say) if p.strip()]
     cards: list[list[str]] = []
     for s in sentences:
-        lines = wrap(s)
-        # balance a two-line card; keep sentence-sized cards, joining two short sentences into one card
-        for i in range(0, len(lines), 2):
-            part = lines[i : i + 2]
-            if len(part) == 2:
-                part = wrap(" ".join(part), max(len(" ".join(part)) // 2 + 6, 20))
-                if len(part) > 2 or any(len(x) > LINE for x in part):
-                    part = lines[i : i + 2]
+        n = 1
+        while True:
+            runs = split_even(s.split(), n)
+            got = [card(r) for r in runs]
+            if all(got):
+                break
+            n += 1
+        for c in got:
             if (
                 cards
                 and len(cards[-1]) == 1
-                and len(part) == 1
-                and len(cards[-1][0]) + 1 + len(part[0]) <= LINE
-                and i == 0
+                and len(c) == 1
+                and len(cards[-1][0]) + len(c[0]) <= 2 * LINE - 10
+                and n == 1
             ):
-                cards[-1] = [cards[-1][0], part[0]]
+                cards[-1] = [cards[-1][0], c[0]]
             else:
-                cards.append(part)
+                cards.append(c)
     return cards
 
 
