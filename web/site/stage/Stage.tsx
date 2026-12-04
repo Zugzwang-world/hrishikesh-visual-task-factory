@@ -125,9 +125,10 @@ export default function Stage() {
     const chapterChanged = prev.chapter !== chapter && prev.chapter !== -1;
     if (chapterChanged) chapterStart.current = now();
     if (chapterChanged) {
-      // every chapter starts from its own default state
+      // every chapter starts from its own default state (the whole viewport, nothing marked)
       w.clear();
       void w.home();
+      w.inset(null);
       const ref = CHAPTER_SCENE[chapter];
       if (ref) void w.load(ref);
     }

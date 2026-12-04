@@ -739,7 +739,9 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       s.letterSpacing = "0.08em";
       s.textTransform = "uppercase";
       s.color = "var(--ink-2)";
-      s.textShadow = "0 1px 6px rgba(0,0,0,0.9)";
+      s.padding = "3px 8px";
+      s.borderRadius = "2px";
+      s.background = "rgba(11,13,18,0.78)";
       return;
     }
     if (kind === "len") {
@@ -776,9 +778,15 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         el.style.visibility = "hidden";
         return;
       }
-      el.style.visibility = "visible";
       const x = ((_v.x + 1) / 2) * w;
       const y = ((1 - _v.y) / 2) * h;
+      // a label never shows through the story's own panels: hidden where words or a panel cover it
+      const lw = el.offsetWidth;
+      const lh = el.offsetHeight;
+      const cx = side ? x + 18 + lw / 2 : x;
+      const cy = mid || side ? y : below ? y + 10 + lh / 2 : y - 10 - lh / 2;
+      const hidden = covered(x, y) || covered(cx, cy);
+      el.style.visibility = hidden ? "hidden" : "visible";
       const dy = mid || side ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
       const dx = side ? "18px" : "-50%";
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${dx}, ${dy})`;
@@ -790,6 +798,33 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         place(r.label, p, false, false, true);
       }
     }
+  }
+
+  /** Is the story's own content (words, a control, a panel with a background) at this point? */
+  function covered(x: number, y: number): boolean {
+    const el = document.elementFromPoint(x, y);
+    return !!el && blocks(el);
+  }
+  function blocks(t: Element): boolean {
+    if (t === canvas || host.contains(t)) return false;
+    if (t.closest("[data-stage-drag]")) return false;
+    // something faded out (a picture that has given way to the 3D world) hides nothing
+    for (let n: Element | null = t; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (parseFloat(cs.opacity) < 0.05 || cs.visibility === "hidden") return false;
+    }
+    if (t.closest(CONTENT)) return true;
+    for (let n: Element | null = t; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const bg = cs.backgroundColor;
+      const m = bg.match(/rgba?\(([^)]+)\)/);
+      const alpha = m ? (m[1].split(",")[3] !== undefined ? parseFloat(m[1].split(",")[3]) : 1) : 0;
+      if (alpha > 0.05 || (cs.backgroundImage && cs.backgroundImage !== "none")) return true;
+      if (n instanceof HTMLElement) {
+        for (const c of Array.from(n.childNodes)) if (c.nodeType === 3 && c.textContent?.trim()) return true;
+      }
+    }
+    return false;
   }
 
   // ---- object geometry helpers ----
@@ -1225,11 +1260,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     "p,h1,h2,h3,h4,h5,li,dt,dd,figure,img,svg,video,pre,code,table,blockquote,header,nav,dialog,aside";
   function emptySpace(t: EventTarget | null): boolean {
     if (t === canvas) return true;
-    if (!(t instanceof HTMLElement)) return false;
-    if (t.closest("[data-stage-drag]")) return true;
-    if (t.closest(CONTENT)) return false;
-    for (const n of Array.from(t.childNodes)) if (n.nodeType === 3 && n.textContent?.trim()) return false;
-    return true;
+    if (!(t instanceof Element)) return false;
+    return !blocks(t);
   }
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0 || dimLevel > 0.9 || e.pointerType === "touch") return;
@@ -1275,6 +1307,12 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   // ---- the render loop: draws only when something changed ----
   let frame = 0;
+  // the page scrolling moves the panels over the labels: place them again (no new render needed)
+  let labelsDirty = false;
+  const onScroll = () => {
+    labelsDirty = true;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
   const stopLoop = onFrame(() => {
     if (insetEl && insetRect) {
       if (!insetEl.isConnected) insetEl = null;
@@ -1286,6 +1324,10 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
           applyCamera();
         }
       }
+    }
+    if (labelsDirty && !dirty && !disposed) {
+      labelsDirty = false;
+      placeLabels();
     }
     if (disposed || !dirty) return;
     // behind flat content the drift needs only every other frame (never in film mode)
@@ -1597,6 +1639,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     inset(target, opts) {
       // the framing moves to the new area on the clock, never a cut; an element is followed
       // every frame after that (so a picture in a panel stays lined up while the page scrolls)
+      if (!target && !insetRect && !insetCancel) return;
       insetCancel?.();
       insetEl = null;
       const { w, h } = size();
@@ -1664,6 +1707,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       stopCamera();
       ro.disconnect();
       window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
