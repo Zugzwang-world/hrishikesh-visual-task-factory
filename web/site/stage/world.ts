@@ -1202,8 +1202,22 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   // ---- drag to turn ----
   let drag: { x: number; y: number; moved: number } | null = null;
+  // The story sits above the canvas. A press on its empty space (a block with no words of its
+  // own, nothing to press) turns the scene; a press on words or a control never does.
+  const CONTENT =
+    "button,a,input,select,textarea,label,summary,[role=button],[role=slider],[role=tab],[contenteditable]," +
+    "p,h1,h2,h3,h4,h5,li,dt,dd,figure,img,svg,video,pre,code,table,blockquote,header,nav,dialog,aside";
+  function emptySpace(t: EventTarget | null): boolean {
+    if (t === canvas) return true;
+    if (!(t instanceof HTMLElement)) return false;
+    if (t.closest("[data-stage-drag]")) return true;
+    if (t.closest(CONTENT)) return false;
+    for (const n of Array.from(t.childNodes)) if (n.nodeType === 3 && n.textContent?.trim()) return false;
+    return true;
+  }
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || dimLevel > 0.9) return;
+    if (e.button !== 0 || dimLevel > 0.9 || e.pointerType === "touch") return;
+    if (!emptySpace(e.target)) return;
     drag = { x: e.clientX, y: e.clientY, moved: 0 };
   };
   const onMove = (e: PointerEvent) => {
@@ -1218,15 +1232,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       // first real movement
       stopCamera();
       lastShot = "drag";
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
       dragCb?.();
     }
+    window.getSelection()?.removeAllRanges();
     const tgt = camState.target.clone();
     const s = sph(camState.pos, tgt);
-    const az = s.az - dx * 0.006;
-    const el = THREE.MathUtils.clamp(s.el + dy * 0.004, 0.08, 1.45);
+    const az = s.az - dx * 0.0042;
+    const el = THREE.MathUtils.clamp(s.el + dy * 0.0028, 0.08, 1.45);
     const pos = fromSph(tgt, s.r, az, el);
     // the roll of an exact camera eases out as the visitor turns away from it
     const q = lookQuat(pos, tgt);
@@ -1240,7 +1252,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   const onUp = () => {
     drag = null;
   };
-  canvas.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerdown", onDown);
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onUp);
@@ -1559,7 +1571,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       stopLoop();
       stopCamera();
       ro.disconnect();
-      canvas.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
