@@ -8,5 +8,19 @@
       "A recipe and seed go through the sampler into a scene file: the truth. Blender {{HOOD_BLENDER}} settles and renders it; typed programs ask and answer from it (G1); model-free gates G2 to G7 check them against the pixels.",
       "{{SHIPPED}} of {{CANDIDATES}} candidates shipped, every drop logged. Dashed: the hunt screens before rendering; the physical twin is G8."
     ]
+  },
+  "h4": {
+    "title": "How the answers are proven",
+    "body": [
+      "Each candidate meets the gates in order; a failure lands in the rejected log with its reason. G1 to G4 and G7 judge every task, G6 adds twins whose answer changed, and G5 balances the answers.",
+      "Then one person answered a blind sample, each miss was labelled, and the {{HOOD_AUDIT_BUGS}} bugs it found were fixed for new runs."
+    ]
+  },
+  "h6": {
+    "title": "vtf hunt, end to end",
+    "body": [
+      "vtf hunt samples {{HUNT_CANDIDATES}} scene files and screens each with the mesh ray caster on every camera, before any render. It keeps {{HUNT_KEPT}} scenes and pins their traps; only those are rendered and gated.",
+      "The accuracy prediction was committed at {{PREDICTION_COMMITTED}}, {{HOOD_PREDICTION_LEAD_S}} seconds before the first Message Batch went out."
+    ]
   }
 }
