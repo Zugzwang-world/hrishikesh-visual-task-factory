@@ -3026,7 +3026,7 @@
   "value": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
   "text": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
   "source": "README.md",
-  "key": "## Quickstart (first bash block)"
+  "key": "## Quickstart (the bash block with `uv run vtf quickstart`)"
  },
  "REACHED_GATES": {
   "value": 3653,
@@ -3207,58 +3207,58 @@
   "key": "tape_question.yes_needs_spare_cm"
  },
  "REEL_DATE": {
-  "value": "2026-12-03",
-  "text": "3 Dec 2026",
+  "value": "2026-12-04",
+  "text": "4 Dec 2026",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.date"
+  "key": "reels.docker_check.date"
  },
  "REEL_MACHINE": {
   "value": "GitHub's ubuntu-26.04 runner, 4 CPU cores",
   "text": "GitHub's ubuntu-26.04 runner, 4 CPU cores",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.machine"
+  "key": "reels.docker_check.machine"
  },
  "REEL_POSTER": {
-  "value": "/site/media/reel/rerun.jpg",
-  "text": "/site/media/reel/rerun.jpg",
+  "value": "/site/media/reel/docker_check.jpg",
+  "text": "/site/media/reel/docker_check.jpg",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.poster"
+  "key": "reels.docker_check.poster"
  },
  "REEL_REAL": {
-  "value": 2954,
-  "text": "49 min",
+  "value": 881,
+  "text": "15 min",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.real_seconds (minutes)"
+  "key": "reels.docker_check.real_seconds (minutes)"
  },
  "REEL_SECONDS": {
   "value": 40.0,
   "text": "40 s",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.video_seconds"
+  "key": "reels.docker_check.video_seconds"
  },
  "REEL_SPEED": {
-  "value": 82,
-  "text": "82",
+  "value": 25,
+  "text": "25",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.speed"
+  "key": "reels.docker_check.speed"
  },
  "REEL_SRC": {
-  "value": "/site/media/reel/rerun.mp4",
-  "text": "/site/media/reel/rerun.mp4",
+  "value": "/site/media/reel/docker_check.mp4",
+  "text": "/site/media/reel/docker_check.mp4",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.file"
+  "key": "reels.docker_check.file"
  },
  "REEL_URL": {
-  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
-  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.run_url"
+  "key": "reels.docker_check.run_url"
  },
  "REEL_WHAT": {
-  "value": "the quickstart and verify, rerun on GitHub's machine on the v1.0 tag",
-  "text": "the quickstart and verify, rerun on GitHub's machine on the v1.0 tag",
+  "value": "the Docker image built, then the judge's short check run in it with networking off",
+  "text": "the Docker image built, then the judge's short check run in it with networking off",
   "source": "docs/reports/lock/site/reel.json",
-  "key": "reels.rerun.what"
+  "key": "reels.docker_check.what"
  },
  "RERUN_IMAGES": {
   "value": 21,
@@ -3374,8 +3374,8 @@
    {
     "truth": "Task IDs",
     "status": "match",
-    "n": 120,
-    "of": 120
+    "n": 103,
+    "of": 103
    },
    {
     "truth": "Answers",
@@ -3386,7 +3386,13 @@
   ],
   "text": "",
   "source": "docs/reports/docker.json",
-  "key": "full.comparison.<row>_match, <row>_of"
+  "key": "full.comparison.five_hashes (counts: docs/reports/improvements/rerun_reference.json counts)"
+ },
+ "SITE_MUT_FAULTS": {
+  "value": 3,
+  "text": "three",
+  "source": "docs/reports/mutation.md",
+  "key": "'Mutation testing found … faults in shipped code'"
  },
  "TAIL_QUICKSTART": {
   "value": [

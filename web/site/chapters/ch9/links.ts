@@ -7,7 +7,17 @@ import { NUMBERS } from "../../engine/words";
 export type Link = { label: string; href: string; needs?: string };
 export type Step = { text: string; href?: string };
 /** "Check it yourself": a command (literal, or a token's value) with what to expect, or two steps. */
-export type Check = { cmd?: string; cmd_token?: string; cmd_more?: string; steps?: Step[]; expect?: string };
+export type Check = {
+  cmd?: string;
+  cmd_token?: string;
+  cmd_more?: string;
+  steps?: Step[];
+  expect?: string;
+  /** further ways to check the same row, each a labelled command with what to expect */
+  more?: { label: string; cmd: string; expect?: string }[];
+  /** one plain line after it all */
+  note?: string;
+};
 
 export type Row = {
   id: string;
@@ -42,6 +52,8 @@ export type Way = {
   cmd_more?: string;
   steps?: Step[];
   alt?: { needs: string; text: string; href: string; label: string };
+  /** one plain line under the commands */
+  note?: string;
   tails?: string[];
   tail_from?: string;
   links: Link[];

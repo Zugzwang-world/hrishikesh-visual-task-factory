@@ -11,6 +11,7 @@ exist yet adds no entry, so whatever needs it stays hidden (or its token stays v
   docs/reports/lock/site/tails.json    TAIL_*                 last lines of a real run (runlog.py)
   docs/reports/lock/site/reel.json     REEL_*                 the replay reel shown (reel.py)
   docs/reports/docker.json             SITE_DOCKER_*          only for a green run, as numbers_lock.py
+  docs/reports/mutation.md             SITE_MUT_FAULTS        real faults found in shipped code
 
 The DOCKER_* tokens themselves are numbers_lock.py's (the Coordinator's); these add only what the
 site shows beside them: the build time, the machine, the date and the comparison rows.
@@ -19,6 +20,7 @@ site shows beside them: the build time, the machine, the date and the comparison
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -31,6 +33,9 @@ DECK = "docs/slides/vtf_deck.pdf"
 TAILS = "docs/reports/lock/site/tails.json"
 REEL = "docs/reports/lock/site/reel.json"
 DOCKER = "docs/reports/docker.json"
+REFERENCE = "docs/reports/improvements/rerun_reference.json"
+MUTATION_MD = "docs/reports/mutation.md"
+WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
 ROWS = [  # docker.json comparison keys, in the rerun table's order and words
     ("scene_files", "Scene files"),
     ("settled_scenes", "Settled scenes"),
@@ -141,16 +146,40 @@ def docker() -> dict[str, dict[str, Any]]:
         n["SITE_DOCKER_DATE"] = e(d["runs"]["check_date"], day(d["runs"]["check_date"]), DOCKER, "runs.check_date")
     mode = "full" if dig(d, "full.green") else "check"
     cmp = dig(d, f"{mode}.comparison") or {}
+    five = cmp.get("five_hashes") or {}
+    ref = (load(REFERENCE) or {}).get("counts") or {}
     rows = []
-    for key, truth in ROWS:
-        if f"{key}_of" in cmp:
-            n_ok, of = cmp[f"{key}_match"], cmp[f"{key}_of"]
-            rows.append({"truth": truth, "status": "match" if n_ok == of else "differ", "n": n_ok if n_ok == of else of - n_ok, "of": of})
+    if five and ref:
+        # the full run's five hashes against the same Mac reference the GitHub rerun was compared
+        # with (scripts/rerun_compare.py), so its counts are the reference's, as in the rerun table
+        for key, truth in ROWS:
+            if key in five and key in ref:
+                rows.append({"truth": truth, "status": five[key], "n": ref[key], "of": ref[key]})
+        key_path = f"{mode}.comparison.five_hashes (counts: {REFERENCE} counts)"
+    else:
+        for key, truth in ROWS:
+            if f"{key}_of" in cmp:
+                n_ok, of = cmp[f"{key}_match"], cmp[f"{key}_of"]
+                rows.append({"truth": truth, "status": "match" if n_ok == of else "differ", "n": n_ok if n_ok == of else of - n_ok, "of": of})
+        key_path = f"{mode}.comparison.<row>_match, <row>_of"
     if rows:
-        n["SITE_DOCKER_ROWS"] = e(rows, "", DOCKER, f"{mode}.comparison.<row>_match, <row>_of")
+        n["SITE_DOCKER_ROWS"] = e(rows, "", DOCKER, key_path)
         n["SITE_DOCKER_MODE"] = e(mode, mode, DOCKER, f"{mode}.green")
     return n
 
 
+def mutation() -> dict[str, dict[str, Any]]:
+    """How many real faults in shipped code the mutation report states, in its own words."""
+    p = ROOT / MUTATION_MD
+    if not p.is_file():
+        return {}
+    m = re.search(r"Mutation testing found (\w+) faults? in shipped code", p.read_text())
+    if not m:
+        return {}
+    word = m.group(1)
+    value = WORDS.get(word.lower(), int(word) if word.isdigit() else None)
+    return {"SITE_MUT_FAULTS": e(value, word, MUTATION_MD, "'Mutation testing found … faults in shipped code'")}
+
+
 def entries() -> dict[str, dict[str, Any]]:
-    return {**film(), **tails(), **reel(), **docker()}
+    return {**film(), **tails(), **reel(), **docker(), **mutation()}
