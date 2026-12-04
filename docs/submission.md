@@ -30,8 +30,10 @@ Python 3.12, uv, pydantic, NumPy, OpenCV (including ArUco markers for photo regi
 | What | Link |
 | --- | --- |
 | Public GitHub repo | https://github.com/Zugzwang-world/hrishikesh-visual-task-factory |
-| Task Explorer (live prototype) | https://vtf-task-explorer.vercel.app |
-| Conflict gallery in the Explorer | https://vtf-task-explorer.vercel.app/?view=gallery |
+| Guided tour (the site) | https://vtf-task-explorer.vercel.app |
+| For judges: every ask, its answer and its proof | https://vtf-task-explorer.vercel.app/judges/ |
+| Task Explorer (live prototype) | https://vtf-task-explorer.vercel.app/explore/ |
+| Conflict gallery in the Explorer | https://vtf-task-explorer.vercel.app/explore/?view=gallery |
 | Dataset v1 on Hugging Face | https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory |
 | Findings | https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/findings.md |
 | Risk cards | https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/risk_cards.md |

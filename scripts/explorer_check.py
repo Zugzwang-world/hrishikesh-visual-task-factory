@@ -3,7 +3,7 @@
 (NOW.md, VTF-08 Phase 2 step 7). Report only: it changes nothing.
 
     uv run --with playwright==1.64.0 python scripts/explorer_check.py out/explorer_check
-    VTF_EXPLORER=http://localhost:3123 uv run --with playwright==1.64.0 \
+    VTF_EXPLORER=http://localhost:3123/explore uv run --with playwright==1.64.0 \
         python scripts/explorer_check.py out/explorer_local --explorer-only   # a local build
 
 At 1440 x 900 and 390 x 844 (touch): the first screen and its verified panel, the conflict
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from playwright.async_api import Page, async_playwright
 
-EXPLORER = os.environ.get("VTF_EXPLORER", "https://vtf-task-explorer.vercel.app").rstrip("/")
+EXPLORER = os.environ.get("VTF_EXPLORER", "https://vtf-task-explorer.vercel.app/explore").rstrip("/")
 GITHUB = "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory"
 HF = "https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory"
 SIZES = {
