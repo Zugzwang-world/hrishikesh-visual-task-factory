@@ -72,7 +72,7 @@ function HuntStop({ focus, replay, card }: { focus: string; replay: string; card
     <div className="c-panel c6" data-focus={focus}>
       <p className="c-replay">{replay}</p>
       <div className="c6-top">
-        <button className="c-btn" data-focus="ch6.hunt.button" onClick={() => setRuns(runs + 1)}>
+        <button className="c-btn" data-focus="ch6.hunt.button" data-press onClick={() => setRuns(runs + 1)}>
           {fill(card?.label)}
         </button>
         <div className="c6-counts">
@@ -245,7 +245,7 @@ function PredictStop({ focus, replay, card }: { focus: string; replay: string; c
           })}
         </div>
       </div>
-      <button className="c-btn" data-focus="ch6.open.button" onClick={() => setRuns(runs + 1)}>
+      <button className="c-btn" data-focus="ch6.open.button" data-press onClick={() => setRuns(runs + 1)}>
         {fill(card?.label)}
       </button>
       <ControlCard card={card?.card} focus="ch6.open" />

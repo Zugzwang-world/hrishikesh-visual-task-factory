@@ -174,6 +174,7 @@ export default function Ch5({ words }: { words: ChapterWords }) {
                         <button
                           key={i}
                           role="radio"
+                          data-value={i}
                           aria-checked={axis === a && levels[a] === i}
                           className={`c-seg-btn${levels[a] === i ? " sel" : ""}${axis === a && levels[a] === i ? " on" : ""}`}
                           onClick={() => {
