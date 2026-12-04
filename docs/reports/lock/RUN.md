@@ -37,6 +37,10 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 - 02:45 to 02:55 two fresh reviewers on the deck; lane C fixed all 24 points (459d0d1).
 - 03:00 docker run 47423387001 (0f15a4a) green, but its report-only mutation step printed FAIL on the one-scene check run: three program faults only the second computation catches, and one scene exposes none. Lane B resumed: tests that catch them (tests only). After that merge, the final runs are dispatched again on the new head.
 
+- 03:30 to 04:35 the proof lane's three tests (33c42e2): all 41 program faults caught by tests; final runs on 55ced01 all green (CI 47437081136, docker 47437096077, rerun 47437101193, harbor 47437107607); docker.json points at them; times quoted as spans.
+- 04:40 to 05:05 lane D's first deploy (https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app): six of six locally and live; /deck.pdf byte-identical; form links set to /film/ and /deck.pdf; form, placeholder and link checks pass.
+- 05:10 a fresh judge reviewed the live page: every row found, no broken link, overstatements flagged; documents fixed (917d451), deck fixed (f6231c0, bb74f5a), lane D resumed for the site fixes and a second gated deploy.
+
 ## The lock, in order (from here)
 
 1. Lane D phase 2 merged (reel from the Docker log, Harbor row, notes).
