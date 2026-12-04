@@ -54,6 +54,11 @@ function Photo({ c, show, lines }: { c: TaskCard; show: number; lines: number })
                 </>
               ) : null}
               {k > 0 ? <circle cx={x} cy={y} r={26 + 10 * (1 - k)} style={{ opacity: k }} /> : null}
+              {k >= 1 && !(tip && lines > 0) ? (
+                <text className="b-mark-label" x={x} y={y + 64} textAnchor="middle">
+                  {role === "truth" ? SITE["label.truth"] : SITE["label.shortcut"]}
+                </text>
+              ) : null}
             </g>
           );
         })}

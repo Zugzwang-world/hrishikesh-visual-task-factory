@@ -146,6 +146,7 @@ function YouAgainst({ words }: { words: ChapterWords }) {
                         <li key={m.setting} className={`b-chip ${role ? `b-${role}` : ""}`} style={{ opacity: 0.15 + 0.85 * k }}>
                           <span className="b-chip-model">{m.label}</span>
                           <span className="b-chip-answer">{m.answer}</span>
+                          {role === "truth" ? <TruthTag /> : role === "shortcut" ? <ShortcutTag /> : null}
                         </li>
                       );
                     })}

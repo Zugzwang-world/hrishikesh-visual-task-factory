@@ -687,3 +687,9 @@
     width: 88px;
   }
 }
+
+.b-mark text.b-mark-label {
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
