@@ -1,4 +1,45 @@
 {
  "what": "The lock gate of brief VTF-13, section 7. Filled as each part runs; the final values are on the tag's commit.",
- "tests": {"passed": 381, "xfailed": 3, "failed": 0, "command": "uv run pytest -q", "date": "2026-12-05"}
+ "tests": {
+  "passed": 381,
+  "xfailed": 3,
+  "failed": 0,
+  "command": "uv run pytest -q",
+  "date": "2026-12-05"
+ },
+ "identity": {
+  "mac_quickstart": {
+   "date": "2026-12-05",
+   "machine": "Apple M4, Blender 5.3.0, GPU",
+   "command": "uv run vtf quickstart --out out/quick_lock --model fake-oracle (no key)",
+   "minutes": 3.7,
+   "tasks": 92,
+   "twin_tasks": 11,
+   "fake_oracle": {
+    "n": 103,
+    "accuracy": 1.0
+   },
+   "against_reference": {
+    "scene_files": "match (7)",
+    "settled_scenes": "match (7)",
+    "masks_depth": "match (21)",
+    "task_ids": "match (103)",
+    "answers": "match (103)"
+   },
+   "compare": "uv run python scripts/rerun_compare.py out/quick_lock"
+  },
+  "frozen_v1": {
+   "manifest.jsonl": "match",
+   "rejected.jsonl": "match",
+   "eval/claude-sonnet-5-5/results.jsonl": "match",
+   "audit/sample.json": "match"
+  },
+  "film": {
+   "path": "out/film/vtf_tour.mp4",
+   "sha256": "b5964de7643401a9906fc7cf15443f10a61febf84ef1cfad9a1a911d0066b958",
+   "bytes": 23580847,
+   "unchanged": true
+  },
+  "v1.0-submission": "94308fd6c6a5d966796a352f5bb7f89842977288 (unmoved)"
+ }
 }
