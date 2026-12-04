@@ -1,0 +1,75 @@
+{
+  "id": "ch1",
+  "n": 1,
+  "title": "What the robot sees",
+  "line": "One picture. One question. Try it.",
+  "hood": "h1",
+  "stops": [
+    {
+      "id": "ch1.ask",
+      "say": "Try it yourself. Which object is nearest the gripper?",
+      "focus": "ch1.pick",
+      "zoom": 1.15,
+      "shot": "eye_front",
+      "act": { "control": "ch1.pick", "value": "box", "at": 2.4 },
+      "hood": "h1",
+      "hold": 1.0,
+      "film": true,
+      "cut": 1
+    },
+    {
+      "id": "ch1.pullback",
+      "say": "In the flat picture the box looks nearest. Turn the scene and measure: it's the jug.",
+      "focus": "ch1.turn",
+      "zoom": 1,
+      "shot": "pullback",
+      "act": { "control": "ch1.turn", "at": 0.4 },
+      "hood": "h1",
+      "hold": 2.4,
+      "film": true
+    },
+    {
+      "id": "ch1.models",
+      "say": "Every Claude model we tested chose the box.",
+      "focus": "ch1.models",
+      "zoom": 1.2,
+      "shot": "pullback",
+      "act": null,
+      "hood": "h1",
+      "hold": 1.2,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch1.pick": {
+      "label": "Pick an answer",
+      "card": {
+        "why": "A robot asks this before every pick.",
+        "did": "Took a real image from our dataset and measured the true answer in 3D.",
+        "solves": "Shows a mistake that a flat picture hides and a 3D scene proves."
+      }
+    },
+    "ch1.turn": {
+      "label": "Drag to turn the scene",
+      "card": {
+        "why": "A flat picture can't show how far away things are.",
+        "did": "Kept the exact 3D scene behind the picture, seen from the same camera.",
+        "solves": "You can check the answer yourself, by turning and measuring."
+      }
+    },
+    "ch1.models": {
+      "label": "What the models said",
+      "card": {
+        "why": "One person's guess is not evidence.",
+        "did": "Asked the Claude models we tested the same question, with the same picture.",
+        "solves": "Shows the mistake is the models', not the question's."
+      }
+    }
+  },
+  "text": {
+    "right": "Right. You beat four AI models.",
+    "wrong": "So did every model we tested.",
+    "question": "The question, as the models got it",
+    "measured": "Measured from the gripper's tip"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "ch4",
+  "n": 4,
+  "title": "Proof without AI",
+  "line": "No AI writes an answer. No AI checks one.",
+  "hood": "h4",
+  "stops": [
+    {
+      "id": "ch4.gates",
+      "say": "No AI writes or checks an answer. Every task must pass seven checks. Of {{CANDIDATES}} candidate questions, {{SHIPPED}} shipped, and every rejection is logged with its reason.",
+      "focus": "ch4.check",
+      "zoom": 1.05,
+      "act": {
+        "control": "ch4.check",
+        "at": 0.6
+      },
+      "hood": "h4",
+      "hold": 2.4,
+      "film": true
+    },
+    {
+      "id": "ch4.twin",
+      "say": "One check moves a single object and takes the picture again. The answer has to change with it.",
+      "focus": "ch4.move",
+      "zoom": 1.1,
+      "act": {
+        "control": "ch4.move",
+        "at": 1.0
+      },
+      "hood": "h4",
+      "hold": 1.8,
+      "film": true
+    },
+    {
+      "id": "ch4.audit",
+      "say": "And a person, answering blind, did better than every model on the same tasks.",
+      "focus": "ch4.audit",
+      "zoom": 1.15,
+      "act": null,
+      "hood": "h4",
+      "hold": 1.4,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch4.check": {
+      "label": "Check a task",
+      "card": {
+        "why": "A wrong answer key ruins a test.",
+        "did": "Seven checks on every task, none of them an AI, and a log of every reject.",
+        "solves": "Answers a judge can trust without trusting us."
+      },
+      "checks": [
+        "The answer is computed from the scene.",
+        "It is computed again from the picture's own pixels, and both must agree.",
+        "Everything the question needs can be seen.",
+        "No near ties: one clear answer.",
+        "It can't be guessed without the picture.",
+        "Move one object, and the answer must change.",
+        "Same seed, same task, every time."
+      ]
+    },
+    "ch4.move": {
+      "label": "Move the lemon out of the basket",
+      "card": {
+        "why": "A model can be right by habit.",
+        "did": "Moved one object and asked again, {{TWIN_PAIRS}} times.",
+        "solves": "Proves the answer depends on the scene. The models got both versions right only {{TWIN_BOTH_SPAN}} of the time."
+      }
+    },
+    "ch4.audit": {
+      "label": "A person against the models",
+      "card": {
+        "why": "Someone has to check the checker.",
+        "did": "The founder answered {{AUDIT_ANSWERED}} of {{AUDIT_SAMPLED}} sampled tasks blind, and every miss was traced to its cause.",
+        "solves": "Shows the tasks are fair to a person. It also found two bugs of ours, both disclosed and fixed for new runs."
+      }
+    }
+  },
+  "text": {
+    "drafted": "drafted",
+    "shipped": "shipped",
+    "dropped": "dropped",
+    "passed": "passed",
+    "before": "Before",
+    "after": "After",
+    "person": "A person, blind",
+    "answer": "True answer"
+  }
+}

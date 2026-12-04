@@ -1,0 +1,58 @@
+{
+  "id": "ch7",
+  "n": 7,
+  "title": "The real table",
+  "line": "Real objects. A phone. The same exact answers.",
+  "hood": "h7",
+  "stops": [
+    {
+      "id": "ch7.wipe",
+      "say": "Then, a real table. One phone photo of real objects on a printed mat, rebuilt in 3D where each object actually stood.",
+      "focus": "ch7.wipe",
+      "zoom": 1.05,
+      "act": { "control": "ch7.wipe", "value": 0.5, "at": 1.0 },
+      "hood": "h7",
+      "hold": 2.0,
+      "film": true
+    },
+    {
+      "id": "ch7.refuse",
+      "say": "Here our planned trap became too close to call. So the factory refused to ask it, and asked a question it could prove instead.",
+      "focus": "ch7.check",
+      "zoom": 1.1,
+      "act": { "control": "ch7.check", "at": 0.8 },
+      "hood": "h7",
+      "hold": 2.6,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch7.wipe": {
+      "label": "Drag between the photo and its 3D twin",
+      "card": {
+        "why": "Rendered scenes must stand for real ones.",
+        "did": "Placed real objects on a printed mat, photographed them and rebuilt the scene as placed.",
+        "solves": "Exact answers on a real photo."
+      }
+    },
+    "ch7.check": {
+      "label": "Check the plan",
+      "card": {
+        "why": "Real tables are messy.",
+        "did": "Measured where things really stood and checked every question again.",
+        "solves": "The factory says so when it can't be sure, instead of guessing."
+      }
+    }
+  },
+  "text": {
+    "photo": "The phone photo",
+    "twin": "Its 3D twin",
+    "planned": "Planned",
+    "measured": "Where it stood",
+    "gap": "The gap: {{REAL_GAP}} cm, for a {{REAL_TAPE}} cm tape",
+    "stamp": "Too close to call. Not asked.",
+    "asked": "The question it asked instead",
+    "result": "On this photo's five tasks the models were right {{REAL_PHOTO_RIGHT}}; on the same scene rebuilt in 3D, {{REAL_RENDER_RIGHT}}.",
+    "honest": "One photo so far."
+  }
+}

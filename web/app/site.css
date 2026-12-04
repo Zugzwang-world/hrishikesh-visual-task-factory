@@ -1,0 +1,439 @@
+/* The site's look: one tokens block every screen reads (VTF-12 section 5). Loaded only by the
+   story (/) and the judges' hub (/judges/); the Explorer at /explore/ keeps globals.css.
+   Movement never uses CSS transitions or animations: everything moves on the engine clock. */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-latin-standard-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-latin-standard-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* ground and ink: the kit's Night theme */
+  --ground: #0b0d12;
+  --ground-2: #161a22;
+  --ground-3: #1e232d;
+  --scrim: rgba(11, 13, 18, 0.82);
+  --ink: #f2efe8;
+  --ink-2: #d6d2ca;
+  --ink-muted: #a7aebb;
+  --ink-faint: #6b7280;
+  --hairline: #2a303c;
+  --hairline-2: #3a4252;
+  /* the one interactive accent: neither blue nor orange nor ochre, which carry meaning */
+  --accent: #3fa39e;
+  --accent-ink: #7fd1cc;
+  --accent-soft: rgba(63, 163, 158, 0.16);
+  /* meaning colours: used for nothing else */
+  --truth: #2a78d6;
+  --truth-ink: #8ab8f0;
+  --shortcut: #eb6834;
+  --shortcut-ink: #f5a27f;
+  /* states */
+  --right: #5fbf8a;
+  --wrong: #e06c6c;
+  /* type */
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-text: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-display-xl: clamp(3rem, 6.2vw, 6.5rem);
+  --fs-display-l: clamp(2.4rem, 4.4vw, 4.6rem);
+  --fs-display-m: clamp(1.8rem, 3vw, 3rem);
+  --fs-text-l: clamp(1.15rem, 1.5vw, 1.5rem);
+  --fs-text-m: 1.05rem;
+  --fs-text-s: 0.92rem;
+  --fs-meta: 0.78rem;
+  /* space */
+  --s-8: 8px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-48: 48px;
+  --s-64: 64px;
+  --s-96: 96px;
+  --s-128: 128px;
+  --margin: clamp(20px, 6.6vw, 128px);
+  --radius: 2px;
+  --chrome-h: 56px;
+  /* film mode keeps what matters out of the bottom 180 px (subtitles) */
+  --film-safe: 0px;
+}
+
+html.film {
+  --film-safe: 180px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* never the browser's smooth scroll: the guide scrolls on the clock */
+html {
+  scroll-behavior: auto;
+}
+
+a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-2);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: var(--accent-ink);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+.vtf {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* ---- the stage: one canvas fixed behind the story ---- */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 60%, #151a24 0%, var(--ground) 70%);
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- the chrome ---- */
+.chrome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--chrome-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--margin);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(to bottom, rgba(11, 13, 18, 0.9), rgba(11, 13, 18, 0));
+  pointer-events: none;
+}
+.chrome > * {
+  pointer-events: auto;
+}
+.chrome-mark {
+  color: var(--ink);
+  text-decoration: none;
+}
+.chrome-nav {
+  display: flex;
+  gap: var(--s-24);
+  align-items: center;
+}
+.chrome-link,
+.chrome-switch {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+.chrome-link:hover,
+.chrome-switch:hover {
+  color: var(--ink);
+}
+.chrome-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  border: 1px solid var(--hairline-2);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.chrome-switch .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+.chrome-switch.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.chrome-switch.on .dot {
+  background: var(--accent-ink);
+}
+
+/* ---- the story ---- */
+.story {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+.story .chapter,
+.story .stop > * {
+  pointer-events: auto;
+}
+.chapter {
+  position: relative;
+  padding: 0 var(--margin);
+}
+.chapter-head {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 980px;
+  padding-top: var(--chrome-h);
+}
+.stop {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--chrome-h) + var(--s-32)) 0 calc(var(--s-64) + var(--film-safe));
+}
+.kicker,
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 var(--s-16);
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-display-l);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.display-xl {
+  font-size: var(--fs-display-xl);
+}
+.display-m {
+  font-size: var(--fs-display-m);
+}
+.display-italic {
+  font-style: italic;
+}
+.line {
+  font-size: var(--fs-text-l);
+  color: var(--ink-muted);
+  margin: var(--s-24) 0 0;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.say {
+  font-family: var(--font-display);
+  font-size: var(--fs-display-m);
+  line-height: 1.18;
+  max-width: 22em;
+  margin: 0;
+  color: var(--ink-2);
+}
+.muted {
+  color: var(--ink-muted);
+}
+.number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline-2);
+  background: var(--ground-2);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-text);
+  font-size: var(--fs-text-m);
+  text-decoration: none;
+}
+.btn:hover {
+  border-color: var(--ink-muted);
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+}
+.btn-primary:hover {
+  background: #fff;
+}
+.btn[aria-pressed="true"],
+.btn.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.hood-open {
+  align-self: flex-start;
+  margin-top: var(--s-32);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-2);
+  padding: 4px 0;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hood-open:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* ---- panels and the three-line card ---- */
+.panel {
+  background: var(--scrim);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: var(--s-24);
+  backdrop-filter: blur(6px);
+}
+.card {
+  display: grid;
+  gap: 6px;
+  margin: var(--s-16) 0 0;
+  padding: var(--s-16) 0 0;
+  border-top: 1px solid var(--hairline);
+  max-width: 34em;
+  font-size: var(--fs-text-s);
+}
+.card > div {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  gap: 12px;
+}
+.card dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-top: 2px;
+}
+.card dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* ---- meaning labels ---- */
+.tag-truth,
+.tag-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tag-truth {
+  color: var(--truth-ink);
+}
+.tag-shortcut {
+  color: var(--shortcut-ink);
+}
+.tag-truth::before,
+.tag-shortcut::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.tag-truth::before {
+  background: var(--truth);
+}
+.tag-shortcut::before {
+  background: var(--shortcut);
+}
+
+/* ---- the hood drawer (lane D styles its diagrams inside) ---- */
+.hood {
+  position: fixed;
+  inset: var(--chrome-h) 0 0 0;
+  z-index: 50;
+  background: rgba(8, 10, 14, 0.96);
+  border-top: 1px solid var(--hairline);
+  padding: var(--s-32) var(--margin) calc(var(--s-32) + var(--film-safe));
+  overflow: auto;
+}
+
+/* ---- the judges' page ---- */
+.judges {
+  position: relative;
+  z-index: 10;
+  padding: calc(var(--chrome-h) + var(--s-48)) var(--margin) var(--s-96);
+  max-width: 1280px;
+}
+
+@media (max-width: 720px) {
+  .chrome-nav {
+    gap: var(--s-16);
+  }
+  .chrome-mark {
+    display: none;
+  }
+}

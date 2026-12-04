@@ -1,0 +1,111 @@
+{
+  "id": "ch3",
+  "n": 3,
+  "title": "So we built a factory",
+  "line": "Endless fresh scenes. Every answer known exactly.",
+  "hood": "h3",
+  "stops": [
+    {
+      "id": "ch3.make",
+      "say": "So we built a factory. A recipe and a seed become a 3D scene, and physics settles every object where it would really rest.",
+      "focus": "ch3.make",
+      "zoom": 1,
+      "shot": "orbit",
+      "act": { "control": "ch3.make", "at": 0.8 },
+      "hood": "h3",
+      "hold": 2.4,
+      "film": true
+    },
+    {
+      "id": "ch3.cameras",
+      "say": "Three robot cameras photograph it.",
+      "focus": "ch3.cameras",
+      "zoom": 1,
+      "shot": "cameras",
+      "act": null,
+      "hood": "h3",
+      "hold": 1.6,
+      "film": true,
+      "cut": 2
+    },
+    {
+      "id": "ch3.knows",
+      "say": "The factory also keeps what no camera shows: every object's exact shape, position and distance.",
+      "focus": "ch3.wipe",
+      "zoom": 1.1,
+      "act": { "control": "ch3.wipe", "value": 0.55, "at": 0.8 },
+      "hood": "h3",
+      "hold": 1.6,
+      "film": true
+    },
+    {
+      "id": "ch3.kinds",
+      "say": "Programs then write twelve kinds of question and compute each answer from the scene itself.",
+      "focus": "ch3.kinds",
+      "zoom": 1.05,
+      "act": { "control": "ch3.kind", "value": 2, "at": 2.0 },
+      "hood": "h3",
+      "hold": 1.6,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch3.make": {
+      "label": "Make a scene",
+      "card": {
+        "why": "A fixed test set gets memorised.",
+        "did": "A recipe and a seed build a new scene, and the same seed always builds the same one.",
+        "solves": "Endless fresh tests that anyone can reproduce."
+      }
+    },
+    "ch3.scene": {
+      "label": "Scene",
+      "card": {
+        "why": "One scene could be a lucky one.",
+        "did": "Three real scenes from the dataset, each made from its own seed.",
+        "solves": "You can see the variety for yourself."
+      }
+    },
+    "ch3.wipe": {
+      "label": "Drag to see what the factory knows",
+      "card": {
+        "why": "To mark an answer you must know the truth exactly.",
+        "did": "Kept each object's shape, position and distance from the scene itself.",
+        "solves": "Exact answers about depth, distance and hidden things, which no flat image can give."
+      }
+    },
+    "ch3.kind": {
+      "label": "Twelve kinds of question",
+      "card": {
+        "why": "A robot needs more than naming things.",
+        "did": "Wrote twelve kinds of question a robot must get right.",
+        "solves": "Variety in what is tested, not in colours."
+      },
+      "names": [
+        "How many",
+        "How many of a colour",
+        "Nearest to the gripper",
+        "How far apart",
+        "Which is in front",
+        "What is beside it",
+        "What it rests on",
+        "What is inside",
+        "What is hidden",
+        "What is within reach",
+        "Is there room",
+        "What the gripper sees"
+      ]
+    }
+  },
+  "text": {
+    "recipe": "Recipe",
+    "seed": "Seed",
+    "front": "Front camera",
+    "overhead": "Overhead camera",
+    "gripper": "Gripper camera",
+    "photo": "What the camera sees",
+    "known": "What the factory knows",
+    "outlines": "Every object's outline",
+    "distance": "Every point's distance"
+  }
+}

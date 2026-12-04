@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
   reactStrictMode: true,
+  // /explore/ and /judges/ are folders with index.html, so the brief's addresses work as written.
+  trailingSlash: true,
 };
 
 export default nextConfig;
