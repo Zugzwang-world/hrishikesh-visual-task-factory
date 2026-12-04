@@ -3,11 +3,12 @@ layer 3) showed a fault in them would go unnoticed. Each test pins one documente
 small hand-built scene; the fault it kills is named in its docstring (scripts/proof/faults.py).
 """
 
+import math
 from pathlib import Path
 
 import pytest
 
-from vtf.core.geometry import Pose, look_at_camera_quat
+from vtf.core.geometry import Pose, look_at_camera_quat, quat_from_axis_angle
 from vtf.core.program import ProgramReject
 from vtf.core.scene import (
     CameraSpec,
@@ -28,12 +29,15 @@ OVERHEAD = CameraSpec(id="overhead", rig="overhead", focal_mm=28.0, resolution=(
                                                                            (0.0, 1.0, 0.0))))
 
 
-def obj(i: int, category: str, size, x: float, y: float, colour: str, z: float | None = None):
+def obj(i: int, category: str, size, x: float, y: float, colour: str, z: float | None = None,
+        yaw: float = 0.0):  # fmt: skip
     dims = size if isinstance(size, tuple) else (size, size, size)
     return SceneObject(
         id=f"obj_{i:02d}", shape="box", category=category, color_name=colour,
         rgb=(0.5, 0.2, 0.2), dimensions=dims,
-        pose=Pose(position=(x, y, TOP + dims[2] / 2 if z is None else z)), pass_index=i + 1,
+        pose=Pose(position=(x, y, TOP + dims[2] / 2 if z is None else z),
+                  rotation=quat_from_axis_angle((0, 0, 1), math.radians(yaw))),
+        pass_index=i + 1,
     )  # fmt: skip
 
 
@@ -83,3 +87,36 @@ def test_contents_needs_the_object_below_the_rim(monkeypatch: pytest.MonkeyPatch
     result = run_program("contents", {"container": "obj_00"}, scene([tray, inside, above]),
                          "overhead")  # fmt: skip
     assert result.answer == ["lemon"]
+
+
+def _container(monkeypatch: pytest.MonkeyPatch, info) -> None:
+    from vtf.programs import geometry
+
+    monkeypatch.setattr(geometry.ObjGeom, "container",
+                        property(lambda g: info if g.obj.id == "obj_00" else None))  # fmt: skip
+
+
+def test_contents_is_judged_in_the_containers_own_frame(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A long tray turned 90 degrees: an object along its length is inside, though it would be
+    outside the same tray unturned. Kills containment.world_frame."""
+    from vtf.core.assets import ContainerInfo
+
+    _container(monkeypatch, ContainerInfo(shape="rect", inner_size_xy=(0.2, 0.1),
+                                          floor_z_m=0.01, rim_z_m=0.05))  # fmt: skip
+    tray = obj(0, "tray", (0.24, 0.14, 0.05), 0.0, 0.0, "blue", yaw=90.0)
+    lemon = obj(1, "lemon", 0.03, 0.0, 0.07, "yellow", z=TOP + 0.01 + 0.015)
+    s = scene([tray, lemon])
+    assert run_program("contents", {"container": "obj_00"}, s, "overhead").answer == ["lemon"]
+
+
+def test_contents_allows_for_the_wall(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The interior is the inner radius less 5 mm of wall: an object centred 1.5 cm beyond that
+    is plainly outside (not a near tie). Kills containment.shrink_sign."""
+    from vtf.core.assets import ContainerInfo
+
+    _container(monkeypatch, ContainerInfo(shape="circle", inner_radius_m=0.08, floor_z_m=0.01,
+                                          rim_z_m=0.05))  # fmt: skip
+    bowl = obj(0, "bowl", (0.18, 0.18, 0.05), 0.0, 0.0, "blue")
+    apple = obj(1, "apple", 0.03, 0.09, 0.0, "red", z=TOP + 0.01 + 0.015)
+    assert run_program("contents", {"container": "obj_00"}, scene([bowl, apple]),
+                       "overhead").answer == []  # fmt: skip

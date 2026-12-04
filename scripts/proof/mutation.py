@@ -53,8 +53,13 @@ ROOT = HERE.parents[1]
 SUITE_VERSION = "1.0.0"
 SEED = 13
 MOVE_M = 0.10  # how far a "moved" object moves on the table
+HIDDEN_PER_TASK = 3  # hidden, out-of-frame or cut objects a question is re-pointed at, per kind
 NEAR_DISTANCE_M = 0.05  # distance near tie: b moved this close to a (G4 needs 8 cm)
-PROGRAM_TESTS = ["tests/test_programs.py", "tests/test_programs_v2.py", "tests/test_gates.py"]
+# The program and gate tests; the last file holds the tests this suite added for rules no test
+# covered (each names the fault it kills).
+PROGRAM_TESTS = ["tests/test_programs.py", "tests/test_programs_v2.py", "tests/test_gates.py",
+                 "tests/test_proof_program_rules.py"]  # fmt: skip
+ADDED_TESTS = "tests/test_proof_program_rules.py"
 
 # Mutants that survive the checks they are aimed at, for a reason this report states. A known
 # survivor is a finding, not a failure; anything else that survives fails the run.
@@ -143,11 +148,13 @@ def _recompute(spec: dict) -> list[dict]:
     lay = RunLayout(run)
     cache: dict[tuple[str, str], Any] = {}
     out = []
-    for rel in spec["tasks"]:
-        task = read_task(run / rel)
+    tasks = sorted((read_task(run / rel) for rel in spec["tasks"]),
+                   key=lambda t: (t.scene_id, t.camera_id, t.task_id))  # fmt: skip
+    for task in tasks:
         rec: dict[str, Any] = {"task_id": task.task_id, "family": task.family}
         key = (task.scene_id, task.camera_id)
         if key not in cache:
+            cache.clear()  # one scene and camera at a time: passes and masks are large
             rdir = lay.render_dir(task.scene_id)
             manifest = read_manifest(rdir / RENDER_MANIFEST)
             settled = read_scene(rdir / manifest.settled_scene_file)
@@ -774,8 +781,8 @@ def gate_mutants(lab: GateLab, root: Path, base_eval: dict, task_rel: str,
     muts: list[dict] = []
     name = f"m/{task.task_id}"
 
-    def add(kind: str, changes: dict[str, bytes], note: str, **kw) -> None:
-        muts.append({"kind": kind, "root": lab.overlay(root, f"{name}/{kind}", changes),
+    def add(kind: str, changes: dict[str, bytes], note: str, tag: str = "", **kw) -> None:
+        muts.append({"kind": kind, "root": lab.overlay(root, f"{name}/{kind}{tag}", changes),
                      "note": note, **kw})  # fmt: skip
 
     # 1. the answer key swapped for another plausible answer (task ID recomputed to match)
@@ -852,10 +859,9 @@ def gate_mutants(lab: GateLab, root: Path, base_eval: dict, task_rel: str,
             groups["hidden_target_cut_by_frame"].append(o)
         elif share >= 1.0 and 0 < v.visible_pixels and (v.visible_pixels < px or v.fraction < frac):
             groups["hidden_target_occluded"].append(o)
-    for kind, cands in groups.items():
-        if not cands:
-            continue
-        h = cands[int(rng.integers(len(cands)))]
+    picks = [(kind, cands[int(i)]) for kind, cands in groups.items()
+             for i in rng.permutation(len(cands))[:HIDDEN_PER_TASK]]  # fmt: skip
+    for kind, h in picks:
         new = dict(params)
         if obj_keys:
             new[obj_keys[-1]] = h.id
@@ -872,7 +878,7 @@ def gate_mutants(lab: GateLab, root: Path, base_eval: dict, task_rel: str,
         except Exception:  # noqa: BLE001 - the program refuses (or crashes on) it
             forged = _forged(task, program=program)
         add(kind, {task_rel: _model_bytes(forged)}, f"question now about {h.id} ({h.category})",
-            rerun_key=True)
+            tag=f"_{h.id}", rerun_key=True)
 
     # 8. a near tie: the runner-up moved inside the margin (scene), or the program's margin
     dec = _decision(result.trace) if result is not None else {}
@@ -1040,6 +1046,9 @@ def layer_gates(run: Path, work: Path, per_family: int) -> dict:
         "caught_by_gates": sum(r["caught_by_gates"] for r in results),
         "caught_as_expected": sum(r["as_expected"] for r in results),
         "caught_only_outside_gates": sum(r["caught"] and not r["caught_by_gates"] for r in results),
+        "program_crashes": [{k: r[k] for k in ("kind", "task_id", "family", "note", "failed")}
+                            for r in results
+                            if str(r["failed"].get("program", "")).startswith("crash")],
         "survivors": sum(not r["caught"] for r in results),
         "gate_survivors": [{k: r[k] for k in ("kind", "task_id", "family", "note", "outside",
                                               "cause")} for r in survivors],
@@ -1217,10 +1226,14 @@ def layer_programs(run: Path, work: Path, per_family: int, quick: bool, jobs: in
     blocked = _blocked_free_space(run)
     all_tasks = sorted({p for ps in sample.values() for p in ps} | set(blocked))
 
-    # baseline: today's unpatched code must pass the tests; its answers set what "agrees" means
+    # baseline: today's unpatched code must pass the tests for a failing test to count as a
+    # catch (in a container without the full asset cache it may not); its answers set what
+    # "agrees" means for the second computation
     base_tests = _pytest({}, work / "baseline" / "spec.json", PROGRAM_TESTS)
-    if base_tests["exit"] != 0:
-        raise SystemExit(f"mutation: the unpatched program tests fail: {base_tests}")
+    tests_usable = base_tests["exit"] == 0
+    if not tests_usable:
+        print(f"mutation: the unpatched program tests do not pass here ({base_tests['failed']}); "
+              "tests are not counted as a catcher in this run", flush=True)
     base = {r["task_id"]: r for r in _recompute_run(
         {"run": str(run), "tasks": all_tasks, "out": str(work / "baseline" / "recompute.json")},
         work / "baseline" / "recompute_spec.json")}  # fmt: skip
@@ -1252,7 +1265,7 @@ def layer_programs(run: Path, work: Path, per_family: int, quick: bool, jobs: in
 
     for r in results:
         caught_by = []
-        if r.get("tests", {}).get("exit", 0) != 0:
+        if tests_usable and r.get("tests", {}).get("exit", 0) != 0:
             caught_by.append("tests")
         if r.get("recompute_disagree", 0) or r.get("recompute_rejects", 0):
             caught_by.append("recompute")
@@ -1269,6 +1282,8 @@ def layer_programs(run: Path, work: Path, per_family: int, quick: bool, jobs: in
     return {
         "sample": {"per_family": per_family, "tasks": len(all_tasks), "seed": SEED + 1,
                    "blocked_free_space_tasks": len(blocked)},
+        "tests_run": PROGRAM_TESTS,
+        "tests_usable": tests_usable,
         "baseline": {"tests": base_tests,
                      "answers_agree": sum(r.get("same", False) for r in base.values()),
                      "g2_agree": sum(r.get("g2_ok", False) for r in base.values()),
@@ -1281,6 +1296,9 @@ def layer_programs(run: Path, work: Path, per_family: int, quick: bool, jobs: in
                                             for r in hand),
         "survivors": sum(not r["caught"] for r in hand),
         "survivor_ids": [r["id"] for r in hand if not r["caught"]],
+        "killed_only_by_added_tests": [
+            r["id"] for r in hand if r["caught_by"] == ["tests"]
+            and all(t.startswith(ADDED_TESTS) for t in r["tests"].get("failed", []))],
         "by_family": {k: dict(v) for k, v in sorted(fam.items())},
         "faults": hand,
         "audit": audit,
@@ -1331,6 +1349,62 @@ def _pct(a: int, b: int) -> str:
     return f"{a / b:.0%}" if b else "n/a"
 
 
+def support_probe() -> dict:
+    """Demonstrate the support finding: an object resting on nothing should be refused with
+    ProgramReject('unclear_support'); today the refusal itself raises TypeError."""
+    from vtf.core.geometry import Pose, look_at_camera_quat
+    from vtf.core.program import ProgramReject
+    from vtf.core.scene import (
+        CameraSpec,
+        Lighting,
+        SceneMeta,
+        SceneObject,
+        SceneSpec,
+        Table,
+        build_gripper,
+    )
+    from vtf.programs import run_program
+
+    top, eye = 0.75, (0.0, 0.0, 1.75)
+    cam = CameraSpec(id="overhead", rig="overhead", focal_mm=28.0, resolution=(480, 360),
+                     pose=Pose(position=eye, rotation=look_at_camera_quat(eye, (0, 0, top),
+                                                                          (0, 1, 0))))
+    box = SceneObject(id="obj_00", shape="box", category="box", color_name="red",
+                      rgb=(0.5, 0.2, 0.2), dimensions=(0.06, 0.06, 0.06),
+                      pose=Pose(position=(0.1, 0.0, top + 0.08)), pass_index=1)
+    scene = SceneSpec(meta=SceneMeta(scene_id="probe", generator_version="probe", seed=0,
+                                     recipe_hash="0" * 64, settled=True),
+                      table=Table(size_xy=(1.0, 0.7), height=top), objects=[box],
+                      gripper=build_gripper(Pose(position=(0.3, 0.25, top + 0.35))),
+                      cameras=[cam], lighting=Lighting(hdri_id="studio_small_09"))  # fmt: skip
+    try:
+        run_program("support", {"a": "obj_00"}, scene, "overhead")
+        return {"outcome": "answered"}
+    except ProgramReject as exc:
+        return {"outcome": "refused", "reason": exc.reason}
+    except Exception as exc:  # noqa: BLE001
+        return {"outcome": "crash", "error": f"{type(exc).__name__}: {exc}"}
+
+
+def program_findings(run: Path, gates: dict | None) -> dict:
+    """Faults found in the shipped programs while running the layers, with what they touch."""
+    probe = support_probe()
+    rejected = run / "rejected.jsonl"
+    unclear = 0
+    if rejected.is_file():
+        unclear = sum('"unclear_support"' in line for line in rejected.open(encoding="utf-8"))
+    return {"support_refusal_crashes": {
+        "probe": probe,
+        "found_by": [c for c in (gates or {}).get("program_crashes", [])
+                     if "TypeError" in str(c["failed"].get("program"))],
+        "unclear_support_rejections_in_run": unclear,
+        "shipped_tasks_touched": 0,
+        "why_none": "A shipped support task is one whose support resolved; the crash is on the "
+                    "refusal path only, so it can stop a validate run but never changes a "
+                    "shipped answer.",
+    }}  # fmt: skip
+
+
 def build_report(run: Path, layers: dict, args: argparse.Namespace, seconds: dict) -> dict:
     ans, gates, progs = (layers.get(k) for k in ("answers", "gates", "programs"))
     made = sum(x["made"] for x in (ans, gates, progs) if x)
@@ -1356,9 +1430,9 @@ def build_report(run: Path, layers: dict, args: argparse.Namespace, seconds: dic
         for r in gates["gate_survivors"]:
             groups[(r["kind"], r["cause"])].append(r)
         for (kind, cause), recs in groups.items():
-            made = gates["by_kind"][kind]["made"]
+            of = gates["by_kind"][kind]["made"]
             findings.append({"layer": "gates", "name": kind if cause in (None, kind)
-                             else f"{kind} ({cause})", "n": len(recs), "of": made,
+                             else f"{kind} ({cause})", "n": len(recs), "of": of,
                              "caught_outside_gates": sum(bool(r["outside"]) for r in recs),
                              "tasks": [r["task_id"] for r in recs][:5],
                              "meaning": GATE_CAUSES.get(cause) or "UNEXPECTED: the gates let "
@@ -1384,6 +1458,7 @@ def build_report(run: Path, layers: dict, args: argparse.Namespace, seconds: dic
         "layers": layers,
         "total": {"made": made, "caught": caught, "survivors": made - caught},
         "findings": findings,
+        "program_findings": program_findings(run, gates),
         "failures": failures,
         "pass": not failures,
         "seconds": seconds,

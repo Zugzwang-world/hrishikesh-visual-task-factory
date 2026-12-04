@@ -11,6 +11,64 @@ def _n(x: int) -> str:
     return f"{x:,}"
 
 
+def _real_faults(r: dict[str, Any]) -> list[str]:
+    """The faults found in shipped code, each with what it touches, measured from stored files.
+    Nothing frozen was changed; each is pinned by a strict-xfail test."""
+    L = r["layers"]
+    out: list[str] = []
+    m = (L.get("answers") or {}).get("findings_measured")
+    pf = (r.get("program_findings") or {}).get("support_refusal_crashes")
+    if not (m or pf):
+        return out
+    out += ["## Real faults found in shipped code", "",
+            "Mutation testing found three faults in shipped code. None changes a shipped answer. "
+            "Nothing frozen was changed; each is pinned by a test in "
+            "`tests/test_proof_findings.py` marked `xfail(strict=True)`: it states the right "
+            "behaviour, fails today, and fails loudly the day the fault is fixed.", ""]
+    if m:
+        c = m["colourless_object"]
+        marks = sum(c["right_object_or_set_marks"].values())
+        ex = c["unchecked_examples"][:2]
+        eg = "; ".join(f"{e['source'].split('/')[-1]} said '{e['reply']}' for the {e['truth']}"
+                       for e in ex)
+        out.append(
+            "1. **The scorer accepts a colour it cannot check.** An object with no colour word in "
+            "the scene file cannot be ruled out by a colour, and nouns the vocabulary does not "
+            "know are dropped. So a reply like 'blue cup' resolves to the only visible object "
+            "without a colour word. Layer 1 found it on one task's flat-picture answer. In the "
+            f"stored model replies ({len(c['result_files'])} result files, {_n(marks)} right "
+            "marks on object and set questions), "
+            f"{c['colour_matches_replies'] + c['colour_unchecked_replies']} were marked right "
+            "on a colour word with no noun the vocabulary knows. In "
+            f"{c['colour_matches_replies']} of them ({c['colour_matches_tasks']} tasks) the "
+            "colour matched the object, such as 'white ring' for the white tape. The other "
+            f"{c['colour_unchecked_replies']}, on {c['colour_unchecked_tasks']} tasks, rested on "
+            f"a colour the scorer could not check (e.g. {eg}). At most "
+            f"{c['colour_unchecked_replies']} marks across all stored runs.")
+        e = m["no_visible_objects"]
+        out.append(
+            "2. **With no object in view, a set answer of 'none' cannot be read.** A task "
+            "whose picture shows no object has an empty `scene_objects`, and the scorer then "
+            "falls back to the v0.1 rule for sets. Under that rule 'none' and 'nothing' score "
+            "wrong and an empty string scores right. Only the list [] is read as intended. "
+            f"It touches {e['object_or_set_tasks']} v1 task (`{', '.join(e['task_ids'])}`, "
+            f"{', '.join(e['families'])}). Of the {e['stored_replies']} stored replies on it, "
+            f"{e['stored_marked_right']} answered [] and were marked right; no stored mark is "
+            "wrong because of it.")
+    if pf:
+        found = pf["found_by"]
+        out.append(
+            "3. **The support program's refusal crashes.** When an object rests on nothing "
+            "clear, `support` should refuse with `ProgramReject('unclear_support')`. It passes "
+            f"`reason=` twice and raises `{pf['probe'].get('error', pf['probe'])}` instead. "
+            f"Layer 2 hit it {len(found)} time(s): moving an object in a copy's scene file left "
+            "another one floating. In a real run it would stop `vtf validate` with a crash "
+            "instead of logging a rejection. It touches no shipped answer: "
+            f"{pf['why_none']}")
+    out.append("")
+    return out
+
+
 def _same(f: dict) -> int:
     return f["recompute_tasks"] - f["recompute_disagree"] - f["recompute_rejects"]
 
@@ -56,6 +114,7 @@ def format_markdown(r: dict[str, Any]) -> str:
                    f"| {p['caught']} | {p['survivors']} | tests ({p['caught_by_tests']}); "
                    f"second computation ({p['caught_by_second_computation']}) |")
     out += [""]
+    out += _real_faults(r)
     if r["findings"]:
         out += ["## Survivors and findings", ""]
         for f in r["findings"]:
@@ -120,6 +179,41 @@ def format_markdown(r: dict[str, Any]) -> str:
             by = ", ".join(f"{c} {n}" for c, n in v["caught_by"].items())
             out.append(f"| `{k}` | {' or '.join(v['expected'])} | {v['made']} | {v['caught']} | "
                        f"{v['caught_by_gates']} | {v['caught_as_expected']} | {by} |")
+        bk = g["by_kind"]
+        notes = ["", "Reading the table:"]
+        if "near_tie_scene" in bk:
+            s = bk["near_tie_scene"]
+            notes.append(
+                f"- A near tie made in the scene file ({s['made']} mutants: the runner-up moved "
+                "inside the margin, or two objects moved closer than 8 cm) is refused by the "
+                f"program itself in {s['caught_by'].get('program', 0)} cases, before G4 sees it: "
+                "every program carries its own near-tie rule. G4 is the backstop, and the margin "
+                "mutants test it on its own: a program that reports a margin inside the "
+                "threshold is stopped by G4 in "
+                + ", ".join(f"{bk[k]['caught_as_expected']} of {bk[k]['made']}"
+                            for k in ("near_tie_metric_margin", "near_tie_pixel_margin")
+                            if k in bk) + " cases.")
+        if "image_swap_beauty" in bk:
+            s = bk["image_swap_beauty"]
+            notes.append(
+                f"- A swapped colour picture passes every gate ({s['survived_gates']} of "
+                f"{s['made']}): the gates read the scene file and the data passes, never the "
+                "picture. `vtf verify` is the check for the picture. It re-renders and needs an "
+                f"SSIM of at least {s['verify_ssim_min_required']}; the swapped pictures score "
+                f"at most {s['verify_ssim_max']} against the stored ones. Swap the whole render "
+                "(picture, object index and depth) and G2 catches every case.")
+        if any(k.startswith("task_") for k in bk):
+            notes.append(
+                "- The seed, versions and task ID inside task.json are read by no gate: "
+                "`vtf validate` builds tasks from the scene file, and editing the scene file's "
+                "seed or version, the run's seed or the recipe is caught by G7 every time. The "
+                "edits to task.json are caught by recomputing the task ID as a content hash "
+                "and checking the scene hash and seed against the scene file (this suite's "
+                "identity check, pinned by `tests/test_proof_identity.py`).")
+        if g.get("program_crashes"):
+            notes.append(f"- {len(g['program_crashes'])} mutant(s) made a program crash rather "
+                         "than refuse (see 'Real faults found' above).")
+        out += notes
         ic = g.get("identity_census")
         if ic:
             out += ["", f"Identity on the whole run: {_n(ic['tasks'])} tasks; "
@@ -166,6 +260,12 @@ def format_markdown(r: dict[str, Any]) -> str:
             f"both count ({bt['answers_agree']} answers and {bt['g2_agree']} G2 checks agree "
             f"of {bt['tasks']}).",
             "",
+        ]
+        if not p.get("tests_usable", True):
+            out += ["**In this run the unpatched program tests did not pass (first failure: "
+                    f"{bt['tests'].get('failed')}), so a failing test is not counted as a catch; "
+                    "only the second computation is.**", ""]
+        out += [
             "| Fault | Family | Kind | What it does | Caught by | First failing test | "
             "Answers changed | G2 disagrees |",
             "| --- | --- | --- | --- | --- | --- | ---: | ---: |",
@@ -178,6 +278,13 @@ def format_markdown(r: dict[str, Any]) -> str:
             out.append(f"| `{f['id']}` | {f['family']} | {f['kind']} | {f['what']} | "
                        f"{', '.join(f['caught_by']) or '**survived**'} | {first} | {changed} | "
                        f"{f.get('g2_disagree', 0)} |")
+        added = p.get("killed_only_by_added_tests") or []
+        if added:
+            out += ["", f"{len(added)} of these faults ({', '.join(f'`{x}`' for x in added)}) "
+                    "pass every earlier test and change no sampled answer: without the cheap "
+                    "tests this suite added in `tests/test_proof_program_rules.py` (tests only, "
+                    "no change to shipped code) they would survive. Each of those tests names "
+                    "the fault it kills."]
         out += ["", "## The two faults the founder's blind audit found", ""]
         for f in p["audit"]:
             tests = (f.get("tests") or {}).get("failed") or []
