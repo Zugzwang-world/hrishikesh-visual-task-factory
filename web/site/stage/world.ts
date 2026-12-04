@@ -153,7 +153,8 @@ function groundTexture(): THREE.Texture {
   const g = cv.getContext("2d")!;
   const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.55)");
+  grad.addColorStop(0.3, "rgba(255,255,255,0.6)");
+  grad.addColorStop(0.65, "rgba(255,255,255,0.12)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, s, s);
@@ -224,7 +225,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   scene.add(new THREE.HemisphereLight(0xc8d2e6, 0x0b0d12, 0.28));
 
   const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x151922,
+    color: 0x0c0e13,
+    envMapIntensity: 0.15,
     roughness: 0.92,
     metalness: 0,
     transparent: true,
@@ -597,11 +599,11 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         return { pos, target, quat: lookQuat(pos, target), fov: 32, shift: 0 };
       }
       case "cameras":
-        return orbitState(az0 + 0.95, 0.3, 3.9 * f, 0.46 * f, 30, 0.12);
+        return orbitState(az0 - 0.95, 0.3, 3.9 * f, 0.46 * f, 30, 0.2);
       case "arrival":
       default:
         // the workcell in the right of the frame, calm dark space at the left for the words
-        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
+        return orbitState(az0 - 0.6, 0.34, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
     }
   }
 
@@ -762,7 +764,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   const _v = new THREE.Vector3();
   function placeLabels() {
     const { w, h } = size();
-    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean) => {
+    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean, side?: boolean) => {
       if (!p) {
         el.style.visibility = "hidden";
         return;
@@ -775,14 +777,15 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       el.style.visibility = "visible";
       const x = ((_v.x + 1) / 2) * w;
       const y = ((1 - _v.y) / 2) * h;
-      const dy = mid ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`;
+      const dy = mid || side ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
+      const dx = side ? "18px" : "-50%";
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${dx}, ${dy})`;
     };
     for (const l of labelEls) place(l.el, l.at(), l.below, l.mid);
     if (cur) {
       for (const r of cur.rigs.values()) {
         const p = r.pose.position.clone().add(r.group.position);
-        place(r.label, p.add(new THREE.Vector3(0, 0.06, 0)));
+        place(r.label, p, false, false, true);
       }
     }
   }
