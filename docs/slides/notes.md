@@ -34,7 +34,7 @@ Three things only a 3D factory can do: exact truth with no AI in the answer path
 
 *List of features offered by the solution*
 
-Of 7,013 candidate questions, 3,181 shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and 67,822 deliberate faults, of which 67,787 were caught.
+Of 7,013 candidate questions, 3,181 shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and 67,822 deliberately broken answers, tasks and programs, of which 67,787 were caught.
 
 ## 7. Variation in what is tested, not in the colours
 
@@ -58,7 +58,7 @@ We put real objects on a printed mat, photographed them and rebuilt the scene wh
 
 *Process flow diagram or Use-case diagram*
 
-Each task starts as a recipe and a seed, becomes a scene file, is settled and photographed, gets a question whose answer is computed from that file, and must pass the checks. Then models answer it, a typed checker scores them, and that becomes the finding.
+Each task starts as a recipe and a seed, becomes a scene file, is settled and photographed, gets a question whose answer is computed from that file, and must pass the checks on its picture and answer. Then the models answer it (1,567 of the v1 tasks, the same for every model), a typed checker scores them, and that becomes the finding.
 
 ## 11. Not a mock-up: it is live
 
