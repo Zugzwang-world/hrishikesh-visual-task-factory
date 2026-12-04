@@ -116,13 +116,15 @@ def stage_voices(opening: str) -> dict:
         prev = json.loads(meta.read_text()) if meta.is_file() else {}
         if not (out.is_file() and prev.get("text") == opening):
             done, _ = eleven.paid_used("audition")
-            if done >= len(CANDIDATES):
-                raise SystemExit(
-                    "audition cap reached (three calls): delete nothing, reuse what exists"
-                )
-            model = _speak_with_fallback(opening, out, vid, "audition")
-            prev = {"text": opening, "model": model}
-            meta.write_text(json.dumps(prev))
+            if done >= len(CANDIDATES) and out.is_file():
+                log(f"{name}: audition cap reached (three calls); measuring the kept sample")
+            elif done >= len(CANDIDATES):
+                raise SystemExit("audition cap reached (three calls) and a sample is missing")
+            else:
+                model = _speak_with_fallback(opening, out, vid, "audition")
+                prev = {"text": opening, "model": model}
+                meta.write_text(json.dumps(prev))
+        opening = prev.get("text", opening)
         first, last = audio.speech_span(out)
         span = last - first
         total = audio.duration(out)
@@ -289,11 +291,16 @@ def stage_timeline(stops: list[story.Stop]) -> dict:
 # ---------------------------------------------------------------- build, record, assemble
 
 
-def stage_build() -> None:
+def stage_site_data() -> None:
+    """The numbers the words carry (and the site's media), before anything is spoken."""
     if (HERE / "scripts" / "site_data.py").is_file():
         subprocess.run(["uv", "run", "python", "scripts/site_data.py"], cwd=HERE, check=True)
     else:
-        log("scripts/site_data.py not here yet: numbers.json as it is")
+        log("scripts/site_data.py not here: numbers.json as it is")
+
+
+def stage_build() -> None:
+    """The static production build; it copies public/site/film/timeline.json, so it runs after the timeline."""
     env = dict(os.environ)
     npm = (
         ["fnm", "exec", "--using=26", "npm", "run", "build"]
@@ -342,7 +349,10 @@ def main() -> None:
     ap.add_argument("--skip-build", action="store_true")
     a = ap.parse_args()
     chs = [int(x) for x in a.ch.split(",")] if a.ch else None
-    if a.stage in ("voices", "all"):
+    if a.stage == "build" or (a.stage == "all" and not a.skip_build):
+        stage_site_data()
+    # The voice is chosen once; `--stage voices` re-measures the kept auditions (no new calls).
+    if a.stage == "voices" or (a.stage == "all" and not VOICE_JSON.is_file()):
         try:
             _, stops = story.load(a.story, a.numbers)
             opening = next((s.voice for s in stops if s.id == "ch0.arrive"), OPENING)

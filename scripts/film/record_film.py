@@ -282,6 +282,10 @@ def main() -> None:
         webout = ROOT / "web" / "out"
         if not (webout / "index.html").is_file():
             raise SystemExit("no web/out/index.html: run `npm run build` in web/ first")
+        if TIMELINE.is_file() and a.test is None:  # the build copied public/ when it ran: serve today's timeline
+            served = webout / "site" / "film" / "timeline.json"
+            served.parent.mkdir(parents=True, exist_ok=True)
+            served.write_bytes(TIMELINE.read_bytes())
         httpd = serve(webout, PORT)
         origin = f"http://127.0.0.1:{PORT}"
     me = [
