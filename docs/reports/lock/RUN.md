@@ -16,11 +16,11 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 | Lane | Branch / worktree | State |
 | --- | --- | --- |
 | A Docker | builder worktree (branch named in its hand-back) | running since 00:40: Dockerfile, modes, docker.yml, docs/reports/docker.* |
-| B Proof (matrix, mutation) | builder worktree | running since 00:45: scripts/proof/matrix.py first (lane A calls it), then mutation.py and their reports |
+| B Proof (matrix, mutation) | merged (3f5ebee) | done: matrix PASS on five sets (4,370 tasks); mutation 67,787 of 67,822 caught; three real faults found and pinned by strict xfail tests; 376 tests pass, 3 xfailed |
 | C Deck | merged (bd5ee18) | done: docs/slides/vtf_deck.pdf, 19 pages, 0.93 MB; rebuild `uv run scripts/build_slides.py`; final rebuild after the last tokens, and refresh slide 11's screens after the deploy (`uv run --with playwright==1.64.0 python scripts/deck/assets.py --screens`) |
-| D Site | builder worktree, phase 1 since ~01:45 | builds the judges' checklist, /film/, /deck.pdf, ch8/ch4/ch9/h8 edits; no deploy until resumed for phase 2 (reel from the real Docker log, final numbers, deploy) |
+| D Site | phase 1 merged (15bc96c), not deployed | resume the same agent for phase 2 after lane A: DOCKER_CHECK_TAIL token (lines joined with newlines), the Docker reel, final numbers, prebuilt deploy, live gate; rollback target https://vtf-task-explorer-lf5iwbnsf-hrizzup.vercel.app |
 | E Words | Coordinator, on main | form texts, both documents, README first screen, superseded labels, CHECKLIST guide rows: done; QA, WALKTHROUGH and the Docker/mutation lines wait for their results |
-| F Harbor | | last; first cut |
+| F Harbor | builder worktree, since ~03:00 | optional: a dozen v1 tasks as Harbor 0.25 folders, nop 0 and oracle 1 on GitHub; drop after two failed attempts |
 
 ## Log
 
