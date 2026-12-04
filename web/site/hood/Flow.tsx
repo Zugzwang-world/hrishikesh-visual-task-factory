@@ -4,7 +4,7 @@
 // from its source to its target, and a count fades in once the thing it counts is there.
 // Used by the system map, the factory line and the hunt.
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { fill } from "../engine/words";
 import { rise, seg, svgId, useTimeline } from "./timeline";
 
@@ -67,7 +67,7 @@ export function flowTotal(spec: FlowSpec): number {
   return (last + 1) * step + BEAT;
 }
 
-export default function Flow({ spec, run }: { spec: FlowSpec; run: number }) {
+export default function Flow({ spec, run, children }: { spec: FlowSpec; run: number; children?: ReactNode }) {
   const t = useTimeline(flowTotal(spec), run);
   return (
     <svg
@@ -78,6 +78,17 @@ export default function Flow({ spec, run }: { spec: FlowSpec; run: number }) {
       preserveAspectRatio="xMidYMid meet"
     >
       <FlowLayer spec={spec} t={t} />
+      {children}
+    </svg>
+  );
+}
+
+/** A still: the end state of a spec, with anything else drawn over it. */
+export function FlowStill({ spec, children }: { spec: FlowSpec; children?: ReactNode }) {
+  return (
+    <svg className="flow" viewBox={`0 0 ${spec.w} ${spec.h}`} role="img" aria-label={spec.label}>
+      <FlowLayer spec={spec} t={Number.MAX_SAFE_INTEGER} />
+      {children}
     </svg>
   );
 }

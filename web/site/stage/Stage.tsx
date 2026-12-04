@@ -14,11 +14,22 @@ import type { World } from "./world";
 /** The scene on stage at mount, and behind the chapters that don't ask for another. */
 export const HOME: SceneRef = { pack: "data", sceneId: "scene_0103" };
 
+/** How far the stage recedes behind flat content (a stop with no shot). */
+const DIM_BEHIND = 0.78;
+
 /** Which scene sits behind a chapter by default (a chapter's own load() call wins). */
 const CHAPTER_SCENE: Record<number, SceneRef> = {
   0: HOME,
   1: HOME,
   2: HOME,
+  // the factory: the first of the three scenes whose settle is replayed
+  3: { pack: "data", sceneId: "scene_0014" },
+  4: HOME,
+  5: HOME,
+  6: HOME,
+  // the real table's as-placed twin
+  7: { pack: "data_real", sceneId: "hero_0297_asplaced" },
+  8: HOME,
   9: HOME,
 };
 
@@ -45,6 +56,8 @@ export default function Stage() {
       try {
         const mod = await import("./world");
         if (cancelled || !host.current || !labels.current || !veil.current) return;
+        // ?still=1 shows the fallback on purpose (to check it without breaking WebGL)
+        if (new URLSearchParams(window.location.search).get("still") === "1") throw new Error("still");
         w = mod.createWorld(host.current, labels.current, veil.current);
         worldRef.current = w;
         w.onDrag(() => {
@@ -60,7 +73,12 @@ export default function Stage() {
         (window as unknown as { __stage?: World }).__stage = w; // for checks and the recorder
         setLive(true);
         const shot = CHAPTERS[s.chapter]?.stops[s.stop]?.shot;
+        last.current = { chapter: s.chapter, stop: s.stop };
         if (shot && shot !== "arrival") follow(w, shot, true);
+        else if (!shot) {
+          void w.dim(DIM_BEHIND, { dur: 0 });
+          w.drift();
+        }
       } catch {
         // no WebGL: the still stays
         if (w) {
@@ -111,7 +129,15 @@ export default function Stage() {
       if (ref) void w.load(ref);
     }
     const shot = CHAPTERS[chapter]?.stops[stop]?.shot;
+    const prevShot = CHAPTERS[prev.chapter]?.stops[prev.stop]?.shot;
+    // the same shot on the next stop of a chapter holds the view (what the visitor turned stays)
+    if (shot && !chapterChanged && shot === prevShot && prev.chapter === chapter) return;
     if (shot) follow(w, shot, false);
+    else {
+      // flat content in front: the stage recedes and drifts (any move on stage lights it again)
+      void w.dim(DIM_BEHIND);
+      w.drift();
+    }
   }, [chapter, stop, live]);
 
   return (
@@ -181,6 +207,10 @@ function stillStage(setStill: (s: string) => void): StageAPI {
     slide: done,
     clear: () => {},
     dim: done,
+    turn: done,
+    home: done,
+    inset: () => {},
+    drift: () => {},
   };
 }
 

@@ -18,6 +18,13 @@ A dated log, newest first. Each entry says what was decided and why. Reversals g
 | Guide lines | Two `say` lines tightened to two sentences (ch2.gap drops "This is not one bad picture.", the chapter's title says it; ch4.gates joins its first two sentences) | Section 5's budget: a guide line of two sentences at most; no claim changed. |
 | Camera dial levels | Chapter 5's camera levels are the four measured bins: clean, mild, harsh, and a security camera (the CCTV preset) | The words must name what was measured. |
 | Trap 6 | `scripts/explorer_check.py` and `scripts/record_screens/record.py` default to `https://vtf-task-explorer.vercel.app/explore` | The root now serves the story. |
+| Twin pair (chapter 4) | The brief's scene_0013 pair is not used: its second task (`t8148039cbc8d78da`) is flagged by an audit rule in `audit_robustness.json`. Chapter 4 shows the first unflagged pair by the same rule: scene_0046, the red cube moved toward the front camera, "Of the elephant and the cube, which one is nearer to the camera?" (`td5984c012527a9cd` to `t900793bbf8106bfa`); the control reads "Move the cube toward the camera" | The brief's own rule: no example the audit flags. |
+| Guide presses | On a stop whose act the visitor hasn't done, the first press does it visibly (cursor and press) and stays; the next press moves on | The visitor sees what the act revealed before the story moves; the tour still runs on the right arrow alone. |
+| Voice | Daniel (Eleven v4, `eleven_v4`), by the brief's rule: three calm narration voices auditioned on the opening line, none inside 150 to 160 words a minute (George 184, Brian 205, Daniel 178), so the nearest; none clipped; `eleven_v4` ignores the speed setting | No agent can hear; the rule decides and the samples are kept in `out/film/auditions/` for the founder. |
+| Music | None: the account's plan refused music generation (one refused, unbilled call); `vtf_tour.mp4` and `vtf_tour_voice_only.mp4` carry the same mix | Cut 1 of section 12, forced by the plan. |
+| Film length | Holds shortened to about half a second, then the three cut lines dropped in order (ch1.ask, ch3.cameras, ch9.hub): 177 s, three seconds under 3:00 | The brief's length rule; spoken figures make the 21 lines 164 s of speech. Tightening ch0.arrive, ch2.gap and ch4.gates by a clause each would win back ch1.ask. |
+| Hub words | Lane C owns `web/content/hub.json`; the video and slides rows appear only when `docs/submission_inputs.json` holds their links (today it doesn't exist) | Brief section 8. |
+| Legibility | `--scrim` at 0.93 and `--ink-faint` lifted to 4.5:1 on the ground | The independent movement judge found text over the live scene and near-black card labels. |
 
 ## 3 Dec 2026: Tech freeze, v1.0-submission
 

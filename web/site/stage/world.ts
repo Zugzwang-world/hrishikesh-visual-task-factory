@@ -153,7 +153,8 @@ function groundTexture(): THREE.Texture {
   const g = cv.getContext("2d")!;
   const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.55)");
+  grad.addColorStop(0.3, "rgba(255,255,255,0.6)");
+  grad.addColorStop(0.65, "rgba(255,255,255,0.12)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, s, s);
@@ -162,7 +163,7 @@ function groundTexture(): THREE.Texture {
 }
 
 function fmtCm(cm: number): string {
-  return `${cm < 10 ? cm.toFixed(1) : Math.round(cm).toString()} cm`;
+  return `${cm.toFixed(1)} cm`;
 }
 
 const CAMERA_WORD: Record<string, string> = { front: "front", overhead: "overhead", gripper: "gripper" };
@@ -170,15 +171,9 @@ const CAMERA_WORD: Record<string, string> = { front: "front", overhead: "overhea
 // ---- the world ----------------------------------------------------------------------------------
 
 export type World = StageAPI & {
-  /** Turn the scene about its centre on the clock (chapter 1's turn); opens the picture if shut. */
-  turn(deg?: number, opts?: { dur?: number }): Promise<void>;
-  /** Put the gripper and every object back where the scene file has them. */
-  home(opts?: { dur?: number }): Promise<void>;
-  /** Frame the stage's subject inside a rectangle of the viewport (px), or the whole of it. */
-  inset(rect: { x: number; y: number; w: number; h: number } | null): void;
   /** The scene on stage now. */
   readonly current: SceneRef | null;
-  /** The picture the lens shows now (for the fallback still). */
+  /** Film mode renders at a pixel ratio of 2, so a zoomed stage stays sharp. */
   setFilm(on: boolean): void;
   onDrag(f: () => void): void;
   dispose(): void;
@@ -222,7 +217,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   scene.add(new THREE.HemisphereLight(0xc8d2e6, 0x0b0d12, 0.28));
 
   const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x151922,
+    color: 0x0c0e13,
+    envMapIntensity: 0.15,
     roughness: 0.92,
     metalness: 0,
     transparent: true,
@@ -295,6 +291,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     renderer.setPixelRatio(dpr());
     renderer.setSize(w, h, false);
     for (const m of lineMats) m.resolution.set(w, h);
+    for (const m of rimMats) m.uniforms.uRes.value.set(w, h);
     applyCamera();
   }
   const ro = new ResizeObserver(resize);
@@ -460,7 +457,14 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     return p;
   }
 
-  function poses(kind: "settle" | "slide", sceneId: string): Promise<PoseFile | null> {
+  let manifest: Promise<Record<string, string[]>> | null = null;
+  async function poses(kind: "settle" | "slide", sceneId: string): Promise<PoseFile | null> {
+    // ask only for files the manifest lists, so the page never logs a missing file
+    manifest ??= fetch("/site/media/stage/index.json")
+      .then((r) => (r.ok ? (r.json() as Promise<Record<string, string[]>>) : {}))
+      .catch(() => ({}));
+    const have = (await manifest)[kind] ?? [];
+    if (!have.includes(sceneId)) return null;
     const url = `/site/media/stage/${kind}_${sceneId}.json`;
     let p = poseFiles.get(url);
     if (!p) {
@@ -557,39 +561,41 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   function shotState(name: ShotName, camId?: Camera): CamState {
     const az0 = frontAz();
+    // every framing scales with the table: the workcell is 1.2 m, the real mat 0.4 m
+    const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
+    const f = THREE.MathUtils.clamp(span / 1.2, 0.6, 1.5);
     switch (name) {
       case "eye_front":
       case "eye_overhead":
       case "eye_gripper":
-        return eyeState(camId ?? (name.slice(4) as Camera)) ?? orbitState(az0, 0.6, 1.4, 0, 34);
+        return eyeState(camId ?? (name.slice(4) as Camera)) ?? orbitState(az0, 0.6, 1.4 * f, 0, 34);
       case "pullback": {
         // out of the robot's eye to a three-quarter view from its left, framing what is measured
         const from = lensCam ?? camId ?? "front";
         const r = cur?.rigs.get(from);
         const az = r ? sph(r.pose.position, pivot()).az : az0;
-        // (what is marked, or else the gripper's tip over the table: where a measure will start)
-        const tip = tipNow();
         const sub = subject();
-        if (sub) return orbitState(az - 0.62, 0.5, 1.5, 0.02, 32, 0, sub);
-        const at = new THREE.Vector3(tip.x * 0.7, (cur?.tableY ?? 0.75) + 0.08, tip.z * 0.7);
-        return orbitState(az - 0.62, 0.55, 1.5, 0, 32, 0, at);
+        if (sub) return orbitState(az - 0.62, 0.5, 1.5 * f, 0.02 * f, 32, 0, sub);
+        // else the gripper's tip over the table, where a measure will start; or the table itself
+        const tip = tipNow();
+        const at = cur?.gripper.length
+          ? new THREE.Vector3(tip.x * 0.7, (cur?.tableY ?? 0.75) + 0.08, tip.z * 0.7)
+          : pivot();
+        return orbitState(az - 0.62, 0.55, 1.5 * f, 0, 32, 0, at);
       }
       case "orbit":
-        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1, 0.08, 30, camState.shift);
+        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1 * f, 0.08 * f, 30, camState.shift);
       case "top": {
         const target = pivot();
-        const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
         const pos = target.clone().add(new THREE.Vector3(0, span * 1.75, 0.001));
         return { pos, target, quat: lookQuat(pos, target), fov: 32, shift: 0 };
       }
       case "cameras":
-        return orbitState(az0 + 0.95, 0.3, 3.9, 0.46, 30, 0.12);
+        return orbitState(az0 - 0.95, 0.3, 3.9 * f, 0.46 * f, 30, 0.2);
       case "arrival":
-      default: {
+      default:
         // the workcell in the right of the frame, calm dark space at the left for the words
-        const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
-        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2, 30, 0.2);
-      }
+        return orbitState(az0 - 0.6, 0.34, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
     }
   }
 
@@ -750,7 +756,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   const _v = new THREE.Vector3();
   function placeLabels() {
     const { w, h } = size();
-    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean) => {
+    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean, side?: boolean) => {
       if (!p) {
         el.style.visibility = "hidden";
         return;
@@ -763,14 +769,15 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       el.style.visibility = "visible";
       const x = ((_v.x + 1) / 2) * w;
       const y = ((1 - _v.y) / 2) * h;
-      const dy = mid ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`;
+      const dy = mid || side ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
+      const dx = side ? "18px" : "-50%";
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${dx}, ${dy})`;
     };
     for (const l of labelEls) place(l.el, l.at(), l.below, l.mid);
     if (cur) {
       for (const r of cur.rigs.values()) {
         const p = r.pose.position.clone().add(r.group.position);
-        place(r.label, p.add(new THREE.Vector3(0, 0.06, 0)));
+        place(r.label, p, false, false, true);
       }
     }
   }
@@ -829,18 +836,74 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   // ---- marks ----
   let markIds: string[] = [];
-  let markItems: Array<{ mats: LineMaterial[]; els: HTMLElement[] }> = [];
+  type Rim = { mat: THREE.ShaderMaterial; alt: LineMaterial | null };
+  const rimMats = new Set<THREE.ShaderMaterial>();
+  /** A constant-width outline drawn from the object's own surface, pushed out along its
+   * silhouette in screen space (back faces only, depth-tested, so what hides it hides the rim). */
+  function rimMaterial(color: string, width: number, order: number): Rim {
+    const { w, h } = size();
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(color) },
+        uOpacity: { value: 0 },
+        uWidth: { value: width },
+        uRes: { value: new THREE.Vector2(w, h) },
+      },
+      vertexShader: `
+        uniform float uWidth;
+        uniform vec2 uRes;
+        void main() {
+          vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 c0 = projectionMatrix * modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          vec3 nv = normalize(normalMatrix * normal);
+          vec2 nd = (projectionMatrix * vec4(nv, 0.0)).xy;
+          vec2 rd = clip.xy / clip.w - c0.xy / c0.w;
+          vec2 dir = normalize(nd + 1e-6) + 0.6 * normalize(rd + 1e-6);
+          dir = normalize(dir * uRes + 1e-6);
+          clip.xy += dir / uRes * 2.0 * uWidth * clip.w;
+          gl_Position = clip;
+        }`,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        void main() {
+          gl_FragColor = vec4(uColor, uOpacity);
+          #include <colorspace_fragment>
+        }`,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    });
+    void order;
+    rimMats.add(mat);
+    return { mat, alt: null };
+  }
+  function setRim(r: Rim, o: number) {
+    r.mat.uniforms.uOpacity.value = o;
+    if (r.alt) r.alt.opacity = o;
+  }
+
+  let markItems: Array<{ mats: Rim[]; els: HTMLElement[] }> = [];
   function clearMarks() {
     for (const c of [...marksGroup.children]) {
       marksGroup.remove(c);
     }
     for (const o of cur?.objects.values() ?? []) {
-      for (const c of [...o.node.children]) if (c.userData.vtfMark) o.node.remove(c);
+      const drop: THREE.Object3D[] = [];
+      o.node.traverse((c) => {
+        if (c.userData.vtfMark) drop.push(c);
+      });
+      drop.forEach((c) => c.parent?.remove(c));
     }
     for (const m of markItems) {
       m.mats.forEach((x) => {
-        lineMats.delete(x);
-        x.dispose();
+        rimMats.delete(x.mat);
+        x.mat.dispose();
+        if (x.alt) {
+          lineMats.delete(x.alt);
+          x.alt.dispose();
+        }
       });
       m.els.forEach((e) => removeLabel(e));
     }
@@ -861,19 +924,40 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     for (const mk of marks) {
       const o = cur.objects.get(mk.objectId);
       if (!o) continue;
-      const box = o.localBox.clone();
-      // pad by ~8 mm in world units
-      const sc = new THREE.Vector3();
-      o.node.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
-      box.expandByVector(new THREE.Vector3(0.008 / sc.x, 0.008 / sc.y, 0.008 / sc.z));
-      const pts = boxEdgePoints(box);
-      const halo = fatLines(pts, HALO, mk.role === "evidence" ? 4 : 5.5, 0, 20);
-      const line = fatLines(pts, ROLE_HEX[mk.role], mk.role === "evidence" ? 1.6 : 2.6, 0, 21);
-      halo.userData.vtfMark = true;
-      line.userData.vtfMark = true;
-      o.node.add(halo, line);
-      trackMat(halo.material);
-      trackMat(line.material);
+      // the object's own silhouette, traced in its role colour over a dark halo
+      const w = mk.role === "evidence" ? 1.6 : 2.6;
+      const haloMat = rimMaterial(HALO, w + 2.8, 20);
+      const lineMat = rimMaterial(ROLE_HEX[mk.role], w, 21);
+      const solids: THREE.Mesh[] = [];
+      o.node.traverse((d) => {
+        if (isSolid(d) && (d as THREE.Mesh).geometry.attributes.normal) solids.push(d as THREE.Mesh);
+      });
+      if (solids.length) {
+        for (const m of solids) {
+          for (const [rm, order] of [[haloMat.mat, 20], [lineMat.mat, 21]] as const) {
+            const rim = new THREE.Mesh(m.geometry, rm);
+            rim.renderOrder = order;
+            rim.userData.vtfMark = true;
+            rim.frustumCulled = false;
+            m.add(rim);
+          }
+        }
+      } else {
+        // no surface normals: fall back to the object's box
+        const box = o.localBox.clone();
+        const sc = new THREE.Vector3();
+        o.node.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+        box.expandByVector(new THREE.Vector3(0.008 / sc.x, 0.008 / sc.y, 0.008 / sc.z));
+        const pts = boxEdgePoints(box);
+        const bh = fatLines(pts, HALO, w + 2.8, 0, 20);
+        const bl = fatLines(pts, ROLE_HEX[mk.role], w, 0, 21);
+        bh.userData.vtfMark = bl.userData.vtfMark = true;
+        o.node.add(bh, bl);
+        trackMat(bh.material);
+        trackMat(bl.material);
+        haloMat.alt = bh.material;
+        lineMat.alt = bl.material;
+      }
       const el = document.createElement("span");
       styleLabel(el, mk.role);
       const name = document.createElement("span");
@@ -893,14 +977,14 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       labels.appendChild(el);
       const below = mk.role === "shortcut";
       labelEls.push({ el, at: () => anchor(o, below), below });
-      const item = { mats: [halo.material, line.material], els: [el] };
+      const item = { mats: [haloMat, lineMat], els: [el] };
       markItems.push(item);
       tween({
         dur: DUR.quick,
         ease: ease.out,
         onUpdate: (k) => {
-          halo.material.opacity = 0.85 * k;
-          line.material.opacity = k;
+          setRim(haloMat, 0.8 * k);
+          setRim(lineMat, k);
           el.style.opacity = String(k);
           invalidate();
         },
@@ -1031,31 +1115,46 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   }
 
   let poseCancel: (() => void) | null = null;
+  let poseResolve: (() => void) | null = null;
+  function stopPoses() {
+    poseCancel?.();
+    poseCancel = null;
+    const r = poseResolve;
+    poseResolve = null;
+    r?.();
+  }
   function animatePoses(
     from: Record<string, Pose>,
     to: Record<string, Pose>,
     dur: number,
     opts: { stagger?: number; fall?: boolean } = {},
   ): Promise<void> {
-    poseCancel?.();
-    if (!cur) return Promise.resolve();
-    const ids = Object.keys(to).filter((id) => cur!.objects.has(id) && from[id]);
+    stopPoses();
+    const l = cur;
+    if (!l) return Promise.resolve();
+    // only the objects this scene has, posed in this scene (a later load stops the tween)
+    const nodes = Object.keys(to)
+      .filter((id) => from[id] && l.objects.has(id))
+      .map((id) => ({ id, node: l.objects.get(id)! }));
     const stagger = opts.stagger ?? 0;
     return new Promise((resolve) => {
+      poseResolve = resolve;
       poseCancel = tween({
         dur,
         ease: ease.linear,
         onUpdate: (x) => {
-          ids.forEach((id, i) => {
-            const d0 = ids.length > 1 ? (i / (ids.length - 1)) * stagger : 0;
+          if (cur !== l) return;
+          nodes.forEach(({ id, node }, i) => {
+            const d0 = nodes.length > 1 ? (i / (nodes.length - 1)) * stagger : 0;
             const local = THREE.MathUtils.clamp((x - d0) / (1 - stagger), 0, 1);
             const kp = opts.fall ? ease.in(local) : ease.inOut(local);
-            setObjPose(cur!.objects.get(id)!, lerpPose(from[id], to[id], kp, ease.inOut(local)));
+            setObjPose(node, lerpPose(from[id], to[id], kp, ease.inOut(local)));
           });
           invalidate();
         },
         onDone: () => {
           poseCancel = null;
+          poseResolve = null;
           resolve();
         },
       });
@@ -1103,8 +1202,22 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   // ---- drag to turn ----
   let drag: { x: number; y: number; moved: number } | null = null;
+  // The story sits above the canvas. A press on its empty space (a block with no words of its
+  // own, nothing to press) turns the scene; a press on words or a control never does.
+  const CONTENT =
+    "button,a,input,select,textarea,label,summary,[role=button],[role=slider],[role=tab],[contenteditable]," +
+    "p,h1,h2,h3,h4,h5,li,dt,dd,figure,img,svg,video,pre,code,table,blockquote,header,nav,dialog,aside";
+  function emptySpace(t: EventTarget | null): boolean {
+    if (t === canvas) return true;
+    if (!(t instanceof HTMLElement)) return false;
+    if (t.closest("[data-stage-drag]")) return true;
+    if (t.closest(CONTENT)) return false;
+    for (const n of Array.from(t.childNodes)) if (n.nodeType === 3 && n.textContent?.trim()) return false;
+    return true;
+  }
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || dimLevel > 0.9) return;
+    if (e.button !== 0 || dimLevel > 0.9 || e.pointerType === "touch") return;
+    if (!emptySpace(e.target)) return;
     drag = { x: e.clientX, y: e.clientY, moved: 0 };
   };
   const onMove = (e: PointerEvent) => {
@@ -1119,15 +1232,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       // first real movement
       stopCamera();
       lastShot = "drag";
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
       dragCb?.();
     }
+    window.getSelection()?.removeAllRanges();
     const tgt = camState.target.clone();
     const s = sph(camState.pos, tgt);
-    const az = s.az - dx * 0.006;
-    const el = THREE.MathUtils.clamp(s.el + dy * 0.004, 0.08, 1.45);
+    const az = s.az - dx * 0.0042;
+    const el = THREE.MathUtils.clamp(s.el + dy * 0.0028, 0.08, 1.45);
     const pos = fromSph(tgt, s.r, az, el);
     // the roll of an exact camera eases out as the visitor turns away from it
     const q = lookQuat(pos, tgt);
@@ -1141,14 +1252,17 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   const onUp = () => {
     drag = null;
   };
-  canvas.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerdown", onDown);
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onUp);
 
   // ---- the render loop: draws only when something changed ----
+  let frame = 0;
   const stopLoop = onFrame(() => {
     if (disposed || !dirty) return;
+    // behind flat content the drift needs only every other frame (never in film mode)
+    if (dimLevel > 0.5 && !film && ++frame % 2) return;
     dirty = false;
     if (dimLevel >= 0.999) return;
     renderer.render(scene, camera);
@@ -1157,19 +1271,22 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   let liveFlag = true;
 
-  const world: World = {
-    get live() {
-      return liveFlag;
-    },
-    get current() {
-      return cur?.ref ?? null;
-    },
-
-    async load(ref) {
+  /** Moves that act on the scene wait for the latest load to land first. */
+  let pending: Promise<void> = Promise.resolve();
+  let inflight = 0;
+  /** Marks and lines asked for while a scene is loading land on that scene, not the old one. */
+  function afterLoad(f: () => void) {
+    if (inflight > 0) void pending.then(f);
+    else f();
+  }
+  async function loadScene(ref: SceneRef): Promise<void> {
       const token = ++loadToken;
       const l = await get(ref);
       if (token !== loadToken || disposed) return;
       if (cur === l) return;
+      stopPoses();
+      gripperCancel?.();
+      gripperCancel = null;
       clearMarks();
       markIds = [];
       lineSpecs = [];
@@ -1189,10 +1306,29 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         camInit = true;
         setCam(shotState("arrival"));
       }
+  }
+
+  const world: World = {
+    get live() {
+      return liveFlag;
+    },
+    get current() {
+      return cur?.ref ?? null;
+    },
+
+    load(ref) {
+      inflight++;
+      const p = loadScene(ref).finally(() => {
+        inflight--;
+      });
+      pending = p.catch(() => {});
+      return p;
     },
 
     async shot(name, opts) {
+      await pending;
       if (!cur) return;
+      undim();
       lastShot = name;
       // marks and lines set in the same moment are framed by this move
       if (name === "pullback") await null;
@@ -1205,7 +1341,9 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     },
 
     async lens(open, opts) {
+      await pending;
       if (!cur) return;
+      undim();
       const dur = opts?.dur ?? DUR.camera;
       if (!open) {
         lastShot = "eye";
@@ -1243,19 +1381,25 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     },
 
     mark(marks) {
-      mark(marks);
-      wantReframe();
+      afterLoad(() => {
+        mark(marks);
+        wantReframe();
+      });
     },
 
     measure(lines) {
-      lineSpecs = lines;
-      drawLines(true);
-      setCamsLit(camsLit);
-      wantReframe();
+      afterLoad(() => {
+        lineSpecs = lines;
+        drawLines(true);
+        setCamsLit(camsLit);
+        wantReframe();
+      });
     },
 
     async travel(objectId, opts) {
+      await pending;
       if (!cur) return;
+      undim();
       const o = cur.objects.get(objectId);
       if (!o) return;
       scene.updateMatrixWorld(true);
@@ -1270,16 +1414,24 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     },
 
     async settle(opts) {
+      await pending;
       if (!cur) return;
-      const pf = await poses("settle", cur.ref.sceneId);
-      if (!pf) return;
+      undim();
+      const l = cur;
+      const pf = await poses("settle", l.ref.sceneId);
+      if (!pf || cur !== l) return;
       const sampled: Record<string, Pose> = {};
       const settled: Record<string, Pose> = {};
       for (const [id, p] of Object.entries(pf.objects)) {
         if (p.sampled) sampled[id] = p.sampled;
         if (p.settled) settled[id] = p.settled;
       }
-      const [a, b] = opts?.reverse ? [settled, sampled] : [sampled, settled];
+      // the objects arrive from just above where they were placed, then settle where physics left
+      // them (both poses from the run's files; the arrival lift is the only illustration)
+      const arrive: Record<string, Pose> = {};
+      for (const [id, p] of Object.entries(sampled))
+        arrive[id] = { position: [p.position[0], p.position[1], p.position[2] + 0.12], rotation: p.rotation };
+      const [a, b] = opts?.reverse ? [settled, sampled] : [arrive, settled];
       clearMarks();
       clearLines();
       for (const [id, p] of Object.entries(a)) {
@@ -1298,9 +1450,12 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     },
 
     async slide(opts) {
+      await pending;
       if (!cur) return;
-      const pf = await poses("slide", cur.ref.sceneId);
-      if (!pf) return;
+      undim();
+      const l = cur;
+      const pf = await poses("slide", l.ref.sceneId);
+      if (!pf || cur !== l) return;
       const to = opts?.to ?? "measured";
       const other = to === "measured" ? "planned" : "measured";
       const a: Record<string, Pose> = {};
@@ -1332,20 +1487,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     },
 
     async dim(level, opts) {
-      const from = dimLevel;
-      const to = THREE.MathUtils.clamp(level, 0, 1);
-      await new Promise<void>((resolve) =>
-        tween({
-          dur: opts?.dur ?? DUR.move,
-          onUpdate: (k) => {
-            dimLevel = from + (to - from) * k;
-            veil.style.opacity = String(dimLevel);
-            labels.style.opacity = String(1 - dimLevel);
-            invalidate();
-          },
-          onDone: resolve,
-        }),
-      );
+      await dimTo(level, opts?.dur ?? DUR.move);
     },
 
     async turn(deg = 40, opts) {
@@ -1408,6 +1550,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       applyCamera();
     },
 
+    drift() {
+      // a slow orbit from wherever the camera is, without a move to start it
+      if (orbitStop || camCancel.fn) return;
+      lastShot = "orbit";
+      startOrbit();
+    },
+
     setFilm(on) {
       film = on;
       resize();
@@ -1422,7 +1571,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       stopLoop();
       stopCamera();
       ro.disconnect();
-      canvas.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
@@ -1436,6 +1585,40 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   };
 
   let camInit = false;
+  let dimCancel: { stop: () => void; resolve: () => void } | null = null;
+  function dimTo(level: number, dur: number): Promise<void> {
+    if (dimCancel) {
+      dimCancel.stop();
+      dimCancel.resolve();
+      dimCancel = null;
+    }
+    const from = dimLevel;
+    const to = THREE.MathUtils.clamp(level, 0, 1);
+    if (Math.abs(to - from) < 1e-3) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      let done = false;
+      const stop = tween({
+        dur,
+        onUpdate: (k) => {
+          dimLevel = from + (to - from) * k;
+          veil.style.opacity = String(dimLevel);
+          labels.style.opacity = String(1 - dimLevel);
+          updateLensCard();
+          invalidate();
+        },
+        onDone: () => {
+          done = true;
+          dimCancel = null;
+          resolve();
+        },
+      });
+      if (!done) dimCancel = { stop, resolve };
+    });
+  }
+  /** Anything that moves on the stage brings it back to full light. */
+  function undim() {
+    if (dimLevel > 1e-3 || dimCancel) void dimTo(0, DUR.move);
+  }
   let lastShot: string | null = null;
   let pullFrom: Camera = "front";
   let reframePending = false;

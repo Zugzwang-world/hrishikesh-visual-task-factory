@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import type { ChapterWords } from "../../engine/types";
 import { fill, t, SITE } from "../../engine/words";
-import { registerAction, useControl } from "../../engine/store";
+import { registerAction, touched, useControl } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
 import { cw, seg, tok, useAt, usePicture, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
@@ -146,6 +146,7 @@ function YouAgainst({ words }: { words: ChapterWords }) {
                         <li key={m.setting} className={`b-chip ${role ? `b-${role}` : ""}`} style={{ opacity: 0.15 + 0.85 * k }}>
                           <span className="b-chip-model">{m.label}</span>
                           <span className="b-chip-answer">{m.answer}</span>
+                          {role === "truth" ? <TruthTag /> : role === "shortcut" ? <ShortcutTag /> : null}
                         </li>
                       );
                     })}
@@ -193,7 +194,7 @@ export default function Ch2({ words }: { words: ChapterWords }) {
     void bars.play();
   };
   useEffect(() => {
-    if (g && atGap) grow({ agree: g.agree, conflict: g.conflict });
+    if (g && (atGap || touched("ch2.model") || touched("ch2.think"))) grow({ agree: g.agree, conflict: g.conflict });
   }, [setting, atGap]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = {
     agree: from.current.agree + (to.current.agree - from.current.agree) * bars.k,
@@ -206,6 +207,12 @@ export default function Ch2({ words }: { words: ChapterWords }) {
     setSent(1);
     picks.reset();
     await stage.load(TRAP_SCENE);
+    if (trap) {
+      stage.mark([
+        ...trap.truth_object_ids.map((id) => ({ objectId: id, role: "truth" as const, label: SITE["label.truth"] })),
+        ...trap.shortcut_object_ids.map((id) => ({ objectId: id, role: "shortcut" as const, label: SITE["label.shortcut"] })),
+      ]);
+    }
     const target = trap?.shortcut_object_ids[0];
     if (target) await stage.travel(target);
     await picks.play();
@@ -269,7 +276,9 @@ export default function Ch2({ words }: { words: ChapterWords }) {
                 <div className="b-bartrack">
                   <div className="b-bar" style={{ width: `${r.v}%` }} />
                 </div>
-                <span className="number b-val">{bars.k >= 1 && r.final !== undefined ? `${r.final}%` : `${Math.round(r.v)}%`}</span>
+                <span className="number b-val">
+                  {bars.k >= 1 && r.final !== undefined && to.current.agree > 0 ? `${r.final}%` : " "}
+                </span>
               </div>
             ))}
           </div>
@@ -282,7 +291,7 @@ export default function Ch2({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch2.cost">
-        <div className="b-side b-wide" data-focus="ch2.send">
+        <div className="b-side b-cost" data-focus="ch2.send">
           <button type="button" className="btn btn-primary" onClick={() => void send()}>
             {fill(sendW.label)}
           </button>

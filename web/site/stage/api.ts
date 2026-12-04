@@ -53,6 +53,17 @@ export interface StageAPI {
   clear(): void;
   /** Dim the stage behind flat content (0 = full, 1 = hidden). */
   dim(level: number, opts?: { dur?: number }): Promise<void>;
+  // ---- lane A additions ----
+  /** Turn the scene about what it looks at, on the clock (chapter 1's turn, about 40 degrees);
+   * the robot's picture gives way if it is showing. The guide presses it as "ch1.turn". */
+  turn(deg?: number, opts?: { dur?: number }): Promise<void>;
+  /** Put the gripper and every object back where the scene file has them. */
+  home(opts?: { dur?: number }): Promise<void>;
+  /** Frame the stage's subject inside a rectangle of the viewport (px), or the whole of it (null).
+   * Eye shots still line up with the picture inside that rectangle. */
+  inset(rect: { x: number; y: number; w: number; h: number } | null): void;
+  /** A slow orbit from wherever the camera is, without a move to start it (behind flat content). */
+  drift(): void;
   /** True once WebGL is running; false means the fallback still is showing. */
   readonly live: boolean;
 }
@@ -72,6 +83,10 @@ const stub: StageAPI = {
   slide: noop,
   clear: () => {},
   dim: noop,
+  turn: noop,
+  home: noop,
+  inset: () => {},
+  drift: () => {},
   live: false,
 };
 

@@ -24,26 +24,26 @@ const AUDIT: FlowSpec = {
   step: 360,
   label: "The audit's loop",
   nodes: [
-    { id: "sample", x: 20, y: 498, w: 270, h: 96, step: 0, title: "Sample", sub: ["from frozen v1"], count: ["{{AUDIT_SAMPLED}} tasks"] },
+    { id: "sample", x: 20, y: 494, w: 270, h: 106, step: 0, title: "Sample", sub: ["from frozen v1"], count: ["{{AUDIT_SAMPLED}} tasks"] },
     {
-      id: "blind", x: 340, y: 498, w: 270, h: 96, step: 2, title: "Answer blind",
+      id: "blind", x: 340, y: 494, w: 270, h: 106, step: 2, title: "Answer blind",
       sub: ["one person, image and question"], count: ["{{AUDIT_ANSWERED}} answered, {{AUDIT_HUMAN}} right"],
     },
     {
-      id: "label", x: 660, y: 498, w: 280, h: 96, step: 4, title: "Label each miss",
+      id: "label", x: 660, y: 494, w: 280, h: 106, step: 4, title: "Label each miss",
       sub: ["against the factory's own evidence"],
       count: ["{{HOOD_AUDIT_HUMAN_ERROR}} person, {{HOOD_AUDIT_AMBIGUOUS}} ambiguous, {{HOOD_AUDIT_OUR_BUG}} our bug"],
     },
     {
-      id: "fix", x: 990, y: 498, w: 270, h: 96, step: 6, tone: "out", title: "Fix for new runs",
-      sub: ["{{HOOD_AUDIT_BUGS}} bugs; frozen v1 keeps them"], count: ["{{HOOD_BUG_TASKS}} v1 tasks ({{HOOD_BUG_SHARE}})"],
+      id: "fix", x: 990, y: 494, w: 270, h: 106, step: 6, tone: "out", title: "Fix for new runs",
+      sub: ["{{HOOD_AUDIT_BUGS}} bugs; frozen v1 keeps them"], count: ["{{HOOD_BUG_TASKS}} v1 tasks touched ({{HOOD_BUG_SHARE}})", "gap without them {{HOOD_GAP_WITHOUT_BUGS}} pts"],
     },
   ],
   edges: [
-    { pts: [[290, 546], [340, 546]], step: 1 },
-    { pts: [[610, 546], [660, 546]], step: 3 },
-    { pts: [[940, 546], [990, 546]], step: 5 },
-    { pts: [[1125, 594], [1125, 620], [155, 620], [155, 594]], step: 7, label: "next run", at: [640, 614], tone: "side" },
+    { pts: [[290, 547], [340, 547]], step: 1 },
+    { pts: [[610, 547], [660, 547]], step: 3 },
+    { pts: [[940, 547], [990, 547]], step: 5 },
+    { pts: [[1125, 600], [1125, 620], [155, 620], [155, 600]], step: 7, label: "next run", at: [640, 636], tone: "side" },
   ],
 };
 

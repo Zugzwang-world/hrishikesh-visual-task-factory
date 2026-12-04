@@ -18,7 +18,7 @@ import { seg, usePlay } from "../ch5/play";
 const SCENE = "hero_0297_asplaced";
 const PHOTO = `/data_real/${SCENE}/front.jpg`;
 const TWIN = "/site/media/c/real_twin.jpg";
-const CHECK_MS = 7600;
+const CHECK_MS = 7000;
 const WIPE_DEFAULT = 0.94;
 
 type Obj = { name: string; planned_cm: number[]; measured_cm: number[]; offset_cm: number };
@@ -148,7 +148,7 @@ function CheckStop({ focus, card }: { focus: string; card?: ControlWords }) {
     if (runs > 0) {
       stage
         .slide({ to: "planned", dur: 0 })
-        .then(() => stage.slide({ to: "measured", dur: CHECK_MS * 0.25 }))
+        .then(() => stage.slide({ to: "measured", dur: CHECK_MS * 0.28 }))
         .catch(() => {});
     }
   }, [runs]);
@@ -159,15 +159,14 @@ function CheckStop({ focus, card }: { focus: string; card?: ControlWords }) {
   const mat = entry<number[]>("REAL_MAT_CM") ?? [0, 0];
   const chosen = entry<Chosen>("REAL_CHOSEN");
 
-  const appear = seg(p, 0.02, 0.12);
-  const placed = seg(p, 0.08, 0.2);
-  const slide = seg(p, 0.24, 0.48);
-  const gapIn = seg(p, 0.5, 0.6);
-  const tapeIn = seg(p, 0.58, 0.66);
-  const yesIn = seg(p, 0.64, 0.72);
-  const stamp = seg(p, 0.73, 0.79);
-  const asked = seg(p, 0.82, 0.9);
-  const result = seg(p, 0.9, 0.98);
+  // at rest: the plan. Pressed: the objects slide to where they stood, then the gap is measured.
+  const slide = seg(p, 0.04, 0.32);
+  const gapIn = seg(p, 0.36, 0.44);
+  const tapeIn = seg(p, 0.44, 0.52);
+  const yesIn = seg(p, 0.52, 0.6);
+  const stamp = seg(p, 0.62, 0.68);
+  const asked = seg(p, 0.72, 0.8);
+  const result = seg(p, 0.82, 0.92);
 
   const S = 10; // svg units per cm
   const mw = mat[0] * S;
@@ -187,15 +186,13 @@ function CheckStop({ focus, card }: { focus: string; card?: ControlWords }) {
         <figure className="c7c-top">
           <p className="c-label">{t(7, "top")}</p>
           <svg viewBox={`-12 -12 ${mw + 24} ${md + 24}`} className="c7c-svg" role="img" aria-label={t(7, "top")}>
-            <g style={{ opacity: appear }}>
-              <rect x={0} y={0} width={mw} height={md} className="c7-mat" />
-              {Array.from({ length: Math.floor(mat[0] / 10) + 1 }, (_, i) => (
-                <line key={`x${i}`} x1={i * 10 * S} x2={i * 10 * S} y1={0} y2={md} className="c7-grid" />
-              ))}
-              {Array.from({ length: Math.floor(mat[1] / 10) + 1 }, (_, i) => (
-                <line key={`y${i}`} x1={0} x2={mw} y1={md - i * 10 * S} y2={md - i * 10 * S} className="c7-grid" />
-              ))}
-            </g>
+            <rect x={0} y={0} width={mw} height={md} className="c7-mat" />
+            {Array.from({ length: Math.floor(mat[0] / 10) + 1 }, (_, i) => (
+              <line key={`x${i}`} x1={i * 10 * S} x2={i * 10 * S} y1={0} y2={md} className="c7-grid" />
+            ))}
+            {Array.from({ length: Math.floor(mat[1] / 10) + 1 }, (_, i) => (
+              <line key={`y${i}`} x1={0} x2={mw} y1={md - i * 10 * S} y2={md - i * 10 * S} className="c7-grid" />
+            ))}
             {Object.entries(objs).map(([id, o]) => {
               const sz = sizes[id];
               const r0 = ((sz?.planned_across_cm ?? 0) * S) / 2;
@@ -207,68 +204,84 @@ function CheckStop({ focus, card }: { focus: string; card?: ControlWords }) {
               const cx = px + (mx - px) * slide;
               const cy = py + (my - py) * slide;
               const r = r0 + (r1 - r0) * slide;
+              const lx = slide > 0 ? cx : px;
+              const ly = slide > 0 ? cy - r - 6 : py - r0 - 6;
               return (
-                <g key={id} style={{ opacity: placed }}>
+                <g key={id}>
                   <circle cx={px} cy={py} r={r0} className="c7-planned" />
-                  <line x1={px} y1={py} x2={cx} y2={cy} className="c7-trail" />
-                  <circle cx={cx} cy={cy} r={r} className="c7-obj" style={{ opacity: slide }} />
-                  <text x={cx} y={cy - r - 6} className="c7-name" textAnchor="middle">
+                  {slide > 0 ? (
+                    <>
+                      <line x1={px} y1={py} x2={cx} y2={cy} className="c7-trail" />
+                      <circle cx={cx} cy={cy} r={r} className="c7-obj" style={{ opacity: Math.min(1, slide * 3) }} />
+                    </>
+                  ) : null}
+                  <text x={lx} y={ly} className="c7-name" textAnchor="middle">
                     {short(o.name)}
                   </text>
                 </g>
               );
             })}
           </svg>
-          <div className="c7c-legend" style={{ opacity: placed }}>
+          <div className="c7c-legend">
             <span className="c7-key planned" /> {t(7, "planned")}
-            <span className="c7-key measured" /> {t(7, "measured")}
+            <span style={{ opacity: slide, display: "inline-flex", alignItems: "center", gap: 10 }}>
+              <span className="c7-key measured" /> {t(7, "measured")}
+            </span>
           </div>
-          <figcaption style={{ opacity: slide }}>{t(7, "moves")}</figcaption>
+          {slide > 0 ? <figcaption style={{ opacity: slide }}>{t(7, "moves")}</figcaption> : null}
         </figure>
 
         <div className="c7c-side">
-          <div className="c7c-gap" style={{ opacity: gapIn }}>
+          <div>
             <p className="c-label">{t(7, "planned_question")}</p>
-            <div className="c7-gauge">
-              <span className="c7-gauge-gap" style={{ width: pct(gap) }}>
-                <span className="c7-gauge-lbl">{t(7, "bar_gap")}</span>
-              </span>
-              <span className="c7-gauge-tape" style={{ width: pct(tape), opacity: tapeIn }}>
-                <span className="c7-gauge-lbl">{t(7, "bar_tape")}</span>
-              </span>
-              <span className="c7-gauge-yes" style={{ left: pct(tape + yes), opacity: yesIn }} />
+            <button className="c-btn" data-focus="ch7.check.button" data-press onClick={() => setRuns(runs + 1)}>
+              {fill(card?.label)}
+            </button>
+          </div>
+          {gapIn > 0 ? (
+            <div className="c7c-gap" style={{ opacity: gapIn }}>
+              <div className="c7-gauge">
+                <span className="c7-gauge-gap" style={{ width: pct(gap) }}>
+                  <span className="c7-gauge-lbl">{t(7, "bar_gap")}</span>
+                </span>
+                <span className="c7-gauge-tape" style={{ width: pct(tape), opacity: tapeIn }}>
+                  <span className="c7-gauge-lbl">{t(7, "bar_tape")}</span>
+                </span>
+                <span className="c7-gauge-yes" style={{ left: pct(tape + yes), opacity: yesIn }} />
+              </div>
+              <p className="c7c-gaptext number">{t(7, "gap")}</p>
+              <p className="c-note" style={{ opacity: yesIn }}>
+                {t(7, "bar_spare")} · {t(7, "bar_yes")}
+              </p>
+              <p className="c7-stamp" style={{ opacity: stamp, transform: `scale(${1.08 - 0.08 * stamp})` }}>
+                {t(7, "stamp")}
+              </p>
             </div>
-            <p className="c7c-gaptext number">{t(7, "gap")}</p>
-            <p className="c-note" style={{ opacity: yesIn }}>
-              {t(7, "bar_spare")} · {t(7, "bar_yes")}
-            </p>
-            <p className="c7-stamp" style={{ opacity: stamp, transform: `scale(${1.08 - 0.08 * stamp})` }}>
-              {t(7, "stamp")}
-            </p>
-          </div>
-          <div className="c7c-asked" style={{ opacity: asked }}>
-            <p className="c-label">{t(7, "asked")}</p>
-            {chosen ? (
-              <>
-                <p className="c7c-q">“{chosen.question}”</p>
-                <p>
-                  <span className="tag-truth">
-                    {SITE["label.truth"]}: {chosen.answer}
-                  </span>
-                </p>
-              </>
-            ) : null}
-          </div>
-          <div className="c7c-result" style={{ opacity: result }}>
-            <p>{t(7, "result")}</p>
-            <p className="muted">{t(7, "honest")}</p>
-          </div>
+          ) : null}
+          {asked > 0 ? (
+            <div className="c7c-asked" style={{ opacity: asked }}>
+              <p className="c-label">{t(7, "asked")}</p>
+              {chosen ? (
+                <>
+                  <p className="c7c-q">“{chosen.question}”</p>
+                  <p>
+                    <span className="tag-truth">
+                      {SITE["label.truth"]}: {chosen.answer}
+                    </span>
+                  </p>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          {result > 0 ? (
+            <div className="c7c-result" style={{ opacity: result }}>
+              <p>{t(7, "result")}</p>
+              <p className="muted">{t(7, "honest")}</p>
+            </div>
+          ) : null}
+          <ControlCard card={card?.card} focus="ch7.check" />
         </div>
       </div>
-      <button className="c-btn" data-focus="ch7.check.button" onClick={() => setRuns(runs + 1)}>
-        {fill(card?.label)}
-      </button>
-      <ControlCard card={card?.card} focus="ch7.check" />
     </div>
   );
 }

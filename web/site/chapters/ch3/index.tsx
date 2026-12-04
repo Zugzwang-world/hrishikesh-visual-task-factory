@@ -11,7 +11,7 @@ import { getState, registerAction, useControl } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
 import { tween, wait, DUR } from "../../engine/clock";
-import { cw, seg, tok, useAt, usePicture, TruthTag } from "../ch0/kit";
+import { cw, seg, tok, useAt, usePicture, useStageLive, TruthTag } from "../ch0/kit";
 import "../chapters-b.css";
 
 type Made = {
@@ -56,8 +56,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
     if (!sc) return;
     setMadeN(((getState().controls["ch3.make"] as number | undefined) ?? 0) + 1);
     build.reset();
-    await stage.load({ pack: "data", sceneId: sc.scene });
-    void stage.settle({ dur: 2400 });
+    void stage.load({ pack: "data", sceneId: sc.scene }).then(() => stage.settle({ dur: 2400 }));
     await build.play();
   };
   const showCams = async () => {
@@ -94,7 +93,14 @@ export default function Ch3({ words }: { words: ChapterWords }) {
     return () => offs.forEach((o) => o());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // the chapter's scene is on the stage once the chapter is reached
+  const inCh = useAt(3);
+  useEffect(() => {
+    const sc = made[si];
+    if (inCh && sc) void stage.load({ pack: "data", sceneId: sc.scene });
+  }, [inCh]); // eslint-disable-line react-hooks/exhaustive-deps
   const atCams = useAt(3, 1);
+  const live = useStageLive();
   useEffect(() => {
     if (atCams && !camsOn) void refs.current.showCams();
     if (!atCams) stage.cameras(false);
@@ -146,8 +152,8 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   return (
     <ChapterFrame words={words} className="b-ch3">
       <StopBlock id="ch3.make">
-        <div className="b-split">
-          <figure className="b-photo b-made">
+        <div className="b-split b-split-rev">
+          <figure className={`b-photo b-made ${live ? "b-gone" : ""}`} aria-hidden={live}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.images.front} alt="" style={{ opacity: seg(k, 0.6, 1) }} />
           </figure>
