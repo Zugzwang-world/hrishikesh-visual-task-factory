@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChapterWords, ControlWords } from "../../engine/types";
 import { tween, ease as easing, DUR } from "../../engine/clock";
 import { useSite } from "../../engine/store";
+import { stage, stageMounted } from "../../stage/api";
 import { SITE, entry } from "../../engine/words";
 
 /** A control's words from the chapter file. */
@@ -16,6 +17,21 @@ export function cw(words: ChapterWords, id: string): ControlWords {
 /** A structured token, or null when numbers.json does not carry it yet. */
 export function tok<T>(token: string): T | null {
   return (entry<T>(token) ?? null) as T | null;
+}
+
+/** True once the live 3D stage is drawing (false while the stub or the fallback still shows). */
+export function useStageLive(): boolean {
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    let on = true;
+    void stageMounted().then(() => {
+      if (on) setLive(stage.live);
+    });
+    return () => {
+      on = false;
+    };
+  }, []);
+  return live;
 }
 
 /** True while the story position is at this chapter (and, if given, this stop). */

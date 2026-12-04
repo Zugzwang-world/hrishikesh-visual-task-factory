@@ -10,7 +10,7 @@ import { fill, num, t, SITE } from "../../engine/words";
 import { registerAction, useControl, getState } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
-import { cw, seg, tok, useAt, usePicture, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
+import { cw, seg, tok, useAt, usePicture, useStageLive, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
 import "../chapters-b.css";
 
 const SCENE = { pack: "data" as const, sceneId: "scene_0103" };
@@ -81,6 +81,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   const bars = usePicture(1800);
   const chips = usePicture(2400);
   const atPull = useAt(1, 1);
+  const live = useStageLive();
   const atModels = useAt(1, 2);
   const cRef = useRef(c);
   cRef.current = c;
@@ -230,7 +231,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
 
       <StopBlock id="ch1.pullback">
         <div className="b-split">
-          <div className="b-lens" style={{ opacity: stage.live ? 1 - lensK : 1 }} aria-hidden={stage.live && lensK >= 1}>
+          <div className="b-lens" style={{ opacity: live ? 1 - lensK : 1 }} aria-hidden={live && lensK >= 1}>
             <Photo c={c} show={1} lines={lines.k} />
           </div>
           <div className="b-side" data-focus="ch1.turn">

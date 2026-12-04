@@ -693,3 +693,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* when the live stage draws the scene, the flat stand-in steps aside so the 3D settle shows */
+.b-made.b-gone {
+  visibility: hidden;
+}
