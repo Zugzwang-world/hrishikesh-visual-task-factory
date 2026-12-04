@@ -17,8 +17,8 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 | --- | --- | --- |
 | A Docker | builder worktree (branch named in its hand-back) | running since 00:40: Dockerfile, modes, docker.yml, docs/reports/docker.* |
 | B Proof (matrix, mutation) | builder worktree | running since 00:45: scripts/proof/matrix.py first (lane A calls it), then mutation.py and their reports |
-| C Deck | builder worktree | running since 00:50: HTML on the template's frame, PDF to docs/slides/vtf_deck.pdf, notes.md |
-| D Site | | waits for a free lane (at most three at once) |
+| C Deck | merged (bd5ee18) | done: docs/slides/vtf_deck.pdf, 19 pages, 0.93 MB; rebuild `uv run scripts/build_slides.py`; final rebuild after the last tokens, and refresh slide 11's screens after the deploy (`uv run --with playwright==1.64.0 python scripts/deck/assets.py --screens`) |
+| D Site | builder worktree, phase 1 since ~01:45 | builds the judges' checklist, /film/, /deck.pdf, ch8/ch4/ch9/h8 edits; no deploy until resumed for phase 2 (reel from the real Docker log, final numbers, deploy) |
 | E Words | Coordinator, on main | form texts, both documents, README first screen, superseded labels, CHECKLIST guide rows: done; QA, WALKTHROUGH and the Docker/mutation lines wait for their results |
 | F Harbor | | last; first cut |
 
@@ -28,12 +28,14 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 - 00:40 lane A out; 00:45 lane B; 00:50 lane C.
 - Coordinator on main: `scripts/form_texts.py` (form fields into docs/submission.md, `--check` for limits), `docs/submission_inputs.json` (team), `scripts/site/numbers_lock.py` (the lock's tokens: DOCKER_* only when green, MATRIX_*, MUT_*, TESTS_PASSED, plus asset and recipe counts), `scripts/fill_docs.py` (`<!--n:KEY-->` spans in Markdown), docs/TECHNICAL_EXPLANATION.md, docs/VALIDATION_EVIDENCE.md, README first screen, superseded labels (docs/video, DEMO_STORY), repo homepage set, CHECKLIST guide rows.
 
+- ~01:40 lane C merged; deck rebuilt with the matrix numbers (07a1f33); 308 tests pass.
+
 ## Token contract (fixed for every lane)
 
 New numbers enter `web/public/site/numbers.json` through `scripts/site/numbers_lock.py` under: DOCKER_CHECK_MIN, DOCKER_FULL_MIN, DOCKER_IMAGE_GB, DOCKER_CHECK_URL, DOCKER_FULL_URL, DOCKER_CHECK_SCENES, DOCKER_CHECK_TASKS, MATRIX_SETS, MATRIX_TASKS, MUT_MADE, MUT_CAUGHT, MUT_SURVIVORS, TESTS_PASSED. Their files: docs/reports/docker.json, validation_matrix.json, mutation.json, lock/gate.json. Adjust numbers_lock.py to the real keys when each file lands.
 
 ## Next
 
-- Merge lane B's matrix commit to main as soon as it exists (lane A needs it).
+- Lane B's matrix is on main (1706701, 22d3d47); lane A was told.
 - When a lane finishes: review, merge, push; start lane D (site) in the freed slot.
 - After Docker is green: README Docker lines, QA three answers, WALKTHROUGH rerun stop, form_texts (Docker clause appears by itself).

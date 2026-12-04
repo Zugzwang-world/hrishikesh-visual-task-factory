@@ -2,6 +2,22 @@
 
 A dated log, newest first. Each entry says what was decided and why. Reversals get a new entry rather than an edit.
 
+## 5 Dec 2026: VTF-13, lock for submission (Coordinator, unattended)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Lanes | At most three builder lanes at once (A Docker, B proof, C deck first; D site in C's slot); the Coordinator writes the documents and form texts on main between merges | The brief's cap; the documents depend on every lane's numbers. |
+| Disk | 5.5 GB free at the start. Removed 30 old worktrees whose commits are all on main and which held no uncommitted work (branches kept), pruned uv's unused cache: 12 GB. Docker Desktop's 43 GB VM disk and the worktrees of other live sessions left alone | Ours and regenerable only; the rest is not ours to delete. |
+| Form texts | `scripts/form_texts.py` writes each form field into docs/submission.md from the tokens; `--check` fails on a field over 1,000 characters (the form allows 1,024), non-ASCII, a placeholder, or a missing or heavy deck. The long and short brief drafts are replaced by the one form brief | The form's real limits (read 4 Dec); the form may count characters differently from Python. |
+| Docker in the words | The form's Docker clause and the stack's Docker item appear only when docs/reports/docker.json records a green check (`numbers_lock.py` adds DOCKER_* only then) | No claim ahead of its proof. |
+| Seven checks | The brief's draft said "every task passes seven model-free checks, including ... a counterfactual twin"; G6 runs on a 20% sample, so the form says "seven model-free checks guard the tasks, including ... counterfactual twins whose answer must flip" | Honest to VALIDATION.md. |
+| Numbers in Markdown | `<!--n:KEY-->text<!--/n-->` spans filled from numbers.json by `scripts/fill_docs.py` (`--check` fails on a stale span or a missing token) | Every new number comes from a file through the tokens, the same ones the site and deck use. |
+| Tools declared | Once, as the last line of docs/TECHNICAL_EXPLANATION.md: Claude Code (Opus 5.5, Haiku 5.5), a planning partner on claude.ai, ElevenLabs for the film's narration. The stack field keeps today's "built with Claude Code" | Decision 7. ElevenLabs is named because the film uses it. |
+| Superseded | docs/video/ (README, script.md and shot_list.md through video_kit.py's header, edit.yaml) and DEMO_STORY.md carry a superseded line; nothing moved or deleted | The film replaced the desk video; links and scripts still use the files. |
+| Repository | Website set to the site; About line names the judges' page | Was empty. |
+| Validation matrix (lane B) | `scripts/proof/matrix.py`, read only: nop (fake-unparseable and an empty reply) 0 and oracle 1 on every family of five sets (v1, the hard split, the real photo, its render, the Mac quickstart reference), 4,370 tasks; blind rows re-scored from the stored G5 replies, marks unchanged | Brief 4.2. Cherry-picked to main early because Docker's check calls it. |
+| Deck (lane C) | HTML on the template's own three images, printed by headless Chromium (Playwright 1.64.0) to docs/slides/vtf_deck.pdf; no .pptx kept; render_slides.py removed. 19 pages: Opportunity over two slides, the hackathon's requirements over four. League Spartan and Geist Mono (OFL) committed under docs/slides/fonts/. Pictures made once into docs/slides/src/ by scripts/deck/assets.py. New `scripts/site/numbers_deck.py` (DECK_* tokens). `refresh_numbers.py` builds and checks the new deck; `VTF_DECK_WITHOUT_DOCKER=1` drops every Docker claim | Brief 4.6 allows the HTML route; Quick Look misdrew shapes. Same inputs give the same PDF bytes. |
+
 ## 4 Dec 2026: VTF-12, the guided site and its film (Coordinator)
 
 | Decision | Choice | Why |
