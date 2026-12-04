@@ -53,6 +53,13 @@
     "stamp": "Too close to call. Not asked.",
     "asked": "The question it asked instead",
     "result": "On this photo's five tasks the models were right {{REAL_PHOTO_RIGHT}}; on the same scene rebuilt in 3D, {{REAL_RENDER_RIGHT}}.",
-    "honest": "One photo so far."
+    "honest": "One photo so far.",
+    "top": "The printed mat, seen from above",
+    "moves": "Each object stood {{REAL_MOVES}} cm from where the plan put it.",
+    "planned_question": "The planned question: would the tape fit in the gap?",
+    "bar_gap": "The gap",
+    "bar_tape": "The tape",
+    "bar_spare": "{{REAL_SPARE}} cm to spare",
+    "bar_yes": "A clear yes needs {{REAL_YES_NEEDS}} cm to spare"
   }
 }
