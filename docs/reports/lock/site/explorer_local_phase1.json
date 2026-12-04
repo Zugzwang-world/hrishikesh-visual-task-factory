@@ -1,0 +1,237 @@
+{
+ "explorer_laptop": {
+  "console": [
+   "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+   "warning: THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+   "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+   "warning: THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+  ],
+  "pageerrors": [],
+  "failed": [
+   "http://localhost:3100/data_real/index.json net::ERR_ABORTED",
+   "http://localhost:3100/data_hard/index.json net::ERR_ABORTED",
+   "http://localhost:3100/data_hard/index.json net::ERR_ABORTED",
+   "http://localhost:3100/data_real/index.json net::ERR_ABORTED"
+  ],
+  "http_errors": [],
+  "steps": {
+   "1_first_screen": {
+    "dcl_s": 0.04,
+    "idle_s": 2.28,
+    "shot": "out/site/explorer_lock_local/laptop/1_first_screen.png",
+    "full": "out/site/explorer_lock_local/laptop/1_first_screen_full.png",
+    "layout": {
+     "docWidth": 1440,
+     "vw": 1440,
+     "overflow": [],
+     "smallText": [],
+     "smallTextCount": 0,
+     "truncated": []
+    },
+    "verify_text": "How it's verified\nNo model and no human writes an answer. Seven gates check every task; it ships only if they all pass.\nG1\nTruth from the scene file\nEvery answer is computed by a program on the 3D scene file. 3,653 of 3,653 candidates.\nG2\nA second, independent answer\nRecomputed from the rendered mask and depth pixels; tasks where the two disagree are thrown out. 95.4% agree.\nG3\u2013G4\nEnough evidence, no near-ties\nEverything the answer needs is visible (99.5%), and no answer hangs on a near-tie (99.9%). Known issue: v1's G3 ignored the part of an object outside the picture (206 tasks, 6.5%); fixed for new runs.\nG5\nThe image is needed\nAnswers rebalanced so guessing fails: with no image, Claude Sonnet scores 15%, below a prior-only guess (25%).\nG6\nCounterfactual twins\nMove one object and re-render: 484 of 484 twins changed their answer as the program said.\nG7\nRebuild byte for byte\nScene files and answers rebuild identically from the seed; masks and depth exactly; vtf verify re-renders and compares.\n\nVALIDATION.md\nFindings\nRisk cards\nDataset report\nvtf verify showcase\nBlind audit\n\nFounder's blind audit: 130 of 150 tasks answered with no answers shown, 73% right, against 54 to 66% for the four Claude settings on the same tasks. It found two bugs, fixed for new runs and kept in frozen v1 as known issues: the frame cut under G3, and free space said no where the item fits beside the object in the way (69 tasks, none in the gallery). Still to come: the physical-twin photos (G8).",
+    "verify_shot": "out/site/explorer_lock_local/laptop/1_verify_panel.png",
+    "chips": "Haiku 5.5 \u00b7 high\n50.3%\non 1567\nSonnet 5.5 \u00b7 high\n61.6%\non 1567\nOpus 5.5 \u00b7 high\n65.5%\non 1567\nOpus 5.5 \u00b7 xhigh\n66.4%\non 1567\nSonnet 5.5 \u00b7 high \u00b7 blind\n15.0%\non 180",
+    "body_text_head": "Task Explorer\n\nVisual Task Factory \u00b7 run v1 \u00b7 18 of 300 scenes \u00b7 201 of 3181 tasks\n\nHaiku 5.5 \u00b7 high\n50.3%\non 1567\nSonnet 5.5 \u00b7 high\n61.6%\non 1567\nOpus 5.5 \u00b7 high\n65.5%\non 1567\nOpus 5.5 \u00b7 xhigh\n66.4%\non 1567\nSonnet 5.5 \u00b7 high \u00b7 blind\n15.0%\non 180\nScenes\nConflict gallery 12\nHard cases\nReal photo\nHow it's verified\nNo model and no human writes an answer. Seven gates check every task; it ships only if they all pass.\nG1\nTruth from the scene file\nEvery answer is computed by a program on the 3D scene file. 3,653 of 3,653 candidates.\nG2\nA second, independent answer\nRecomputed from the rendered mask and depth pixels; tasks where the two disagree are thrown out. 95.4% agree.\nG3\u2013G4\nEnough evidence, no near-ties\nEverything the answer needs is visible (99.5%), and no answer hangs on a near-tie (99.9%). Known issue: v1's G3 ignored the part of an object outside the picture (206 tasks, 6.5%); fixed for new runs.\nG5\nThe image is needed\nAnswers rebalanced so guessing fails: with no image, Claude Sonnet scores 15%, below a prior-only guess (25%).\nG6\nCounterfactual twins\nMove one object and re-render: 484 of 484 twins changed their answer as the program said.\nG7\nRebuild byte for byte\nScene files and answers rebuild identically from the seed; masks and depth exactly; vtf verify re-renders and compares.\n\nVALIDATION.md\nFindings\nRisk cards\nDataset report\nvtf verify showcase\nBlind audit\n\nFounder's blind audit: 130 of 150 tasks answered with no answers shown, 73% right, against 54 to 66% for the four Claude settings on the same tasks. It found two bugs, fixed for new runs and kept in frozen v1 as known issues: the frame cut under G3, and free space said no where the item fits beside the object in the way (69 tasks, none in the gallery). Still to come: the physical-twin photos (G8).\n\nscene_0014\n13 tasks \u00b7 10 families \u00b7 3/9\nscene_0040\n14 tasks \u00b7 10 families \u00b7 4/9\nscene_0251\n12 tasks \u00b7 10 families \u00b7 3/8\nscene_0017\n14 tasks \u00b7 10 families \u00b7 1/7\nscene_0096\n12 tasks \u00b7 10 families \u00b7 0/7\nscene_0045\n13 tasks \u00b7 10 families \u00b7 4/8\nscene_0103gallery\n11 tasks \u00b7 8 families \u00b7 0/1\nscene_0029gallery\n13 tasks \u00b7 7 families \u00b7 2/6\nscene_0167_twin_dc9ca93feegallery\n1 tasks \u00b7 1 families \u00b7 0/1\nscene_0194gallery\n13 tasks \u00b7 7 families \u00b7 2/5\nscene_0075gallery\n13 tasks \u00b7 7 families \u00b7 2/7\nscene_0173gallery\n10 tasks \u00b7 7 families \u00b7 2/3\nscene_0183gallery\n11 tasks \u00b7 7 families \u00b7 1/4\nscene_0003gallery\n9 tasks \u00b7 7 families \u00b7 2/4\nscene_0046gallery\n11 tasks \u00b7 7 families \u00b7 1/7\nscene_0214gallery\n9 tasks \u00b7 7 families \u00b7 1/4\nscene_0261gallery\n9 tasks \u00b7 7 families \u00b7 3/4\nscene_0090gallery\n13 tasks \u00b7 8 families \u00b7 2/8\nOverhead\nFront\nGripper\nBoth\nImage\n3D\ngrey wrench\nyellow duck\nfront image\ngrey wrench\nyellow duck\n3D \u00b7 front view \u00b7 drag to orbit\nevidence for the question\nLabels \nmarked objects\nall objects\nnone\n glTF meshes\n\u2039\n1 / 13\n\u203a\nFront to back\nfront camera\nNo shortcut conflict\nOf the duck and the wrench, which one is nearer to the camera?\n\nAlso asked as: Which is closer to the camera, the duck or the wrench?\n\nTRUE "
+   },
+   "2_gallery": {
+    "idle_s": 2.6,
+    "shot": "out/site/explorer_lock_local/laptop/2_gallery_top.png",
+    "layout": {
+     "docWidth": 1440,
+     "vw": 1440,
+     "overflow": [],
+     "smallText": [],
+     "smallTextCount": 0,
+     "truncated": []
+    },
+    "gallery_shot": "out/site/explorer_lock_local/laptop/2_gallery_cards.png",
+    "full": "out/site/explorer_lock_local/laptop/2_gallery_full.png",
+    "text_head": "Conflict gallery\n\nQuestions where a 2D shortcut (what looks nearest, lowest or closest in the picture) gives a different answer from the 3D truth, and models took the shortcut. Open one to see it from every camera and in 3D.\n\ntrue answer\n2D shortcut answer\ntrue answer\n2D shortcut\nfront camera\nNearest to gripper\nscene_0103\n\nWhich object is nearest to the gripper's tip?\n\nTRUE ANSWER\njug\n2D SHORTCUT\nbox\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nbox\nSonnet 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 xhigh\nbox\ntrue answer\nfront camera\nReachability\nscene_0029\n\nWhich objects have their centre inside the red reach zone marked on the table?\n\nTRUE ANSWER\njug\n2D SHORTCUT\nnone\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nnone\nSonnet 5.5 \u00b7 high\nnone\nOpus 5.5 \u00b7 high\nnone\nOpus 5.5 \u00b7 xhigh\nnone\ntrue answer\n2D shortcut\nfront camera\nNearest to gripper\nscene_0167_twin_dc9ca93fee\n\nWhich object is nearest to the gripper's tip?\n\nTRUE ANSWER\nrock\n2D SHORTCUT\nwrench\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nwrench\nSonnet 5.5 \u00b7 high\nwrench\nOpus 5.5 \u00b7 high\nwrench\nOpus 5.5 \u00b7 xhigh\nwrench\ntrue answer\n2D shortcut\nfront camera\nRelation\nscene_0194\n\nFrom the camera's view, looking directly to the left of the baseball, which object is closest to it?\n\nTRUE ANSWER\njug\n2D SHORTCUT\ncan\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\ncan\nSonnet 5.5 \u00b7 high\ncan\nOpus 5.5 \u00b7 high\ncan\nOpus 5.5 \u00b7 xhigh\ncan\ntrue answer\n2D shortcut\ngripper camera\nNearest to gripper\nscene_0075\n\nWhich object is closest to the tip of the gripper?\n\nTRUE ANSWER\nelephant\n2D SHORTCUT\nbox\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nbox\nSonnet 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 xhigh\nbox\ntrue answer\n2D shortcut\noverhead camera\nFront to back\nscene_0173\n\nOf the bowl and the lime, which one is nearer to the camera?\n\nTRUE ANSWER\nlime\n2D SHORTCUT\nbowl\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nbowl\nSonnet 5.5 \u00b7 high\nbowl\nOpus 5.5 \u00b7 high\nbowl\nOpus 5.5 \u00b7 xhigh\nbowl\nSonnet 5.5 \u00b7 high \u00b7 blind\nbowl\ntrue answer\n2D shortcut\noverhead camera\nRelation\nscene_0183\n\nFrom the camera's view, which object is the nearest one directly to the left of the p",
+    "broken_images": []
+   },
+   "3_trap": {
+    "cards_found": 1,
+    "card_label": "Open scene_0103, front camera: Which object is nearest to the gripper's tip?",
+    "canvas_s": 0.89,
+    "url": "http://localhost:3100/explore/?scene=scene_0103&task=4",
+    "shot_top": "out/site/explorer_lock_local/laptop/3_trap_opened.png",
+    "full": "out/site/explorer_lock_local/laptop/3_trap_full.png",
+    "layout": {
+     "docWidth": 1440,
+     "vw": 1440,
+     "overflow": [],
+     "smallText": [],
+     "smallTextCount": 0,
+     "truncated": []
+    },
+    "shot_views": "out/site/explorer_lock_local/laptop/3_trap_image_and_3d.png",
+    "question": "Which object is nearest to the gripper's tip?",
+    "shot_question": "out/site/explorer_lock_local/laptop/3_trap_question.png",
+    "models": "Haiku 5.5 \u00b7 high\nboxtook the 2D shortcut\nSonnet 5.5 \u00b7 high\nboxtook the 2D shortcut\nOpus 5.5 \u00b7 high\nboxtook the 2D shortcut\nOpus 5.5 \u00b7 xhigh\nboxtook the 2D shortcut\nSonnet 5.5 \u00b7 high \u00b7 blindno image\nnot in this model's sample",
+    "shot_models": "out/site/explorer_lock_local/laptop/3_trap_models.png"
+   },
+   "4_rotate": {
+    "canvas_box": {
+     "x": 507,
+     "y": 59.046875,
+     "width": 468,
+     "height": 350.5
+    },
+    "changed_after_first_drag": false,
+    "changed_overall": false,
+    "shot": "out/site/explorer_lock_local/laptop/4_3d_after_rotate.png"
+   },
+   "5_cameras": {
+    "tabs": [
+     "Overhead",
+     "Front",
+     "Gripper"
+    ],
+    "overhead": {
+     "shot": "out/site/explorer_lock_local/laptop/5_camera_overhead.png",
+     "question": "Which object is nearest to the gripper's tip?"
+    },
+    "front": {
+     "shot": "out/site/explorer_lock_local/laptop/5_camera_front.png",
+     "question": "Which object is nearest to the gripper's tip?"
+    },
+    "gripper": {
+     "shot": "out/site/explorer_lock_local/laptop/5_camera_gripper.png",
+     "question": "Which object is nearest to the gripper's tip?"
+    }
+   },
+   "6_gates": {
+    "text": "G1\nTruth by execution\nPASS\nnearest obj_15\nrunner up obj_07\ngap m 0.146\nthreshold m 0.05\ngap px 131.7\nrerun matches yes\nsettled yes\nrerun answer jug\nFull evidence\nG2\nSecond computation\nPASS\nagree yes\nroute pixels:nearest_to_gripper\ng1 answer jug\ng2 answer jug\nFull evidence\nG3\nEvidence visible\nPASS\nweakest of 2: obj_15 visible fraction 1, 24717 px\nFull evidence\nG4\nNo near-ties\nPASS\nmetric margin m 0.146\nmetric threshold m 0.05\npixel margin px 131.7\npixel threshold px 10\nfamily nearest_to_gripper\nrig front\npixel margin source program\nFull evidence\nG5\nVision necessity\nPASS\nanswer share in family 0.1095\ncap 0.35\nfamily prior accuracy 0.1095\nrig prior accuracy 0.1125\nblind accuracy 0\nblind n 15\nfamily prior answer jug\nblind model claude-sonnet-5-5__blind\nFull evidence\nG6\nCounterfactual twin\nPASS\nstatus not_sampled\nFull evidence\nG7\nDeterminism\nPASS\nrender matches scene file yes\nscene regenerates identically yes\nscene sha256 5666bb1f5b2e\u2026\nsettled sha256 f5486eeb9b13\u2026\nindex sha256 a52531a9662a\u2026\ndepth sha256 e1dc7881ec26\u2026\nanswer sha256 ed463eb0e651\u2026\nFull evidence",
+    "shot": "out/site/explorer_lock_local/laptop/6_gates.png",
+    "shot_open": "out/site/explorer_lock_local/laptop/6_gates_evidence_open.png"
+   },
+   "final_url": "http://localhost:3100/explore/?scene=scene_0103&task=4",
+   "final_layout": {
+    "docWidth": 1440,
+    "vw": 1440,
+    "overflow": [],
+    "smallText": [],
+    "smallTextCount": 0,
+    "truncated": []
+   }
+  }
+ },
+ "explorer_phone": {
+  "console": [
+   "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+   "warning: THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+   "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+   "warning: THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+  ],
+  "pageerrors": [],
+  "failed": [
+   "http://localhost:3100/data_hard/index.json net::ERR_ABORTED",
+   "http://localhost:3100/data_real/index.json net::ERR_ABORTED",
+   "http://localhost:3100/data_hard/index.json net::ERR_ABORTED",
+   "http://localhost:3100/data_real/index.json net::ERR_ABORTED"
+  ],
+  "http_errors": [],
+  "steps": {
+   "1_first_screen": {
+    "dcl_s": 0.03,
+    "idle_s": 2.27,
+    "shot": "out/site/explorer_lock_local/phone/1_first_screen.png",
+    "full": "out/site/explorer_lock_local/phone/1_first_screen_full.png",
+    "layout": {
+     "docWidth": 390,
+     "vw": 390,
+     "overflow": [],
+     "smallText": [],
+     "smallTextCount": 0,
+     "truncated": []
+    },
+    "verify_text": "How it's verified\nNo model and no human writes an answer. Seven gates check every task; it ships only if they all pass.",
+    "verify_shot": "out/site/explorer_lock_local/phone/1_verify_panel.png",
+    "chips": "Haiku 5.5 \u00b7 high\n50.3%\non 1567\nSonnet 5.5 \u00b7 high\n61.6%\non 1567\nOpus 5.5 \u00b7 high\n65.5%\non 1567\nOpus 5.5 \u00b7 xhigh\n66.4%\non 1567\nSonnet 5.5 \u00b7 high \u00b7 blind\n15.0%\non 180",
+    "body_text_head": "Task Explorer\n\nVisual Task Factory \u00b7 run v1 \u00b7 18 of 300 scenes \u00b7 201 of 3181 tasks\n\nHaiku 5.5 \u00b7 high\n50.3%\non 1567\nSonnet 5.5 \u00b7 high\n61.6%\non 1567\nOpus 5.5 \u00b7 high\n65.5%\non 1567\nOpus 5.5 \u00b7 xhigh\n66.4%\non 1567\nSonnet 5.5 \u00b7 high \u00b7 blind\n15.0%\non 180\nScenes\nConflict gallery 12\nHard cases\nReal photo\nHow it's verified\nNo model and no human writes an answer. Seven gates check every task; it ships only if they all pass.\nscene_0014\n13 tasks \u00b7 10 families \u00b7 3/9\nscene_0040\n14 tasks \u00b7 10 families \u00b7 4/9\nscene_0251\n12 tasks \u00b7 10 families \u00b7 3/8\nscene_0017\n14 tasks \u00b7 10 families \u00b7 1/7\nscene_0096\n12 tasks \u00b7 10 families \u00b7 0/7\nscene_0045\n13 tasks \u00b7 10 families \u00b7 4/8\nscene_0103gallery\n11 tasks \u00b7 8 families \u00b7 0/1\nscene_0029gallery\n13 tasks \u00b7 7 families \u00b7 2/6\nscene_0167_twin_dc9ca93feegallery\n1 tasks \u00b7 1 families \u00b7 0/1\nscene_0194gallery\n13 tasks \u00b7 7 families \u00b7 2/5\nscene_0075gallery\n13 tasks \u00b7 7 families \u00b7 2/7\nscene_0173gallery\n10 tasks \u00b7 7 families \u00b7 2/3\nscene_0183gallery\n11 tasks \u00b7 7 families \u00b7 1/4\nscene_0003gallery\n9 tasks \u00b7 7 families \u00b7 2/4\nscene_0046gallery\n11 tasks \u00b7 7 families \u00b7 1/7\nscene_0214gallery\n9 tasks \u00b7 7 families \u00b7 1/4\nscene_0261gallery\n9 tasks \u00b7 7 families \u00b7 3/4\nscene_0090gallery\n13 tasks \u00b7 8 families \u00b7 2/8\nOverhead\nFront\nGripper\nBoth\nImage\n3D\ngrey wrench\nyellow duck\nfront image\ngrey wrench\nyellow duck\n3D \u00b7 front view \u00b7 drag to orbit\nevidence for the question\nLabels \nmarked objects\nall objects\nnone\n glTF meshes\n\u2039\n1 / 13\n\u203a\nFront to back\nfront camera\nNo shortcut conflict\nOf the duck and the wrench, which one is nearer to the camera?\n\nAlso asked as: Which is closer to the camera, the duck or the wrench?\n\nTRUE ANSWER\nduck\nMODEL ANSWERS\nHaiku 5.5 \u00b7 high\nnot in this model's sample\nSonnet 5.5 \u00b7 high\nnot in this model's sample\nOpus 5.5 \u00b7 high\nnot in this model's sample\nOpus 5.5 \u00b7 xhigh\nnot in this model's sample\nSonnet 5.5 \u00b7 high \u00b7 blindno image\nnot in this model's sample\nEVIDENCE OBJECTS\n\nyellow duck\ngrey wrench\n\nGATES\nG1\nTruth by execution\nPASS\ncloser obj_17\nfarther obj_03\ngap m 0.1096\neuclidean gap m 0.09217\nthreshold m 0.06\ngap px 461.1\nrerun matches yes\nsettled yes\nFull evidence\nG2\nSecond computation\nPASS\nagree yes\nroute pixels:front_to_back\ng1 answer duck\ng2 answer duck\nFull evidence\nG3\nEvidence visible\nPASS\nweakest of 2: obj_03 visible fraction 0.895, 3580 px\nFull evidence\nG4\nNo near-ties\nPASS\nmetric margin m 0.1096\nmetric threshold m 0.06\npixel margin px 461.1\npixel threshold px 10\nfamily front_to_back\nrig front\npixel margin source program\nFull evidence\nG5\nVision necessity\nPASS\nanswer share in family 0.018\ncap 0.35\nfamily prior accuracy 0.0928\nrig prior accuracy 0.0563\nblind accuracy 0.2667\nblind n 15\nfamily prior answer can\nblind model claude-sonnet-5-5__blind\nFull evidence\nG6\nCounterfactual twin\nPASS\nstatus not_sampled\nFull evidence\nG7\nDeterminism\nPASS\nrender matches scene file yes\nscene regenerates identically yes\nscene sha256 3dbf984eb373\u2026\nsettled sha256 591f94f5ca70\u2026\nindex sha256 f2748dc5e961\u2026\ndepth sha256 c630efd9a052\u2026\nanswer sha256 6f5a6842a4cc\u2026\n"
+   },
+   "2_gallery": {
+    "idle_s": 2.57,
+    "shot": "out/site/explorer_lock_local/phone/2_gallery_top.png",
+    "layout": {
+     "docWidth": 390,
+     "vw": 390,
+     "overflow": [],
+     "smallText": [],
+     "smallTextCount": 0,
+     "truncated": []
+    },
+    "gallery_shot": "out/site/explorer_lock_local/phone/2_gallery_cards.png",
+    "full": "out/site/explorer_lock_local/phone/2_gallery_full.png",
+    "text_head": "Conflict gallery\n\nQuestions where a 2D shortcut (what looks nearest, lowest or closest in the picture) gives a different answer from the 3D truth, and models took the shortcut. Open one to see it from every camera and in 3D.\n\ntrue answer\n2D shortcut answer\ntrue answer\n2D shortcut\nfront camera\nNearest to gripper\nscene_0103\n\nWhich object is nearest to the gripper's tip?\n\nTRUE ANSWER\njug\n2D SHORTCUT\nbox\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nbox\nSonnet 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 xhigh\nbox\ntrue answer\nfront camera\nReachability\nscene_0029\n\nWhich objects have their centre inside the red reach zone marked on the table?\n\nTRUE ANSWER\njug\n2D SHORTCUT\nnone\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nnone\nSonnet 5.5 \u00b7 high\nnone\nOpus 5.5 \u00b7 high\nnone\nOpus 5.5 \u00b7 xhigh\nnone\ntrue answer\n2D shortcut\nfront camera\nNearest to gripper\nscene_0167_twin_dc9ca93fee\n\nWhich object is nearest to the gripper's tip?\n\nTRUE ANSWER\nrock\n2D SHORTCUT\nwrench\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nwrench\nSonnet 5.5 \u00b7 high\nwrench\nOpus 5.5 \u00b7 high\nwrench\nOpus 5.5 \u00b7 xhigh\nwrench\ntrue answer\n2D shortcut\nfront camera\nRelation\nscene_0194\n\nFrom the camera's view, looking directly to the left of the baseball, which object is closest to it?\n\nTRUE ANSWER\njug\n2D SHORTCUT\ncan\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\ncan\nSonnet 5.5 \u00b7 high\ncan\nOpus 5.5 \u00b7 high\ncan\nOpus 5.5 \u00b7 xhigh\ncan\ntrue answer\n2D shortcut\ngripper camera\nNearest to gripper\nscene_0075\n\nWhich object is closest to the tip of the gripper?\n\nTRUE ANSWER\nelephant\n2D SHORTCUT\nbox\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nbox\nSonnet 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 high\nbox\nOpus 5.5 \u00b7 xhigh\nbox\ntrue answer\n2D shortcut\noverhead camera\nFront to back\nscene_0173\n\nOf the bowl and the lime, which one is nearer to the camera?\n\nTRUE ANSWER\nlime\n2D SHORTCUT\nbowl\n\nTook the shortcut: Haiku 5.5 \u00b7 high, Sonnet 5.5 \u00b7 high, Opus 5.5 \u00b7 high, Opus 5.5 \u00b7 xhigh\n\nHaiku 5.5 \u00b7 high\nbowl\nSonnet 5.5 \u00b7 high\nbowl\nOpus 5.5 \u00b7 high\nbowl\nOpus 5.5 \u00b7 xhigh\nbowl\nSonnet 5.5 \u00b7 high \u00b7 blind\nbowl\ntrue answer\n2D shortcut\noverhead camera\nRelation\nscene_0183\n\nFrom the camera's view, which object is the nearest one directly to the left of the p",
+    "broken_images": []
+   },
+   "3_trap": {
+    "cards_found": 1,
+    "card_label": "Open scene_0103, front camera: Which object is nearest to the gripper's tip?",
+    "canvas_s": 0.9,
+    "url": "http://localhost:3100/explore/?scene=scene_0103&task=4",
+    "shot_top": "out/site/explorer_lock_local/phone/3_trap_opened.png",
+    "full": "out/site/explorer_lock_local/phone/3_trap_full.png",
+    "layout": {
+     "docWidth": 390,
+     "vw": 390,
+     "overflow": [],
+     "smallText": [],
+     "smallTextCount": 0,
+     "truncated": []
+    },
+    "shot_views": "out/site/explorer_lock_local/phone/3_trap_image_and_3d.png",
+    "question": "Which object is nearest to the gripper's tip?",
+    "shot_question": "out/site/explorer_lock_local/phone/3_trap_question.png",
+    "models": "Haiku 5.5 \u00b7 high\nboxtook the 2D shortcut\nSonnet 5.5 \u00b7 high\nboxtook the 2D shortcut\nOpus 5.5 \u00b7 high\nboxtook the 2D shortcut\nOpus 5.5 \u00b7 xhigh\nboxtook the 2D shortcut\nSonnet 5.5 \u00b7 high \u00b7 blindno image\nnot in this model's sample",
+    "shot_models": "out/site/explorer_lock_local/phone/3_trap_models.png"
+   },
+   "4_rotate": {
+    "page_scrolled_by_drag": 0,
+    "canvas_box": {
+     "x": 13,
+     "y": 0,
+     "width": 364,
+     "height": 272.5
+    },
+    "changed_after_first_drag": false,
+    "changed_overall": false,
+    "shot": "out/site/explorer_lock_local/phone/4_3d_after_rotate.png"
+   },
+   "5_cameras": {
+    "tabs": [
+     "Overhead",
+     "Front",
+     "Gripper"
+    ],
+    "overhead": {
+     "shot": "out/site/explorer_lock_local/phone/5_camera_overhead.png",
+     "question": "Which object is nearest to the gripper's tip?"
+    },
+    "front": {
+     "shot": "out/site/explorer_lock_local/phone/5_camera_front.png",
+     "question": "Which object is nearest to the gripper's tip?"
+    },
+    "gripper": {
+     "shot": "out/site/explorer_lock_local/phone/5_camera_gripper.png",
+     "question": "Which object is nearest to the gripper's tip?"
+    }
+   },
+   "6_gates": {
+    "text": "G1\nTruth by execution\nPASS\nnearest obj_15\nrunner up obj_07\ngap m 0.146\nthreshold m 0.05\ngap px 131.7\nrerun matches yes\nsettled yes\nrerun answer jug\nFull evidence\nG2\nSecond computation\nPASS\nagree yes\nroute pixels:nearest_to_gripper\ng1 answer jug\ng2 answer jug\nFull evidence\nG3\nEvidence visible\nPASS\nweakest of 2: obj_15 visible fraction 1, 24717 px\nFull evidence\nG4\nNo near-ties\nPASS\nmetric margin m 0.146\nmetric threshold m 0.05\npixel margin px 131.7\npixel threshold px 10\nfamily nearest_to_gripper\nrig front\npixel margin source program\nFull evidence\nG5\nVision necessity\nPASS\nanswer share in family 0.1095\ncap 0.35\nfamily prior accuracy 0.1095\nrig prior accuracy 0.1125\nblind accuracy 0\nblind n 15\nfamily prior answer jug\nblind model claude-sonnet-5-5__blind\nFull evidence\nG6\nCounterfactual twin\nPASS\nstatus not_sampled\nFull evidence\nG7\nDeterminism\nPASS\nrender matches scene file yes\nscene regenerates identically yes\nscene sha256 5666bb1f5b2e\u2026\nsettled sha256 f5486eeb9b13\u2026\nindex sha256 a52531a9662a\u2026\ndepth sha256 e1dc7881ec26\u2026\nanswer sha256 ed463eb0e651\u2026\nFull evidence",
+    "shot": "out/site/explorer_lock_local/phone/6_gates.png",
+    "shot_open": "out/site/explorer_lock_local/phone/6_gates_evidence_open.png"
+   },
+   "final_url": "http://localhost:3100/explore/?scene=scene_0103&task=4",
+   "final_layout": {
+    "docWidth": 390,
+    "vw": 390,
+    "overflow": [],
+    "smallText": [],
+    "smallTextCount": 0,
+    "truncated": []
+   }
+  }
+ }
+}

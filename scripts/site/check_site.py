@@ -326,6 +326,7 @@ async def run() -> dict:
             "dead": dead,
             "must_be_linked_or_checked": need,
             "missing": missing_need,
+            "urls": {k: links[k] for k in sorted(links)},
         }
         await browser.close()
     out["numbers"] = check_numbers()
