@@ -72,6 +72,7 @@
         "time_note": "after a {{SITE_DOCKER_BUILD_MIN}} min build, on GitHub's 4-core machine",
         "body": "Docker and nothing else. No key, no network while it runs, one PASS or FAIL at the end.",
         "cmd": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\ndocker build -t vtf .\ndocker run --rm vtf",
+        "note": "The same image has other modes, as one more word: docker run --rm vtf full (the README quickstart and verify), tests, truth (needs the network), mutation or help.",
         "tails": ["DOCKER_CHECK_TAIL"],
         "tail_from": "The green run on GitHub, {{SITE_DOCKER_DATE}}",
         "links": [{ "label": "The run's public log", "href": "token:DOCKER_CHECK_URL" }]
@@ -320,7 +321,11 @@
               { "label": "Full run", "href": "token:DOCKER_FULL_URL", "needs": "DOCKER_FULL_URL" },
               { "label": "docker.md", "href": "docs/reports/docker.md" }
             ],
-            "check": { "cmd": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\ndocker build -t vtf .\ndocker run --rm vtf", "expect": "PASS on the last line" }
+            "check": {
+              "cmd": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\ndocker build -t vtf .\ndocker run --rm vtf",
+              "expect": "PASS on the last line",
+              "note": "Other modes, as one more word: docker run --rm vtf full (the README quickstart and verify), tests, truth (needs the network), mutation or help."
+            }
           },
           {
             "id": "I2",
@@ -336,6 +341,30 @@
               "steps": [
                 { "text": "Fork the repository; in your fork, open Actions and enable workflows.", "href": "link:repo" },
                 { "text": "Choose \"rerun\" and press Run workflow. Its summary compares the run with our Mac." }
+              ]
+            }
+          },
+          {
+            "id": "I9",
+            "needs": "HARBOR_URL",
+            "item": "Our tasks in Track 1's harness",
+            "answer": "{{HARBOR_TASKS}} frozen v1 tasks, one per kind of question, run unchanged in Harbor, the harness Track 1 uses. On GitHub's machine the do-nothing agent scores 0.0 and the oracle 1.0 on every one.",
+            "show": [4],
+            "proof": [
+              { "label": "The Harbor run", "href": "token:HARBOR_URL" },
+              { "label": "harbor.md", "href": "docs/reports/harbor.md" }
+            ],
+            "check": {
+              "steps": [
+                { "text": "Fork the repository; in your fork, open Actions and enable workflows.", "href": "link:repo" },
+                { "text": "Choose \"harbor\" and press Run workflow." }
+              ],
+              "expect": "nop 0.0 and oracle 1.0 on every packaged task",
+              "more": [
+                {
+                  "label": "Or from a clone, with Docker and pip:",
+                  "cmd": "pip install \"harbor==0.25.*\"\nharbor run -p harbor/tasks -a nop -y\nharbor run -p harbor/tasks -a oracle -y"
+                }
               ]
             }
           },
@@ -366,7 +395,23 @@
               { "label": "validation_matrix.md", "href": "docs/reports/validation_matrix.md" },
               { "label": "Vision necessity", "href": "/report/#g5" }
             ],
-            "check": { "cmd": "uv run python scripts/proof/matrix.py out/quick", "expect": "nop 0 and oracle 1 on every family, after the quickstart (it exits 1 otherwise)" }
+            "check": { "cmd": "uv run python scripts/proof/matrix.py out/quick", "expect": "nop 0 and oracle 1 on every family, after the quickstart (it exits 1 otherwise)" },
+            "variants": [
+              {
+                "needs": ["DOCKER_CHECK_URL"],
+                "check": {
+                  "cmd": "docker run --rm vtf",
+                  "expect": "its summary prints the matrix: nop 0 and oracle 1 on every family",
+                  "more": [
+                    {
+                      "label": "Or, after the quickstart (the full run, above):",
+                      "cmd": "uv run python scripts/proof/matrix.py out/quick",
+                      "expect": "nop 0 and oracle 1 on every family (it exits 1 otherwise)"
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "I5",
@@ -378,7 +423,28 @@
               { "label": "CI", "href": "link:ci" },
               { "label": "Mutation testing", "href": "docs/VALIDATION_EVIDENCE.md#mutation-testing" }
             ],
-            "check": { "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }
+            "check": {
+              "cmd": "hf download Hrishi1802/hrishikesh-visual-task-factory --repo-type dataset --local-dir out/v1\nuv run python assets/fetch_manifest.py\nuv run python scripts/proof/mutation.py --run out/v1",
+              "expect": "every layer's mutants made and caught, and every survivor named: on v1, {{MUT_CAUGHT}} of {{MUT_MADE}} caught",
+              "more": [{ "label": "The test suite:", "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }]
+            },
+            "variants": [
+              {
+                "needs": ["DOCKER_CHECK_URL"],
+                "check": {
+                  "cmd": "docker run --rm vtf mutation",
+                  "expect": "the mutation suite on the image's own short run, every survivor named",
+                  "more": [
+                    {
+                      "label": "On frozen v1, from a clone (downloads v1 from Hugging Face, see the README):",
+                      "cmd": "hf download Hrishi1802/hrishikesh-visual-task-factory --repo-type dataset --local-dir out/v1\nuv run python assets/fetch_manifest.py\nuv run python scripts/proof/mutation.py --run out/v1",
+                      "expect": "{{MUT_CAUGHT}} of {{MUT_MADE}} caught, every survivor named"
+                    },
+                    { "label": "The test suite:", "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }
+                  ]
+                }
+              }
+            ]
           }
         ]
       },
@@ -648,9 +714,14 @@
         "links": [{ "label": "docker.md", "href": "docs/reports/docker.md" }]
       },
       {
+        "needs": "SITE_MUT_FAULTS",
+        "text": "Mutation testing found {{SITE_MUT_FAULTS}} faults in shipped code, none changing a shipped answer. Each is pinned by a test, and frozen v1 is unchanged.",
+        "links": [{ "label": "mutation.md", "href": "docs/reports/mutation.md#real-faults-found-in-shipped-code" }]
+      },
+      {
         "needs": "MUT_MADE",
         "text": "Mutation testing names every broken version our tests and checks let through ({{MUT_SURVIVORS}}), with what each one means.",
-        "links": [{ "label": "mutation.md", "href": "docs/reports/mutation.md" }]
+        "links": [{ "label": "mutation.md", "href": "docs/reports/mutation.md#survivors-and-findings" }]
       },
       {
         "text": "Limits: Claude models only, one real photo, one domain (the robot workcell).",

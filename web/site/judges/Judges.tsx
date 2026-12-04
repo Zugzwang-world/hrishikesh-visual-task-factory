@@ -140,6 +140,18 @@ function CheckBody({ c }: { c: Check }) {
           <span className="jg-k">{P.expect}</span> {fill(c.expect)}
         </p>
       ) : null}
+      {c.more?.map((m) => (
+        <div key={m.label} className="jg-more">
+          <p className="jg-more-label">{fill(m.label)}</p>
+          <Cmd text={m.cmd} />
+          {m.expect ? (
+            <p className="jg-expect">
+              <span className="jg-k">{P.expect}</span> {fill(m.expect)}
+            </p>
+          ) : null}
+        </div>
+      ))}
+      {c.note ? <p className="jg-alt">{fill(c.note)}</p> : null}
     </>
   );
 }
@@ -269,6 +281,7 @@ function WayDetail({ w }: { w: Way }) {
         <p className="jg-k">{w.label}</p>
         {w.cmd || w.cmd_token ? <Cmd text={command(w)} /> : null}
         {w.steps ? <Steps steps={w.steps} /> : null}
+        {w.note ? <p className="jg-alt">{fill(w.note)}</p> : null}
         {w.alt && has(w.alt.needs) ? (
           <p className="jg-alt">
             {fill(w.alt.text)} <A l={{ label: w.alt.label, href: w.alt.href }} />

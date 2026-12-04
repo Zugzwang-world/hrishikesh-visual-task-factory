@@ -372,6 +372,14 @@
   display: inline;
   margin-right: 6px;
 }
+.jg-more {
+  margin-top: 12px;
+}
+.jg-more-label {
+  margin: 0 0 6px;
+  font-size: var(--fs-text-s);
+  color: var(--ink-2);
+}
 .jg-alt {
   margin: 10px 0 0;
   font-size: var(--fs-text-s);
