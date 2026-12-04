@@ -68,10 +68,10 @@ export default function H8({ run }: { run: number }) {
             <text x={X} y={102} className="flow-sub">
               {fill("Docker: docker build, docker run ({{SITE_DOCKER_MODE}}), no network")}
             </text>
-            <text x={1060} y={136} className="hood-axis">
+            <text x={1110} y={136} className="hood-axis">
               Linux
             </text>
-            <text x={1170} y={136} className="hood-axis">
+            <text x={1200} y={136} className="hood-axis">
               Docker
             </text>
           </>
@@ -89,10 +89,10 @@ export default function H8({ run }: { run: number }) {
             </text>
             {docker.length ? (
               <>
-                <text x={1060} y={y} className={differ ? "h8-verdict differ" : "h8-verdict"}>
+                <text x={1110} y={y} className={differ ? "h8-verdict differ" : "h8-verdict"}>
                   {r.verdict}
                 </text>
-                <text x={1170} y={y} className={d?.status !== "match" ? "h8-verdict differ" : "h8-verdict"}>
+                <text x={1200} y={y} className={d?.status !== "match" ? "h8-verdict differ" : "h8-verdict"}>
                   {d ? d.status : "-"}
                 </text>
               </>

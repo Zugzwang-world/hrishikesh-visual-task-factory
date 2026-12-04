@@ -1042,8 +1042,23 @@
   .c8-verdict .muted {
     display: none;
   }
+  /* with the Docker column a phone keeps the counts and the = / ≠ marks, not the verdict words */
   .c8-table.has-docker .c8-row {
-    grid-template-columns: minmax(0, 1.5fr) 2.4em 2.4em 3em minmax(0, 1.3fr);
+    grid-template-columns: minmax(0, 1fr) 4rem 4rem 4rem 1.3rem;
+  }
+  .c8-table.has-docker .c8-head {
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+  .c8-table.has-docker .c8-cell {
+    font-size: 1rem;
+  }
+  .c8-table.has-docker .c8-verdict > span {
+    font-size: 0;
+  }
+  .c8-table.has-docker .c8-verdict b {
+    width: auto;
+    font-size: 1rem;
   }
 }
 
