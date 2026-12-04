@@ -127,6 +127,13 @@ def entries() -> dict[str, dict[str, Any]]:
             if v is not None and green:
                 n[token] = e(v, fmt(round(v) if token.endswith("_MIN") else v), DOCKER, path)
 
+    if d:
+        for mode in ("check", "full"):
+            tail = dig(d, f"{mode}.tail")
+            if tail and dig(d, f"{mode}.green"):
+                text = "\n".join(tail) if isinstance(tail, list) else str(tail)
+                n[f"DOCKER_{mode.upper()}_TAIL"] = e(tail, text, DOCKER, f"{mode}.tail (a real log's last lines)")
+
     m = load(MATRIX)
     if m and isinstance(m.get("sets"), dict):
         sets = m["sets"]
