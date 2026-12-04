@@ -2481,6 +2481,18 @@
   "source": "docs/reports/improvements/hunt.json",
   "key": "yield.v1_hard / yield.v1 traps_per_rendered_scene"
  },
+ "MATRIX_SETS": {
+  "value": 5,
+  "text": "five",
+  "source": "docs/reports/validation_matrix.json",
+  "key": "sets (count)"
+ },
+ "MATRIX_TASKS": {
+  "value": 4370,
+  "text": "4,370",
+  "source": "docs/reports/validation_matrix.json",
+  "key": "sets.<set>.n (sum)"
+ },
  "PASSED_GATES": {
   "value": 3475,
   "text": "3,475",

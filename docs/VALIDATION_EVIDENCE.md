@@ -39,4 +39,4 @@ The guide asks for proof that the tests catch deliberately broken implementation
 
 ## The validation matrix
 
-On the real scorer, by family and overall: an agent that answers nothing scores 0, the true answer scores 1, and the question without the image is far below a model with it (the G5 records). Run on <!--n:MATRIX_SETS-->{{MATRIX_SETS}}<!--/n--> sets, <!--n:MATRIX_TASKS-->{{MATRIX_TASKS}}<!--/n--> tasks in all, and inside the Docker runs: [validation_matrix.md](reports/validation_matrix.md) ([validation_matrix.json](reports/validation_matrix.json)).
+On the real scorer, by family and overall: an agent that answers nothing scores 0, the true answer scores 1, and the question without the image is far below a model with it (the G5 records). Run on <!--n:MATRIX_SETS-->five<!--/n--> sets, <!--n:MATRIX_TASKS-->4,370<!--/n--> tasks in all, and inside the Docker runs: [validation_matrix.md](reports/validation_matrix.md) ([validation_matrix.json](reports/validation_matrix.json)).
