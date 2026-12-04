@@ -95,6 +95,34 @@
   break-inside: avoid;
 }
 
+/* film: the words sit beside the diagram, and nothing enters the subtitles' bottom 180 px */
+.hood.hood-drawer.is-film {
+  overflow: hidden;
+}
+.hood-drawer.is-film .hood-body {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--s-48);
+}
+.hood-drawer.is-film .hood-scroll > svg,
+.hood-drawer.is-film .hood-scroll > .hood-still {
+  max-height: calc(100vh - var(--chrome-h) - var(--film-safe) - 170px);
+}
+.hood-drawer.is-film .hood-words {
+  font-size: var(--fs-text-s);
+}
+
+/* narrow screens: the header stacks, the diagram scrolls sideways inside its frame */
+@media (max-width: 720px) {
+  .hood-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .hood-scroll > svg,
+  .hood-scroll > .hood-still {
+    max-height: none;
+  }
+}
+
 /* ---- the flow diagrams ---- */
 .flow text {
   font-family: var(--font-text);

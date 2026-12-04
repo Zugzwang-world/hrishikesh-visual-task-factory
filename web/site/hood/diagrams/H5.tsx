@@ -10,9 +10,11 @@ type Curves = Record<string, { title: string; bins: string[]; models: Record<str
 type Term = { or: number; ci95: [number, number] };
 type Gap = { setting: string; label: string };
 
+// the per-unit of a term is read from its name (objects_per_10: per 10 objects)
+const per = (k: string) => k.match(/per_(\d+)/)?.[1] ?? "";
 const TERMS: [string, string][] = [
-  ["objects_per_10", "10 more objects"],
-  ["hidden_per_25pts", "25 points more hidden"],
+  ["objects_per_10", `${per("objects_per_10")} more objects`],
+  ["hidden_per_25pts", `${per("hidden_per_25pts")} points more hidden`],
   ["camera_mild", "camera: mild"],
   ["camera_harsh", "camera: harsh"],
   ["camera_cctv", "camera: CCTV"],
