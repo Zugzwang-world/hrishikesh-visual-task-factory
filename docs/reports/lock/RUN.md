@@ -15,12 +15,12 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 
 | Lane | Branch / worktree | State |
 | --- | --- | --- |
-| A Docker | builder worktree (branch named in its hand-back) | running since 00:40: Dockerfile, modes, docker.yml, docs/reports/docker.* |
+| A Docker | merged | done: check 12.0 min and full 49.2 min green with networking off (run 47412629115, on the branch); image 1.0 GB. On main, run 47422734625's check failed at build: download.blender.org answered 403; setup now retries and falls back to official mirrors under the same SHA-256 (0f15a4a); run 47423387001 on main tests it |
 | B Proof (matrix, mutation) | merged (3f5ebee) | done: matrix PASS on five sets (4,370 tasks); mutation 67,787 of 67,822 caught; three real faults found and pinned by strict xfail tests; 376 tests pass, 3 xfailed |
 | C Deck | merged (bd5ee18) | done: docs/slides/vtf_deck.pdf, 19 pages, 0.93 MB; rebuild `uv run scripts/build_slides.py`; final rebuild after the last tokens, and refresh slide 11's screens after the deploy (`uv run --with playwright==1.64.0 python scripts/deck/assets.py --screens`) |
 | D Site | phase 1 merged (15bc96c), not deployed | resume the same agent for phase 2 after lane A: DOCKER_CHECK_TAIL token (lines joined with newlines), the Docker reel, final numbers, prebuilt deploy, live gate; rollback target https://vtf-task-explorer-lf5iwbnsf-hrizzup.vercel.app |
 | E Words | Coordinator, on main | form texts, both documents, README first screen, superseded labels, CHECKLIST guide rows: done; QA, WALKTHROUGH and the Docker/mutation lines wait for their results |
-| F Harbor | builder worktree, since ~03:00 | optional: a dozen v1 tasks as Harbor 0.25 folders, nop 0 and oracle 1 on GitHub; drop after two failed attempts |
+| F Harbor | merged (c90b646) | green first attempt: 12 v1 tasks, nop 0.0 and oracle 1.0, runs 47418606591 and 47419564140 |
 
 ## Log
 
@@ -29,6 +29,19 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 - Coordinator on main: `scripts/form_texts.py` (form fields into docs/submission.md, `--check` for limits), `docs/submission_inputs.json` (team), `scripts/site/numbers_lock.py` (the lock's tokens: DOCKER_* only when green, MATRIX_*, MUT_*, TESTS_PASSED, plus asset and recipe counts), `scripts/fill_docs.py` (`<!--n:KEY-->` spans in Markdown), docs/TECHNICAL_EXPLANATION.md, docs/VALIDATION_EVIDENCE.md, README first screen, superseded labels (docs/video, DEMO_STORY), repo homepage set, CHECKLIST guide rows.
 
 - ~01:40 lane C merged; deck rebuilt with the matrix numbers (07a1f33); 308 tests pass.
+
+- ~02:10 lane F merged; ~02:30 lane A merged; Docker, mutation, Harbor and test tokens in; README, QA (18 to 20), WALKTHROUGH, both documents, CHECKLIST updated; lane D resumed for phase 2 (no deploy).
+
+## The lock, in order (from here)
+
+1. Lane D phase 2 merged (reel from the Docker log, Harbor row, notes).
+2. On that main: dispatch docker.yml, rerun.yml and harbor.yml; CI runs on push. Wait in the shell.
+3. `uv run python scripts/docker/make_report.py --check-run ID --full-run ID` to point docker.json at the main runs; site_data --numbers; fill_docs; form_texts.
+4. Resume lane D: deck screens from its local build (VTF_SITE=http://localhost:3100 uv run --with playwright==1.64.0 python scripts/deck/assets.py --screens), deck rebuild (uv run scripts/build_slides.py), site build, gate, one production deploy, live gate.
+5. submission_inputs.json: video_url and slides_url to the live /film/ and /deck.pdf; form_texts --check.
+6. Mac quickstart against the reference (needs 20 GB free; Blender lock), v1 against FROZEN.json, film hash.
+7. Link check of README, documents, judges' page, deck. Reviews: a judge's eyes, a stranger on the deck, the contact sheet.
+8. NOW.md, REPORT.md, signed tag v1.1-submission, release with the deck PDF and the run links.
 
 ## Token contract (fixed for every lane)
 

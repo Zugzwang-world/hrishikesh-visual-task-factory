@@ -31,7 +31,8 @@ Under the five headings of the organizers' guide ([the guide](https://docs.googl
 - **Poly Haven CC0** 3D models and the HDRI: <!--n:ASSETS_CC0-->40<!--/n--> of the <!--n:ASSETS_TOTAL-->44<!--/n--> objects; the other <!--n:ASSETS_PROCEDURAL-->4<!--/n--> are procedural scale references ([assets/manifest.yaml](../assets/manifest.yaml)).
 - **OpenCV** (ArUco marker detection and pose for the physical twins), **NumPy**, **pydantic** (the versioned contracts and their JSON Schemas), **scikit-image** (SSIM for re-render checks).
 - **The Anthropic SDK** and its Message Batches API for the evaluation; **Next.js, React and three.js** for the site and the Task Explorer; **Hugging Face Datasets** for the release.
-- Our own, written for this: the sampler, the question programs, the gates, the scorer, the mesh ray caster, the eval harness and its cache, hunt mode, the twin registration. We did not clone Track 1's starter repositories or use Harbor; Track 2 does not ask for them.
+- **Docker** (a pinned Ubuntu 24.04 image with the official Blender 5.3.0 Linux build) and **GitHub Actions** for runs anyone can repeat; **pytest** and **Hypothesis** for the tests.
+- Our own, written for this: the sampler, the question programs, the gates, the scorer, the mesh ray caster, the eval harness and its cache, hunt mode, the twin registration, the validation matrix and the mutation suite. We did not clone Track 1's starter repositories; Track 2 does not ask for them. To show our tasks fit the other track's harness, <!--n:HARBOR_TASKS-->12<!--/n--> v1 tasks are also packaged for **Harbor 0.25**, where the nop agent scores 0 and the oracle 1 ([harbor.md](reports/harbor.md)).
 
 ## Model choices
 

@@ -2,9 +2,18 @@
 
 **For judges, everything in one place: [vtf-task-explorer.vercel.app/judges](https://vtf-task-explorer.vercel.app/judges/)**: the organizers' guide, every row ticked, with its proof and a way to check it yourself. Start with [the guided tour](https://vtf-task-explorer.vercel.app) (two minutes) or [the film](https://vtf-task-explorer.vercel.app/film/).
 
+With Docker and nothing else (no key, no network while it runs), from a fresh clone:
+
+```bash
+docker build -t vtf .
+docker run --rm vtf
+```
+
+The short check takes about <!--n:DOCKER_CHECK_MIN-->12<!--/n--> minutes on a 4-core machine with no GPU and ends with one `PASS` or `FAIL` (<!--n:DOCKER_CHECK_URL|proof on GitHub-->[proof on GitHub](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115)<!--/n-->, [docker.md](docs/reports/docker.md)).
+
 | The guide asks for | Where it is |
 | --- | --- |
-| Runnable source code | This repository: [Quickstart](#quickstart), one command with uv and Blender |
+| Runnable source code | This repository: the two Docker commands above, or the [Quickstart](#quickstart), one command with uv and Blender |
 | Sample outputs | [Dataset v1 on Hugging Face](https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory) (<!--n:SHIPPED-->3,181<!--/n--> tasks), the [dataset report](https://vtf-task-explorer.vercel.app/report/), the [Task Explorer](https://vtf-task-explorer.vercel.app/explore/), [findings](docs/reports/v1/findings.md) |
 | Validation evidence | [docs/VALIDATION_EVIDENCE.md](docs/VALIDATION_EVIDENCE.md): test logs, execution metrics, failure cases, manual fixes, mutation testing, the validation matrix |
 | Technical explanation | [docs/TECHNICAL_EXPLANATION.md](docs/TECHNICAL_EXPLANATION.md): design decisions, core assumptions, reused components, model choices, task variation |
@@ -96,6 +105,20 @@ flowchart LR
 
 ## Quickstart
 
+**In Docker (nothing else needed).** From a fresh clone:
+
+```bash
+docker build -t vtf .
+docker run --rm vtf                                # the short check, ends with PASS or FAIL
+docker run --rm -v "$PWD/out:/vtf/out" vtf         # the same, keeping the results in ./out
+docker run --rm vtf full                           # the full quickstart and verify
+docker run --rm vtf help                           # the other modes: tests, truth (needs the network), mutation
+```
+
+The short check takes about <!--n:DOCKER_CHECK_MIN-->12<!--/n--> minutes and the full run about <!--n:DOCKER_FULL_MIN-->49<!--/n-->, measured on GitHub's 4-core Linux machine with no GPU and networking off (<!--n:DOCKER_CHECK_URL|the green run-->[the green run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115)<!--/n-->; the time of each step, the image's size (<!--n:DOCKER_IMAGE_GB-->1<!--/n--> GB) and the comparison with our Mac are in [docker.md](docs/reports/docker.md)). The check renders one scene on the CPU, gates its tasks, runs the validation matrix and `vtf verify`, and compares the scene files, settled scenes, task IDs and answers with our Mac's. The image is pinned to linux/amd64: on Apple Silicon it runs emulated, and slower. On a plain Ubuntu machine without Docker, `bash scripts/docker/setup_linux.sh` installs the same pieces.
+
+**With uv and Blender.**
+
 [![rerun on GitHub's machines](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml/badge.svg)](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml)
 
 Needs [uv](https://docs.astral.sh/uv/) and Blender 5.3 (`brew install --cask blender` on macOS; on Linux put `blender` on the PATH or set `VTF_BLENDER`). No API key needed.
@@ -142,12 +165,14 @@ The full pipeline step by step, a scale run and the evaluation commands are in [
 | `assets/manifest.yaml` | 44 objects with real sizes, colours and container interiors |
 | `configs/models.yaml` | Model settings for the eval harness |
 | `docs/` | The judge-facing documents: [TECHNICAL_EXPLANATION.md](docs/TECHNICAL_EXPLANATION.md), [VALIDATION_EVIDENCE.md](docs/VALIDATION_EVIDENCE.md), [VALIDATION.md](docs/VALIDATION.md), [EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [WALKTHROUGH.md](docs/WALKTHROUGH.md), [QA.md](docs/QA.md) and [submission.md](docs/submission.md) |
-| `docs/reports/` | Every report with its numbers: v1's findings and freeze, the rerun, hunt mode, the robot's cost |
+| `docs/reports/` | Every report with its numbers: v1's findings and freeze, the rerun, hunt mode, the robot's cost, the Docker runs, the validation matrix, mutation testing, the Harbor export |
 | `docs/slides/` | The deck on the organizers' template (PDF) |
 | `docs/twins/`, `twins/` | The physical twins: the printed mat, layouts, the photo guide, and the real photo's results |
-| `scripts/` | Reports, findings, the site's numbers, the form texts |
+| `scripts/` | Reports, findings, the site's numbers, the deck, the form texts, the proof suites (`scripts/proof/`: the validation matrix and mutation testing) |
 | `web/` | The guided site, the Task Explorer and the judges' page (Next.js and three.js) |
-| `.github/workflows/` | CI on every push, and the rerun on GitHub's machine |
+| `.github/workflows/` | CI on every push, the rerun on GitHub's machine, the Docker run, the Harbor run |
+| `Dockerfile`, `scripts/docker/` | The pinned image and its modes (check, full, tests, truth, mutation) |
+| `harbor/` | A dozen v1 tasks as Harbor task folders ([harbor.md](docs/reports/harbor.md)) |
 | `tests/` | `uv run pytest` |
 
 Limits, stated plainly: only Claude models have been evaluated so far. The founder's blind audit is one person's ([VALIDATION.md](docs/VALIDATION.md#founder-blind-audit)), and one real photo has been taken so far ([real_h1.md](docs/twins/real_h1.md)). The audit found two bugs, fixed for new runs (programs 0.4.0, validate 0.3.0) and kept in frozen v1: 69 free-space tasks answer no although the item fits beside the object in the way, and 206 tasks need an object that is mostly outside the picture. Leaving them out, and every other repeated cause the audit found, does not change the headline ([audit_robustness.md](docs/reports/v1/audit_robustness.md)). Re-rendered images are near-exact, not byte-identical: SSIM 0.998 or above on the GPU, and two CPU renders differ by a few colour levels in under 0.01% of pixels. `vtf verify` also caught a renderer bug: in v1, an object already drawn by an earlier scene in the same Blender process kept the simplified material of that scene's 3D-viewer export, which can affect 248 of 261 scenes (answers, masks and depth unaffected; see [verify_showcase.md](docs/reports/v1/verify_showcase.md)).

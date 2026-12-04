@@ -69,3 +69,16 @@ v1 is 300 rendered scenes (500 generated; the run stopped itself at the 20 GB di
 ### 17. What are the limits?
 
 Only Claude models so far. One domain pack (the workcell). Re-rendered images are near-exact, not byte-identical. The v1 renderer material bug (answers, masks and depth unaffected) is disclosed. The multi-view consistency analysis was cut for time; the three cameras remain in the dataset. [README, limits](../README.md)
+
+### 18. Can I run it in Docker?
+
+Yes. From a fresh clone, `docker build -t vtf .` then `docker run --rm vtf`: no key, and no network while it runs. The short check renders one scene on the CPU, gates its tasks, runs the validation matrix and `vtf verify`, compares the scene files, settled scenes, task IDs and answers with our Mac's, and ends with PASS or FAIL. On GitHub's 4-core machine with networking off it takes about <!--n:DOCKER_CHECK_MIN-->12<!--/n--> minutes, and `docker run --rm vtf full` (the whole quickstart) about <!--n:DOCKER_FULL_MIN-->49<!--/n-->. Both are green (<!--n:DOCKER_CHECK_URL|the run-->[the run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115)<!--/n-->, [docker.md](reports/docker.md)). On Apple Silicon the image runs emulated, and slower.
+
+### 19. Did you mutation-test it?
+
+Yes, on copies, with no render and no model call. We broke the answers (against the scorer), the tasks (against the gates) and the question programs (against the tests and the second computation): <!--n:MUT_CAUGHT-->67,787<!--/n--> of <!--n:MUT_MADE-->67,822<!--/n--> broken versions were caught, and each of the <!--n:MUT_SURVIVORS-->35<!--/n--> survivors is named with what catches it instead (for example, the gates never read the colour picture; `vtf verify` does). It also found three faults in shipped code, none of which changes a shipped answer; each is pinned by a test, and frozen v1 is unchanged ([mutation.md](reports/mutation.md)). The two bugs the founder's audit found are there too, as real mutants the gates of the time let through, now caught by tests.
+
+### 20. Do your tasks run in Harbor, and why isn't that required?
+
+They do: <!--n:HARBOR_TASKS-->12<!--/n--> frozen v1 tasks, one per family, packaged as Harbor 0.25 task folders score 0.0 with the nop agent and 1.0 with the oracle on every task, on GitHub's machine (<!--n:HARBOR_URL|the run-->[the run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140)<!--/n-->, [harbor.md](reports/harbor.md)). Harbor and its task package belong to Track 1 (coding tasks); we are Track 2, which asks for our own image family, the pipeline, the task outputs and findings on models, so the export is a demonstration that our tasks fit the other track's harness, not a requirement.
+
