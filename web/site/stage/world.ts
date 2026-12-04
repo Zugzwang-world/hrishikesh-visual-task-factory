@@ -557,39 +557,41 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   function shotState(name: ShotName, camId?: Camera): CamState {
     const az0 = frontAz();
+    // every framing scales with the table: the workcell is 1.2 m, the real mat 0.4 m
+    const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
+    const f = THREE.MathUtils.clamp(span / 1.2, 0.45, 1.5);
     switch (name) {
       case "eye_front":
       case "eye_overhead":
       case "eye_gripper":
-        return eyeState(camId ?? (name.slice(4) as Camera)) ?? orbitState(az0, 0.6, 1.4, 0, 34);
+        return eyeState(camId ?? (name.slice(4) as Camera)) ?? orbitState(az0, 0.6, 1.4 * f, 0, 34);
       case "pullback": {
         // out of the robot's eye to a three-quarter view from its left, framing what is measured
         const from = lensCam ?? camId ?? "front";
         const r = cur?.rigs.get(from);
         const az = r ? sph(r.pose.position, pivot()).az : az0;
-        // (what is marked, or else the gripper's tip over the table: where a measure will start)
-        const tip = tipNow();
         const sub = subject();
-        if (sub) return orbitState(az - 0.62, 0.5, 1.5, 0.02, 32, 0, sub);
-        const at = new THREE.Vector3(tip.x * 0.7, (cur?.tableY ?? 0.75) + 0.08, tip.z * 0.7);
-        return orbitState(az - 0.62, 0.55, 1.5, 0, 32, 0, at);
+        if (sub) return orbitState(az - 0.62, 0.5, 1.5 * f, 0.02 * f, 32, 0, sub);
+        // else the gripper's tip over the table, where a measure will start; or the table itself
+        const tip = tipNow();
+        const at = cur?.gripper.length
+          ? new THREE.Vector3(tip.x * 0.7, (cur?.tableY ?? 0.75) + 0.08, tip.z * 0.7)
+          : pivot();
+        return orbitState(az - 0.62, 0.55, 1.5 * f, 0, 32, 0, at);
       }
       case "orbit":
-        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1, 0.08, 30, camState.shift);
+        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1 * f, 0.08 * f, 30, camState.shift);
       case "top": {
         const target = pivot();
-        const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
         const pos = target.clone().add(new THREE.Vector3(0, span * 1.75, 0.001));
         return { pos, target, quat: lookQuat(pos, target), fov: 32, shift: 0 };
       }
       case "cameras":
-        return orbitState(az0 + 0.95, 0.3, 3.9, 0.46, 30, 0.12);
+        return orbitState(az0 + 0.95, 0.3, 3.9 * f, 0.46 * f, 30, 0.12);
       case "arrival":
-      default: {
+      default:
         // the workcell in the right of the frame, calm dark space at the left for the words
-        const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
-        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2, 30, 0.2);
-      }
+        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
     }
   }
 
@@ -1279,7 +1281,12 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         if (p.sampled) sampled[id] = p.sampled;
         if (p.settled) settled[id] = p.settled;
       }
-      const [a, b] = opts?.reverse ? [settled, sampled] : [sampled, settled];
+      // the objects arrive from just above where they were placed, then settle where physics left
+      // them (both poses from the run's files; the arrival lift is the only illustration)
+      const arrive: Record<string, Pose> = {};
+      for (const [id, p] of Object.entries(sampled))
+        arrive[id] = { position: [p.position[0], p.position[1], p.position[2] + 0.12], rotation: p.rotation };
+      const [a, b] = opts?.reverse ? [settled, sampled] : [arrive, settled];
       clearMarks();
       clearLines();
       for (const [id, p] of Object.entries(a)) {
