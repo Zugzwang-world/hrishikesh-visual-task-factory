@@ -160,7 +160,9 @@ button {
   font-size: var(--fs-meta);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: linear-gradient(to bottom, rgba(11, 13, 18, 0.9), rgba(11, 13, 18, 0));
+  background: rgba(11, 13, 18, 0.94);
+  border-bottom: 1px solid var(--hairline);
+  backdrop-filter: blur(10px);
   pointer-events: none;
 }
 .chrome > * {
