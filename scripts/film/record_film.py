@@ -373,6 +373,8 @@ def main() -> None:
                     while queue and len(running) < max(1, min(3, a.jobs)):
                         n = queue.pop(0)
                         logf = SLICES / f"ch{n}.log"
+                        (SLICES / f"ch{n}.mp4").unlink(missing_ok=True)  # never join a stale slice
+                        (FILM / "stills" / f"ch{n}.{a.fmt}").unlink(missing_ok=True)
                         with open(logf, "w") as lf:  # the child keeps its own handle
                             proc = subprocess.Popen(
                                 [*me, "--ch-one", str(n)],

@@ -318,7 +318,35 @@ def stage_record(ch: list[int] | None, url: str | None, jobs: int, mode: str = "
         cmd += ["--ch", ",".join(map(str, ch))]
     if url:
         cmd += ["--url", url]
-    subprocess.run(cmd, cwd=HERE, check=True)
+    (FILM / "fallback.json").unlink(missing_ok=True)
+    r = subprocess.run(cmd, cwd=HERE)
+    if r.returncode == 0 or mode != "film":
+        if r.returncode:
+            raise SystemExit("recording failed")
+        return
+    # A chapter whose film mode broke is recorded with the scroll fallback, that chapter only.
+    rec = json.loads((FILM / "record.json").read_text()) if (FILM / "record.json").is_file() else {}
+    tl = json.loads(TIMELINE.read_text())
+    import record_film
+
+    want = ch if ch is not None else [c["n"] for c in tl["chapters"]]
+    frames = record_film.chapter_frames(tl)
+    bad = [n for n in want if record_film.slice_frames(n) != frames[n][1]]
+    if not bad:
+        raise SystemExit("recording failed")
+    log(f"film mode failed on {bad}: those chapters only, with the scroll fallback")
+    fb = [*cmd[: cmd.index("--mode")], "--mode", "scroll", "--ch", ",".join(map(str, bad))]
+    fb += ["--url", url] if url else []
+    subprocess.run(fb, cwd=HERE, check=True)
+    (FILM / "fallback.json").write_text(
+        json.dumps({"scroll_fallback_chapters": bad, "film_mode": rec}, indent=1)
+    )
+    still_bad = [
+        n for n in [c["n"] for c in tl["chapters"]] if record_film.slice_frames(n) != frames[n][1]
+    ]
+    if still_bad:
+        raise SystemExit(f"no slice for {still_bad}")
+    log(f"joined: {record_film.join(tl)}")
 
 
 def stage_assemble(music: bool) -> None:

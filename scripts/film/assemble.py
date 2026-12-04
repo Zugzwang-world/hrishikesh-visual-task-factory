@@ -261,6 +261,29 @@ def blank_frames(video: Path) -> list[float]:
     return out
 
 
+def busy_band(video: Path, ev) -> list[float]:
+    """Seconds (sampled once a second, before the subtitles) where the subtitle box (x 200 to 1720,
+    y 905 to 1075) holds strong edges, text or panels, while a caption is on screen. The 3D table
+    reaching into the band reads about 0.5 to 0.9 here; a panel or text reads several times that."""
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf",
+                          "fps=1,crop=1520:170:200:905,edgedetect=low=0.08:high=0.2,signalstats,metadata=print:key=lavfi.signalstats.YAVG",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr  # fmt: skip
+    out, cur_t = [], None
+    for line in err.splitlines():
+        m = re.search(r"pts_time:([\d.]+)", line)
+        if m:
+            cur_t = float(m.group(1))
+        m = re.search(r"signalstats.YAVG=([\d.]+)", line)
+        if (
+            m
+            and cur_t is not None
+            and float(m.group(1)) > 1.5
+            and any(a <= cur_t <= b for a, b, _ in ev)
+        ):
+            out.append(round(cur_t, 1))
+    return out
+
+
 def contact_sheet(video: Path, out: Path, total: float) -> None:
     n = int(total // 2) + 1
     cols = 10
@@ -339,9 +362,12 @@ def run(music: bool = True) -> dict:
     contact_sheet(tour, CONTACT, total)
     length = audio.duration(tour)
     checks = {
-        "length_s": round(length, 2), "length_ok": 150 <= length <= 180.5,
+        "length_s": round(length, 2), "length_ok": 150 <= length <= 180.0,
         "subtitles_burned": burned, "caption_cards": len(ev), "longest_caption_line": longest,
         "music": bed is not None, "blank_seconds_at": (blank := blank_frames(picture)), "blank_seconds": len(blank),
+        "subtitle_band_busy_at": busy_band(picture, ev),
+        "scroll_fallback": json.loads((FILM / "fallback.json").read_text())["scroll_fallback_chapters"] if (FILM / "fallback.json").is_file() else [],
+        "dropped_by_length_rule": [n for n in tl.get("notes", []) if n.startswith("dropped")],
         "loudness_tour": audio.loudness(tour), "loudness_voice_only": audio.loudness(tour_v),
         "audio_stream": bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(tour)], capture_output=True, text=True).stdout.strip()),
         "stills": made, "contact_sheet": str(CONTACT), "listened": False,
