@@ -7,7 +7,12 @@ import "../chapters-c.css";
 import { useEffect, useRef, useState } from "react";
 import type { ChapterWords, ControlWords } from "../../engine/types";
 import { entry, fill, t } from "../../engine/words";
-import { getControl, registerAction, setState, useControl } from "../../engine/store";
+import {
+  getControl,
+  registerAction,
+  setState,
+  useControl,
+} from "../../engine/store";
 import { DUR } from "../../engine/clock";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { seg, slot, useGlide, usePlay } from "./play";
@@ -15,9 +20,26 @@ import { seg, slot, useGlide, usePlay } from "./play";
 type Axis = "visible" | "camera" | "objects";
 const AXES: Axis[] = ["visible", "camera", "objects"];
 type Curve = { bin: string; accuracy: number; ci95: number[] };
-type Curves = Record<Axis, { title: string; bins: string[]; models: Record<string, Curve[]> }>;
-type VisEx = { bin: number; label: string; scene: string; camera: string; visible: number; question: string; image: string };
-type ObjEx = { role: string; scene: string; n_objects: number; bin: number; image: string };
+type Curves = Record<
+  Axis,
+  { title: string; bins: string[]; models: Record<string, Curve[]> }
+>;
+type VisEx = {
+  bin: number;
+  label: string;
+  scene: string;
+  camera: string;
+  visible: number;
+  question: string;
+  image: string;
+};
+type ObjEx = {
+  role: string;
+  scene: string;
+  n_objects: number;
+  bin: number;
+  image: string;
+};
 type GapRow = { setting: string; label: string };
 
 const N = 5;
@@ -26,7 +48,9 @@ export default function Ch5({ words }: { words: ChapterWords }) {
   const curves = entry<Curves>("DIAL_CURVES");
   const visEx = entry<VisEx[]>("DIAL_VISIBLE_EXAMPLES") ?? [];
   const objEx = entry<ObjEx[]>("DIAL_OBJECT_EXAMPLES") ?? [];
-  const labels = Object.fromEntries((entry<GapRow[]>("GAP_BY_MODEL") ?? []).map((g) => [g.setting, g.label]));
+  const labels = Object.fromEntries(
+    (entry<GapRow[]>("GAP_BY_MODEL") ?? []).map((g) => [g.setting, g.label]),
+  );
   const controls = (words.controls ?? {}) as Record<string, ControlWords>;
 
   const [axis, setAxis] = useControl<Axis>("ch5.axis", "visible");
@@ -41,8 +65,13 @@ export default function Ch5({ words }: { words: ChapterWords }) {
       registerAction(`ch5.${a}`, (value) => {
         const bins = curves?.[a]?.bins ?? [];
         const cur = (getControl<number>(`ch5.${a}`) ?? 0) as number;
-        const v = typeof value === "number" ? value : (cur + 1) % Math.max(1, bins.length);
-        setState((s) => ({ controls: { ...s.controls, [`ch5.${a}`]: v, "ch5.axis": a } }));
+        const v =
+          typeof value === "number"
+            ? value
+            : (cur + 1) % Math.max(1, bins.length);
+        setState((s) => ({
+          controls: { ...s.controls, [`ch5.${a}`]: v, "ch5.axis": a },
+        }));
       }),
     );
     return () => offs.forEach((f) => f());
@@ -87,7 +116,12 @@ export default function Ch5({ words }: { words: ChapterWords }) {
   }
 
   const levelName = (a: Axis, i: number) => {
-    if (a === "camera") return ((controls["ch5.camera"]?.levels as string[]) ?? [])[i] ?? curves?.camera.bins[i] ?? "";
+    if (a === "camera")
+      return (
+        ((controls["ch5.camera"]?.levels as string[]) ?? [])[i] ??
+        curves?.camera.bins[i] ??
+        ""
+      );
     return curves?.[a]?.bins[i] ?? "";
   };
 
@@ -97,7 +131,12 @@ export default function Ch5({ words }: { words: ChapterWords }) {
         <StopBlock key={s.id} id={s.id}>
           <div className="c-panel c5" data-focus={s.focus}>
             <div className="c5-figure">
-              <Example img={img} caption={caption} quote={quote} none={t(5, "none_example")} />
+              <Example
+                img={img}
+                caption={caption}
+                quote={quote}
+                none={t(5, "none_example")}
+              />
               <div className="c5-chart">
                 {ax ? (
                   <Chart
@@ -118,9 +157,19 @@ export default function Ch5({ words }: { words: ChapterWords }) {
               {AXES.map((a) => {
                 const bins = curves?.[a]?.bins ?? [];
                 return (
-                  <div key={a} className={`c5-dial${axis === a ? " on" : ""}`} data-focus={`ch5.${a}`}>
-                    <p className="c-label">{fill(controls[`ch5.${a}`]?.label)}</p>
-                    <div className="c-seg" role="radiogroup" aria-label={fill(controls[`ch5.${a}`]?.label)}>
+                  <div
+                    key={a}
+                    className={`c5-dial${axis === a ? " on" : ""}`}
+                    data-focus={`ch5.${a}`}
+                  >
+                    <p className="c-label">
+                      {fill(controls[`ch5.${a}`]?.label)}
+                    </p>
+                    <div
+                      className="c-seg"
+                      role="radiogroup"
+                      aria-label={fill(controls[`ch5.${a}`]?.label)}
+                    >
                       {bins.map((_, i) => (
                         <button
                           key={i}
@@ -129,7 +178,13 @@ export default function Ch5({ words }: { words: ChapterWords }) {
                           className={`c-seg-btn${levels[a] === i ? " sel" : ""}${axis === a && levels[a] === i ? " on" : ""}`}
                           onClick={() => {
                             setAxis(a);
-                            setState((st) => ({ controls: { ...st.controls, [`ch5.${a}`]: i, "ch5.axis": a } }));
+                            setState((st) => ({
+                              controls: {
+                                ...st.controls,
+                                [`ch5.${a}`]: i,
+                                "ch5.axis": a,
+                              },
+                            }));
                           }}
                         >
                           {levelName(a, i)}
@@ -140,7 +195,10 @@ export default function Ch5({ words }: { words: ChapterWords }) {
                 );
               })}
             </div>
-            <ControlCard card={controls[`ch5.${axis}`]?.card} focus={`ch5.${axis}`} />
+            <ControlCard
+              card={controls[`ch5.${axis}`]?.card}
+              focus={`ch5.${axis}`}
+            />
           </div>
         </StopBlock>
       ))}
@@ -149,17 +207,35 @@ export default function Ch5({ words }: { words: ChapterWords }) {
 }
 
 /** The example picture, crossfading on the clock when it changes. */
-function Example({ img, caption, quote, none }: { img: string | null; caption: string; quote: string; none: string }) {
-  const [layers, setLayers] = useState<{ prev: string | null; cur: string | null; run: number }>({ prev: null, cur: img, run: 0 });
+function Example({
+  img,
+  caption,
+  quote,
+  none,
+}: {
+  img: string | null;
+  caption: string;
+  quote: string;
+  none: string;
+}) {
+  const [layers, setLayers] = useState<{
+    prev: string | null;
+    cur: string | null;
+    run: number;
+  }>({ prev: null, cur: img, run: 0 });
   useEffect(() => {
-    setLayers((l) => (l.cur === img ? l : { prev: l.cur, cur: img, run: l.run + 1 }));
+    setLayers((l) =>
+      l.cur === img ? l : { prev: l.cur, cur: img, run: l.run + 1 },
+    );
   }, [img]);
   const p = usePlay(layers.run, DUR.quick * 1.6);
   const k = layers.run > 0 ? p : 1;
   return (
     <figure className="c5-example">
       <div className="c-frame c-frame-43">
-        {layers.prev ? <img src={layers.prev} alt="" style={{ opacity: 1 - k }} /> : null}
+        {layers.prev ? (
+          <img src={layers.prev} alt="" style={{ opacity: 1 - k }} />
+        ) : null}
         {layers.cur ? (
           <img src={layers.cur} alt={caption} style={{ opacity: k }} />
         ) : (
@@ -170,15 +246,17 @@ function Example({ img, caption, quote, none }: { img: string | null; caption: s
       </div>
       <figcaption>
         {layers.cur ? caption : null}
-        {layers.cur && quote ? <span className="c-quote">“{quote}”</span> : null}
+        {layers.cur && quote ? (
+          <span className="c-quote">“{quote}”</span>
+        ) : null}
       </figcaption>
     </figure>
   );
 }
 
-const W = 600;
-const H = 300;
-const PAD = { l: 44, r: 176, t: 18, b: 40 };
+const W = 420;
+const H = 250;
+const PAD = { l: 40, r: 16, t: 20, b: 34 };
 
 function Chart({
   title,
@@ -204,7 +282,8 @@ function Chart({
   const lo = Math.floor((Math.min(...all) - 4) / 10) * 10;
   const hi = Math.ceil((Math.max(...all) + 4) / 10) * 10;
   const n = bins.length;
-  const x = (i: number) => PAD.l + (n <= 1 ? 0 : (i * (W - PAD.l - PAD.r)) / (n - 1));
+  const x = (i: number) =>
+    PAD.l + (n <= 1 ? 0 : (i * (W - PAD.l - PAD.r)) / (n - 1));
   const y = (v: number) => PAD.t + ((hi - v) * (H - PAD.t - PAD.b)) / (hi - lo);
   const ticks: number[] = [];
   for (let v = lo; v <= hi; v += 10) ticks.push(v);
@@ -214,57 +293,93 @@ function Chart({
     const f = p - i;
     return c[i].accuracy + (c[j].accuracy - c[i].accuracy) * f;
   };
-  // the labels at the right edge, nudged apart so they never overlap
-  const ends = keys
-    .map((k) => ({ k, v: at(models[k], pos) }))
-    .sort((a, b) => b.v - a.v)
-    .reduce<{ k: string; v: number; yy: number }[]>((acc, e) => {
-      const yy = Math.max(y(e.v), (acc.at(-1)?.yy ?? -99) + 15);
-      acc.push({ ...e, yy });
-      return acc;
-    }, []);
   return (
-    <svg className="c-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
-      <text x={PAD.l - 36} y={PAD.t - 4} className="c-axis-label">
-        {yLabel}
-      </text>
-      {ticks.map((v) => (
-        <g key={v}>
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} className="c-grid" />
-          <text x={PAD.l - 8} y={y(v) + 4} className="c-tick" textAnchor="end">
-            {v}%
-          </text>
-        </g>
-      ))}
-      {bins.map((b, i) => (
-        <text key={i} x={x(i)} y={H - PAD.b + 22} className={`c-tick${i === level ? " on" : ""}`} textAnchor="middle">
-          {b}
+    <>
+      <svg
+        className="c-chart"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={title}
+      >
+        <text x={0} y={PAD.t - 8} className="c-axis-label">
+          {yLabel}
         </text>
-      ))}
-      <line x1={x(pos)} x2={x(pos)} y1={PAD.t} y2={H - PAD.b} className="c-cursor" />
-      {keys.map((k, mi) => {
-        const pts = models[k].map((b, i) => `${x(i)},${y(b.accuracy)}`).join(" ");
-        const len = 2000;
-        return (
-          <g key={k} className={`c-model c-m${mi}`}>
-            <polyline
-              points={pts}
-              fill="none"
-              style={{ strokeDasharray: `${len * seg(draw, mi * 0.08, 0.7 + mi * 0.08)} ${len}` }}
-              className="c-line"
+        {ticks.map((v) => (
+          <g key={v}>
+            <line
+              x1={PAD.l}
+              x2={W - PAD.r}
+              y1={y(v)}
+              y2={y(v)}
+              className="c-grid"
             />
-            <circle cx={x(pos)} cy={y(at(models[k], pos))} r={5} className="c-dot" style={{ opacity: seg(draw, 0.6, 1) }} />
+            <text
+              x={PAD.l - 8}
+              y={y(v) + 4}
+              className="c-tick"
+              textAnchor="end"
+            >
+              {v}%
+            </text>
           </g>
-        );
-      })}
-      {ends.map((e) => {
-        const mi = keys.indexOf(e.k);
-        return (
-          <text key={e.k} x={W - PAD.r + 10} y={e.yy + 4} className={`c-end c-m${mi}`} style={{ opacity: seg(draw, 0.6, 1) }}>
-            {models[e.k][level]?.accuracy}% · {labels[e.k] ?? e.k}
+        ))}
+        {bins.map((b, i) => (
+          <text
+            key={i}
+            x={x(i)}
+            y={H - PAD.b + 22}
+            className={`c-tick${i === level ? " on" : ""}`}
+            textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
+          >
+            {b}
           </text>
-        );
-      })}
-    </svg>
+        ))}
+        <line
+          x1={x(pos)}
+          x2={x(pos)}
+          y1={PAD.t}
+          y2={H - PAD.b}
+          className="c-cursor"
+        />
+        {keys.map((k, mi) => {
+          const pts = models[k]
+            .map((b, i) => `${x(i)},${y(b.accuracy)}`)
+            .join(" ");
+          const len = 2000;
+          return (
+            <g key={k} className={`c-model c-m${mi}`}>
+              <polyline
+                points={pts}
+                fill="none"
+                style={{
+                  strokeDasharray: `${len * seg(draw, mi * 0.08, 0.7 + mi * 0.08)} ${len}`,
+                }}
+                className="c-line"
+              />
+              <circle
+                cx={x(pos)}
+                cy={y(at(models[k], pos))}
+                r={5}
+                className="c-dot"
+                style={{ opacity: seg(draw, 0.6, 1) }}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="c-legend">
+        {keys.map((k, mi) => (
+          <li
+            key={k}
+            className={`c-m${mi}`}
+            style={{ opacity: seg(draw, 0.5, 1) }}
+          >
+            <span className="c-swatch" />
+            <b className="number">{models[k][level]?.accuracy}%</b>{" "}
+            {labels[k] ?? k}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
