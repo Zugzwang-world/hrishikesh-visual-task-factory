@@ -3233,8 +3233,8 @@
   "key": "reels.docker_check.poster"
  },
  "REEL_REAL": {
-  "value": 881,
-  "text": "15 min",
+  "value": 695,
+  "text": "12 min",
   "source": "docs/reports/lock/site/reel.json",
   "key": "reels.docker_check.real_seconds (minutes)"
  },
@@ -3245,8 +3245,8 @@
   "key": "reels.docker_check.video_seconds"
  },
  "REEL_SPEED": {
-  "value": 25,
-  "text": "25",
+  "value": 20,
+  "text": "20",
   "source": "docs/reports/lock/site/reel.json",
   "key": "reels.docker_check.speed"
  },
@@ -3257,8 +3257,8 @@
   "key": "reels.docker_check.file"
  },
  "REEL_URL": {
-  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
-  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952918",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952918",
   "source": "docs/reports/lock/site/reel.json",
   "key": "reels.docker_check.run_url"
  },

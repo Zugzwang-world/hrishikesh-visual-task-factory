@@ -26,14 +26,14 @@
   },
   "docker_check": {
    "what": "the Docker image built, then the judge's short check run in it with networking off",
-   "run_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47412629115/job/145319921879",
+   "run_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952918",
    "machine": "GitHub's ubuntu-26.04 runner, 4 CPU cores",
    "date": "4 Dec 2026",
-   "started": "2026-12-04T19:51:39.732508Z",
-   "real_seconds": 881,
-   "speed": 25,
+   "started": "2026-12-04T22:19:46.402095Z",
+   "real_seconds": 695,
+   "speed": 20,
    "video_seconds": 40.0,
-   "lines": 1105,
+   "lines": 1109,
    "steps": [
     "docker build -t vtf .",
     "docker run --rm --network none vtf (check)"
@@ -41,10 +41,10 @@
    "command": "docker build -t vtf .",
    "file": "/site/media/reel/docker_check.mp4",
    "poster": "/site/media/reel/docker_check.jpg",
-   "bytes": 3644218,
-   "sha256": "a37527e575b9c384f5ad9695e4a8e4e9fa19c7e574ba93bec1e38e8f77ed8441",
-   "log_sha256": "044cfd067589025e725705151da1afdd304b42bcd91f23c1dd9bcb86bc4fb522",
-   "made": "2026-12-04T20:55:59Z",
+   "bytes": 4161862,
+   "sha256": "4883b5c5c37a3bebd254d163eb71fced079509496aa2828a5e94cdb3d7cdab6d",
+   "log_sha256": "edc396b8b2b5c05029268f446c75f6bd2fa950b65c7c0b37bdfa1f1e3df70937",
+   "made": "2026-12-04T23:09:03Z",
    "how": "scripts/site/reel.py: the log's own timestamps, replayed in docs/video/pages/terminal.html by scripts/record_screens/record.py's terminal(), sped up by the factor shown; silent"
   }
  },
