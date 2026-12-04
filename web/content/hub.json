@@ -1,0 +1,210 @@
+{
+  "title": "For judges",
+  "line": "Every ask, our answer, and its proof.",
+  "blob": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/",
+  "links": {
+    "site": "https://vtf-task-explorer.vercel.app",
+    "repo": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory",
+    "release": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/releases/tag/v1.0-submission",
+    "rerun_workflow": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml",
+    "rerun": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+    "dataset": "https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory",
+    "report": "/report/",
+    "explore": "/explore/",
+    "explore_scene": "/explore/?scene=scene_0103&task=4",
+    "explore_gallery": "/explore/?view=gallery",
+    "explore_hard": "/explore/?pack=hard&view=gallery",
+    "explore_real": "/explore/?pack=real",
+    "quickstart": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory#quickstart"
+  },
+  "path": {
+    "title": "Three steps",
+    "steps": [
+      { "n": "1", "label": "Take the tour", "note": "Ten short chapters. The right-arrow key runs it.", "href": "/?guide=1" },
+      { "n": "2", "label": "Open the Explorer and turn a scene", "note": "The trap from chapter 1, in 3D, with every model's answer.", "href": "link:explore_scene" },
+      { "n": "3", "label": "Run one command", "note": "It rebuilds the scenes, the tasks and the answers from a seed.", "href": "#run" }
+    ]
+  },
+  "show": "Show me",
+  "proof": "Proof",
+  "asks": {
+    "title": "What you asked for",
+    "rows": [
+      {
+        "id": "C01",
+        "ask": "A real problem that matters",
+        "answer": "Robots act on what a vision model says it sees. A wrong answer about space is a wrong grasp: {{WRONG_GRASP_RANGE}} in every hundred picks.",
+        "show": [1, 2],
+        "proof": [
+          { "label": "README", "href": "README.md" },
+          { "label": "robot_cost.md", "href": "docs/reports/improvements/robot_cost.md" },
+          { "label": "real_h1.md", "href": "docs/twins/real_h1.md" }
+        ]
+      },
+      {
+        "id": "C02",
+        "ask": "A system, not a one-off dataset: automated and repeatable",
+        "answer": "A recipe and a seed become scenes, three camera images, questions and proven answers. It hunts for hard cases on demand, and GitHub's machines rerun it.",
+        "show": [3, 6, 8],
+        "proof": [
+          { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
+          { "label": "rerun.md", "href": "docs/reports/improvements/rerun.md" },
+          { "label": "hunt.md", "href": "docs/reports/improvements/hunt.md" }
+        ]
+      },
+      {
+        "id": "C04",
+        "ask": "Questions that need the image, with the evidence in it",
+        "answer": "Without the image a model scores {{BLIND_NO_IMAGE}}, below the {{BLIND_PRIOR}} of always guessing the commonest answer. Every object a question needs is checked to be in view.",
+        "show": [4],
+        "proof": [
+          { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" },
+          { "label": "families.md", "href": "spec/families.md" },
+          { "label": "Dataset report", "href": "link:report" }
+        ]
+      },
+      {
+        "id": "C06",
+        "ask": "Answers set independently of the model being tested",
+        "answer": "A program computes every answer from the scene file, and a second one recomputes it from the picture's pixels. No AI writes or checks an answer: {{SHIPPED}} of {{CANDIDATES}} candidates shipped.",
+        "show": [4],
+        "proof": [
+          { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" },
+          { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" }
+        ]
+      },
+      {
+        "id": "C08",
+        "ask": "A real model evaluation, with strengths and weaknesses",
+        "answer": "The Claude models we tested, {{V1_SETTINGS}} settings on the same {{TASKS_PER_MODEL}} tasks, lose about {{GAP_ABOUT}} points when the flat picture misleads. Breaking points, twins and risk cards say where.",
+        "show": [2, 5, 6],
+        "proof": [
+          { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
+          { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" }
+        ]
+      }
+    ]
+  },
+  "criteria": {
+    "title": "How you score it",
+    "rows": [
+      {
+        "id": "J1",
+        "name": "Working, repeatable implementation",
+        "weight": "{{WEIGHT_J1}}",
+        "answer": "One command runs the whole factory from a fresh clone. GitHub's machines reran it and matched our scene files, settled scenes, task IDs and answers.",
+        "show": [8],
+        "proof": [
+          { "label": "quickstart_check.md", "href": "docs/reports/quickstart_check.md" },
+          { "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" },
+          { "label": "rerun.md", "href": "docs/reports/improvements/rerun.md" },
+          { "label": "The rerun on GitHub", "href": "link:rerun" }
+        ]
+      },
+      {
+        "id": "J2",
+        "name": "Validity and validation evidence",
+        "weight": "{{WEIGHT_J2}}",
+        "answer": "Seven checks on every task, none of them an AI, and a log of every reject. A person's blind audit. One real photo, rebuilt in 3D.",
+        "show": [4, 7],
+        "proof": [
+          { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" },
+          { "label": "human_vs_models.md", "href": "docs/reports/v1/human_vs_models.md" },
+          { "label": "audit_robustness.md", "href": "docs/reports/v1/audit_robustness.md" },
+          { "label": "real_h1.md", "href": "docs/twins/real_h1.md" }
+        ]
+      },
+      {
+        "id": "J3",
+        "name": "Meaningful variation",
+        "weight": "{{WEIGHT_J3}}",
+        "answer": "{{FAMILIES}} kinds of question, {{CAMERAS}} cameras, and dials for hidden evidence, camera quality and clutter that move every model.",
+        "show": [3, 5],
+        "proof": [
+          { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
+          { "label": "families.md", "href": "spec/families.md" },
+          { "label": "Dataset report", "href": "link:report" }
+        ]
+      },
+      {
+        "id": "J4",
+        "name": "Originality and engineering judgment",
+        "weight": "{{WEIGHT_J4}}",
+        "answer": "Exact 3D truth, every answer computed twice, counterfactual twins, a hunt whose prediction was committed first, and a physical twin of a real table.",
+        "show": [3, 4, 6, 7],
+        "proof": [
+          { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
+          { "label": "hunt.md", "href": "docs/reports/improvements/hunt.md" },
+          { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
+          { "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" }
+        ]
+      },
+      {
+        "id": "J5",
+        "name": "Practical impact and communication",
+        "weight": "{{WEIGHT_J5}}",
+        "answer": "Wrong grasps per hundred picks, a risk card per model, this site, the Explorer and the dataset.",
+        "show": [1, 2],
+        "proof": [
+          { "label": "robot_cost.md", "href": "docs/reports/improvements/robot_cost.md" },
+          { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" },
+          { "label": "QA.md", "href": "docs/QA.md" },
+          { "label": "Explorer", "href": "link:explore" }
+        ]
+      }
+    ]
+  },
+  "submit": {
+    "title": "Everything to submit, linked",
+    "rows": [
+      { "item": "Source code", "links": [{ "label": "GitHub repository", "href": "link:repo" }] },
+      { "item": "Setup instructions", "links": [{ "label": "README quickstart", "href": "link:quickstart" }, { "label": "quickstart_check.md", "href": "docs/reports/quickstart_check.md" }] },
+      { "item": "Sample outputs", "links": [{ "label": "Dataset on Hugging Face", "href": "link:dataset" }, { "label": "Dataset report", "href": "link:report" }, { "label": "Explorer", "href": "link:explore" }] },
+      { "item": "Validation evidence", "links": [{ "label": "VALIDATION.md", "href": "docs/VALIDATION.md" }, { "label": "human_vs_models.md", "href": "docs/reports/v1/human_vs_models.md" }] },
+      { "item": "Technical explanation", "links": [{ "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" }, { "label": "WALKTHROUGH.md", "href": "docs/WALKTHROUGH.md" }, { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" }] },
+      { "item": "Working prototype", "links": [{ "label": "This site", "href": "link:site" }, { "label": "Explorer", "href": "link:explore" }] },
+      { "item": "Findings", "links": [{ "label": "findings.md", "href": "docs/reports/v1/findings.md" }, { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" }] },
+      { "item": "The frozen release", "links": [{ "label": "v1.0-submission", "href": "link:release" }] },
+      { "item": "The rerun", "links": [{ "label": "Rerun workflow", "href": "link:rerun_workflow" }, { "label": "Green on the tag", "href": "link:rerun" }] },
+      { "item": "Judge Q&A", "links": [{ "label": "QA.md", "href": "docs/QA.md" }] },
+      { "item": "Form text and technologies", "links": [{ "label": "submission.md", "href": "docs/submission.md" }] },
+      { "item": "Demo video", "token": "SUBMIT_VIDEO_URL", "links": [{ "label": "Watch", "href": "token:SUBMIT_VIDEO_URL" }] },
+      { "item": "Slides", "token": "SUBMIT_SLIDES_URL", "links": [{ "label": "Open", "href": "token:SUBMIT_SLIDES_URL" }] }
+    ]
+  },
+  "notes": {
+    "title": "What we did by hand, and what to know",
+    "rows": [
+      {
+        "text": "v1 was frozen at {{V1_SCENES}} of the {{V1_GENERATED}} scenes generated, by the founder's decision, after the run stopped itself at its disk-space floor.",
+        "links": [{ "label": "FROZEN.json", "href": "docs/reports/v1/FROZEN.json" }, { "label": "DECISIONS.md", "href": "docs/thinking-partner/DECISIONS.md" }]
+      },
+      {
+        "text": "The blind audit is one person's: the founder answered {{AUDIT_ANSWERED}} of {{AUDIT_SAMPLED}} sampled tasks, and each miss was re-checked against the factory's own evidence and labelled. It shows a person does better than the models, not that a person gets them all right.",
+        "links": [{ "label": "human_vs_models.md", "href": "docs/reports/v1/human_vs_models.md" }]
+      },
+      {
+        "text": "The audit found two bugs of ours. Frozen v1 keeps them, disclosed; both are fixed at the source for new runs.",
+        "links": [{ "label": "audit_robustness.md", "href": "docs/reports/v1/audit_robustness.md" }, { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" }]
+      },
+      {
+        "text": "The real photo was set up and taken by hand, with stand-in objects. Its twin was rebuilt as placed, from where each object was measured on the mat.",
+        "links": [{ "label": "real_h1.md", "href": "docs/twins/real_h1.md" }]
+      },
+      {
+        "text": "Our repeatability check caught a renderer bug: in v1 some objects look simpler than they should. Masks, depth and every answer are unaffected; v1 stays as frozen, and it is disclosed.",
+        "links": [{ "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" }]
+      },
+      {
+        "text": "Limits: Claude models only, one real photo, one domain (the robot workcell).",
+        "links": [{ "label": "QA.md, the limits", "href": "docs/QA.md" }, { "label": "real_h1.md", "href": "docs/twins/real_h1.md" }]
+      }
+    ]
+  },
+  "run": {
+    "title": "Run one command",
+    "note": "Needs uv and Blender. No API key needed.",
+    "copy": "Copy",
+    "copied": "Copied"
+  }
+}

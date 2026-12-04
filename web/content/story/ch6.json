@@ -74,6 +74,10 @@
     "first_batch": "First images sent at {{PREDICTION_FIRST_BATCH}}",
     "predicted": "Predicted",
     "measured": "Measured",
-    "hardest": "On the hardest kind, the models were right {{HUNT_NTG_RANGE}} of the time."
+    "hardest": "On the hardest kind, the models were right {{HUNT_NTG_RANGE}} of the time.",
+    "geometry": "Checked by geometry alone. No model's answer is read.",
+    "lit": "Brighter means more traps found in that scene.",
+    "range": "Predicted range",
+    "open_case": "Open in the Explorer"
   }
 }

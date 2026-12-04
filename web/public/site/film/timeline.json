@@ -1,0 +1,275 @@
+{
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "total": 179.467,
+ "chapters": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "dur": 8.933
+  },
+  {
+   "n": 1,
+   "start": 8.933,
+   "dur": 11.367
+  },
+  {
+   "n": 2,
+   "start": 20.3,
+   "dur": 22.733
+  },
+  {
+   "n": 3,
+   "start": 43.033,
+   "dur": 26.267
+  },
+  {
+   "n": 4,
+   "start": 69.3,
+   "dur": 30.433
+  },
+  {
+   "n": 5,
+   "start": 99.733,
+   "dur": 10.9
+  },
+  {
+   "n": 6,
+   "start": 110.633,
+   "dur": 20.667
+  },
+  {
+   "n": 7,
+   "start": 131.3,
+   "dur": 21.167
+  },
+  {
+   "n": 8,
+   "start": 152.467,
+   "dur": 10.2
+  },
+  {
+   "n": 9,
+   "start": 162.667,
+   "dur": 16.8
+  }
+ ],
+ "stops": [
+  {
+   "id": "ch0.arrive",
+   "chapter": 0,
+   "start": 0.0,
+   "lead": 0.6,
+   "speak": 7.92,
+   "hold": 0.4133,
+   "dur": 8.9333,
+   "say": "A robot looks at a table through its camera and asks an AI model what it sees. Then it acts on the answer.",
+   "audio": "ch0.arrive.2ae9b0d574c97f72.mp3"
+  },
+  {
+   "id": "ch1.pullback",
+   "chapter": 1,
+   "start": 8.933,
+   "lead": 0.6,
+   "speak": 6.16,
+   "hold": 0.4733,
+   "dur": 7.2333,
+   "say": "In the flat picture the box looks nearest. Turn the scene and measure: it's the jug.",
+   "audio": "ch1.pullback.fd7946ee27c29f60.mp3"
+  },
+  {
+   "id": "ch1.models",
+   "chapter": 1,
+   "start": 16.167,
+   "lead": 0.6,
+   "speak": 3.12,
+   "hold": 0.4133,
+   "dur": 4.1333,
+   "say": "Every Claude model we tested chose the box.",
+   "audio": "ch1.models.0218a2080ddff21a.mp3"
+  },
+  {
+   "id": "ch2.gap",
+   "chapter": 2,
+   "start": 20.3,
+   "lead": 0.6,
+   "speak": 11.2,
+   "hold": 0.4333,
+   "dur": 12.2333,
+   "say": "On 234 tasks where the flat picture misleads, every model loses about 25 points. Letting the strongest one think longer doesn't close the gap.",
+   "audio": "ch2.gap.1cf38f6bac9d7558.mp3"
+  },
+  {
+   "id": "ch2.cost",
+   "chapter": 2,
+   "start": 32.533,
+   "lead": 0.6,
+   "speak": 9.44,
+   "hold": 0.46,
+   "dur": 10.5,
+   "say": "For a robot, that means 25 to 27 wrong grasps in every hundred picks, and up to 64 on tasks like this one.",
+   "audio": "ch2.cost.002aeab553d33676.mp3"
+  },
+  {
+   "id": "ch3.make",
+   "chapter": 3,
+   "start": 43.033,
+   "lead": 0.6,
+   "speak": 9.44,
+   "hold": 0.46,
+   "dur": 10.5,
+   "say": "So we built a factory. A recipe and a seed become a 3D scene, and physics settles every object where it would really rest.",
+   "audio": "ch3.make.1edf47d5811e932e.mp3"
+  },
+  {
+   "id": "ch3.knows",
+   "chapter": 3,
+   "start": 53.533,
+   "lead": 0.6,
+   "speak": 7.76,
+   "hold": 0.44,
+   "dur": 8.8,
+   "say": "The factory also keeps what no camera shows: every object's exact shape, position and distance.",
+   "audio": "ch3.knows.b57dcfc21fa063c0.mp3"
+  },
+  {
+   "id": "ch3.kinds",
+   "chapter": 3,
+   "start": 62.333,
+   "lead": 0.6,
+   "speak": 5.92,
+   "hold": 0.4467,
+   "dur": 6.9667,
+   "say": "Programs then write twelve kinds of question and compute each answer from the scene itself.",
+   "audio": "ch3.kinds.6dff9f79ee6f63d5.mp3"
+  },
+  {
+   "id": "ch4.gates",
+   "chapter": 4,
+   "start": 69.3,
+   "lead": 0.6,
+   "speak": 15.04,
+   "hold": 0.46,
+   "dur": 16.1,
+   "say": "No AI writes or checks an answer: every task must pass seven checks. Of 7,013 candidate questions, 3,181 shipped, and every rejection is logged with its reason.",
+   "audio": "ch4.gates.3c34889190731c40.mp3"
+  },
+  {
+   "id": "ch4.twin",
+   "chapter": 4,
+   "start": 85.4,
+   "lead": 0.6,
+   "speak": 6.48,
+   "hold": 0.4533,
+   "dur": 7.5333,
+   "say": "One check moves a single object and takes the picture again. The answer has to change with it.",
+   "audio": "ch4.twin.ab413c3cd6a648ce.mp3"
+  },
+  {
+   "id": "ch4.audit",
+   "chapter": 4,
+   "start": 92.933,
+   "lead": 0.6,
+   "speak": 5.76,
+   "hold": 0.44,
+   "dur": 6.8,
+   "say": "And a person, answering blind, did better than every model on the same tasks.",
+   "audio": "ch4.audit.5a606f787d86d702.mp3"
+  },
+  {
+   "id": "ch5.dials",
+   "chapter": 5,
+   "start": 99.733,
+   "lead": 0.6,
+   "speak": 9.84,
+   "hold": 0.46,
+   "dur": 10.9,
+   "say": "The factory controls how hard a scene is. Hide the evidence, degrade the camera, or crowd the table, and we see where each model starts to fail.",
+   "audio": "ch5.dials.792eb20f268374c8.mp3"
+  },
+  {
+   "id": "ch6.hunt",
+   "chapter": 6,
+   "start": 110.633,
+   "lead": 0.6,
+   "speak": 11.6,
+   "hold": 0.4667,
+   "dur": 12.6667,
+   "say": "It can also hunt. From 1,844 candidate scenes it kept the ones richest in traps, by geometry alone, before a single image was made.",
+   "audio": "ch6.hunt.9fa53fd0ff1db971.mp3"
+  },
+  {
+   "id": "ch6.predict",
+   "chapter": 6,
+   "start": 123.3,
+   "lead": 0.6,
+   "speak": 6.96,
+   "hold": 0.44,
+   "dur": 8.0,
+   "say": "We wrote down each model's score before the first image was made. The results landed inside our prediction.",
+   "audio": "ch6.predict.01c2b9391bf36209.mp3"
+  },
+  {
+   "id": "ch7.wipe",
+   "chapter": 7,
+   "start": 131.3,
+   "lead": 0.6,
+   "speak": 9.84,
+   "hold": 0.46,
+   "dur": 10.9,
+   "say": "Then, a real table. One phone photo of real objects on a printed mat, rebuilt in 3D where each object actually stood.",
+   "audio": "ch7.wipe.0b3316ffc3e91439.mp3"
+  },
+  {
+   "id": "ch7.refuse",
+   "chapter": 7,
+   "start": 142.2,
+   "lead": 0.6,
+   "speak": 9.2,
+   "hold": 0.4667,
+   "dur": 10.2667,
+   "say": "Here our planned trap became too close to call. So the factory refused to ask it, and asked a question it could prove instead.",
+   "audio": "ch7.refuse.092643e3ecb645a1.mp3"
+  },
+  {
+   "id": "ch8.run",
+   "chapter": 8,
+   "start": 152.467,
+   "lead": 0.6,
+   "speak": 9.12,
+   "hold": 0.48,
+   "dur": 10.2,
+   "say": "One command rebuilds everything. A GitHub machine ran it and got the same scenes, the same tasks and the same answers as our Mac.",
+   "audio": "ch8.run.f74a4d945d26767a.mp3"
+  },
+  {
+   "id": "ch9.hub",
+   "chapter": 9,
+   "start": 162.667,
+   "lead": 0.6,
+   "speak": 5.6,
+   "hold": 0.4333,
+   "dur": 6.6333,
+   "say": "Everything the challenge asks for is here, each with its proof, one click away.",
+   "audio": "ch9.hub.66dae0cdfa10e826.mp3"
+  },
+  {
+   "id": "ch9.close",
+   "chapter": 9,
+   "start": 169.3,
+   "lead": 0.6,
+   "speak": 7.52,
+   "hold": 2.0467,
+   "dur": 10.1667,
+   "say": "Visual Task Factory. Questions a robot must get right, with answers that are proven, not guessed.",
+   "audio": "ch9.close.be126dd0a4079b3d.mp3"
+  }
+ ],
+ "voice": "Daniel",
+ "notes": [
+  "dropped ch1.ask (cut 1)",
+  "dropped ch3.cameras (cut 2)",
+  "holds shortened to 3% of their words-file length above 0.4 s"
+ ]
+}

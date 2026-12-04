@@ -1,20 +1,135 @@
 "use client";
-// Chapter 8 (stub from the contract; the chapter's lane replaces it). Words: content/story/ch8.json.
+// Chapter 8 · Run it yourself. The README's quickstart command (QUICKSTART_COMMAND), copied with
+// one press; then our Mac and GitHub's machine side by side, their rows ticking in from the
+// rerun's own table (RERUN_ROWS, from docs/reports/improvements/rerun.md). Words: ch8.json.
 
-import type { ChapterWords } from "../../engine/types";
-import { fill } from "../../engine/words";
-import { ChapterFrame, StopBlock } from "../../shell/ChapterFrame";
+import "../chapters-c.css";
+import { useEffect, useRef, useState } from "react";
+import type { ChapterWords, ControlWords } from "../../engine/types";
+import { entry, fill, t } from "../../engine/words";
+import { registerAction, useControl } from "../../engine/store";
+import { wait } from "../../engine/clock";
+import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
+import { seg, slot, usePlay } from "../ch5/play";
+import { external, href } from "../ch9/links";
+
+type Row = { truth: string; status: "match" | "differ"; n: number; of: number };
+const TICK_MS = 4200;
+
+function rowKey(truth: string): string {
+  const s = truth.toLowerCase();
+  if (s.includes("scene file")) return "rows.scenes";
+  if (s.includes("settled")) return "rows.settled";
+  if (s.includes("mask") || s.includes("depth")) return "rows.pixels";
+  if (s.includes("task")) return "rows.tasks";
+  return "rows.answers";
+}
 
 export default function Ch8({ words }: { words: ChapterWords }) {
+  const controls = (words.controls ?? {}) as Record<string, ControlWords>;
   return (
-    <ChapterFrame words={words}>
+    <ChapterFrame words={words} className="c-ch8">
       {words.stops.map((s) => (
         <StopBlock key={s.id} id={s.id}>
-          <p className="say" data-focus={s.focus}>
-            {fill(s.say)}
-          </p>
+          <RunStop focus={s.focus} card={controls["ch8.copy"]} />
         </StopBlock>
       ))}
     </ChapterFrame>
+  );
+}
+
+function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
+  const cmd = String(entry<string>("QUICKSTART_COMMAND") ?? "");
+  const rows = [...(entry<Row[]>("RERUN_ROWS") ?? [])].sort(
+    (a, b) => (a.status === "match" ? 0 : 1) - (b.status === "match" ? 0 : 1),
+  );
+  const [runs, setRuns] = useControl<number>("ch8.copy", 0);
+  const runsRef = useRef(runs);
+  runsRef.current = runs;
+  const [copied, setCopied] = useState(false);
+
+  const press = async () => {
+    try {
+      await navigator.clipboard?.writeText(cmd);
+    } catch {
+      /* the picture still plays */
+    }
+    setRuns(runsRef.current + 1);
+    setCopied(true);
+    await wait(2200);
+    setCopied(false);
+  };
+  const pressRef = useRef(press);
+  pressRef.current = press;
+  useEffect(() => registerAction("ch8.copy", () => void pressRef.current()), []);
+
+  const p = usePlay(runs, TICK_MS);
+  const n = rows.length;
+  return (
+    <div className="c-panel c8" data-focus={focus}>
+      <div className="c8-cmd">
+        <pre className="c8-pre">
+          <code>{cmd}</code>
+        </pre>
+        <button className="c-btn" data-focus="ch8.copy.button" onClick={() => void press()}>
+          {copied ? t(8, "copied") : fill(card?.label)}
+        </button>
+      </div>
+
+      <div className="c8-table" role="table">
+        <div className="c8-row c8-head" role="row">
+          <span role="columnheader" />
+          <span role="columnheader">{t(8, "ours")}</span>
+          <span role="columnheader">{t(8, "theirs")}</span>
+          <span role="columnheader" />
+        </div>
+        {rows.map((r, i) => {
+          const a = 0.04 + (i * 0.9) / n;
+          const ours = seg(p, a, a + 0.06);
+          const theirs = seg(p, a + 0.05, a + 0.11);
+          const verdict = seg(p, a + 0.1, a + 0.16);
+          const count = slot(t(8, "count"), { n: r.n, of: r.of });
+          return (
+            <div key={r.truth} className={`c8-row ${r.status}`} role="row">
+              <span role="cell" className="c8-what">
+                {t(8, rowKey(r.truth))}
+              </span>
+              <span role="cell" className="c8-cell number" style={{ opacity: ours }}>
+                {r.of}
+              </span>
+              <span role="cell" className="c8-cell number" style={{ opacity: theirs }}>
+                {r.of}
+              </span>
+              <span role="cell" className={`c8-verdict ${r.status}`} style={{ opacity: verdict }}>
+                <b>{r.status === "match" ? "=" : "≠"}</b> {t(8, r.status)} <span className="muted number">{count}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="c-note c8-plain" style={{ opacity: runs > 0 ? seg(p, 0.9, 1) : 1 }}>
+        {t(8, "plain")}
+      </p>
+
+      <ul className="c8-links">
+        {(
+          [
+            ["link.repo", "link:repo"],
+            ["link.release", "link:release"],
+            ["link.rerun", "link:rerun"],
+            ["link.dataset", "link:dataset"],
+            ["link.report", "link:report"],
+          ] as const
+        ).map(([k, h]) => (
+          <li key={k}>
+            <a href={href(h)} {...(external(h) ? { target: "_blank", rel: "noopener" } : {})}>
+              {t(8, k)}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="c-note">{t(8, "fork")}</p>
+      <ControlCard card={card?.card} focus="ch8.copy" />
+    </div>
   );
 }

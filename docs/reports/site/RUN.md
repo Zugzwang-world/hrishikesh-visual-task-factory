@@ -15,6 +15,8 @@ Working time starts at time zero. Pauses for usage do not count (brief section 1
 
 Every agent appends `HH:MM:SS who what` to `out/site/clock.log` at each commit.
 
+Production before this run: https://vtf-task-explorer-l08pxfvab-hrizzup.vercel.app (Ready, deployed 3 Dec), the rollback target.
+
 ## Pauses
 
 None so far.

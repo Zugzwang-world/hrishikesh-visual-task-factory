@@ -1,0 +1,282 @@
+"use client";
+// The tour (lane E): stop to stop, next and back, and doing a stop's act for the visitor.
+// Each stop: the chapter resets when the tour enters it, the view moves there (goTo), the focus
+// element comes forward and the rest recedes, and the stop's block zooms toward it.
+
+import type { Act, Stop } from "../types";
+import { CHAPTERS } from "../words";
+import { getControl, getState, goTo, hasAction, press, resetChapter, setState, touched } from "../store";
+import { DUR, play, scrollToY, wait } from "../clock";
+import { alsoShow, clearFocus, fitZoom, focusOn, freeze, safeArea, unzoom, zoomTo } from "./spotlight";
+import * as cursor from "./cursor";
+import { getUI, setUI } from "./gstore";
+
+export type Pos = { chapter: number; stop: number };
+
+/** Every stop of the guide, in order (stops not in the film are still in the guide). */
+export const ALL: Pos[] = CHAPTERS.flatMap((c) => c.stops.map((_, i) => ({ chapter: c.n, stop: i })));
+
+export function indexOf(p: Pos): number {
+  return ALL.findIndex((q) => q.chapter === p.chapter && q.stop === p.stop);
+}
+
+export function stopAt(p: Pos): Stop | undefined {
+  return CHAPTERS[p.chapter]?.stops[p.stop];
+}
+
+const q = (sel: string) => document.querySelector<HTMLElement>(sel);
+const esc = (s: string) => (typeof CSS !== "undefined" && CSS.escape ? CSS.escape(s) : s.replace(/"/g, '\\"'));
+
+export function focusEl(s: Stop): HTMLElement | null {
+  return (s.focus && q(`[data-focus="${esc(s.focus)}"]`)) || q(`[data-stop="${esc(s.id)}"]`);
+}
+export function blockEl(s: Stop): HTMLElement | null {
+  return q(`[data-stop="${esc(s.id)}"]`);
+}
+
+/** The element the guide presses for an act: the option itself if the control marks one. */
+export function actEl(a: Act): HTMLElement | null {
+  const c = esc(a.control);
+  if (a.value !== undefined && a.value !== null) {
+    const v = esc(String(a.value));
+    const opt = q(`[data-focus="${c}.${v}"]`) || q(`[data-focus="${c}"] [data-value="${v}"]`);
+    if (opt) return opt;
+  }
+  return q(`[data-focus="${c}"]`);
+}
+
+// ---- persistence: the guide survives a refresh ---------------------------------------------
+
+const KEY = "vtf.guide";
+export function save(p: Partial<{ on: boolean; chapter: number; stop: number }>) {
+  if (getState().film) return;
+  try {
+    const cur = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+    sessionStorage.setItem(KEY, JSON.stringify({ ...cur, ...p }));
+  } catch {
+    /* storage may be blocked; the hash still works */
+  }
+}
+export function load(): { on?: boolean; chapter?: number; stop?: number } {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** "#ch3", "#ch3.1" (stop index from 0) or "#ch3.make" (stop name). */
+export function parseHash(h: string): Pos | null {
+  const m = /^#ch(\d)(?:\.([\w-]+))?$/.exec(h);
+  if (!m) return null;
+  const chapter = Number(m[1]);
+  const c = CHAPTERS[chapter];
+  if (!c) return null;
+  let stop = 0;
+  if (m[2] !== undefined) {
+    if (/^\d+$/.test(m[2])) stop = Math.min(c.stops.length - 1, Number(m[2]));
+    else {
+      const i = c.stops.findIndex((s) => s.id === `ch${chapter}.${m[2]}`);
+      stop = i >= 0 ? i : 0;
+    }
+  }
+  return { chapter, stop };
+}
+
+// ---- moving between stops --------------------------------------------------------------------
+
+let lastChapter = -1;
+let seq = 0;
+
+export function forgetChapter() {
+  lastChapter = -1;
+}
+
+/** Make the focus element sit inside the safe area (under the chrome, above the caption). */
+async function settleView(el: HTMLElement, z: number, instant?: boolean) {
+  const a = safeArea();
+  const r = el.getBoundingClientRect();
+  const h = r.height * z;
+  const cy = r.top + r.height / 2;
+  const top = cy - h / 2;
+  const bottom = cy + h / 2;
+  if (top >= a.top && bottom <= a.bottom) return;
+  const room = a.bottom - a.top;
+  const want = h <= room ? (a.top + a.bottom) / 2 : a.top + h / 2;
+  const dy = cy - want;
+  if (Math.abs(dy) < 2) return;
+  const y = Math.max(0, window.scrollY + dy);
+  if (instant) window.scrollTo(0, y);
+  else await scrollToY(y, DUR.quick + 120);
+}
+
+/**
+ * Go to a stop: reset its chapter if the tour is entering it, move the view, focus and zoom.
+ * `reset`: true always resets, false never, undefined resets when the chapter changes.
+ */
+export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boolean } = {}): Promise<void> {
+  const s = stopAt(p);
+  if (!s) return;
+  const my = ++seq;
+  const entering = p.chapter !== lastChapter;
+  if (opts.reset === true || (opts.reset === undefined && entering)) resetChapter(p.chapter);
+  lastChapter = p.chapter;
+  setState({ focus: s.focus });
+  save({ chapter: p.chapter, stop: p.stop });
+  // the cut-out holds still and the previous stop's zoom eases back while the view moves
+  freeze();
+  void unzoom({ instant: opts.instant });
+  await goTo(p.chapter, p.stop, { instant: opts.instant });
+  if (my !== seq) return;
+  const el = focusEl(s);
+  const block = blockEl(s);
+  const z = el ? fitZoom(el, s.zoom ?? 1) : 1;
+  if (el) await settleView(el, z, opts.instant);
+  if (my !== seq) return;
+  const act = s.act && actEl(s.act);
+  focusOn(el, { instant: opts.instant, also: act && block?.contains(act) ? act : null });
+  await zoomTo(block, el, z, { instant: opts.instant });
+}
+
+export function current(): Pos {
+  const s = getState();
+  return { chapter: s.chapter, stop: s.stop };
+}
+
+let skip: (() => void) | null = null;
+
+/** Wait, unless the visitor presses next again. */
+function beat(ms: number): Promise<void> {
+  return new Promise<void>((resolve) => {
+    let done = false;
+    const end = () => {
+      if (done) return;
+      done = true;
+      skip = null;
+      resolve();
+    };
+    skip = end;
+    void wait(ms).then(end);
+  });
+}
+
+/** Does the act's press need a visible doing? (the visitor hasn't done it, and it can be done) */
+export function actPending(s: Stop | undefined): boolean {
+  if (!s?.act) return false;
+  if (touched(s.act.control)) return false;
+  return hasAction(s.act.control) || !!actEl(s.act);
+}
+
+/**
+ * The cursor moves to the act's control and presses it, as a visitor would. A value between 0 and
+ * 1 on a control that already holds a number is a drag: the cursor carries it across.
+ */
+export async function performAct(a: Act, opts: { from?: { x: number; y: number }; film?: boolean } = {}): Promise<void> {
+  const el = actEl(a);
+  if (!el && !hasAction(a.control)) return;
+  if (el) alsoShow(el);
+  const cur = getControl<unknown>(a.control);
+  const v = a.value;
+  const drag = el && typeof v === "number" && v > 0 && v < 1 && typeof cur === "number" && cur >= 0 && cur <= 1;
+  const at = (k: number) => () => {
+    const r = el!.getBoundingClientRect();
+    return { x: r.left + r.width * k, y: r.top + r.height / 2 };
+  };
+  const centre = () => {
+    if (!el) return cursor.cursorPos();
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+  if (opts.from) cursor.place(opts.from);
+  cursor.show();
+  if (el) {
+    // the control must be on screen before the cursor goes to it
+    const r = el.getBoundingClientRect();
+    const sa = safeArea();
+    if (r.bottom > sa.bottom || r.top < sa.top) await settleView(el, 1);
+  }
+  if (drag) {
+    await cursor.moveTo(at(cur as number), opts.film ? 700 : undefined);
+    cursor.holdRing(true);
+    const from = cur as number;
+    const to = v as number;
+    await play({
+      dur: DUR.move,
+      onUpdate: (k) => {
+        const x = from + (to - from) * k;
+        cursor.place(at(x)());
+        void press(a.control, Number(x.toFixed(4)));
+      },
+    });
+    cursor.holdRing(false);
+    await press(a.control, v);
+  } else {
+    await cursor.moveTo(centre, opts.film ? 700 : undefined);
+    void cursor.pressRing();
+    const p = hasAction(a.control) ? press(a.control, v) : Promise.resolve(el?.click());
+    await Promise.race([p, wait(opts.film ? 0 : 3500)]);
+  }
+}
+
+/** Next: if the visitor hasn't done this stop's thing, the guide does it, then moves on. */
+export async function next(): Promise<void> {
+  if (getUI().busy) {
+    skip?.();
+    return;
+  }
+  const p = current();
+  const i = indexOf(p);
+  const s = stopAt(p);
+  setUI({ busy: true });
+  try {
+    if (s?.act && actPending(s)) {
+      const btn = q('[data-focus="guide.next"]');
+      const r = btn?.getBoundingClientRect();
+      await performAct(s.act, { from: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined });
+      await beat(DUR.beat + 500);
+      cursor.hide();
+    }
+    const n = ALL[i + 1];
+    if (n && getState().guide) await enterStop(n);
+  } finally {
+    setUI({ busy: false });
+  }
+}
+
+export async function back(): Promise<void> {
+  if (getUI().busy) return;
+  const i = indexOf(current());
+  const b = ALL[i - 1];
+  if (!b) return;
+  cursor.hide();
+  setUI({ busy: true });
+  try {
+    await enterStop(b);
+  } finally {
+    setUI({ busy: false });
+  }
+}
+
+export async function jump(chapter: number): Promise<void> {
+  cursor.hide();
+  skip?.();
+  setUI({ busy: true });
+  try {
+    await enterStop({ chapter, stop: 0 }, { reset: true });
+  } finally {
+    setUI({ busy: false });
+  }
+}
+
+/** The guide is off: lift everything; the story stays where it is. */
+export function leave() {
+  seq++;
+  skip?.();
+  clearFocus();
+  cursor.hide();
+  alsoShow(null);
+  forgetChapter();
+  setState({ focus: null });
+  setUI({ busy: false });
+  save({ on: false });
+}

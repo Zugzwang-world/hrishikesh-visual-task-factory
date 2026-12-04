@@ -2,6 +2,23 @@
 
 A dated log, newest first. Each entry says what was decided and why. Reversals get a new entry rather than an edit.
 
+## 4 Dec 2026: VTF-12, the guided site and its film (Coordinator)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Starting commit | main was at b77d8aa on origin; the main checkout was 51 commits behind and was fast-forwarded first | The brief was written against b77d8aa; nothing else had landed. |
+| Packs | The three Explorer packs and the report were missing from the main checkout's `web/public/`; copied from the worktree that last deployed them (`photo-phase-prep-fixes-807089`, at b77d8aa) | Trap 3 assumed they lived in the main checkout; the copy is byte-for-byte what production serves. |
+| Routes | `trailingSlash: true` in `next.config.ts`, so `/explore/` and `/judges/` are folders with `index.html` | The brief's addresses work as written, locally and on Vercel; data files keep no slash. |
+| Style isolation | The root layout loads no CSS; `/` and `/judges/` import `app/site.css`, `/explore/` imports `app/globals.css` in its own layout; moving between them is a plain page load | The Explorer keeps its look and the site's never leaks into it (checked: each page links only its own stylesheet). |
+| Old links | An inline script at the top of `/` sends `?view`, `?pack`, `?scene`, `?task` to `/explore/` with the same query before the story paints | Works on any static host, including the local check. |
+| Generated JSON | `web/public/site/numbers.json` and `film/timeline.json` are committed and imported at build; `web/public/site/media/` is gitignored and remade by `scripts/site_data.py` | The first paint already has every number; media stays out of git like the packs. |
+| Lane words | Lanes may add keys to their own chapters' `text` and `controls` (and lane E to `site.json` under `guide.*`), never change a title, line, `say` or card claim; lane C owns `web/content/hub.json` | Saves a round trip per label without letting a claim drift. |
+| Numbers from lanes | Each lane adds `scripts/site/numbers_<lane>.py` (`entries()`) and `media_<lane>.py` (`build()`); `scripts/site_data.py` merges them into the one numbers file and refuses a token defined twice or without a source | One generated file, many owners, no merge conflicts on it. |
+| Look | Kit Night ground and ink; Newsreader, Geist and Geist Mono copied from the kit; one teal accent (`#3fa39e`) for controls, since blue, orange and ochre carry meaning | The three look treatments were skipped (cut 2) to keep the contract inside fifteen minutes. |
+| Guide lines | Two `say` lines tightened to two sentences (ch2.gap drops "This is not one bad picture.", the chapter's title says it; ch4.gates joins its first two sentences) | Section 5's budget: a guide line of two sentences at most; no claim changed. |
+| Camera dial levels | Chapter 5's camera levels are the four measured bins: clean, mild, harsh, and a security camera (the CCTV preset) | The words must name what was measured. |
+| Trap 6 | `scripts/explorer_check.py` and `scripts/record_screens/record.py` default to `https://vtf-task-explorer.vercel.app/explore` | The root now serves the story. |
+
 ## 3 Dec 2026: Tech freeze, v1.0-submission
 
 | Decision | Choice | Why |
