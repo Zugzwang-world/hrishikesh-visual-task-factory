@@ -1,0 +1,77 @@
+name: harbor
+
+# Run the dozen frozen v1 tasks packaged under harbor/tasks/ (scripts/harbor_export.py) in
+# Harbor 0.25, the harness Track 1 uses, with the two agents its guide names: nop does nothing and
+# must score 0.0 on every task; oracle runs the reference solution and must score 1.0 on every task.
+# Harbor runs each task in Docker on this machine. No model is called. Started by hand: Actions,
+# harbor, Run workflow.
+on:
+  push:
+    branches: [worktree-agent-a817330cf520f6368]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harbor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HARBOR_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Install Harbor 0.25
+        run: |
+          uv tool install --python 3.12 "harbor==0.25.*"
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+
+      - name: Versions
+        run: |
+          harbor --version
+          docker --version
+          docker compose version
+
+      - name: The packaged checker is the repo's scorer, byte for byte
+        run: |
+          for d in harbor/tasks/*/; do
+            cmp packages/vtf/src/vtf/eval/scorer.py "$d/tests/vtf/eval/scorer.py"
+            cmp packages/vtf/src/vtf/core/vocab.py "$d/tests/vtf/core/vocab.py"
+          done
+          echo "$(ls -d harbor/tasks/*/ | wc -l) tasks: scorer.py and vocab.py identical to the repo's"
+
+      - name: Lint (Harbor's default rules)
+        run: harbor lint harbor/tasks/*
+
+      - name: Nop agent (does nothing; every task must score 0.0)
+        run: |
+          set -o pipefail
+          harbor run -p harbor/tasks -a nop -y -o jobs --job-name nop -n 4 2>&1 | tee nop.log
+
+      - name: Oracle agent (the reference solution; every task must score 1.0)
+        run: |
+          set -o pipefail
+          harbor run -p harbor/tasks -a oracle -y -o jobs --job-name oracle -n 4 2>&1 | tee oracle.log
+
+      - name: Check every task's reward
+        run: |
+          rc=0
+          python3 harbor/check_rewards.py jobs/nop 0 --out nop_rewards.json || rc=1
+          python3 harbor/check_rewards.py jobs/oracle 1 --out oracle_rewards.json || rc=1
+          exit $rc
+
+      - name: Keep the job folders and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: harbor-jobs
+          path: |
+            jobs/
+            nop.log
+            oracle.log
+            nop_rewards.json
+            oracle_rewards.json
+          if-no-files-found: warn
+          retention-days: 30
