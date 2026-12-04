@@ -10,7 +10,7 @@ import { fill, num, t, SITE } from "../../engine/words";
 import { registerAction, useControl, getState } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
-import { cw, seg, tok, useAt, usePicture, useStageLive, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
+import { cw, insetBeside, seg, tok, useAt, usePicture, useStageLive, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
 import "../chapters-b.css";
 
 const SCENE = { pack: "data" as const, sceneId: "scene_0103" };
@@ -153,7 +153,17 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   const inCh = useAt(1);
   useEffect(() => {
     if (inCh) void stage.load(SCENE);
+    else stage.inset(null);
   }, [inCh]);
+  // the 3D scene is framed in the part of the view the panel leaves clear
+  const pullPanel = useRef<HTMLDivElement>(null);
+  const modelsPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (atPull) insetBeside(pullPanel.current, "right");
+  }, [atPull]);
+  useEffect(() => {
+    if (atModels) insetBeside(modelsPanel.current, "left");
+  }, [atModels]);
   useEffect(() => {
     if (!atPull) return;
     if (!measured) void runRef.current();
@@ -164,6 +174,16 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   }, [atPull]); // eslint-disable-line react-hooks/exhaustive-deps
   // the reverse move: back at the question, the 3D world gives way to the flat picture again
   const atAsk = useAt(1, 0);
+  // at the question the robot's picture comes first, bright; the answers arrive after it
+  const intro = usePicture(1600);
+  const [introRan, setIntroRan] = useState(false);
+  useEffect(() => {
+    if (!atAsk) return;
+    stage.inset(null);
+    setIntroRan(true);
+    void intro.play();
+  }, [atAsk]); // eslint-disable-line react-hooks/exhaustive-deps
+  const answersK = introRan ? seg(intro.k, 0.4, 1) : 1;
   useEffect(() => {
     if (atAsk && lensRef.current > 0) {
       void stage.lens(false, { camera: "front", dur: DUR.camera });
@@ -199,9 +219,9 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   return (
     <ChapterFrame words={words} className="b-ch1">
       <StopBlock id="ch1.ask">
-        <div className="b-split">
+        <div className="b-split" data-focus="ch1.pick">
           <Photo c={c} show={pick ? marks.k : 0} lines={0} />
-          <div className="b-side" data-focus="ch1.pick">
+          <div className="b-side" style={{ opacity: 0.2 + 0.8 * answersK }}>
             <p className="meta">{t(1, "question")}</p>
             <p className="b-question">{c.question}</p>
             <div className="b-choices" role="group" aria-label={fill(pickW.label)}>
@@ -234,7 +254,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
           <div className="b-lens" style={{ opacity: live ? 1 - lensK : 1 }} aria-hidden={live && lensK >= 1}>
             <Photo c={c} show={1} lines={lines.k} />
           </div>
-          <div className="b-side b-pull-side" data-focus="ch1.turn">
+          <div className="b-side b-pull-side" data-focus="ch1.turn" ref={pullPanel}>
             <p className="b-head">{fill(turnW.label)}</p>
             <p className="meta">{t(1, "measured")}</p>
             <div className="b-bars" data-focus="ch1.measure">
@@ -266,7 +286,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch1.models">
-        <div className="b-side b-wide" data-focus="ch1.models">
+        <div className="b-side b-wide b-models" data-focus="ch1.models" ref={modelsPanel}>
           <p className="b-head">{fill(modelsW.label)}</p>
           <p className="b-question">{c.question}</p>
           <ul className="b-chips">
