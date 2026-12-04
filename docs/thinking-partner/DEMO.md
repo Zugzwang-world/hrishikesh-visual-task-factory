@@ -10,6 +10,21 @@ The storyline for the demo video and the 20 Dec live demo, plus the assets to co
 - **Form text:** [docs/submission.md](../submission.md). **Judge Q&A:** [docs/QA.md](../QA.md).
 - **Phase 2 fills the numbers:** `uv run scripts/refresh_numbers.py` (then `--check`).
 
+## The guided site: the journey (VTF-12, 4 Dec)
+
+The site at https://vtf-task-explorer.vercel.app is the walkthrough, the pitch and the product at once; the film is the same tour recorded in film mode. Every chapter has "Under the hood"; the guide runs on the right arrow alone.
+
+1. **Arrival.** The live 3D workcell. "Take the tour" or "Explore on my own".
+2. **What the robot sees.** The visitor picks the object nearest the gripper in the robot's picture; the picture gives way to the 3D scene and the measured lines show the jug at 10.0 cm, the box at 25.0 cm; all four Claude settings chose the box.
+3. **It isn't one bad picture.** The gap of about 25 points on 234 misleading tasks, per model, and thinking harder moves it by 0; "Send the robot": 25 to 27 wrong grasps in every hundred picks, up to 64 on tasks like this; "You against Claude" with five real traps.
+4. **So we built a factory.** A recipe and a seed become a scene that settles; three cameras; what only the factory knows (outlines, distance); twelve kinds of question.
+5. **Proof without AI.** One task passes seven checks; the funnel from 7,013 candidates to 3,181 shipped; one object moved and the answer flips; a person, blind, beats every model.
+6. **Turn the dials.** Hidden evidence, camera quality and clutter, each model along its measured curve.
+7. **It hunts for failures.** A labelled replay: 1,844 candidates screened by geometry, 120 kept, traps per scene from 1.4 to 4.8; the sealed prediction opens beside the measured scores.
+8. **The real table.** The phone photo and its 3D twin; the planned trap became too close to call, so the factory refused it and asked a question it could prove.
+9. **Run it yourself.** One command; our Mac and GitHub's machine match on scenes, tasks and answers.
+10. **For judges.** Every ask and criterion with "Show me" and its proof; the close.
+
 ## Submission rules (read 25 Nov 2026, brief VTF-09)
 
 From the organizers' public page, [hack2skill.com/event/innodata](https://hack2skill.com/event/innodata) (it renders only with JavaScript; read headless):
