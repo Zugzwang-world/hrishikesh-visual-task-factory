@@ -41,7 +41,7 @@
     "title": "How a breaking-point curve is made",
     "body": [
       "Each dial's tasks are binned: objects on the table, how much of the evidence is visible, and the camera preset. Each bin's accuracy is adjusted for question kind, so a harder family can't fake a curve.",
-      "A logistic regression over every answer puts the dials side by side; below 1, the odds of a right answer fall."
+      "A logistic regression over every answer puts the dials side by side; below one, the odds of a right answer fall."
     ]
   },
   "h6": {
