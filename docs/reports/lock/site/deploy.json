@@ -1,16 +1,32 @@
 {
- "what": "VTF-13 lane D: the one production deploy of the locked site, from the worktree's prebuilt output (vercel pull, vercel build --prod, vercel deploy --prebuilt --prod)",
- "deployment_url": "https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app",
+ "what": "VTF-13 lane D: the locked site's production deploys, each from the worktree's prebuilt output (vercel pull, vercel build --prod, vercel deploy --prebuilt --prod)",
+ "deployment_url": "https://vtf-task-explorer-q88oowsf1-hrizzup.vercel.app",
  "production_url": "https://vtf-task-explorer.vercel.app",
- "inspector_url": "https://vercel.com/hrizzup/vtf-task-explorer/Hup4D1nCfHFk5FMwzi7nSR1JQWvd",
- "deployment_id": "dpl_Hup4D1nCfHFk5FMwzi7nSR1JQWvd",
- "rollback_target": "https://vtf-task-explorer-lf5iwbnsf-hrizzup.vercel.app",
+ "inspector_url": "https://vercel.com/hrizzup/vtf-task-explorer/HFNcB5e1HDnvuiMdCsMzshhPPw61",
+ "deployment_id": "dpl_HFNcB5e1HDnvuiMdCsMzshhPPw61",
+ "reason": "The second deploy's only reason: to correct overstatements a fresh judge found on the live site. The judges' page now says which checks run on what (G1 to G4 and G7 on every task, G6 on a seeded sample, G5 over the set, its no-image baseline a model used only as a measure), the test counts in the image and on CI, mutation by layer, that the Explorer holds a sample while all 3,181 tasks are on Hugging Face, and the pick outcomes beside the wrong grasps; the Explorer says the real photo ships and that masks and depth are exact on the same machine. The tour's words are unchanged: chapter 4's card still says 'Seven checks on every task', because it is in the film.",
+ "rollback_target": "https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app",
  "rolled_back": false,
- "built_from": "branch worktree-agent-ad25949256b309171 with main 6b3e011 merged; the deck commit cc8fb39",
+ "built_from": "branch worktree-agent-ad25949256b309171 with main bb74f5a merged; the wording fix 8322b42",
  "live_checks": {
   "gate": "docs/reports/lock/site/gate_live.json: clean, journey (23 of 23 stops), old links, surface, numbers, links (81 addresses): all pass",
   "explorer": "docs/reports/lock/site/explorer_live.json: 1440 x 900 and 390 x 844, no page or HTTP errors, no overflow, no text under 12 px",
   "media": "docs/reports/lock/site/media_live.json: /film/ plays the film's web copy (1920 x 1080, 177 s) and /judges/ the Docker reel (40 s)",
-  "deck": "https://vtf-task-explorer.vercel.app/deck.pdf is byte for byte docs/slides/vtf_deck.pdf: 937,106 bytes, SHA-256 37c975f2142f52dd7570345414e643f477c4a274a4c65a2fcaa659f76cc6da2c"
- }
+  "deck": "https://vtf-task-explorer.vercel.app/deck.pdf is byte for byte docs/slides/vtf_deck.pdf: 938,829 bytes, SHA-256 9a472363b6c495d33c331da49d77e1b8f5cf6184128cf35b56d16bf828ba934b"
+ },
+ "history": [
+  {
+   "deployment_url": "https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app",
+   "deployment_id": "dpl_Hup4D1nCfHFk5FMwzi7nSR1JQWvd",
+   "inspector_url": "https://vercel.com/hrizzup/vtf-task-explorer/Hup4D1nCfHFk5FMwzi7nSR1JQWvd",
+   "reason": "VTF-13's planned production deploy: the judges' page as the organizers' guide ticked, /film/, /deck.pdf and the Docker reel",
+   "rollback_target": "https://vtf-task-explorer-lf5iwbnsf-hrizzup.vercel.app",
+   "rolled_back": false,
+   "built_from": "main 6b3e011 merged; the deck commit cc8fb39",
+   "live_gate": "six of six: clean, journey (23 of 23 stops), old links, surface, numbers, links (81 addresses); the full report is gate_live.json at commit 717072c",
+   "explorer": "clean at 1440 x 900 and 390 x 844 (explorer_live.json at commit 717072c)",
+   "deck": "/deck.pdf byte for byte the deck of the time: 937,106 bytes, SHA-256 37c975f2142f52dd7570345414e643f477c4a274a4c65a2fcaa659f76cc6da2c",
+   "media": "/film/ and the reel played"
+  }
+ ]
 }

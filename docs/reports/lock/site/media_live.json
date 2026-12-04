@@ -3,7 +3,7 @@
  "/film/": {
   "found": true,
   "src": "https://vtf-task-explorer.vercel.app/site/media/film/vtf_tour_web.mp4",
-  "played_s": 3.84,
+  "played_s": 3.85,
   "paused": false,
   "readyState": 4,
   "duration": 176.967,
@@ -14,7 +14,7 @@
  "/judges/": {
   "found": true,
   "src": "https://vtf-task-explorer.vercel.app/site/media/reel/docker_check.mp4",
-  "played_s": 4,
+  "played_s": 3.99,
   "paused": false,
   "readyState": 4,
   "duration": 40,
