@@ -152,7 +152,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   return (
     <ChapterFrame words={words} className="b-ch3">
       <StopBlock id="ch3.make">
-        <div className="b-split">
+        <div className="b-split b-split-rev">
           <figure className={`b-photo b-made ${live ? "b-gone" : ""}`} aria-hidden={live}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.images.front} alt="" style={{ opacity: seg(k, 0.6, 1) }} />

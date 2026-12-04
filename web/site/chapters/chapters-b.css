@@ -735,3 +735,19 @@
     max-width: none;
   }
 }
+
+/* make a scene: the recipe card on the left, so the scene settling on the stage keeps the right */
+.b-split-rev {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.b-split-rev > .b-side {
+  order: -1;
+}
+@media (max-width: 860px) {
+  .b-split-rev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .b-split-rev > .b-side {
+    order: 0;
+  }
+}
