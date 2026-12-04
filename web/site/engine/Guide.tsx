@@ -8,12 +8,28 @@
 import "./guide/guide.css";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { CHAPTERS, SITE, fill } from "./words";
-import { closeHood, getState, openHood, setState, useSite } from "./store";
-import { attachScrim, setBottomReserve } from "./guide/spotlight";
+import { closeHood, getState, openHood, setState, touched, useSite } from "./store";
+import { attachScrim, setBottomReserve, setRightReserve } from "./guide/spotlight";
 import { attachCursor } from "./guide/cursor";
 import { getUI, setUI, useUI } from "./guide/gstore";
-import { ALL, actPending, back, enterStop, indexOf, isMoving, jump, leave, load, next, parseHash, save, stopAt } from "./guide/tour";
-import { placeCaption } from "./guide/place";
+import {
+  ALL,
+  actPending,
+  back,
+  enterStop,
+  indexOf,
+  isMoving,
+  jump,
+  keepInView,
+  leave,
+  load,
+  next,
+  parseHash,
+  reveal,
+  save,
+  stopAt,
+} from "./guide/tour";
+import { placeAgain } from "./guide/place";
 import { isFilmURL, runFilm } from "./guide/film";
 
 const INVITED = "vtf.guide.invited";
@@ -125,7 +141,9 @@ export default function Guide() {
         (t.isContentEditable ||
           t.tagName === "TEXTAREA" ||
           t.tagName === "SELECT" ||
-          (t.tagName === "INPUT" && !["button", "checkbox", "radio", "submit"].includes((t as HTMLInputElement).type)));
+          (t.tagName === "INPUT" && !["button", "checkbox", "radio", "submit"].includes((t as HTMLInputElement).type)) ||
+          // a control that takes the arrow keys itself (a wipe, a slider, a dial)
+          !!t.closest?.('[role="slider"],[role="spinbutton"],[role="radiogroup"],[role="tablist"],[role="listbox"]'));
       if (e.key === "Escape") {
         e.preventDefault();
         if (s.hood) closeHood();
@@ -276,6 +294,11 @@ function Caption() {
   const say = fill(s?.say) || fill(c?.line);
   const pendingAct = actPending(s);
   const hood = s?.hood ?? c?.hood ?? "map";
+  // "Press “<the control's own label>”", so it is plain what to press
+  const label = s?.act ? (c?.controls?.[s.act.control]?.label as string | undefined) : undefined;
+  const pressLine = label && SITE["guide.press_named"] ? SITE["guide.press_named"].replace("{label}", fill(label)) : SITE["guide.press"];
+  // the last stop: the tour says it is done, and next becomes the way to the judges' page
+  const last = i >= ALL.length - 1 && !pendingAct;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -290,25 +313,31 @@ function Caption() {
     };
   }, []);
 
-  // Never over the focus element: placed at each stop (tour.ts), and again after the visitor
-  // scrolls or the window changes size.
+  // One place per stop (chosen in tour.ts as the stop starts); only a window resize moves it.
   useEffect(() => {
-    placeCaption();
+    placeAgain();
     let t: ReturnType<typeof setTimeout> | undefined;
     const later = () => {
       if (t) clearTimeout(t);
       t = setTimeout(() => {
-        if (!isMoving()) placeCaption();
+        if (!isMoving()) placeAgain();
       }, 160);
     };
-    window.addEventListener("scroll", later, { passive: true });
     window.addEventListener("resize", later);
     return () => {
       if (t) clearTimeout(t);
-      window.removeEventListener("scroll", later);
       window.removeEventListener("resize", later);
     };
   }, []);
+
+  // The visitor did the stop's thing by hand: the dim lifts on the whole stop (nothing moves).
+  const doneByHand = !!s?.act && touched(s.act.control) && !busy;
+  useEffect(() => {
+    if (doneByHand && !isMoving()) {
+      reveal(s, { still: true });
+      void keepInView(s);
+    }
+  }, [doneByHand, s]);
 
   return (
     <div className="g-caption" ref={ref} role="region" aria-label={SITE["chrome.guide"]} aria-live="polite" data-focus="guide.caption">
@@ -321,20 +350,25 @@ function Caption() {
         </span>
       </div>
       <p className="g-say">{say}</p>
-      {pendingAct ? <p className="g-press">{SITE["guide.press"]}</p> : null}
+      {pendingAct ? <p className="g-press">{pressLine}</p> : null}
+      {last ? (
+        <p className="g-done">
+          <strong>{SITE["guide.done"]}</strong> {SITE["guide.done_line"]}
+        </p>
+      ) : null}
       <div className="g-row">
         <button className="g-btn" data-focus="guide.back" onClick={() => void back()} disabled={i <= 0 || busy}>
           <span aria-hidden="true">←</span> {SITE["guide.back"]}
         </button>
-        <button
-          className="g-btn g-btn-primary"
-          data-focus="guide.next"
-          onClick={() => void next()}
-          disabled={i >= ALL.length - 1 && !pendingAct}
-          aria-busy={busy}
-        >
-          {SITE["guide.next"]} <span aria-hidden="true">→</span>
-        </button>
+        {last ? (
+          <a className="g-btn g-btn-primary" data-focus="guide.finish" href="/judges/">
+            {SITE["guide.finish"]} <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <button className="g-btn g-btn-primary" data-focus="guide.next" onClick={() => void next()} aria-busy={busy}>
+            {SITE["guide.next"]} <span aria-hidden="true">→</span>
+          </button>
+        )}
         <span className="g-grow" />
         <button className="g-link" data-focus="guide.hood" onClick={() => openHood(hood)}>
           {SITE["chrome.hood"]}
@@ -354,6 +388,17 @@ function Caption() {
 function Rail({ row = false }: { row?: boolean }) {
   const chapter = useSite((s) => s.chapter);
   const id = row ? "guide.railrow" : "guide.rail";
+  // the side rail keeps a thin strip at the right edge for itself (no content is placed there)
+  useEffect(() => {
+    if (row) return;
+    const set = () => setRightReserve(window.innerWidth > 720 ? 34 : 0);
+    set();
+    window.addEventListener("resize", set);
+    return () => {
+      window.removeEventListener("resize", set);
+      setRightReserve(0);
+    };
+  }, [row]);
   return (
     <nav className={row ? "g-rail-row" : "g-rail"} aria-label={SITE["rail.label"]} data-focus={id}>
       <ol>
@@ -362,15 +407,20 @@ function Rail({ row = false }: { row?: boolean }) {
             <button
               className={`g-rail-item${c.n === chapter ? " on" : ""}${c.n < chapter ? " past" : ""}`}
               aria-current={c.n === chapter ? "step" : undefined}
+              aria-label={`${String(c.n).padStart(2, "0")} ${fill(c.title)}`}
               data-focus={`${id}.${c.n}`}
               onClick={() => {
                 if (getUI().busy && c.n === chapter) return;
                 void jump(c.n);
               }}
-              title={fill(c.title)}
             >
-              <span className="g-rail-n">{String(c.n).padStart(2, "0")}</span>
-              <span className="g-rail-t">{fill(c.title)}</span>
+              <span className="g-rail-tick" aria-hidden="true" />
+              <span className="g-rail-n" aria-hidden="true">
+                {String(c.n).padStart(2, "0")}
+              </span>
+              <span className="g-rail-t" aria-hidden="true">
+                {String(c.n).padStart(2, "0")} · {fill(c.title)}
+              </span>
             </button>
           </li>
         ))}

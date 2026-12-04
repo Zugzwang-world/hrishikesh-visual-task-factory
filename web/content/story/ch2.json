@@ -49,7 +49,7 @@
       "label": "Choose a model",
       "card": {
         "why": "One example proves nothing.",
-        "did": "Asked four Claude settings the same {{TASKS_PER_MODEL}} tasks, split by whether the flat picture agrees with the truth.",
+        "did": "Asked three Claude models, the largest also at its highest effort, the same {{TASKS_PER_MODEL}} tasks, split by whether the flat picture agrees with the truth.",
         "solves": "Shows the failure is systematic."
       }
     },
@@ -72,7 +72,7 @@
     "ch2.you": {
       "label": "You against Claude",
       "card": {
-        "why": "The surest test is trying it yourself.",
+        "why": "A trap is a task where the flat picture points to the wrong object. Try five.",
         "did": "Picked five real traps from our dataset, one of each kind, with every model's recorded answer.",
         "solves": "You see the mistake from the inside, and how you compare."
       }
@@ -88,6 +88,8 @@
     "score": "Your score beside the models'",
     "start": "Start",
     "next_trap": "Next trap",
-    "of": "of"
+    "of": "of",
+    "you_right": "Right.",
+    "you_wrong": "Wrong."
   }
 }

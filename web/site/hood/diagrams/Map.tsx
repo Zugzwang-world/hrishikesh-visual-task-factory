@@ -8,7 +8,7 @@ import Flow, { type FlowSpec } from "../Flow";
 export const MAP: FlowSpec = {
   w: 1280,
   h: 620,
-  step: 430,
+  step: 390,
   label: "System map: recipe and seed, sampler, scene file, Blender and typed programs, gates, task package, eval harness, findings",
   nodes: [
     { id: "recipe", x: 10, y: 216, w: 160, h: 80, step: 0, title: "Recipe and seed", sub: ["YAML parameters", "one run seed"] },
@@ -59,8 +59,8 @@ export const MAP: FlowSpec = {
       count: ["{{HUNT_CANDIDATES}} to {{HUNT_KEPT}} scenes"],
     },
     {
-      id: "twin", x: 400, y: 440, w: 175, h: 112, step: 18, tone: "side",
-      title: "Physical twin", sub: ["G8 placement check", "ArUco markers, pose", "as-placed twin"],
+      id: "twin", x: 400, y: 440, w: 175, h: 124, step: 18, tone: "side",
+      title: "Physical twin", sub: ["G8 placement check", "ArUco markers, pose", "as-placed twin"], count: ["{{HOOD_REAL_QUESTIONS}} tasks, one photo"],
     },
   ],
   edges: [

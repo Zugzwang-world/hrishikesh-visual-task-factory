@@ -122,7 +122,14 @@ export default function Ch5({ words }: { words: ChapterWords }) {
         curves?.camera.bins[i] ??
         ""
       );
-    return curves?.[a]?.bins[i] ?? "";
+    // plain words around the measured bins: "All in view", "80–99% in view", "2–5 objects"
+    const bin = curves?.[a]?.bins[i] ?? "";
+    let name = bin;
+    if (a === "visible")
+      name =
+        i === 0 ? t(5, "visible_all") : slot(t(5, "visible_level"), { bin });
+    if (a === "objects") name = slot(t(5, "objects_level"), { bin });
+    return name.charAt(0).toUpperCase() + name.slice(1);
   };
 
   return (
@@ -261,9 +268,9 @@ function Example({
   );
 }
 
-const W = 420;
-const H = 250;
-const PAD = { l: 40, r: 16, t: 20, b: 34 };
+const W = 540;
+const H = 268;
+const PAD = { l: 40, r: 16, t: 20, b: 52 };
 
 function Chart({
   title,
@@ -334,7 +341,7 @@ function Chart({
           <text
             key={i}
             x={x(i)}
-            y={H - PAD.b + 22}
+            y={H - PAD.b + 20 + (i % 2) * 17}
             className={`c-tick${i === level ? " on" : ""}`}
             textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
           >

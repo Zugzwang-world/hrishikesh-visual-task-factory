@@ -85,9 +85,7 @@
      "obj_00"
     ],
     "choices": [
-     "tin",
      "cube",
-     "can",
      "elephant"
     ],
     "models": [
@@ -316,6 +314,27 @@
     "lighting": "coloured",
     "n_stacks": 2,
     "n_containers": 2,
+    "objects": [
+     "brown croissant",
+     "brown basket",
+     "brown screwdriver",
+     "grey wrench",
+     "brown bowl",
+     "red apple",
+     "blue can",
+     "grey rock",
+     "purple bottle",
+     "pink lychee",
+     "brown box",
+     "black pliers",
+     "brown onion",
+     "brown can",
+     "black ball",
+     "white baseball",
+     "black block",
+     "yellow duck",
+     "red block"
+    ],
     "images": {
      "overhead": "/data/scene_0014/overhead.jpg",
      "front": "/data/scene_0014/front.jpg",
@@ -334,6 +353,16 @@
     "lighting": "normal",
     "n_stacks": 1,
     "n_containers": 1,
+    "objects": [
+     "green cylinder",
+     "brown onion",
+     "yellow lemon",
+     "red tin",
+     "green lime",
+     "brown elephant",
+     "brown bowl",
+     "yellow duck"
+    ],
     "images": {
      "overhead": "/data/scene_0040/overhead.jpg",
      "front": "/data/scene_0040/front.jpg",
@@ -352,6 +381,31 @@
     "lighting": "normal",
     "n_stacks": 2,
     "n_containers": 2,
+    "objects": [
+     "red block",
+     "black avocado",
+     "black pliers",
+     "black block",
+     "red block",
+     "grey rock",
+     "brown hammer",
+     "orange ball",
+     "red block",
+     "brown bowl",
+     "white cube",
+     "red apple",
+     "brown elephant",
+     "brown croissant",
+     "brown kiwi",
+     "purple bottle",
+     "brown box",
+     "black cylinder",
+     "white tape",
+     "brown basket",
+     "brown can",
+     "pink lychee",
+     "white jug"
+    ],
     "images": {
      "overhead": "/data/scene_0251/overhead.jpg",
      "front": "/data/scene_0251/front.jpg",
@@ -612,10 +666,6 @@
       "obj_08"
      ],
      "choices": [
-      "lemon",
-      "croissant",
-      "rock",
-      "can",
       "lime",
       "bowl"
      ],
@@ -720,10 +770,10 @@
       "obj_05"
      ],
      "choices": [
-      "bowl",
       "can",
       "spoon",
       "hammer",
+      "white cube",
       "blue cube",
       "tape"
      ],
@@ -1629,18 +1679,6 @@
   "text": "167",
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates.G2.run - gates.G2.pass"
- },
- "HOOD_G3_REJECTED": {
-  "value": 20,
-  "text": "20",
-  "source": "docs/reports/v1/FROZEN.json",
-  "key": "gates.G3.run - gates.G3.pass"
- },
- "HOOD_G4_REJECTED": {
-  "value": 4,
-  "text": "4",
-  "source": "docs/reports/v1/FROZEN.json",
-  "key": "gates.G4.run - gates.G4.pass"
  },
  "HOOD_G5_DROPPED": {
   "value": 778,
@@ -2603,6 +2641,17 @@
   "text": "5.7",
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.tape_cm"
+ },
+ "REAL_TRAP_PAIR": {
+  "value": {
+   "program": "room_between",
+   "a": "obj_01",
+   "b": "obj_04",
+   "item": "obj_00"
+  },
+  "text": "",
+  "source": "scripts/real_h1.py",
+  "key": "TAPE_Q.params (object ids from the constants)"
  },
  "REAL_YES_NEEDS": {
   "value": 2.0,

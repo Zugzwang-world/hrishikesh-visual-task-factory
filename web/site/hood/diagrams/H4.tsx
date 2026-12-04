@@ -10,10 +10,10 @@ type G = Record<string, { run: number; pass: number; rate: number }>;
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-const ROW = 800;
-const GATES_AT = 4300;
-const AUDIT_AT = 6400;
-const TOTAL = AUDIT_AT + 9 * 360 + 600;
+const ROW = 680;
+const GATES_AT = 3700;
+const AUDIT_AT = 5500;
+const TOTAL = AUDIT_AT + 9 * 320 + 600;
 
 const BAR_X = 250;
 const BAR_W = 430;
@@ -21,7 +21,7 @@ const BAR_W = 430;
 const AUDIT: FlowSpec = {
   w: 1280,
   h: 640,
-  step: 360,
+  step: 320,
   label: "The audit's loop",
   nodes: [
     { id: "sample", x: 20, y: 494, w: 270, h: 106, step: 0, title: "Sample", sub: ["from frozen v1"], count: ["{{AUDIT_SAMPLED}} tasks"] },
@@ -43,7 +43,7 @@ const AUDIT: FlowSpec = {
     { pts: [[290, 547], [340, 547]], step: 1 },
     { pts: [[610, 547], [660, 547]], step: 3 },
     { pts: [[940, 547], [990, 547]], step: 5 },
-    { pts: [[1125, 600], [1125, 620], [155, 620], [155, 600]], step: 7, label: "next run", at: [640, 636], tone: "side" },
+    { pts: [[1125, 600], [1125, 620], [155, 620], [155, 600]], step: 7, label: "next run", at: [640, 613], tone: "side" },
   ],
 };
 
@@ -65,7 +65,7 @@ export default function H4({ run }: { run: number }) {
     { id: "G2", name: "Second computation", how: "recomputed from index and depth pixels", pass: g("G2").pass, of: g("G2").run },
     { id: "G3", name: "Evidence visible", how: "each needed object visible enough", pass: g("G3").pass, of: g("G3").run },
     { id: "G4", name: "No near-ties", how: "metric and pixel margins", pass: g("G4").pass, of: g("G4").run },
-    { id: "G5", name: "Vision necessity", how: "balanced answers; blind baselines", pass: num("SHIPPED"), of: num("WITH_TWINS") },
+    { id: "G5", name: "Vision necessity", how: "balanced; no image {{BLIND_NO_IMAGE}}, prior {{BLIND_PRIOR}}", pass: num("SHIPPED"), of: num("WITH_TWINS") },
     { id: "G6", name: "Counterfactual twin", how: "move one object: the answer changes", pass: g("G6").pass, of: g("G6").run },
     { id: "G7", name: "Determinism", how: "same seed, same bytes", pass: g("G7").pass, of: g("G7").run },
   ];
@@ -119,7 +119,7 @@ export default function H4({ run }: { run: number }) {
         EACH GATE: METHOD, PASSED OF RUN
       </text>
       {table.map((r, j) => {
-        const s = GATES_AT + j * 240;
+        const s = GATES_AT + j * 200;
         const k = seg(t, s, 420);
         const kb = seg(t, s + 200, 600);
         const y = 60 + j * 54;
@@ -133,7 +133,7 @@ export default function H4({ run }: { run: number }) {
               {r.name}
             </text>
             <text x={830} y={y + 19} className="flow-sub">
-              {r.how}
+              {fill(r.how)}
             </text>
             <text x={1260} y={y} textAnchor="end" className="flow-count">
               {`${fmt(r.pass)} of ${fmt(r.of)}`}

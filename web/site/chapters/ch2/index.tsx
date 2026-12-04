@@ -8,7 +8,7 @@ import { fill, t, SITE } from "../../engine/words";
 import { registerAction, touched, useControl } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
-import { cw, seg, tok, useAt, usePicture, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
+import { cw, insetBeside, seg, tok, useAt, usePicture, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
 import "../chapters-b.css";
 
 type Gap = { setting: string; label: string; agree: number; conflict: number; gap: number };
@@ -24,23 +24,46 @@ function effective(model: string, think: boolean) {
   return model === OPUS && think ? XHIGH : model;
 }
 
-/** Cell i of a hundred is lit when the count crosses it: the lit cells spread evenly. */
-function lit(i: number, n: number) {
-  return Math.floor(((i + 1) * n) / 100) > Math.floor((i * n) / 100);
+/**
+ * Which of a hundred picks went wrong: the first n places of a fixed shuffle of 0..99 (a seeded
+ * generator, so the pattern looks irregular and is the same every time). Only the count, n, comes
+ * from the records; where the wrong picks fall in the grid is illustration.
+ */
+function shuffled(seed: number): number[] {
+  let s = seed >>> 0;
+  const rnd = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const a = Array.from({ length: 100 }, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const ORDER = shuffled(20261204);
+function litSet(n: number): Set<number> {
+  return new Set(ORDER.slice(0, Math.max(0, Math.min(100, Math.round(n)))));
 }
 
 function Picks({ n, k, label }: { n: number; k: number; label: string }) {
   const shown = Math.floor(k * 100);
-  const wrong = Array.from({ length: shown }, (_, i) => (lit(i, n) ? 1 : 0)).reduce((a: number, b: number) => a + b, 0);
+  const wrongSet = litSet(n);
+  const lit = (i: number) => wrongSet.has(i);
+  const wrong = Array.from({ length: shown }, (_, i) => (lit(i) ? 1 : 0)).reduce((a: number, b: number) => a + b, 0);
   return (
     <div className="b-picks">
       <div className="b-grid" aria-hidden="true">
         {Array.from({ length: 100 }, (_, i) => (
-          <span key={i} className={`b-cell ${i < shown ? (lit(i, n) ? "wrong" : "done") : ""}`} />
+          <span key={i} className={`b-cell ${i < shown ? (lit(i) ? "wrong" : "done") : ""}`} />
         ))}
       </div>
       <p className="b-picks-n">
-        <span className="number">{k > 0 ? wrong : " "}</span> <span className="muted">{label}</span>
+        <span className="b-picks-model">{label}</span> <span className="number">{k > 0 ? wrong : "\u00a0"}</span>
       </p>
     </div>
   );
@@ -138,6 +161,12 @@ function YouAgainst({ words }: { words: ChapterWords }) {
               </div>
               {answered ? (
                 <>
+                  <div className="b-you-next">
+                    <p className="b-verdict">{pick === task.truth ? t(2, "you_right") : t(2, "you_wrong")}</p>
+                    <button type="button" className="btn btn-primary" onClick={() => setSt({ ...st, i: st.i + 1 })}>
+                      {t(2, "next_trap")}
+                    </button>
+                  </div>
                   <ul className="b-chips b-chips-4">
                     {task.models.map((m, i) => {
                       const k = seg(reveal.k, i * 0.15, i * 0.15 + 0.4);
@@ -151,9 +180,6 @@ function YouAgainst({ words }: { words: ChapterWords }) {
                       );
                     })}
                   </ul>
-                  <button type="button" className="btn b-replay" onClick={() => setSt({ ...st, i: st.i + 1 })}>
-                    {t(2, "next_trap")}
-                  </button>
                 </>
               ) : null}
             </div>
@@ -177,7 +203,8 @@ export default function Ch2({ words }: { words: ChapterWords }) {
   const [sent, setSent] = useControl<number>("ch2.send", 0);
   const setting = effective(model, think);
   const g = gaps.find((x) => x.setting === setting);
-  const gr = grasps.find((x) => x.setting === setting);
+  // the robot's cost follows the chosen model at its standard setting (think harder belongs to the gap alone)
+  const gr = grasps.find((x) => x.setting === model);
 
   // the two bars move from where they were to the chosen setting's values, on the clock
   const bars = usePicture(900);
@@ -203,9 +230,17 @@ export default function Ch2({ words }: { words: ChapterWords }) {
 
   // send the robot: the gripper travels to the object the models named, then a hundred picks tick by
   const picks = usePicture(3600, (x) => x);
+  const costPanel = useRef<HTMLDivElement>(null);
+  const atCost = useAt(2, 1);
+  useEffect(() => {
+    if (atCost) insetBeside(costPanel.current, "right");
+    else stage.inset(null);
+  }, [atCost]);
+  // the gripper travels in the open first; the hundred picks arrive only once it has got there
   const send = async () => {
     setSent(1);
     picks.reset();
+    insetBeside(costPanel.current, "right");
     await stage.load(TRAP_SCENE);
     if (trap) {
       stage.mark([
@@ -291,15 +326,26 @@ export default function Ch2({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch2.cost">
-        <div className="b-side b-cost" data-focus="ch2.send">
-          <button type="button" className="btn btn-primary" onClick={() => void send()}>
+        <div className="b-side b-cost" data-focus="ch2.send" ref={costPanel}>
+          <button type="button" className="btn btn-primary b-send" onClick={() => void send()}>
             {fill(sendW.label)}
           </button>
-          <p className="b-setting">{gr?.label}</p>
           {gr ? (
-            <div className="b-picks2">
-              <Picks n={gr.all} k={seg(picks.k, 0, 0.5)} label={t(2, "picks")} />
-              <Picks n={gr.trap} k={seg(picks.k, 0.5, 1)} label={t(2, "picks_traps")} />
+            <div className="b-picks2" style={{ opacity: picks.k > 0 ? 1 : 0 }}>
+              {[
+                { range: fill("{{WRONG_GRASP_RANGE}}"), label: t(2, "picks"), n: gr.all, k: seg(picks.k, 0, 0.45) },
+                { range: fill("{{WRONG_GRASP_TRAPS_RANGE}}"), label: t(2, "picks_traps"), n: gr.trap, k: seg(picks.k, 0.45, 0.9) },
+              ].map((p) => (
+                <div key={p.label} className="b-pickcol">
+                  <p className="b-range">
+                    <span className="number" style={{ opacity: seg(picks.k, 0.9, 1) }}>
+                      {p.range}
+                    </span>{" "}
+                    <span className="muted">{p.label}</span>
+                  </p>
+                  <Picks n={p.n} k={p.k} label={gr.label} />
+                </div>
+              ))}
             </div>
           ) : null}
           <ControlCard card={sendW.card} focus="ch2.send" />
