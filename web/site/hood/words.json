@@ -1,0 +1,12 @@
+{
+  "kicker": "Under the hood",
+  "replay": "Replay",
+  "still": "Still",
+  "map": {
+    "title": "The whole system",
+    "body": [
+      "A recipe and seed go through the sampler into a scene file: the truth. Blender {{HOOD_BLENDER}} settles and renders it; typed programs ask and answer from it (G1); model-free gates G2 to G7 check them against the pixels.",
+      "{{SHIPPED}} of {{CANDIDATES}} candidates shipped, every drop logged. Dashed: the hunt screens before rendering; the physical twin is G8."
+    ]
+  }
+}
