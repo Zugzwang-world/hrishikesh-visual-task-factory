@@ -461,7 +461,7 @@
           ]
         }
       },
-      "seconds": 4.0
+      "seconds": 3.8
     },
     "gates": {
       "sample": {
@@ -11944,7 +11944,7 @@
           "cause": "task_id"
         }
       ],
-      "seconds": 192.9,
+      "seconds": 191.7,
       "identity_census": {
         "tasks": 3181,
         "id_recomputes": 3181,
@@ -11999,9 +11999,9 @@
         "tests": {
           "exit": 0,
           "failed": [],
-          "seconds": 36.6,
+          "seconds": 36.0,
           "tail": [
-            "126 passed, 2 warnings in 35.81s"
+            "129 passed, 2 warnings in 35.29s"
           ]
         },
         "answers_agree": 357,
@@ -12011,11 +12011,11 @@
       "made": 41,
       "caught": 41,
       "caught_by": {
-        "tests": 38,
+        "tests": 41,
         "recompute": 28,
         "G2": 20
       },
-      "caught_by_tests": 38,
+      "caught_by_tests": 41,
       "caught_by_second_computation": 28,
       "survivors": 0,
       "survivor_ids": [],
@@ -12094,9 +12094,9 @@
             "failed": [
               "tests/test_programs.py::test_count_all_counts_every_object"
             ],
-            "seconds": 11.6,
+            "seconds": 11.7,
             "tail": [
-              "1 failed, 22 passed, 2 warnings in 10.16s"
+              "1 failed, 22 passed, 2 warnings in 10.27s"
             ]
           },
           "recompute_tasks": 30,
@@ -12141,9 +12141,9 @@
             "failed": [
               "tests/test_programs.py::test_colour_and_category_counts_sum_to_count_all"
             ],
-            "seconds": 7.7,
+            "seconds": 7.6,
             "tail": [
-              "1 failed, 23 passed, 2 warnings in 6.64s"
+              "1 failed, 23 passed, 2 warnings in 6.50s"
             ]
           },
           "recompute_tasks": 30,
@@ -12188,9 +12188,9 @@
             "failed": [
               "tests/test_programs.py::test_count_all_counts_every_object"
             ],
-            "seconds": 4.4,
+            "seconds": 4.6,
             "tail": [
-              "1 failed, 22 passed, 2 warnings in 3.54s"
+              "1 failed, 22 passed, 2 warnings in 3.70s"
             ]
           },
           "recompute_tasks": 30,
@@ -12229,9 +12229,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_count_category_refuses_when_a_synonym_is_present"
             ],
-            "seconds": 63.4,
+            "seconds": 58.7,
             "tail": [
-              "1 failed, 114 passed, 2 warnings in 62.30s (0:01:02)"
+              "1 failed, 114 passed, 2 warnings in 57.72s"
             ]
           },
           "recompute_tasks": 30,
@@ -12257,7 +12257,7 @@
             ],
             "seconds": 7.8,
             "tail": [
-              "1 failed, 23 passed, 2 warnings in 6.78s"
+              "1 failed, 23 passed, 2 warnings in 6.65s"
             ]
           },
           "recompute_tasks": 30,
@@ -12302,9 +12302,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_count_color_in_leaves_out_the_container"
             ],
-            "seconds": 69.0,
+            "seconds": 63.5,
             "tail": [
-              "1 failed, 119 passed, 2 warnings in 67.82s (0:01:07)"
+              "1 failed, 119 passed, 2 warnings in 62.27s (0:01:02)"
             ]
           },
           "recompute_tasks": 30,
@@ -12349,9 +12349,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_count_color_in_leaves_out_the_container"
             ],
-            "seconds": 69.3,
+            "seconds": 63.0,
             "tail": [
-              "1 failed, 119 passed, 2 warnings in 68.13s (0:01:08)"
+              "1 failed, 119 passed, 2 warnings in 61.78s (0:01:01)"
             ]
           },
           "recompute_tasks": 30,
@@ -12375,9 +12375,9 @@
             "failed": [
               "tests/test_programs.py::test_nearest_is_no_farther_than_any_other"
             ],
-            "seconds": 63.9,
+            "seconds": 58.5,
             "tail": [
-              "1 failed, 25 passed, 2 warnings in 60.64s (0:01:00)"
+              "1 failed, 25 passed, 2 warnings in 55.62s"
             ]
           },
           "recompute_tasks": 30,
@@ -12421,9 +12421,9 @@
             "failed": [
               "tests/test_programs.py::test_nearest_is_no_farther_than_any_other"
             ],
-            "seconds": 13.2,
+            "seconds": 11.6,
             "tail": [
-              "1 failed, 25 passed, 2 warnings in 11.89s"
+              "1 failed, 25 passed, 2 warnings in 10.39s"
             ]
           },
           "recompute_tasks": 30,
@@ -12464,9 +12464,9 @@
             "failed": [
               "tests/test_programs.py::test_nearest_is_no_farther_than_any_other"
             ],
-            "seconds": 51.5,
+            "seconds": 50.9,
             "tail": [
-              "1 failed, 25 passed, 2 warnings in 48.26s"
+              "1 failed, 25 passed, 2 warnings in 47.55s"
             ]
           },
           "recompute_tasks": 30,
@@ -12507,9 +12507,9 @@
             "failed": [
               "tests/test_programs.py::test_nearest_is_no_farther_than_any_other"
             ],
-            "seconds": 21.3,
+            "seconds": 20.4,
             "tail": [
-              "1 failed, 25 passed, 2 warnings in 19.76s"
+              "1 failed, 25 passed, 2 warnings in 18.84s"
             ]
           },
           "recompute_tasks": 30,
@@ -12533,9 +12533,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_distance_is_measured_along_the_table"
             ],
-            "seconds": 82.2,
+            "seconds": 77.9,
             "tail": [
-              "1 failed, 124 passed, 2 warnings in 80.81s (0:01:20)"
+              "1 failed, 124 passed, 2 warnings in 76.26s (0:01:16)"
             ]
           },
           "recompute_tasks": 30,
@@ -12580,9 +12580,9 @@
             "failed": [
               "tests/test_programs.py::test_distance_cm_matches_brute_force"
             ],
-            "seconds": 31.0,
+            "seconds": 29.1,
             "tail": [
-              "1 failed, 44 passed, 2 warnings in 28.86s"
+              "1 failed, 44 passed, 2 warnings in 26.67s"
             ]
           },
           "recompute_tasks": 30,
@@ -12627,9 +12627,9 @@
             "failed": [
               "tests/test_programs.py::test_distance_cm_matches_brute_force"
             ],
-            "seconds": 32.2,
+            "seconds": 30.1,
             "tail": [
-              "1 failed, 44 passed, 2 warnings in 29.67s"
+              "1 failed, 44 passed, 2 warnings in 27.93s"
             ]
           },
           "recompute_tasks": 30,
@@ -12674,9 +12674,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_distance_refuses_objects_closer_than_8_cm"
             ],
-            "seconds": 80.9,
+            "seconds": 81.8,
             "tail": [
-              "1 failed, 125 passed, 2 warnings in 79.52s (0:01:19)"
+              "1 failed, 128 passed, 2 warnings in 80.16s (0:01:20)"
             ]
           },
           "recompute_tasks": 30,
@@ -12700,9 +12700,9 @@
             "failed": [
               "tests/test_programs.py::test_front_to_back_threshold_is_exact_per_rig[0.0-True-overhead-0.04]"
             ],
-            "seconds": 14.1,
+            "seconds": 14.5,
             "tail": [
-              "1 failed, 39 passed, 2 warnings in 12.75s"
+              "1 failed, 39 passed, 2 warnings in 13.10s"
             ]
           },
           "recompute_tasks": 30,
@@ -12743,9 +12743,9 @@
             "failed": [
               "tests/test_programs.py::test_front_to_back_is_symmetric_and_uses_depth"
             ],
-            "seconds": 27.6,
+            "seconds": 25.4,
             "tail": [
-              "1 failed, 36 passed, 2 warnings in 25.22s"
+              "1 failed, 36 passed, 2 warnings in 23.40s"
             ]
           },
           "recompute_tasks": 30,
@@ -12786,9 +12786,9 @@
             "failed": [
               "tests/test_programs.py::test_front_to_back_rejects_when_distance_disagrees_with_depth"
             ],
-            "seconds": 17.7,
+            "seconds": 16.2,
             "tail": [
-              "1 failed, 43 passed, 2 warnings in 16.19s"
+              "1 failed, 43 passed, 2 warnings in 14.82s"
             ]
           },
           "recompute_tasks": 30,
@@ -12812,9 +12812,9 @@
             "failed": [
               "tests/test_programs.py::test_relation_matches_brute_force"
             ],
-            "seconds": 82.2,
+            "seconds": 84.7,
             "tail": [
-              "1 failed, 45 passed, 2 warnings in 73.37s (0:01:13)"
+              "1 failed, 45 passed, 2 warnings in 76.85s (0:01:16)"
             ]
           },
           "recompute_tasks": 30,
@@ -12853,11 +12853,13 @@
           "kind": "wrong frame",
           "what": "'right' is the world's x axis, not the camera's right",
           "tests": {
-            "exit": 0,
-            "failed": [],
-            "seconds": 82.7,
+            "exit": 1,
+            "failed": [
+              "tests/test_proof_program_rules.py::test_relation_right_is_the_cameras_right"
+            ],
+            "seconds": 83.0,
             "tail": [
-              "126 passed, 2 warnings in 81.35s (0:01:21)"
+              "1 failed, 125 passed, 2 warnings in 81.42s (0:01:21)"
             ]
           },
           "recompute_tasks": 30,
@@ -12883,6 +12885,7 @@
             }
           ],
           "caught_by": [
+            "tests",
             "recompute",
             "G2"
           ],
@@ -12899,9 +12902,9 @@
             "failed": [
               "tests/test_programs.py::test_relation_matches_brute_force"
             ],
-            "seconds": 68.5,
+            "seconds": 69.2,
             "tail": [
-              "1 failed, 45 passed, 2 warnings in 64.16s (0:01:04)"
+              "1 failed, 45 passed, 2 warnings in 64.69s (0:01:04)"
             ]
           },
           "recompute_tasks": 30,
@@ -12945,9 +12948,9 @@
             "failed": [
               "tests/test_programs_v2.py::test_every_twin_edit_changes_the_answer"
             ],
-            "seconds": 74.4,
+            "seconds": 73.8,
             "tail": [
-              "1 failed, 58 passed, 2 warnings in 73.10s (0:01:13)"
+              "1 failed, 58 passed, 2 warnings in 72.38s (0:01:12)"
             ]
           },
           "recompute_tasks": 30,
@@ -12988,9 +12991,9 @@
             "failed": [
               "tests/test_programs_v2.py::test_every_family_accepts_with_trace_and_margins"
             ],
-            "seconds": 21.1,
+            "seconds": 20.4,
             "tail": [
-              "1 failed, 51 passed, 2 warnings in 19.74s"
+              "1 failed, 51 passed, 2 warnings in 18.98s"
             ]
           },
           "recompute_tasks": 30,
@@ -13031,9 +13034,9 @@
             "failed": [
               "tests/test_programs_v2.py::test_support_and_containment_follow_the_placement"
             ],
-            "seconds": 34.8,
+            "seconds": 34.4,
             "tail": [
-              "1 failed, 54 passed, 2 warnings in 33.20s"
+              "1 failed, 54 passed, 2 warnings in 32.86s"
             ]
           },
           "recompute_tasks": 30,
@@ -13078,9 +13081,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_support_never_says_table_for_an_object_in_the_air"
             ],
-            "seconds": 90.5,
+            "seconds": 80.3,
             "tail": [
-              "1 failed, 120 passed, 2 warnings in 89.01s (0:01:29)"
+              "1 failed, 120 passed, 2 warnings in 78.59s (0:01:18)"
             ]
           },
           "recompute_tasks": 30,
@@ -13104,9 +13107,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_contents_needs_the_object_below_the_rim"
             ],
-            "seconds": 91.3,
+            "seconds": 79.2,
             "tail": [
-              "1 failed, 116 passed, 2 warnings in 89.75s (0:01:29)"
+              "1 failed, 116 passed, 2 warnings in 77.74s (0:01:17)"
             ]
           },
           "recompute_tasks": 30,
@@ -13130,9 +13133,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_contents_is_judged_in_the_containers_own_frame"
             ],
-            "seconds": 90.4,
+            "seconds": 78.2,
             "tail": [
-              "1 failed, 117 passed, 2 warnings in 88.59s (0:01:28)"
+              "1 failed, 117 passed, 2 warnings in 76.80s (0:01:16)"
             ]
           },
           "recompute_tasks": 30,
@@ -13156,9 +13159,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_contents_allows_for_the_wall"
             ],
-            "seconds": 89.9,
+            "seconds": 78.2,
             "tail": [
-              "1 failed, 118 passed, 2 warnings in 87.96s (0:01:27)"
+              "1 failed, 118 passed, 2 warnings in 76.92s (0:01:16)"
             ]
           },
           "recompute_tasks": 30,
@@ -13182,9 +13185,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_contents_needs_the_object_below_the_rim"
             ],
-            "seconds": 91.9,
+            "seconds": 81.2,
             "tail": [
-              "1 failed, 116 passed, 2 warnings in 89.29s (0:01:29)"
+              "1 failed, 116 passed, 2 warnings in 79.48s (0:01:19)"
             ]
           },
           "recompute_tasks": 30,
@@ -13208,9 +13211,9 @@
             "failed": [
               "tests/test_programs_v2.py::test_every_family_accepts_with_trace_and_margins"
             ],
-            "seconds": 28.1,
+            "seconds": 26.0,
             "tail": [
-              "1 failed, 51 passed, 2 warnings in 26.25s"
+              "1 failed, 51 passed, 2 warnings in 24.62s"
             ]
           },
           "recompute_tasks": 30,
@@ -13247,11 +13250,13 @@
           "kind": "wrong layer",
           "what": "the occluder's full silhouette (amodal) instead of its visible pixels",
           "tests": {
-            "exit": 0,
-            "failed": [],
-            "seconds": 95.1,
+            "exit": 1,
+            "failed": [
+              "tests/test_proof_program_rules.py::test_occlusion_counts_only_what_the_occluder_visibly_covers"
+            ],
+            "seconds": 82.5,
             "tail": [
-              "126 passed, 2 warnings in 93.83s (0:01:33)"
+              "1 failed, 126 passed, 2 warnings in 80.89s (0:01:20)"
             ]
           },
           "recompute_tasks": 30,
@@ -13271,6 +13276,7 @@
             }
           ],
           "caught_by": [
+            "tests",
             "recompute"
           ],
           "caught": true
@@ -13286,9 +13292,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_occlusion_refuses_the_object_the_occluder_rests_on"
             ],
-            "seconds": 93.4,
+            "seconds": 83.6,
             "tail": [
-              "1 failed, 115 passed, 2 warnings in 91.73s (0:01:31)"
+              "1 failed, 115 passed, 2 warnings in 82.08s (0:01:22)"
             ]
           },
           "recompute_tasks": 30,
@@ -13312,9 +13318,9 @@
             "failed": [
               "tests/test_programs.py::test_in_zone_matches_brute_force"
             ],
-            "seconds": 40.3,
+            "seconds": 28.5,
             "tail": [
-              "1 failed, 46 passed, 2 warnings in 37.85s"
+              "1 failed, 46 passed, 2 warnings in 26.83s"
             ]
           },
           "recompute_tasks": 30,
@@ -13373,9 +13379,9 @@
             "failed": [
               "tests/test_programs.py::test_in_zone_matches_brute_force"
             ],
-            "seconds": 27.5,
+            "seconds": 22.4,
             "tail": [
-              "1 failed, 46 passed, 2 warnings in 25.86s"
+              "1 failed, 46 passed, 2 warnings in 20.87s"
             ]
           },
           "recompute_tasks": 30,
@@ -13429,11 +13435,13 @@
           "kind": "wrong frame",
           "what": "the flat-picture rule as truth: inside the zone's outline in the image instead of on the table",
           "tests": {
-            "exit": 0,
-            "failed": [],
-            "seconds": 82.1,
+            "exit": 1,
+            "failed": [
+              "tests/test_proof_program_rules.py::test_reachability_is_decided_on_the_table_not_in_the_picture"
+            ],
+            "seconds": 80.3,
             "tail": [
-              "126 passed, 2 warnings in 80.62s (0:01:20)"
+              "1 failed, 127 passed, 2 warnings in 78.66s (0:01:18)"
             ]
           },
           "recompute_tasks": 30,
@@ -13455,6 +13463,7 @@
             }
           ],
           "caught_by": [
+            "tests",
             "recompute",
             "G2"
           ],
@@ -13471,9 +13480,9 @@
             "failed": [
               "tests/test_gates.py::test_room_between_program_fits_beside_a_blocker"
             ],
-            "seconds": 100.2,
+            "seconds": 103.3,
             "tail": [
-              "1 failed, 90 passed, 2 warnings in 98.55s (0:01:38)"
+              "1 failed, 90 passed, 2 warnings in 101.38s (0:01:41)"
             ]
           },
           "recompute_tasks": 25,
@@ -13516,9 +13525,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_free_space_yes_needs_room_for_the_items_largest_width"
             ],
-            "seconds": 78.3,
+            "seconds": 79.3,
             "tail": [
-              "1 failed, 121 passed, 2 warnings in 76.85s (0:01:16)"
+              "1 failed, 121 passed, 2 warnings in 77.47s (0:01:17)"
             ]
           },
           "recompute_tasks": 25,
@@ -13542,9 +13551,9 @@
             "failed": [
               "tests/test_gates.py::test_room_between_program_fits_beside_a_blocker"
             ],
-            "seconds": 65.1,
+            "seconds": 65.4,
             "tail": [
-              "1 failed, 90 passed, 2 warnings in 63.57s (0:01:03)"
+              "1 failed, 90 passed, 2 warnings in 63.84s (0:01:03)"
             ]
           },
           "recompute_tasks": 25,
@@ -13577,9 +13586,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_gripper_view_looks_at_the_image_centre"
             ],
-            "seconds": 80.5,
+            "seconds": 82.6,
             "tail": [
-              "1 failed, 123 passed, 2 warnings in 78.75s (0:01:18)"
+              "1 failed, 123 passed, 2 warnings in 81.01s (0:01:21)"
             ]
           },
           "recompute_tasks": 30,
@@ -13621,9 +13630,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_gripper_view_refuses_when_two_objects_share_the_centre"
             ],
-            "seconds": 79.4,
+            "seconds": 81.9,
             "tail": [
-              "1 failed, 122 passed, 2 warnings in 77.79s (0:01:17)"
+              "1 failed, 122 passed, 2 warnings in 80.30s (0:01:20)"
             ]
           },
           "recompute_tasks": 30,
@@ -13668,9 +13677,9 @@
             "failed": [
               "tests/test_proof_program_rules.py::test_gripper_view_refuses_when_two_objects_share_the_centre"
             ],
-            "seconds": 69.6,
+            "seconds": 71.8,
             "tail": [
-              "1 failed, 122 passed, 2 warnings in 68.31s (0:01:08)"
+              "1 failed, 122 passed, 2 warnings in 70.49s (0:01:10)"
             ]
           },
           "recompute_tasks": 30,
@@ -13701,9 +13710,9 @@
             "failed": [
               "tests/test_gates.py::test_room_between_program_fits_beside_a_blocker"
             ],
-            "seconds": 56.4,
+            "seconds": 57.4,
             "tail": [
-              "1 failed, 90 passed, 2 warnings in 54.96s"
+              "1 failed, 90 passed, 2 warnings in 56.12s"
             ]
           },
           "recompute_tasks": 72,
@@ -13751,9 +13760,9 @@
             "failed": [
               "tests/test_gates.py::test_g3_counts_the_part_outside_the_frame"
             ],
-            "seconds": 67.3,
+            "seconds": 70.3,
             "tail": [
-              "1 failed, 94 passed, 2 warnings in 66.09s (0:01:06)"
+              "1 failed, 94 passed, 2 warnings in 68.85s (0:01:08)"
             ]
           },
           "recompute_tasks": 0,
@@ -13767,7 +13776,7 @@
           "caught": true
         }
       ],
-      "seconds": 860.8
+      "seconds": 832.6
     }
   },
   "total": {
@@ -13939,8 +13948,8 @@
   "failures": [],
   "pass": true,
   "seconds": {
-    "answers": 4.0,
-    "gates": 192.9,
-    "programs": 860.8
+    "answers": 3.8,
+    "gates": 191.7,
+    "programs": 832.6
   }
 }
