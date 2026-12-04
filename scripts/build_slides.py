@@ -524,18 +524,24 @@ class Deck:
 
     def proven(self) -> None:
         t = self.t
-        checks = "".join(f"<li>{html.escape(c)}</li>" for c in self.checks)
+        # the site's seven checks, made exact for a slide read alone: G1 to G4 and G7 run on every
+        # task, G5 across the dataset (answer balance; a no-image baseline only measures), G6 on a sample
+        items = list(self.checks)
+        assert len(items) == 7, items
+        items[4] = "Answers are balanced so guessing fails; a no-image baseline stays below chance."
+        items[5] = items[5].rstrip(".") + " (on a sample)."
+        checks = "".join(f"<li>{html.escape(c)}</li>" for c in items)
         body = f"""<div class="proven">
   <div class="left"><p class="cap">From candidate questions to shipped tasks; every drop logged with its reason</p>{self.funnel()}</div>
   <div class="right">
-    <p class="cap">Checks on every task, none of them an AI</p><ol class="checks">{checks}</ol>
+    <p class="cap">The checks, none of them an AI</p><ol class="checks">{checks}</ol>
     <div class="res"><b>Validation matrix.</b> {t("Answering nothing scores nothing and the answer key scores full marks, on every kind of question in all {{MATRIX_SETS}} sets ({{MATRIX_TASKS}} tasks): v1, the hunted split, the real photo, its render, the quickstart.")}</div>
-    <div class="res"><b>Mutation testing.</b> {t("{{MUT_CAUGHT}} of {{MUT_MADE}} deliberately broken answers, tasks and programs caught; the {{MUT_SURVIVORS}} survivors are named in the report.")}</div>
+    <div class="res"><b>Mutation testing.</b> {t("Broken answers, tasks and programs: {{MUT_ANSWERS_CAUGHT}} of {{MUT_ANSWERS_MADE}}, {{MUT_TASKS_CAUGHT}} of {{MUT_TASKS_MADE}}, {{MUT_PROGRAMS_CAUGHT}} of {{MUT_PROGRAMS_MADE}} caught; every survivor named.")}</div>
   </div>
 </div>"""
         self.content(3, SECTIONS[2], C_VALID, "Every answer is proven twice, with no AI in the checking", body,
                      blob("docs/VALIDATION.md") + " · " + blob("docs/reports/validation_matrix.md") + " · " + blob("docs/reports/mutation.md"),
-                     "Of {{CANDIDATES}} candidate questions, {{SHIPPED}} shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and {{MUT_MADE}} deliberate faults, of which {{MUT_CAUGHT}} were caught.")  # fmt: skip
+                     "Of {{CANDIDATES}} candidate questions, {{SHIPPED}} shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and {{MUT_MADE}} deliberately broken answers, tasks and programs, of which {{MUT_CAUGHT}} were caught.")  # fmt: skip
 
     def variation(self) -> None:
         t, i = self.t, self.img
@@ -593,7 +599,7 @@ class Deck:
             ("Scene file", "Every object’s shape, size and position: the truth"),
             ("Settle and photograph", "Physics drops the objects; Blender renders {{CAMERAS}} cameras"),
             ("Question and answer", "A program asks it and computes the answer from the scene file"),
-            ("The checks", "Recomputed from pixels, visible, one clear answer, needs the picture"),
+            ("The checks", "Recomputed from pixels, visible, one clear answer, same every time"),
             ("Task package", "Image, question, answer and evidence; its ID is a content hash"),
             ("Model answers", "Claude answers from the image; a typed checker scores it"),
             ("Finding", "Accuracy with intervals, robot cost, the Explorer and the dataset"),
@@ -610,19 +616,20 @@ class Deck:
         ym = bh + gy / 2
         arrows.append(f'<path d="M{x4:.1f},{bh + 4} V{ym:.1f} H{x5:.1f} V{bh + gy - 4}" fill="none" stroke="#555B66" stroke-width="2" marker-end="url(#ah)"/>')
         svg = f'{svg_open(884, int(2 * bh + gy), "ov")}{ARROW_DEFS}{"".join(arrows)}</svg>'
-        body = f'<div class="flow">{boxes}{svg}</div><p class="note">{t("One example: the jug and the box of slide 2 went through every step, and so did each of the {{SHIPPED}} tasks.")}</p>'
+        body = f'<div class="flow">{boxes}{svg}</div><p class="note">{t("One example: the jug and the box of slide 2 went through every step. Each of the {{SHIPPED}} shipped tasks went through every step up to its package, and {{TASKS_PER_MODEL}} of them were put to every model.")}</p>'
         self.content(4, SECTIONS[3], C_IMPL, "One task’s life, from seed to finding", body,
                      blob("docs/ARCHITECTURE.md") + " · " + blob("docs/WALKTHROUGH.md"),
-                     "Each task starts as a recipe and a seed, becomes a scene file, is settled and photographed, gets a question whose answer is computed from that file, and must pass the checks. Then models answer it, a typed checker scores them, and that becomes the finding.")  # fmt: skip
+                     "Each task starts as a recipe and a seed, becomes a scene file, is settled and photographed, gets a question whose answer is computed from that file, and must pass the checks on its picture and answer. Then the models answer it ({{TASKS_PER_MODEL}} of the v1 tasks, the same for every model), a typed checker scores them, and that becomes the finding.")  # fmt: skip
 
     def screens(self) -> None:
         i = self.img
         shots = [("ch1.jpg", "The guided tour", SITE, "vtf-task-explorer.vercel.app"),
-                 ("screen_explore.jpg", "The Explorer", SITE + "/explore/", "…/explore/: every task in 3D"),
+                 ("screen_explore.jpg", "The Explorer", SITE + "/explore/", "…/explore/: {{EXPLORER_TASKS}} tasks from {{EXPLORER_SCENES}} scenes, in 3D"),
                  ("screen_judges.jpg", "For judges", SITE + "/judges/", "…/judges/: every ask, with its proof"),
                  ("screen_report.jpg", "The dataset report", SITE + "/report/", "…/report/: the dataset in numbers")]  # fmt: skip
         cells = "".join(f'<figure>{a(u, f"<img src=\"{i[s]}\" alt=\"\">")}<figcaption>{h}</figcaption></figure>' for s, h, u, _ in shots)
-        links = "".join(f"<li>{a(u, html.escape(lab))}</li>" for _, _, u, lab in shots)
+        links = "".join(f"<li>{a(u, self.t(lab))}</li>" for _, _, u, lab in shots)
+        links += f"<li>{a(HF, self.t('Hugging Face: all {{SHIPPED}} tasks'))}</li>"
         body = f"""<div class="screens"><div class="grid">{cells}</div>
 <div class="side"><p class="lead2">All live now, with no login.</p><ul class="plain links">{links}</ul>
 <p class="body2">In the Explorer, turn any scene in 3D, switch cameras, and see every model’s answer beside the truth.</p></div></div>"""
@@ -677,9 +684,9 @@ class Deck:
             ("Runs anywhere", "uv (locked)" + (", Docker" if self.docker else "") + ", GitHub Actions", "One command; a clean machine rebuilds the same tasks"),
             ("Tests", "pytest, Hypothesis, mutation testing", "The checks are checked too"),
             ("Evaluation", "Anthropic Claude API with Message Batches; a typed scorer", "Batched at half price; every reply cached by task ID"),
-            ("Site and data", "Next.js, React, three.js on Vercel; Hugging Face Datasets", "Every task viewable in 3D; the dataset public, CC0"),
+            ("Site and data", "Next.js, React, three.js on Vercel; Hugging Face Datasets", "A sample of tasks in 3D in the Explorer; all {{SHIPPED}} tasks public on Hugging Face, CC0"),
         ]  # fmt: skip
-        trs = "".join(f"<tr><th>{h}</th><td>{x}</td><td>{y}</td></tr>" for h, x, y in rows)
+        trs = "".join(f"<tr><th>{h}</th><td>{x}</td><td>{self.t(y)}</td></tr>" for h, x, y in rows)
         body = f"""<table class="tech"><thead><tr><th>Layer</th><th>Technology</th><th>Why</th></tr></thead><tbody>{trs}</tbody></table>
 <p class="note"><b>Models evaluated:</b> Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 (effort high, and Opus also at xhigh). <b>Built with</b> Claude Code.</p>"""
         self.content(7, SECTIONS[6], C_IMPL, "What it is built with, and why", body,
@@ -751,7 +758,7 @@ class Deck:
   <div class="left"><div class="term"><div class="cm" data-small="1"># on a Mac or Linux, with uv and Blender</div><div>uv run vtf quickstart</div>{dock_cmd}</div>
     <ul class="plain"><li>{t("Our Mac: fresh clone to verified tasks in {{DECK_QUICKSTART_TIME}}.")}</li>
     <li>{t("GitHub’s machine: about {{DECK_RERUN_MIN}} min, no key")} ({a(tk.text("DECK_RERUN_URL") or REPO, "the run")}).</li>{docker_runs}
-    <li>{t("{{TESTS_PASSED}} tests pass.")}</li></ul></div>
+    <li>{t("Tests: {{TESTS_PASSED}} pass in the Docker image, with Blender and the assets; CI on every push runs the {{CI_TESTS_PASSED}} that need neither, skipping {{CI_TESTS_SKIPPED}}.")}</li></ul></div>
   <div class="right"><p class="cap">GitHub’s Linux machine against our Mac, same command</p>
     <table class="match"><tbody>{trs}</tbody></table>
     <p class="body2">Answers come from the scene file, so pixel-level differences in masks and depth never change one.</p></div>
@@ -904,8 +911,8 @@ table.cmp tbody td:nth-child(3) { background:#EEF0F3; font-weight:500; }
 .usp { font-weight:600; font-size:20px; margin:12px 0 0; color:var(--ink); }
 
 /* 6: proven */
-.proven { display:flex; gap:30px; height:100%; }
-.proven .left { flex:none; width:410px; }
+.proven { display:flex; gap:24px; height:100%; }
+.proven .left { flex:none; width:384px; }
 .proven .right { flex:1; }
 .fun { display:flex; flex-direction:column; gap:9px; }
 .frow { display:flex; align-items:center; gap:12px; min-height:40px; }
