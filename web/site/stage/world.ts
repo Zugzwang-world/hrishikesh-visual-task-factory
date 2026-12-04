@@ -153,7 +153,8 @@ function groundTexture(): THREE.Texture {
   const g = cv.getContext("2d")!;
   const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.55)");
+  grad.addColorStop(0.3, "rgba(255,255,255,0.6)");
+  grad.addColorStop(0.65, "rgba(255,255,255,0.12)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, s, s);
@@ -170,18 +171,10 @@ const CAMERA_WORD: Record<string, string> = { front: "front", overhead: "overhea
 // ---- the world ----------------------------------------------------------------------------------
 
 export type World = StageAPI & {
-  /** Turn the scene about its centre on the clock (chapter 1's turn); opens the picture if shut. */
-  turn(deg?: number, opts?: { dur?: number }): Promise<void>;
-  /** Put the gripper and every object back where the scene file has them. */
-  home(opts?: { dur?: number }): Promise<void>;
-  /** Frame the stage's subject inside a rectangle of the viewport (px), or the whole of it. */
-  inset(rect: { x: number; y: number; w: number; h: number } | null): void;
   /** The scene on stage now. */
   readonly current: SceneRef | null;
-  /** The picture the lens shows now (for the fallback still). */
+  /** Film mode renders at a pixel ratio of 2, so a zoomed stage stays sharp. */
   setFilm(on: boolean): void;
-  /** Let the camera drift in a slow orbit from where it is (behind flat content). */
-  drift(): void;
   onDrag(f: () => void): void;
   dispose(): void;
 };
@@ -224,7 +217,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   scene.add(new THREE.HemisphereLight(0xc8d2e6, 0x0b0d12, 0.28));
 
   const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x151922,
+    color: 0x0c0e13,
+    envMapIntensity: 0.15,
     roughness: 0.92,
     metalness: 0,
     transparent: true,
@@ -597,11 +591,11 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         return { pos, target, quat: lookQuat(pos, target), fov: 32, shift: 0 };
       }
       case "cameras":
-        return orbitState(az0 + 0.95, 0.3, 3.9 * f, 0.46 * f, 30, 0.12);
+        return orbitState(az0 - 0.95, 0.3, 3.9 * f, 0.46 * f, 30, 0.2);
       case "arrival":
       default:
         // the workcell in the right of the frame, calm dark space at the left for the words
-        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
+        return orbitState(az0 - 0.6, 0.34, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
     }
   }
 
@@ -762,7 +756,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   const _v = new THREE.Vector3();
   function placeLabels() {
     const { w, h } = size();
-    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean) => {
+    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean, side?: boolean) => {
       if (!p) {
         el.style.visibility = "hidden";
         return;
@@ -775,14 +769,15 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       el.style.visibility = "visible";
       const x = ((_v.x + 1) / 2) * w;
       const y = ((1 - _v.y) / 2) * h;
-      const dy = mid ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`;
+      const dy = mid || side ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
+      const dx = side ? "18px" : "-50%";
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${dx}, ${dy})`;
     };
     for (const l of labelEls) place(l.el, l.at(), l.below, l.mid);
     if (cur) {
       for (const r of cur.rigs.values()) {
         const p = r.pose.position.clone().add(r.group.position);
-        place(r.label, p.add(new THREE.Vector3(0, 0.06, 0)));
+        place(r.label, p, false, false, true);
       }
     }
   }
@@ -1207,8 +1202,22 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   // ---- drag to turn ----
   let drag: { x: number; y: number; moved: number } | null = null;
+  // The story sits above the canvas. A press on its empty space (a block with no words of its
+  // own, nothing to press) turns the scene; a press on words or a control never does.
+  const CONTENT =
+    "button,a,input,select,textarea,label,summary,[role=button],[role=slider],[role=tab],[contenteditable]," +
+    "p,h1,h2,h3,h4,h5,li,dt,dd,figure,img,svg,video,pre,code,table,blockquote,header,nav,dialog,aside";
+  function emptySpace(t: EventTarget | null): boolean {
+    if (t === canvas) return true;
+    if (!(t instanceof HTMLElement)) return false;
+    if (t.closest("[data-stage-drag]")) return true;
+    if (t.closest(CONTENT)) return false;
+    for (const n of Array.from(t.childNodes)) if (n.nodeType === 3 && n.textContent?.trim()) return false;
+    return true;
+  }
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || dimLevel > 0.9) return;
+    if (e.button !== 0 || dimLevel > 0.9 || e.pointerType === "touch") return;
+    if (!emptySpace(e.target)) return;
     drag = { x: e.clientX, y: e.clientY, moved: 0 };
   };
   const onMove = (e: PointerEvent) => {
@@ -1223,15 +1232,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       // first real movement
       stopCamera();
       lastShot = "drag";
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
       dragCb?.();
     }
+    window.getSelection()?.removeAllRanges();
     const tgt = camState.target.clone();
     const s = sph(camState.pos, tgt);
-    const az = s.az - dx * 0.006;
-    const el = THREE.MathUtils.clamp(s.el + dy * 0.004, 0.08, 1.45);
+    const az = s.az - dx * 0.0042;
+    const el = THREE.MathUtils.clamp(s.el + dy * 0.0028, 0.08, 1.45);
     const pos = fromSph(tgt, s.r, az, el);
     // the roll of an exact camera eases out as the visitor turns away from it
     const q = lookQuat(pos, tgt);
@@ -1245,14 +1252,17 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   const onUp = () => {
     drag = null;
   };
-  canvas.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerdown", onDown);
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onUp);
 
   // ---- the render loop: draws only when something changed ----
+  let frame = 0;
   const stopLoop = onFrame(() => {
     if (disposed || !dirty) return;
+    // behind flat content the drift needs only every other frame (never in film mode)
+    if (dimLevel > 0.5 && !film && ++frame % 2) return;
     dirty = false;
     if (dimLevel >= 0.999) return;
     renderer.render(scene, camera);
@@ -1561,7 +1571,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       stopLoop();
       stopCamera();
       ro.disconnect();
-      canvas.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);

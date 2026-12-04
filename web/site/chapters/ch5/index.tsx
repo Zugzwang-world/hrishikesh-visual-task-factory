@@ -131,12 +131,18 @@ export default function Ch5({ words }: { words: ChapterWords }) {
         <StopBlock key={s.id} id={s.id}>
           <div className="c-panel c5" data-focus={s.focus}>
             <div className="c5-figure">
-              <Example
-                img={img}
-                caption={caption}
-                quote={quote}
-                none={t(5, "none_example")}
-              />
+              <div>
+                <p className="c-label">
+                  {fill(controls[`ch5.${axis}`]?.label)} ·{" "}
+                  {levelName(axis, level)}
+                </p>
+                <Example
+                  img={img}
+                  caption={caption}
+                  quote={quote}
+                  none={t(5, "none_example")}
+                />
+              </div>
               <div className="c5-chart">
                 {ax ? (
                   <Chart
@@ -174,6 +180,7 @@ export default function Ch5({ words }: { words: ChapterWords }) {
                         <button
                           key={i}
                           role="radio"
+                          data-value={i}
                           aria-checked={axis === a && levels[a] === i}
                           className={`c-seg-btn${levels[a] === i ? " sel" : ""}${axis === a && levels[a] === i ? " on" : ""}`}
                           onClick={() => {

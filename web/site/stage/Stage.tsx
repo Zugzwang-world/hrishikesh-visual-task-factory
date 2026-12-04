@@ -22,6 +22,14 @@ const CHAPTER_SCENE: Record<number, SceneRef> = {
   0: HOME,
   1: HOME,
   2: HOME,
+  // the factory: the first of the three scenes whose settle is replayed
+  3: { pack: "data", sceneId: "scene_0014" },
+  4: HOME,
+  5: HOME,
+  6: HOME,
+  // the real table's as-placed twin
+  7: { pack: "data_real", sceneId: "hero_0297_asplaced" },
+  8: HOME,
   9: HOME,
 };
 
@@ -48,6 +56,8 @@ export default function Stage() {
       try {
         const mod = await import("./world");
         if (cancelled || !host.current || !labels.current || !veil.current) return;
+        // ?still=1 shows the fallback on purpose (to check it without breaking WebGL)
+        if (new URLSearchParams(window.location.search).get("still") === "1") throw new Error("still");
         w = mod.createWorld(host.current, labels.current, veil.current);
         worldRef.current = w;
         w.onDrag(() => {
@@ -119,6 +129,9 @@ export default function Stage() {
       if (ref) void w.load(ref);
     }
     const shot = CHAPTERS[chapter]?.stops[stop]?.shot;
+    const prevShot = CHAPTERS[prev.chapter]?.stops[prev.stop]?.shot;
+    // the same shot on the next stop of a chapter holds the view (what the visitor turned stays)
+    if (shot && !chapterChanged && shot === prevShot && prev.chapter === chapter) return;
     if (shot) follow(w, shot, false);
     else {
       // flat content in front: the stage recedes and drifts (any move on stage lights it again)
@@ -194,6 +207,10 @@ function stillStage(setStill: (s: string) => void): StageAPI {
     slide: done,
     clear: () => {},
     dim: done,
+    turn: done,
+    home: done,
+    inset: () => {},
+    drift: () => {},
   };
 }
 

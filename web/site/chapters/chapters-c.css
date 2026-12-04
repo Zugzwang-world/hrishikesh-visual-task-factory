@@ -404,7 +404,7 @@
 .c6p-card {
   border: 1px dashed var(--hairline-2);
   padding: var(--s-24);
-  margin-bottom: var(--s-24);
+  margin-bottom: var(--s-8);
   max-width: 820px;
 }
 .c6p-card.open {
@@ -432,6 +432,7 @@
 .c6p-rows {
   display: grid;
   gap: 14px;
+  margin-top: var(--s-24);
 }
 .c6p-legend {
   display: flex;
@@ -525,9 +526,9 @@
 }
 .c6c-line {
   font-family: var(--font-display);
-  font-size: var(--fs-display-m);
+  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
   line-height: 1.18;
-  margin: 0 0 var(--s-24);
+  margin: 0 0 var(--s-16);
   max-width: 22em;
 }
 .c6c-grid {
@@ -538,6 +539,24 @@
 @media (max-width: 1180px) {
   .c6c-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.c6c-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-32);
+  align-items: start;
+  margin-bottom: var(--s-16);
+}
+.c6c-top .card {
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (max-width: 860px) {
+  .c6c-top {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }
 .hub-compact .hub-step-note {
@@ -579,10 +598,11 @@
 }
 .c6c-open {
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
   color: var(--accent-ink);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
+  font-size: 0.68rem;
+  white-space: nowrap;
 }
 @media (max-width: 860px) {
   .c6c-grid {
@@ -672,7 +692,7 @@
   stroke-width: 1;
 }
 .c7-planned {
-  fill: none;
+  fill: rgba(242, 239, 232, 0.07);
   stroke: var(--ink-muted);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;

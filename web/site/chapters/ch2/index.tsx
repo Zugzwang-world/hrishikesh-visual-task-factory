@@ -146,6 +146,7 @@ function YouAgainst({ words }: { words: ChapterWords }) {
                         <li key={m.setting} className={`b-chip ${role ? `b-${role}` : ""}`} style={{ opacity: 0.15 + 0.85 * k }}>
                           <span className="b-chip-model">{m.label}</span>
                           <span className="b-chip-answer">{m.answer}</span>
+                          {role === "truth" ? <TruthTag /> : role === "shortcut" ? <ShortcutTag /> : null}
                         </li>
                       );
                     })}
@@ -290,7 +291,7 @@ export default function Ch2({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch2.cost">
-        <div className="b-side b-wide" data-focus="ch2.send">
+        <div className="b-side b-cost" data-focus="ch2.send">
           <button type="button" className="btn btn-primary" onClick={() => void send()}>
             {fill(sendW.label)}
           </button>

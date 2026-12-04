@@ -118,7 +118,7 @@
         "id": "J3",
         "name": "Meaningful variation",
         "weight": "{{WEIGHT_J3}}",
-        "answer": "{{FAMILIES}} kinds of question, {{CAMERAS}} cameras, and dials for hidden evidence, camera quality and clutter that move every model.",
+        "answer": "{{FAMILIES}} kinds of question, {{CAMERAS}} cameras, and dials for hidden evidence, camera quality and clutter, each measured on every setting we tested.",
         "show": [3, 5],
         "proof": [
           { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
