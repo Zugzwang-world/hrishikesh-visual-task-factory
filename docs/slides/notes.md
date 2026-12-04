@@ -34,7 +34,7 @@ Three things only a 3D factory can do: exact truth with no AI in the answer path
 
 *List of features offered by the solution*
 
-Of 7,013 candidate questions, 3,181 shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and {{MUT_MADE}} deliberate faults, of which {{MUT_CAUGHT}} were caught.
+Of 7,013 candidate questions, 3,181 shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and 67,822 deliberate faults, of which 67,787 were caught.
 
 ## 7. Variation in what is tested, not in the colours
 
