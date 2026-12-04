@@ -54,10 +54,12 @@ def objects_bin(n: int) -> int:
 def quickstart() -> dict[str, Any]:
     src = (ROOT / README).read_text()
     sec = src[src.index("## Quickstart") :]
-    m = re.search(r"```bash\n(.*?)```", sec, re.S)
-    assert m, "README quickstart: no bash block"
-    cmd = m.group(1).strip()
-    return e(cmd, cmd, README, "## Quickstart (first bash block)")
+    # VTF-13: the section now opens with the Docker block; the quickstart is the block that runs
+    # `uv run vtf quickstart` (the one chapter 8 copies and the judges' page checks with)
+    blocks = re.findall(r"```bash\n(.*?)```", sec, re.S)
+    cmd = next((b.strip() for b in blocks if "uv run vtf quickstart" in b), None)
+    assert cmd, "README quickstart: no bash block with `uv run vtf quickstart`"
+    return e(cmd, cmd, README, "## Quickstart (the bash block with `uv run vtf quickstart`)")
 
 
 def rerun_rows() -> dict[str, Any]:

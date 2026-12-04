@@ -3026,7 +3026,7 @@
   "value": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
   "text": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\nuv sync\nuv run vtf quickstart",
   "source": "README.md",
-  "key": "## Quickstart (first bash block)"
+  "key": "## Quickstart (the bash block with `uv run vtf quickstart`)"
  },
  "REACHED_GATES": {
   "value": 3653,
