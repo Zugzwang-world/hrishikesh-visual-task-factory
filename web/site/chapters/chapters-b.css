@@ -599,7 +599,7 @@
 }
 .b-fchange {
   margin: 0;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   text-transform: none;
   letter-spacing: 0.02em;
 }
@@ -758,4 +758,33 @@
 }
 .b-cams-stop .b-cams {
   max-width: 1080px;
+}
+
+/* the funnel: the twins join as a side branch; the shipped figure closes it, big */
+.b-fbranch {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 2px 24px;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--accent);
+}
+.b-fbranch-bar {
+  height: 6px;
+  background: var(--accent);
+  border-radius: var(--radius);
+}
+.b-shipped {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 6px 0 0;
+}
+.b-shipped .number {
+  font-size: var(--fs-display-m);
+  color: var(--ink);
+  line-height: 1;
+}
+.b-shipped .b-flabel {
+  font-size: var(--fs-text-m);
+  color: var(--ink-2);
 }
