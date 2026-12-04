@@ -1,0 +1,56 @@
+{
+ "site": "https://vtf-task-explorer.vercel.app",
+ "clean": {
+  "pass": true,
+  "console_errors": [],
+  "failed_requests": []
+ },
+ "old_links": {
+  "pass": true,
+  "links": {
+   "/?view=gallery": {
+    "landed": "/explore/?view=gallery&scene=scene_0014&task=1",
+    "ok": true
+   },
+   "/?pack=hard&view=gallery": {
+    "landed": "/explore/?pack=hard&view=gallery&scene=scene_0015&task=1",
+    "ok": true
+   },
+   "/?pack=real": {
+    "landed": "/explore/?pack=real&scene=hero_0297_asplaced&task=1",
+    "ok": true
+   },
+   "/?scene=scene_0103&task=4": {
+    "landed": "/explore/?scene=scene_0103&task=4",
+    "ok": true
+   },
+   "/report/": {
+    "status": 200,
+    "ok": true
+   }
+  }
+ },
+ "journey": {
+  "pass": true,
+  "stops": 23,
+  "reached": 23,
+  "missing": [],
+  "focus_problems": [],
+  "hood_problems": [],
+  "console_errors": []
+ },
+ "surface": {
+  "pass": true,
+  "hits": {},
+  "word_budgets": []
+ },
+ "links": {
+  "pass": true,
+  "checked": 40,
+  "dead": {}
+ },
+ "numbers": {
+  "pass": true,
+  "problems": []
+ }
+}

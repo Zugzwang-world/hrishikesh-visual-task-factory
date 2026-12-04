@@ -17,6 +17,16 @@ Every agent appends `HH:MM:SS who what` to `out/site/clock.log` at each commit.
 
 Production before this run: https://vtf-task-explorer-l08pxfvab-hrizzup.vercel.app (Ready, deployed 3 Dec), the rollback target.
 
+## What happened
+
+- 19:29:10 (0:10) contract on `site`; lanes A to E out by 19:31; F and the scout out at 19:21.
+- 19:43 (0:24) every lane had merged running work.
+- 19:56 (0:37) the six-part gate first passed on the merged site.
+- 20:03 to 20:15 a stranger's walk and an independent movement judge; each lane fixed its findings.
+- 20:29 every lane's final commit in `site` (f7ca97c); the film recorded from it, 20:30 to 20:39.
+- 20:37:44 (1:18) feature stop confirmed: nothing new after f7ca97c except the film's stills and evidence.
+- 20:45 (1:26) gate 6 of 6 on the final commit; 20:46 site merged to main and deployed to production once; 20:49 live gate 6 of 6, live Explorer check clean, CI green.
+
 ## Pauses
 
-None so far.
+None.

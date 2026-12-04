@@ -1,8 +1,16 @@
 # NOW
 
-**Updated:** 4 Dec 2026, 00:30 IST (tech frozen at tag v1.0-submission)
-**Stage:** **The tech is frozen at tag v1.0-submission** (commit 94308fd, signed, 3 Dec). After it, only fixes that the walkthrough or the presentation find. What is left is the founder's: the desk shots, the video and slides links, the team details, and submitting.
-**Deadline:** submissions close 6 Dec, 11:59 PM IST (organizers' page); our real deadline is the night of 5 Dec. The organizers' Ask Me Anything session is on 2 Dec.
+**Updated:** 4 Dec 2026, about 21:00 IST (VTF-12 done: the guided site is live, the film's first cut exists)
+**Stage:** The tech is still frozen at tag v1.0-submission (94308fd, unmoved). On top of it, VTF-12 shipped the guided site and its film: **read [docs/reports/site/REPORT.md](../reports/site/REPORT.md) first.** What is left is the founder's: listen to the film and the voice samples, walk the site, the slides, the uploads and the form.
+**Deadline:** submissions close 6 Dec, 11:59 PM IST (organizers' page); our real deadline is the night of 5 Dec.
+
+## The guided site and its film (VTF-12, 4 Dec)
+
+- **Live:** https://vtf-task-explorer.vercel.app is the ten-chapter guided tour over a live 3D workcell (guide switch, right arrow alone, Under the hood at every stop); the Task Explorer moved to https://vtf-task-explorer.vercel.app/explore/ (every old link still opens what it did); https://vtf-task-explorer.vercel.app/judges/ maps every ask and criterion to its proof; /report/ unchanged. Deployed once from main 3c01095.
+- **Checks:** the six-part gate passed on the local build and again live; the Explorer check is clean at both sizes; 305 tests, lint and CI green; a stranger with no context answered all seven questions right; 21 on-screen figures re-read from their files, all match. Evidence in docs/reports/site/.
+- **Film, first cut:** out/film/vtf_tour.mp4, 2:57, Daniel's voice (Eleven v4, chosen by pace), ochre subtitles, voice only (the plan refused music), three cut lines dropped by the length rule; voice-only copy, captions.srt, auditions in out/film/auditions/; chapter stills in docs/media/site/. **Nobody has listened to it.** Remake: `uv run python scripts/film/make_film.py`.
+- **Remake the site's data:** `uv run python scripts/site_data.py` (numbers.json from the report files, plus each lane's media); the gate: `uv run --with playwright==1.64.0 python scripts/site/check_site.py` against a served build.
+- **Next:** the founder's walk and listen, then refinements; the deck on the organizers' template; the uploads and the form.
 
 ## Tech freeze (v1.0-submission, 3 Dec)
 
