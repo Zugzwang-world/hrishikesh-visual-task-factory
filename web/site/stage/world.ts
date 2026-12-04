@@ -1,0 +1,1458 @@
+// The stage's world: one three.js renderer, one scene, one camera, driven only on the engine
+// clock. Built from the packs' own scene files (scene.json + scene.glb); nothing is modelled here
+// and nothing is fetched from another site (meshopt's decoder is bundled; the lighting is local).
+// Frames: scene files are Blender's world (Z up); three is Y up. See web/lib/geometry.ts.
+
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { blenderToThree, cameraPose, frustumCorners } from "@/lib/geometry";
+import type { CameraData, Quat, SceneData, Vec3 } from "@/lib/types";
+import { DUR, ease, now, onFrame, reducedMotion, tween } from "../engine/clock";
+import type { ShotName } from "../engine/types";
+import type { Camera, Mark, Measure, Role, SceneRef, StageAPI } from "./api";
+
+// ---- colours: blue and orange carry meaning and are used for nothing else -------------------
+const ROLE_HEX: Record<Role, string> = { truth: "#2a78d6", shortcut: "#eb6834", evidence: "#f2efe8" };
+const ROLE_INK: Record<Role, string> = { truth: "#8ab8f0", shortcut: "#f5a27f", evidence: "#d6d2ca" };
+const RIG = "#d6d2ca"; // camera outlines: warm white, never a meaning colour
+const HALO = "#06080b";
+const GROUND = 0x0b0d12;
+
+// Blender world -> three world: a -90 degree turn about X.
+const C = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
+const C_INV = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+
+type Pose = { position: Vec3; rotation: Quat };
+type PoseFile = { objects: Record<string, Record<string, Pose>> };
+
+function blenderMatrix(p: Pose): THREE.Matrix4 {
+  const [w, x, y, z] = p.rotation ?? [1, 0, 0, 0];
+  return new THREE.Matrix4().compose(
+    new THREE.Vector3(...p.position),
+    new THREE.Quaternion(x, y, z, w),
+    new THREE.Vector3(1, 1, 1),
+  );
+}
+
+function lerpPose(a: Pose, b: Pose, kp: number, kr: number): Pose {
+  const qa = new THREE.Quaternion(a.rotation[1], a.rotation[2], a.rotation[3], a.rotation[0]);
+  const qb = new THREE.Quaternion(b.rotation[1], b.rotation[2], b.rotation[3], b.rotation[0]);
+  const q = qa.slerp(qb, kr);
+  return {
+    position: [0, 1, 2].map((i) => a.position[i] + (b.position[i] - a.position[i]) * kp) as Vec3,
+    rotation: [q.w, q.x, q.y, q.z],
+  };
+}
+
+// ---- a scene, loaded once and cached ----------------------------------------------------------
+
+type ObjNode = {
+  node: THREE.Object3D;
+  ref: THREE.Matrix4; // node matrix as loaded
+  refPose: Pose | null; // the scene file's pose the 3D file was built at
+  after: THREE.Matrix4 | null; // M_b(refPose)^-1 · C^-1 · ref
+  localBox: THREE.Box3; // bounds in the node's own frame
+  name: string;
+};
+
+type Rig = {
+  cam: CameraData;
+  group: THREE.Group;
+  line: LineSegments2;
+  pose: NonNullable<ReturnType<typeof cameraPose>>;
+  label: HTMLSpanElement;
+};
+
+type Loaded = {
+  key: string;
+  ref: SceneRef;
+  data: SceneData;
+  root: THREE.Group; // everything for this scene
+  objects: Map<string, ObjNode>;
+  gripper: THREE.Object3D[]; // the gripper's parts, moved together
+  gripperRef: THREE.Matrix4[];
+  gripperRig: THREE.Group | null; // the gripper camera's outline rides with the gripper
+  tip: THREE.Vector3; // three world, as loaded
+  tableY: number;
+  rigs: Map<string, Rig>;
+  base: string; // url folder
+};
+
+// ---- camera states ----------------------------------------------------------------------------
+
+/** shift: how far right (fraction of the viewport's width) the subject sits, so words can sit on
+ * calm space at the left. Eye shots keep 0: the picture must line up pixel for pixel. */
+type CamState = { pos: THREE.Vector3; target: THREE.Vector3; quat: THREE.Quaternion; fov: number; shift: number };
+
+const UP = new THREE.Vector3(0, 1, 0);
+const _m = new THREE.Matrix4();
+
+function lookQuat(pos: THREE.Vector3, target: THREE.Vector3): THREE.Quaternion {
+  _m.lookAt(pos, target, UP);
+  return new THREE.Quaternion().setFromRotationMatrix(_m);
+}
+
+function sph(pos: THREE.Vector3, pivot: THREE.Vector3) {
+  const d = pos.clone().sub(pivot);
+  const r = d.length();
+  return { r, az: Math.atan2(d.x, d.z), el: Math.asin(THREE.MathUtils.clamp(d.y / Math.max(r, 1e-6), -1, 1)) };
+}
+
+function fromSph(pivot: THREE.Vector3, r: number, az: number, el: number): THREE.Vector3 {
+  return new THREE.Vector3(
+    pivot.x + r * Math.cos(el) * Math.sin(az),
+    pivot.y + r * Math.sin(el),
+    pivot.z + r * Math.cos(el) * Math.cos(az),
+  );
+}
+
+function angDelta(a: number, b: number): number {
+  let d = b - a;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return d;
+}
+
+// ---- lines ------------------------------------------------------------------------------------
+
+function fatLines(points: THREE.Vector3[], color: string, width: number, opacity: number, order: number) {
+  const geo = new LineSegmentsGeometry();
+  geo.setPositions(points.flatMap((p) => [p.x, p.y, p.z]));
+  const mat = new LineMaterial({
+    color: new THREE.Color(color).getHex(),
+    linewidth: width,
+    transparent: true,
+    opacity,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const line = new LineSegments2(geo, mat);
+  line.renderOrder = order;
+  line.frustumCulled = false;
+  return line;
+}
+
+function boxEdgePoints(b: THREE.Box3): THREE.Vector3[] {
+  const { min, max } = b;
+  const c = (i: number) =>
+    new THREE.Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z);
+  const pairs = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  return pairs.flatMap(([a, b2]) => [c(a), c(b2)]);
+}
+
+/** A soft round ground that fades into the page, so the workcell floats in the dark. */
+function groundTexture(): THREE.Texture {
+  const s = 256;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = s;
+  const g = cv.getContext("2d")!;
+  const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.45, "rgba(255,255,255,0.55)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(cv);
+  return t;
+}
+
+function fmtCm(cm: number): string {
+  return `${cm < 10 ? cm.toFixed(1) : Math.round(cm).toString()} cm`;
+}
+
+const CAMERA_WORD: Record<string, string> = { front: "front", overhead: "overhead", gripper: "gripper" };
+
+// ---- the world ----------------------------------------------------------------------------------
+
+export type World = StageAPI & {
+  /** Turn the scene about its centre on the clock (chapter 1's turn); opens the picture if shut. */
+  turn(deg?: number, opts?: { dur?: number }): Promise<void>;
+  /** Put the gripper and every object back where the scene file has them. */
+  home(opts?: { dur?: number }): Promise<void>;
+  /** Frame the stage's subject inside a rectangle of the viewport (px), or the whole of it. */
+  inset(rect: { x: number; y: number; w: number; h: number } | null): void;
+  /** The scene on stage now. */
+  readonly current: SceneRef | null;
+  /** The picture the lens shows now (for the fallback still). */
+  setFilm(on: boolean): void;
+  onDrag(f: () => void): void;
+  dispose(): void;
+};
+
+export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLElement): World {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x000000, 0);
+  let film = false;
+  const dpr = () => (film ? 2 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(dpr());
+  const canvas = renderer.domElement;
+  canvas.style.touchAction = "pan-y";
+  host.appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(GROUND, 5, 14);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.32;
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 60);
+
+  // Light: a pool of key light on the table, a dim cool rim, a little fill. Local only.
+  const key = new THREE.SpotLight(0xfff4e6, 3.2, 0, 0.5, 0.75, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  key.shadow.camera.near = 0.5;
+  key.shadow.camera.far = 8;
+  scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight(0x9db4d6, 0.55);
+  scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xc8d2e6, 0x0b0d12, 0.28));
+
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: 0x151922,
+    roughness: 0.92,
+    metalness: 0,
+    transparent: true,
+    alphaMap: groundTexture(),
+    depthWrite: false,
+  });
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(3.2, 96), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Overlays live in their own groups so clear() is cheap.
+  const marksGroup = new THREE.Group();
+  const linesGroup = new THREE.Group();
+  scene.add(marksGroup, linesGroup);
+
+  // The lens: the camera's own picture on a card at the mouth of its outline.
+  const lensMat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    fog: false,
+  });
+  const lensCard = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lensMat);
+  lensCard.renderOrder = 10; // over the scene, under the marks and lines
+  lensCard.visible = false;
+  const lensGroup = new THREE.Group();
+  lensGroup.add(lensCard);
+  scene.add(lensGroup);
+
+  // ---- state ----
+  const cache = new Map<string, Promise<Loaded>>();
+  const texCache = new Map<string, Promise<THREE.Texture>>();
+  const poseFiles = new Map<string, Promise<PoseFile | null>>();
+  let cur: Loaded | null = null;
+  let loadToken = 0;
+  let dirty = true;
+  let disposed = false;
+  let dimLevel = 0;
+  let lensCam: Camera | null = null;
+  let lensOpacity = 0;
+  let camsLit = 0; // 0 faint .. 1 lit
+  let insetRect: { x: number; y: number; w: number; h: number } | null = null;
+  const labelEls: Array<{ el: HTMLElement; at: () => THREE.Vector3 | null; below?: boolean; mid?: boolean }> = [];
+  const lineMats = new Set<LineMaterial>();
+  const camCancel = { fn: null as null | (() => void), resolve: null as null | (() => void) };
+  let orbitStop: (() => void) | null = null;
+  let dragCb: (() => void) | null = null;
+  const camState: CamState = {
+    pos: new THREE.Vector3(2, 1.6, 2),
+    target: new THREE.Vector3(0, 0.75, 0),
+    quat: new THREE.Quaternion(),
+    fov: 30,
+    shift: 0,
+  };
+  const invalidate = () => {
+    dirty = true;
+  };
+
+  const gltf = new GLTFLoader();
+  gltf.setMeshoptDecoder(MeshoptDecoder);
+  const texLoader = new THREE.TextureLoader();
+
+  // ---- size ----
+  function resize() {
+    const w = host.clientWidth || window.innerWidth;
+    const h = host.clientHeight || window.innerHeight;
+    renderer.setPixelRatio(dpr());
+    renderer.setSize(w, h, false);
+    for (const m of lineMats) m.resolution.set(w, h);
+    applyCamera();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  function size() {
+    return { w: host.clientWidth || window.innerWidth, h: host.clientHeight || window.innerHeight };
+  }
+
+  function trackMat(m: LineMaterial) {
+    const { w, h } = size();
+    m.resolution.set(w, h);
+    lineMats.add(m);
+  }
+
+  function applyCamera() {
+    const { w, h } = size();
+    camera.position.copy(camState.pos);
+    camera.quaternion.copy(camState.quat);
+    camera.fov = camState.fov;
+    const shift = w > h * 1.15 ? camState.shift : 0;
+    if (insetRect && insetRect.w > 10 && insetRect.h > 10) {
+      camera.aspect = insetRect.w / insetRect.h;
+      camera.setViewOffset(insetRect.w, insetRect.h, -insetRect.x, -insetRect.y, w, h);
+    } else if (Math.abs(shift) > 1e-4) {
+      camera.aspect = w / Math.max(1, h);
+      camera.setViewOffset(w, h, -shift * w, 0, w, h);
+    } else {
+      camera.aspect = w / Math.max(1, h);
+      camera.clearViewOffset();
+    }
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    invalidate();
+  }
+
+  // ---- loading ----
+  function sceneUrl(ref: SceneRef) {
+    return `/${ref.pack}/${ref.sceneId}`;
+  }
+
+  async function build(ref: SceneRef): Promise<Loaded> {
+    const base = sceneUrl(ref);
+    const res = await fetch(`${base}/scene.json`);
+    if (!res.ok) throw new Error(`scene ${ref.sceneId}`);
+    const data = (await res.json()) as SceneData;
+    const root = new THREE.Group();
+    root.visible = false;
+    const objects = new Map<string, ObjNode>();
+    const gripper: THREE.Object3D[] = [];
+    const gripperRef: THREE.Matrix4[] = [];
+    const tableY = data.table?.height ?? 0.75;
+    if (data.gltf) {
+      const g = await gltf.loadAsync(`${base}/${data.gltf}`);
+      const model = g.scene;
+      model.updateMatrixWorld(true);
+      model.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) {
+          m.castShadow = true;
+          m.receiveShadow = true;
+        }
+      });
+      for (const child of [...model.children]) {
+        if ((child as THREE.Camera).isCamera) {
+          model.remove(child);
+          continue;
+        }
+        if (child.name.startsWith("gripper_")) {
+          child.matrixAutoUpdate = false;
+          child.updateMatrix();
+          gripper.push(child);
+          gripperRef.push(child.matrix.clone());
+        }
+      }
+      for (const o of data.objects) {
+        const node = model.getObjectByName(o.id);
+        if (!node) continue;
+        node.updateMatrix();
+        node.matrixAutoUpdate = false;
+        const ref = node.matrix.clone();
+        const refPose = o.position && o.rotation ? { position: o.position, rotation: o.rotation } : null;
+        const after = refPose
+          ? blenderMatrix(refPose).invert().multiply(C_INV).multiply(ref)
+          : null;
+        // bounds in the node's own frame
+        const inv = node.matrixWorld.clone().invert();
+        const localBox = new THREE.Box3();
+        node.traverse((d) => {
+          const mesh = d as THREE.Mesh;
+          if (!mesh.isMesh || !mesh.geometry) return;
+          mesh.geometry.computeBoundingBox();
+          const bb = mesh.geometry.boundingBox!.clone();
+          bb.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld));
+          localBox.union(bb);
+        });
+        objects.set(o.id, { node, ref, refPose, after, localBox, name: o.name });
+      }
+      root.add(model);
+    }
+    const tip = data.gripper.tip ? blenderToThree(data.gripper.tip.position) : new THREE.Vector3(0, tableY + 0.3, 0);
+
+    // The cameras' outlines: faint at rest, lit on demand.
+    const rigs = new Map<string, Rig>();
+    let gripperRig: THREE.Group | null = null;
+    for (const cam of data.cameras) {
+      const pose = cameraPose(cam);
+      const corners = frustumCorners(cam, 0.16);
+      if (!pose || !corners) continue;
+      const c = blenderToThree(pose.centerBlender);
+      const k = corners.map((p) => blenderToThree(p));
+      const pts = [c, k[0], c, k[1], c, k[2], c, k[3], k[0], k[1], k[1], k[2], k[2], k[3], k[3], k[0]];
+      const line = fatLines(pts, RIG, 1.2, 0.22, 5);
+      trackMat(line.material);
+      const group = new THREE.Group();
+      group.add(line);
+      root.add(group);
+      const label = document.createElement("span");
+      label.textContent = CAMERA_WORD[cam.camera_id] ?? cam.camera_id;
+      styleLabel(label, "rig");
+      label.style.opacity = "0";
+      if (cam.camera_id === "gripper" || cam.rig === "gripper") gripperRig = group;
+      rigs.set(cam.camera_id, { cam, group, line, pose, label });
+    }
+    scene.add(root);
+    return {
+      key: `${ref.pack}/${ref.sceneId}`,
+      ref,
+      data,
+      root,
+      objects,
+      gripper,
+      gripperRef,
+      gripperRig,
+      tip,
+      tableY,
+      rigs,
+      base,
+    };
+  }
+
+  function get(ref: SceneRef): Promise<Loaded> {
+    const k = `${ref.pack}/${ref.sceneId}`;
+    let p = cache.get(k);
+    if (!p) {
+      p = build(ref);
+      cache.set(k, p);
+      p.catch(() => cache.delete(k));
+    }
+    return p;
+  }
+
+  function texture(url: string): Promise<THREE.Texture> {
+    let p = texCache.get(url);
+    if (!p) {
+      p = texLoader.loadAsync(url).then((t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 4;
+        return t;
+      });
+      texCache.set(url, p);
+    }
+    return p;
+  }
+
+  function poses(kind: "settle" | "slide", sceneId: string): Promise<PoseFile | null> {
+    const url = `/site/media/stage/${kind}_${sceneId}.json`;
+    let p = poseFiles.get(url);
+    if (!p) {
+      p = fetch(url)
+        .then((r) => (r.ok ? (r.json() as Promise<PoseFile>) : null))
+        .catch(() => null);
+      poseFiles.set(url, p);
+    }
+    return p;
+  }
+
+  function show(l: Loaded) {
+    if (cur && cur !== l) {
+      cur.root.visible = false;
+      for (const r of cur.rigs.values()) r.label.remove();
+    }
+    cur = l;
+    l.root.visible = true;
+    for (const r of l.rigs.values()) labels.appendChild(r.label);
+    const tableY = l.tableY;
+    // key light from the scene's own key light direction (Blender azimuth/elevation)
+    const kl = (l.data.lighting as unknown as { key_light?: { azimuth_deg?: number; elevation_deg?: number } })
+      .key_light;
+    const az = THREE.MathUtils.degToRad(kl?.azimuth_deg ?? 150);
+    const el = THREE.MathUtils.degToRad(Math.max(45, kl?.elevation_deg ?? 65));
+    const dirB = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el));
+    const dir = blenderToThree(dirB).normalize();
+    key.position.set(0, tableY, 0).addScaledVector(dir, 3.2);
+    key.target.position.set(0, tableY, 0);
+    const span = Math.max(...(l.data.table?.size_xy ?? [1.2, 0.8]));
+    key.angle = Math.atan((span * 0.62) / 3.2) + 0.08;
+    const sc = key.shadow.camera as THREE.PerspectiveCamera;
+    sc.updateProjectionMatrix();
+    rim.position.set(0, tableY, 0).addScaledVector(dir.clone().setY(-dir.y * 0.3).negate().normalize(), 3).setY(tableY + 1.4);
+    setCamsLit(camsLit);
+    invalidate();
+  }
+
+  // ---- shots ----
+  function pivot(): THREE.Vector3 {
+    return new THREE.Vector3(0, cur?.tableY ?? 0.75, 0);
+  }
+
+  function eyeState(id: string): CamState | null {
+    const r = cur?.rigs.get(id);
+    if (!r) return null;
+    const pose = cameraPose(r.cam)!;
+    const f = pose.forward;
+    const tableY = cur!.tableY;
+    let t = f.y < -1e-3 ? (tableY - pose.position.y) / f.y : 1;
+    t = Math.min(Math.max(t, 0.2), 5);
+    // the gripper's camera rides with the gripper
+    const off = r.group.position.clone();
+    const pos = pose.position.clone().add(off);
+    return {
+      pos,
+      target: pos.clone().addScaledVector(f, t),
+      quat: pose.quaternion.clone(),
+      fov: pose.fov,
+      shift: 0,
+    };
+  }
+
+  function frontAz(): number {
+    const r = cur?.rigs.get("front") ?? [...(cur?.rigs.values() ?? [])][0];
+    if (!r) return 0.3;
+    return sph(r.pose.position, pivot()).az;
+  }
+
+  function orbitState(az: number, el: number, r: number, lift: number, fov: number, shift = 0, at?: THREE.Vector3): CamState {
+    const target = (at ?? pivot()).clone().add(new THREE.Vector3(0, lift, 0));
+    const pos = fromSph(target, r, az, el);
+    return { pos, target, quat: lookQuat(pos, target), fov, shift };
+  }
+
+  /** The centre of what is marked or measured now, if anything. */
+  function subject(): THREE.Vector3 | null {
+    if (!cur) return null;
+    const pts: THREE.Vector3[] = [];
+    for (const m of lineSpecs) {
+      if (m.from === "gripper") pts.push(tipNow());
+      const o = cur.objects.get(m.toObject);
+      if (o) pts.push(objWorldBox(o).getCenter(new THREE.Vector3()));
+    }
+    for (const id of markIds) {
+      const o = cur.objects.get(id);
+      if (o) pts.push(objWorldBox(o).getCenter(new THREE.Vector3()));
+    }
+    if (!pts.length) return null;
+    const c = new THREE.Vector3();
+    pts.forEach((p) => c.add(p));
+    return c.multiplyScalar(1 / pts.length);
+  }
+
+  function shotState(name: ShotName, camId?: Camera): CamState {
+    const az0 = frontAz();
+    switch (name) {
+      case "eye_front":
+      case "eye_overhead":
+      case "eye_gripper":
+        return eyeState(camId ?? (name.slice(4) as Camera)) ?? orbitState(az0, 0.6, 1.4, 0, 34);
+      case "pullback": {
+        // out of the robot's eye to a three-quarter view from its left, framing what is measured
+        const from = lensCam ?? camId ?? "front";
+        const r = cur?.rigs.get(from);
+        const az = r ? sph(r.pose.position, pivot()).az : az0;
+        // (what is marked, or else the gripper's tip over the table: where a measure will start)
+        const tip = tipNow();
+        const sub = subject();
+        if (sub) return orbitState(az - 0.62, 0.5, 1.5, 0.02, 32, 0, sub);
+        const at = new THREE.Vector3(tip.x * 0.7, (cur?.tableY ?? 0.75) + 0.08, tip.z * 0.7);
+        return orbitState(az - 0.62, 0.55, 1.5, 0, 32, 0, at);
+      }
+      case "orbit":
+        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1, 0.08, 30, camState.shift);
+      case "top": {
+        const target = pivot();
+        const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
+        const pos = target.clone().add(new THREE.Vector3(0, span * 1.75, 0.001));
+        return { pos, target, quat: lookQuat(pos, target), fov: 32, shift: 0 };
+      }
+      case "cameras":
+        return orbitState(az0 + 0.95, 0.3, 3.9, 0.46, 30, 0.12);
+      case "arrival":
+      default: {
+        // the workcell in the right of the frame, calm dark space at the left for the words
+        const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
+        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2, 30, 0.2);
+      }
+    }
+  }
+
+  function setCam(s: CamState) {
+    camState.pos.copy(s.pos);
+    camState.target.copy(s.target);
+    camState.quat.copy(s.quat);
+    camState.fov = s.fov;
+    camState.shift = s.shift;
+    applyCamera();
+    hideActiveRig();
+    updateLensCard();
+  }
+
+  function stopCamera() {
+    camCancel.fn?.();
+    camCancel.fn = null;
+    const r = camCancel.resolve;
+    camCancel.resolve = null;
+    r?.();
+    orbitStop?.();
+    orbitStop = null;
+  }
+
+  /** Move the camera to a state on the clock: an arc about the table, one calm move. */
+  function moveTo(end: CamState, dur: number, onK?: (k: number) => void): Promise<void> {
+    stopCamera();
+    const start: CamState = {
+      pos: camState.pos.clone(),
+      target: camState.target.clone(),
+      quat: camState.quat.clone(),
+      fov: camState.fov,
+      shift: camState.shift,
+    };
+    const pv = pivot();
+    const a = sph(start.pos, pv);
+    const b = sph(end.pos, pv);
+    const dAz = angDelta(a.az, b.az);
+    const d0 = lookQuat(start.pos, start.target).invert().multiply(start.quat);
+    const d1 = lookQuat(end.pos, end.target).invert().multiply(end.quat);
+    const near = start.pos.distanceTo(end.pos) < 1e-4 && start.quat.angleTo(end.quat) < 1e-4;
+    return new Promise<void>((resolve) => {
+      camCancel.resolve = resolve;
+      camCancel.fn = tween({
+        dur: near ? 0 : dur,
+        ease: ease.inOut,
+        onUpdate: (k) => {
+          if (k >= 1) {
+            setCam(end);
+          } else {
+            const pos = fromSph(pv, a.r + (b.r - a.r) * k, a.az + dAz * k, a.el + (b.el - a.el) * k);
+            const target = start.target.clone().lerp(end.target, k);
+            const q = lookQuat(pos, target).multiply(d0.clone().slerp(d1, k));
+            setCam({
+              pos,
+              target,
+              quat: q,
+              fov: start.fov + (end.fov - start.fov) * k,
+              shift: start.shift + (end.shift - start.shift) * k,
+            });
+          }
+          onK?.(k);
+        },
+        onDone: () => {
+          camCancel.fn = null;
+          camCancel.resolve = null;
+          resolve();
+        },
+      });
+    });
+  }
+
+  function startOrbit() {
+    if (reducedMotion()) return;
+    const pv = pivot().add(new THREE.Vector3(0, 0.08, 0));
+    const s0 = sph(camState.pos, pv);
+    const t0 = now();
+    const w = (2 * Math.PI) / 70000; // one turn in 70 s
+    orbitStop = onFrame((t) => {
+      const pos = fromSph(pv, s0.r, s0.az + w * (t - t0), s0.el);
+      setCam({ pos, target: pv, quat: lookQuat(pos, pv), fov: camState.fov, shift: camState.shift });
+    });
+  }
+
+  // ---- the lens ----
+  function updateLensCard() {
+    if (!cur || !lensCam) {
+      lensCard.visible = false;
+      return;
+    }
+    const r = cur.rigs.get(lensCam);
+    if (!r) {
+      lensCard.visible = false;
+      return;
+    }
+    const cam = r.cam;
+    const [w, h] = cam.resolution ?? cam.image_size ?? [1024, 768];
+    const K = cam.K!;
+    const d = 0.05;
+    lensGroup.position.copy(r.pose.position).add(r.group.position);
+    lensGroup.quaternion.copy(r.pose.quaternion);
+    lensCard.scale.set((w / K[0][0]) * d, (h / K[1][1]) * d, 1);
+    lensCard.position.set(((w / 2 - K[0][2]) / K[0][0]) * d, -((h / 2 - K[1][2]) / K[1][1]) * d, -d);
+    lensMat.opacity = lensOpacity * (1 - dimLevel);
+    lensCard.visible = lensOpacity > 0.001;
+  }
+
+  async function lensTexture(camId: Camera): Promise<void> {
+    if (!cur) return;
+    const r = cur.rigs.get(camId);
+    const img = r?.cam.image;
+    if (!img) return;
+    const t = await texture(`${cur.base}/${img}`);
+    lensMat.map = t;
+    lensMat.needsUpdate = true;
+  }
+
+  // ---- overlays: labels ----
+  function styleLabel(el: HTMLElement, kind: Role | "rig" | "len", role?: Role) {
+    const s = el.style;
+    s.position = "absolute";
+    s.left = "0";
+    s.top = "0";
+    s.whiteSpace = "nowrap";
+    s.pointerEvents = "none";
+    s.fontFamily = "var(--font-text)";
+    s.lineHeight = "1.25";
+    s.willChange = "transform";
+    if (kind === "rig") {
+      s.fontSize = "12px";
+      s.letterSpacing = "0.08em";
+      s.textTransform = "uppercase";
+      s.color = "var(--ink-2)";
+      s.textShadow = "0 1px 6px rgba(0,0,0,0.9)";
+      return;
+    }
+    if (kind === "len") {
+      const c = ROLE_HEX[role ?? "evidence"];
+      s.fontFamily = "var(--font-mono)";
+      s.fontSize = "13px";
+      s.fontWeight = "500";
+      s.padding = "2px 8px";
+      s.borderRadius = "2px";
+      s.background = role === "evidence" ? "rgba(11,13,18,0.85)" : c;
+      s.color = role === "evidence" ? "var(--ink)" : "#fff";
+      s.border = role === "evidence" ? "1px solid var(--hairline-2)" : "none";
+      s.boxShadow = "0 2px 10px rgba(0,0,0,0.5)";
+      return;
+    }
+    s.fontSize = "14px";
+    s.padding = "4px 10px 5px";
+    s.background = "rgba(11,13,18,0.82)";
+    s.borderLeft = `3px solid ${ROLE_HEX[kind]}`;
+    s.color = "var(--ink)";
+    s.boxShadow = "0 2px 12px rgba(0,0,0,0.45)";
+  }
+
+  const _v = new THREE.Vector3();
+  function placeLabels() {
+    const { w, h } = size();
+    const place = (el: HTMLElement, p: THREE.Vector3 | null, below?: boolean, mid?: boolean) => {
+      if (!p) {
+        el.style.visibility = "hidden";
+        return;
+      }
+      _v.copy(p).project(camera);
+      if (_v.z > 1 || _v.z < -1) {
+        el.style.visibility = "hidden";
+        return;
+      }
+      el.style.visibility = "visible";
+      const x = ((_v.x + 1) / 2) * w;
+      const y = ((1 - _v.y) / 2) * h;
+      const dy = mid ? "-50%" : below ? "10px" : "calc(-100% - 10px)";
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`;
+    };
+    for (const l of labelEls) place(l.el, l.at(), l.below, l.mid);
+    if (cur) {
+      for (const r of cur.rigs.values()) {
+        const p = r.pose.position.clone().add(r.group.position);
+        place(r.label, p.add(new THREE.Vector3(0, 0.06, 0)));
+      }
+    }
+  }
+
+  // ---- object geometry helpers ----
+  function objWorldBox(o: ObjNode): THREE.Box3 {
+    return o.localBox.clone().applyMatrix4(o.node.matrixWorld);
+  }
+
+  function anchor(o: ObjNode, below: boolean): THREE.Vector3 {
+    const b = objWorldBox(o);
+    const c = b.getCenter(new THREE.Vector3());
+    return new THREE.Vector3(c.x, below ? b.min.y : b.max.y, c.z);
+  }
+
+  /** The object's own surfaces: not the outlines and rims drawn on it. */
+  function isSolid(d: THREE.Object3D): d is THREE.Mesh {
+    const m = d as THREE.Mesh & { isLineSegments2?: boolean };
+    return !!m.isMesh && !m.isLineSegments2 && !m.userData.vtfMark;
+  }
+
+  function nearestPoint(o: ObjNode, p: THREE.Vector3): THREE.Vector3 {
+    let best = new THREE.Vector3();
+    let bd = Infinity;
+    const v = new THREE.Vector3();
+    o.node.traverse((d) => {
+      const mesh = d as THREE.Mesh;
+      if (!isSolid(mesh)) return;
+      const pos = mesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+        const dd = v.distanceToSquared(p);
+        if (dd < bd) {
+          bd = dd;
+          best = v.clone();
+        }
+      }
+    });
+    if (bd === Infinity) best = objWorldBox(o).clampPoint(p, new THREE.Vector3());
+    return best;
+  }
+
+  function tipNow(): THREE.Vector3 {
+    if (!cur) return new THREE.Vector3();
+    return cur.tip.clone().add(gripperOffset);
+  }
+
+  // ---- the camera the visitor looks through hides its own outline ----
+  function hideActiveRig() {
+    if (!cur) return;
+    for (const r of cur.rigs.values()) {
+      const c = r.pose.position.clone().add(r.group.position);
+      r.line.visible = c.distanceTo(camState.pos) > 0.03;
+    }
+  }
+
+  // ---- marks ----
+  let markIds: string[] = [];
+  let markItems: Array<{ mats: LineMaterial[]; els: HTMLElement[] }> = [];
+  function clearMarks() {
+    for (const c of [...marksGroup.children]) {
+      marksGroup.remove(c);
+    }
+    for (const o of cur?.objects.values() ?? []) {
+      for (const c of [...o.node.children]) if (c.userData.vtfMark) o.node.remove(c);
+    }
+    for (const m of markItems) {
+      m.mats.forEach((x) => {
+        lineMats.delete(x);
+        x.dispose();
+      });
+      m.els.forEach((e) => removeLabel(e));
+    }
+    markItems = [];
+  }
+
+  function removeLabel(el: HTMLElement) {
+    const i = labelEls.findIndex((l) => l.el === el);
+    if (i >= 0) labelEls.splice(i, 1);
+    el.remove();
+  }
+
+  function mark(marks: Mark[]) {
+    clearMarks();
+    markIds = marks.map((m) => m.objectId);
+    setCamsLit(camsLit);
+    if (!cur) return;
+    for (const mk of marks) {
+      const o = cur.objects.get(mk.objectId);
+      if (!o) continue;
+      const box = o.localBox.clone();
+      // pad by ~8 mm in world units
+      const sc = new THREE.Vector3();
+      o.node.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+      box.expandByVector(new THREE.Vector3(0.008 / sc.x, 0.008 / sc.y, 0.008 / sc.z));
+      const pts = boxEdgePoints(box);
+      const halo = fatLines(pts, HALO, mk.role === "evidence" ? 4 : 5.5, 0, 20);
+      const line = fatLines(pts, ROLE_HEX[mk.role], mk.role === "evidence" ? 1.6 : 2.6, 0, 21);
+      halo.userData.vtfMark = true;
+      line.userData.vtfMark = true;
+      o.node.add(halo, line);
+      trackMat(halo.material);
+      trackMat(line.material);
+      const el = document.createElement("span");
+      styleLabel(el, mk.role);
+      const name = document.createElement("span");
+      name.textContent = mk.label;
+      el.appendChild(name);
+      if (mk.role === "truth" && !/true answer/i.test(mk.label)) {
+        const sub = document.createElement("span");
+        sub.textContent = "true answer";
+        sub.style.display = "block";
+        sub.style.fontSize = "11px";
+        sub.style.letterSpacing = "0.08em";
+        sub.style.textTransform = "uppercase";
+        sub.style.color = ROLE_INK.truth;
+        el.appendChild(sub);
+      }
+      el.style.opacity = "0";
+      labels.appendChild(el);
+      const below = mk.role === "shortcut";
+      labelEls.push({ el, at: () => anchor(o, below), below });
+      const item = { mats: [halo.material, line.material], els: [el] };
+      markItems.push(item);
+      tween({
+        dur: DUR.quick,
+        ease: ease.out,
+        onUpdate: (k) => {
+          halo.material.opacity = 0.85 * k;
+          line.material.opacity = k;
+          el.style.opacity = String(k);
+          invalidate();
+        },
+      });
+    }
+    invalidate();
+  }
+
+  // ---- measured lines ----
+  let lineSpecs: Measure[] = [];
+  let lineItems: Array<{ dispose: () => void }> = [];
+  function clearLines() {
+    for (const it of lineItems) it.dispose();
+    lineItems = [];
+  }
+
+  function drawLines(grow: boolean) {
+    clearLines();
+    if (!cur) return;
+    scene.updateMatrixWorld(true);
+    lineSpecs.forEach((m, i) => {
+      const to = cur!.objects.get(m.toObject);
+      if (!to) return;
+      let a: THREE.Vector3;
+      if (m.from === "gripper") a = tipNow();
+      else {
+        const fo = cur!.objects.get(m.from.objectId);
+        if (!fo) return;
+        a = nearestPoint(fo, objWorldBox(to).getCenter(new THREE.Vector3()));
+      }
+      const b = nearestPoint(to, a);
+      const color = ROLE_HEX[m.role];
+      const halo = fatLines([a, a.clone()], HALO, 7, 0.7, 30);
+      const line = fatLines([a, a.clone()], color, 3.5, 1, 31);
+      trackMat(halo.material);
+      trackMat(line.material);
+      const dotGeo = new THREE.SphereGeometry(0.0065, 16, 10);
+      const dotMat = new THREE.MeshBasicMaterial({ color, depthTest: false, toneMapped: false, fog: false });
+      const dotA = new THREE.Mesh(dotGeo, dotMat);
+      const dotB = new THREE.Mesh(dotGeo, dotMat);
+      dotA.position.copy(a);
+      dotB.position.copy(b);
+      dotA.renderOrder = dotB.renderOrder = 32;
+      dotB.visible = false;
+      linesGroup.add(halo, line, dotA, dotB);
+      const el = document.createElement("span");
+      styleLabel(el, "len", m.role);
+      el.textContent = m.label ? `${m.label} · ${fmtCm(m.cm)}` : fmtCm(m.cm);
+      el.style.opacity = "0";
+      labels.appendChild(el);
+      const midp = a.clone().lerp(b, 0.62); // nearer the object, so two lines' lengths never collide
+      labelEls.push({ el, at: () => midp, mid: true });
+      const set = (k: number) => {
+        const e = a.clone().lerp(b, k);
+        const arr = [a.x, a.y, a.z, e.x, e.y, e.z];
+        halo.geometry.setPositions(arr);
+        line.geometry.setPositions(arr);
+        dotB.visible = k >= 1;
+        el.style.opacity = String(Math.max(0, (k - 0.7) / 0.3));
+        invalidate();
+      };
+      let cancel = () => {};
+      if (grow) cancel = tween({ dur: DUR.beat, delay: i * 260, ease: ease.inOut, onUpdate: set });
+      else set(1);
+      lineItems.push({
+        dispose: () => {
+          cancel();
+          linesGroup.remove(halo, line, dotA, dotB);
+          halo.geometry.dispose();
+          line.geometry.dispose();
+          lineMats.delete(halo.material);
+          lineMats.delete(line.material);
+          halo.material.dispose();
+          line.material.dispose();
+          dotGeo.dispose();
+          dotMat.dispose();
+          removeLabel(el);
+        },
+      });
+    });
+    invalidate();
+  }
+
+  // ---- the gripper's travel ----
+  const gripperOffset = new THREE.Vector3();
+  let gripperCancel: (() => void) | null = null;
+  function setGripper(off: THREE.Vector3) {
+    if (!cur) return;
+    gripperOffset.copy(off);
+    const T = new THREE.Matrix4().makeTranslation(off.x, off.y, off.z);
+    cur.gripper.forEach((n, i) => {
+      n.matrix.multiplyMatrices(T, cur!.gripperRef[i]);
+      n.matrixWorldNeedsUpdate = true;
+    });
+    cur.gripperRig?.position.copy(off);
+    invalidate();
+  }
+
+  function moveGripper(target: THREE.Vector3, dur: number): Promise<void> {
+    gripperCancel?.();
+    const from = gripperOffset.clone();
+    const lift = from.distanceTo(target) > 0.02 ? 0.07 : 0;
+    return new Promise((resolve) => {
+      gripperCancel = tween({
+        dur,
+        ease: ease.inOut,
+        onUpdate: (k) => {
+          const o = from.clone().lerp(target, k);
+          o.y += Math.sin(Math.PI * k) * lift;
+          setGripper(o);
+        },
+        onDone: () => {
+          gripperCancel = null;
+          resolve();
+        },
+      });
+    });
+  }
+
+  // ---- object poses (settle, slide, home) ----
+  function setObjPose(o: ObjNode, p: Pose | null) {
+    if (!p || !o.after) {
+      o.node.matrix.copy(o.ref);
+    } else {
+      o.node.matrix.multiplyMatrices(C, blenderMatrix(p)).multiply(o.after);
+    }
+    o.node.matrixWorldNeedsUpdate = true;
+  }
+
+  let poseCancel: (() => void) | null = null;
+  function animatePoses(
+    from: Record<string, Pose>,
+    to: Record<string, Pose>,
+    dur: number,
+    opts: { stagger?: number; fall?: boolean } = {},
+  ): Promise<void> {
+    poseCancel?.();
+    if (!cur) return Promise.resolve();
+    const ids = Object.keys(to).filter((id) => cur!.objects.has(id) && from[id]);
+    const stagger = opts.stagger ?? 0;
+    return new Promise((resolve) => {
+      poseCancel = tween({
+        dur,
+        ease: ease.linear,
+        onUpdate: (x) => {
+          ids.forEach((id, i) => {
+            const d0 = ids.length > 1 ? (i / (ids.length - 1)) * stagger : 0;
+            const local = THREE.MathUtils.clamp((x - d0) / (1 - stagger), 0, 1);
+            const kp = opts.fall ? ease.in(local) : ease.inOut(local);
+            setObjPose(cur!.objects.get(id)!, lerpPose(from[id], to[id], kp, ease.inOut(local)));
+          });
+          invalidate();
+        },
+        onDone: () => {
+          poseCancel = null;
+          resolve();
+        },
+      });
+    });
+  }
+
+  function refPoses(): Record<string, Pose> {
+    const out: Record<string, Pose> = {};
+    for (const [id, o] of cur?.objects ?? []) if (o.refPose) out[id] = o.refPose;
+    return out;
+  }
+
+  function currentPoses(): Record<string, Pose> {
+    // read back from the node matrices
+    const out: Record<string, Pose> = {};
+    for (const [id, o] of cur?.objects ?? []) {
+      if (!o.after || !o.refPose) continue;
+      const mb = new THREE.Matrix4()
+        .multiplyMatrices(C_INV, o.node.matrix)
+        .multiply(o.after.clone().invert());
+      const p = new THREE.Vector3();
+      const q = new THREE.Quaternion();
+      mb.decompose(p, q, new THREE.Vector3());
+      out[id] = { position: [p.x, p.y, p.z], rotation: [q.w, q.x, q.y, q.z] };
+    }
+    return out;
+  }
+
+  let slideState: "planned" | "measured" = "measured";
+
+  // ---- the cameras' outlines ----
+  function setCamsLit(k: number) {
+    camsLit = k;
+    if (!cur) return;
+    for (const r of cur.rigs.values()) {
+      // quiet while something is marked, unless the cameras are the subject
+      const rest = markIds.length || lineSpecs.length ? 0 : 0.22;
+      r.line.material.opacity = rest + (0.95 - rest) * k;
+      r.line.material.linewidth = 1.2 + 0.8 * k;
+      r.label.style.opacity = String(k);
+    }
+    invalidate();
+  }
+  let camsCancel: (() => void) | null = null;
+
+  // ---- drag to turn ----
+  let drag: { x: number; y: number; moved: number } | null = null;
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0 || dimLevel > 0.9) return;
+    drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.moved < 3) return;
+    if (drag.moved - Math.abs(dx) - Math.abs(dy) < 3) {
+      // first real movement
+      stopCamera();
+      lastShot = "drag";
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {}
+      dragCb?.();
+    }
+    const tgt = camState.target.clone();
+    const s = sph(camState.pos, tgt);
+    const az = s.az - dx * 0.006;
+    const el = THREE.MathUtils.clamp(s.el + dy * 0.004, 0.08, 1.45);
+    const pos = fromSph(tgt, s.r, az, el);
+    // the roll of an exact camera eases out as the visitor turns away from it
+    const q = lookQuat(pos, tgt);
+    setCam({ pos, target: tgt, quat: q, fov: camState.fov, shift: camState.shift * 0.9 });
+    if (lensOpacity > 0) {
+      lensOpacity = Math.max(0, lensOpacity - (Math.abs(dx) + Math.abs(dy)) / 140);
+      if (lensOpacity === 0) lensCam = null;
+      updateLensCard();
+    }
+  };
+  const onUp = () => {
+    drag = null;
+  };
+  canvas.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+
+  // ---- the render loop: draws only when something changed ----
+  const stopLoop = onFrame(() => {
+    if (disposed || !dirty) return;
+    dirty = false;
+    if (dimLevel >= 0.999) return;
+    renderer.render(scene, camera);
+    placeLabels();
+  });
+
+  let liveFlag = true;
+
+  const world: World = {
+    get live() {
+      return liveFlag;
+    },
+    get current() {
+      return cur?.ref ?? null;
+    },
+
+    async load(ref) {
+      const token = ++loadToken;
+      const l = await get(ref);
+      if (token !== loadToken || disposed) return;
+      if (cur === l) return;
+      clearMarks();
+      markIds = [];
+      lineSpecs = [];
+      clearLines();
+      const hadLens = lensCam;
+      show(l);
+      // start every scene from the scene file's own poses
+      for (const o of l.objects.values()) setObjPose(o, null);
+      gripperOffset.set(0, 0, 0);
+      setGripper(gripperOffset);
+      slideState = "measured";
+      if (hadLens) {
+        await lensTexture(hadLens);
+        updateLensCard();
+      }
+      if (!camInit) {
+        camInit = true;
+        setCam(shotState("arrival"));
+      }
+    },
+
+    async shot(name, opts) {
+      if (!cur) return;
+      lastShot = name;
+      // marks and lines set in the same moment are framed by this move
+      if (name === "pullback") await null;
+      const end = shotState(name, opts?.camera);
+      const dur = opts?.dur ?? DUR.camera;
+      if (name === "cameras") world.cameras(true);
+      await moveTo(end, dur);
+      if (name === "orbit") startOrbit();
+      if (name === "pullback") await reframe();
+    },
+
+    async lens(open, opts) {
+      if (!cur) return;
+      const dur = opts?.dur ?? DUR.camera;
+      if (!open) {
+        lastShot = "eye";
+        const camId = opts?.camera ?? lensCam ?? "front";
+        await lensTexture(camId);
+        const was = lensCam === camId ? lensOpacity : 0;
+        lensCam = camId;
+        const end = eyeState(camId);
+        if (!end) return;
+        const atEye = camState.pos.distanceTo(end.pos) < 1e-3;
+        await moveTo(end, atEye ? Math.min(dur, DUR.move) : dur, (k) => {
+          // the picture arrives as the camera settles into the robot's eye
+          const f = atEye ? k : THREE.MathUtils.clamp((k - 0.6) / 0.4, 0, 1);
+          lensOpacity = was + (1 - was) * f;
+          updateLensCard();
+        });
+      } else {
+        lastShot = "pullback";
+        await null; // marks and lines set in the same moment are framed by this move
+        const from = lensCam ?? opts?.camera ?? "front";
+        lensCam = from;
+        pullFrom = from;
+        const was = lensOpacity;
+        const end = shotState("pullback", from);
+        await moveTo(end, dur, (k) => {
+          // the picture gives way as the camera pulls back
+          lensOpacity = was * (1 - THREE.MathUtils.clamp(k / 0.55, 0, 1));
+          updateLensCard();
+        });
+        lensOpacity = 0;
+        lensCam = null;
+        updateLensCard();
+        await reframe();
+      }
+    },
+
+    mark(marks) {
+      mark(marks);
+      wantReframe();
+    },
+
+    measure(lines) {
+      lineSpecs = lines;
+      drawLines(true);
+      setCamsLit(camsLit);
+      wantReframe();
+    },
+
+    async travel(objectId, opts) {
+      if (!cur) return;
+      const o = cur.objects.get(objectId);
+      if (!o) return;
+      scene.updateMatrixWorld(true);
+      const b = objWorldBox(o);
+      const c = b.getCenter(new THREE.Vector3());
+      const goal = new THREE.Vector3(c.x, b.max.y + 0.035, c.z);
+      const off = goal.sub(cur.tip);
+      const had = lineSpecs.length > 0;
+      if (had) clearLines();
+      await moveGripper(off, opts?.dur ?? DUR.camera);
+      if (had) drawLines(false);
+    },
+
+    async settle(opts) {
+      if (!cur) return;
+      const pf = await poses("settle", cur.ref.sceneId);
+      if (!pf) return;
+      const sampled: Record<string, Pose> = {};
+      const settled: Record<string, Pose> = {};
+      for (const [id, p] of Object.entries(pf.objects)) {
+        if (p.sampled) sampled[id] = p.sampled;
+        if (p.settled) settled[id] = p.settled;
+      }
+      const [a, b] = opts?.reverse ? [settled, sampled] : [sampled, settled];
+      clearMarks();
+      clearLines();
+      for (const [id, p] of Object.entries(a)) {
+        const o = cur.objects.get(id);
+        if (o) setObjPose(o, p);
+      }
+      invalidate();
+      await animatePoses(a, b, opts?.dur ?? DUR.camera * 1.3, { stagger: 0.35, fall: !opts?.reverse });
+    },
+
+    cameras(on) {
+      camsCancel?.();
+      const from = camsLit;
+      const to = on ? 1 : 0;
+      camsCancel = tween({ dur: DUR.move, onUpdate: (k) => setCamsLit(from + (to - from) * k) });
+    },
+
+    async slide(opts) {
+      if (!cur) return;
+      const pf = await poses("slide", cur.ref.sceneId);
+      if (!pf) return;
+      const to = opts?.to ?? "measured";
+      const other = to === "measured" ? "planned" : "measured";
+      const a: Record<string, Pose> = {};
+      const b: Record<string, Pose> = {};
+      for (const [id, p] of Object.entries(pf.objects)) {
+        if (p[other]) a[id] = p[other];
+        if (p[to]) b[id] = p[to];
+      }
+      if (slideState === to) {
+        // play it from the other end so the move is always seen
+        for (const [id, p] of Object.entries(a)) {
+          const o = cur.objects.get(id);
+          if (o) setObjPose(o, p);
+        }
+      }
+      const from = slideState === to ? a : currentPoses();
+      slideState = to;
+      clearLines();
+      await animatePoses(from, b, opts?.dur ?? DUR.camera * 1.2, { stagger: 0.25 });
+      if (lineSpecs.length) drawLines(false);
+    },
+
+    clear() {
+      clearMarks();
+      markIds = [];
+      lineSpecs = [];
+      clearLines();
+      invalidate();
+    },
+
+    async dim(level, opts) {
+      const from = dimLevel;
+      const to = THREE.MathUtils.clamp(level, 0, 1);
+      await new Promise<void>((resolve) =>
+        tween({
+          dur: opts?.dur ?? DUR.move,
+          onUpdate: (k) => {
+            dimLevel = from + (to - from) * k;
+            veil.style.opacity = String(dimLevel);
+            labels.style.opacity = String(1 - dimLevel);
+            invalidate();
+          },
+          onDone: resolve,
+        }),
+      );
+    },
+
+    async turn(deg = 40, opts) {
+      if (!cur) return;
+      lastShot = "turn";
+      const tgt = camState.target.clone();
+      const s = sph(camState.pos, tgt);
+      // turn away from the robot's own eye, so the turn always reveals something new
+      const away = angDelta(frontAz(), sph(camState.pos, pivot()).az);
+      const rad = THREE.MathUtils.degToRad(deg) * (away > 0.05 ? 1 : -1);
+      const was = lensOpacity;
+      const sh = camState.shift;
+      const endPos = fromSph(tgt, s.r * 1.08, s.az + rad, Math.min(1.3, s.el + 0.12));
+      const end: CamState = { pos: endPos, target: tgt, quat: lookQuat(endPos, tgt), fov: camState.fov, shift: sh };
+      // the turn arcs about the scene's centre, not the table's, so the subject stays put
+      stopCamera();
+      const start = { pos: camState.pos.clone(), quat: camState.quat.clone(), fov: camState.fov };
+      const d0 = lookQuat(start.pos, tgt).invert().multiply(start.quat);
+      await new Promise<void>((resolve) => {
+        camCancel.resolve = resolve;
+        camCancel.fn = tween({
+          dur: opts?.dur ?? DUR.camera,
+          onUpdate: (k) => {
+            const pos = fromSph(tgt, s.r * (1 + 0.08 * k), s.az + rad * k, s.el + (Math.min(1.3, s.el + 0.12) - s.el) * k);
+            const q = lookQuat(pos, tgt).multiply(d0.clone().slerp(new THREE.Quaternion(), k));
+            setCam({ pos, target: tgt, quat: q, fov: start.fov, shift: sh });
+            if (was > 0) {
+              lensOpacity = was * (1 - THREE.MathUtils.clamp(k / 0.5, 0, 1));
+              updateLensCard();
+            }
+          },
+          onDone: () => {
+            camCancel.fn = null;
+            camCancel.resolve = null;
+            setCam(end);
+            resolve();
+          },
+        });
+      });
+      if (was > 0) {
+        lensOpacity = 0;
+        lensCam = null;
+        updateLensCard();
+      }
+    },
+
+    async home(opts) {
+      if (!cur) return;
+      const dur = opts?.dur ?? DUR.quick;
+      const ref = refPoses();
+      const moved = gripperOffset.lengthSq() > 1e-8;
+      const jobs: Promise<void>[] = [animatePoses(currentPoses(), ref, dur)];
+      if (moved) jobs.push(moveGripper(new THREE.Vector3(), dur));
+      slideState = "measured";
+      await Promise.all(jobs);
+    },
+
+    inset(rect) {
+      insetRect = rect;
+      applyCamera();
+    },
+
+    setFilm(on) {
+      film = on;
+      resize();
+    },
+
+    onDrag(f) {
+      dragCb = f;
+    },
+
+    dispose() {
+      disposed = true;
+      stopLoop();
+      stopCamera();
+      ro.disconnect();
+      canvas.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      labels.replaceChildren();
+      envTex.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+
+  let camInit = false;
+  let lastShot: string | null = null;
+  let pullFrom: Camera = "front";
+  let reframePending = false;
+  /** Marks or lines arrived after a pull-back: frame them, in one short calm move. */
+  function wantReframe() {
+    if (lastShot !== "pullback") return;
+    reframePending = true;
+    if (!camCancel.fn) void reframe();
+  }
+  async function reframe() {
+    if (!reframePending || lastShot !== "pullback") return;
+    reframePending = false;
+    const end = shotState("pullback", pullFrom);
+    if (end.pos.distanceTo(camState.pos) < 0.01) return;
+    await moveTo(end, DUR.move);
+  }
+  resize();
+  setCam(camState);
+  return world;
+}
