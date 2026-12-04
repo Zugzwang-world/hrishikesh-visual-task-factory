@@ -126,13 +126,30 @@ def entries() -> dict[str, dict[str, Any]]:
             v = dig(d, path)
             if v is not None and green:
                 n[token] = e(v, fmt(round(v) if token.endswith("_MIN") else v), DOCKER, path)
+        # GitHub's machines vary by about a quarter: quote the span over every green run
+        for mode in ("check", "full"):
+            if not dig(d, f"{mode}.green"):
+                continue
+            runs = [dig(d, f"{mode}.minutes")]
+            runs += [r.get(f"{mode}_minutes") for r in dig(d, "runs.also_green") or []]
+            mins = sorted(round(m) for m in runs if isinstance(m, (int, float)))
+            if mins:
+                text = str(mins[0]) if mins[0] == mins[-1] else f"{mins[0]} to {mins[-1]}"
+                n[f"DOCKER_{mode.upper()}_MIN"] = e(
+                    mins,
+                    text,
+                    DOCKER,
+                    f"{mode}.minutes and runs.also_green[].{mode}_minutes (span)",
+                )
 
     if d:
         for mode in ("check", "full"):
             tail = dig(d, f"{mode}.tail")
             if tail and dig(d, f"{mode}.green"):
                 text = "\n".join(tail) if isinstance(tail, list) else str(tail)
-                n[f"DOCKER_{mode.upper()}_TAIL"] = e(tail, text, DOCKER, f"{mode}.tail (a real log's last lines)")
+                n[f"DOCKER_{mode.upper()}_TAIL"] = e(
+                    tail, text, DOCKER, f"{mode}.tail (a real log's last lines)"
+                )
 
     m = load(MATRIX)
     if m and isinstance(m.get("sets"), dict):
@@ -159,7 +176,9 @@ def entries() -> dict[str, dict[str, Any]]:
         green = [r for r in h.get("runs", []) if r.get("conclusion") == "success"]
         n["HARBOR_TASKS"] = e(len(h["tasks"]), str(len(h["tasks"])), HARBOR, "tasks (count)")
         if green:
-            n["HARBOR_URL"] = e(green[-1]["url"], green[-1]["url"], HARBOR, "runs[-1].url (last green)")
+            n["HARBOR_URL"] = e(
+                green[-1]["url"], green[-1]["url"], HARBOR, "runs[-1].url (last green)"
+            )
 
     g = load(GATE)
     if g and dig(g, "tests.passed") is not None:

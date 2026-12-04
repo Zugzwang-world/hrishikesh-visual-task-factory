@@ -1855,10 +1855,14 @@
   "key": "scenes -> scene.json tasks.<i>.difficulty.min_visible_fraction (first per bin; audit_robustness.json flags skipped)"
  },
  "DOCKER_CHECK_MIN": {
-  "value": 8.9,
-  "text": "9",
+  "value": [
+   9,
+   10,
+   12
+  ],
+  "text": "9 to 12",
   "source": "docs/reports/docker.json",
-  "key": "check.minutes"
+  "key": "check.minutes and runs.also_green[].check_minutes (span)"
  },
  "DOCKER_CHECK_SCENES": {
   "value": 1,
@@ -1901,10 +1905,14 @@
   "key": "runs.check_url"
  },
  "DOCKER_FULL_MIN": {
-  "value": 35.9,
-  "text": "36",
+  "value": [
+   36,
+   37,
+   49
+  ],
+  "text": "36 to 49",
   "source": "docs/reports/docker.json",
-  "key": "full.minutes"
+  "key": "full.minutes and runs.also_green[].full_minutes (span)"
  },
  "DOCKER_FULL_TAIL": {
   "value": [

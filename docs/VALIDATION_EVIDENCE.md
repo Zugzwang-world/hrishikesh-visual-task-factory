@@ -13,7 +13,7 @@ Under the headings of the organizers' guide ([the guide](https://docs.google.com
 ## Execution metrics
 
 - **Counts, v1:** <!--n:CANDIDATES-->7,013<!--/n--> candidate questions, <!--n:REACHED_GATES-->3,653<!--/n--> reached the gates, <!--n:SHIPPED-->3,181<!--/n--> shipped; every gate's pass count and the funnel in [VALIDATION.md](VALIDATION.md#the-v1-funnel), the live [dataset report](https://vtf-task-explorer.vercel.app/report/) and [FROZEN.json](reports/v1/FROZEN.json).
-- **Times:** the quickstart on a Mac (GPU) and from a fresh clone, [quickstart_check.md](reports/quickstart_check.md); on GitHub's 4-core machine, [rerun.md](reports/improvements/rerun.md); in Docker, the short check takes <!--n:DOCKER_CHECK_MIN-->9<!--/n--> minutes and the full run <!--n:DOCKER_FULL_MIN-->36<!--/n--> ([docker.md](reports/docker.md)).
+- **Times:** the quickstart on a Mac (GPU) and from a fresh clone, [quickstart_check.md](reports/quickstart_check.md); on GitHub's 4-core machine, [rerun.md](reports/improvements/rerun.md); in Docker, the short check takes <!--n:DOCKER_CHECK_MIN-->9 to 12<!--/n--> minutes and the full run <!--n:DOCKER_FULL_MIN-->36 to 49<!--/n--> ([docker.md](reports/docker.md)).
 - **Costs:** every model call's tokens and dollars, per model, in [EVAL_PROTOCOL.md](EVAL_PROTOCOL.md#costs); generating tasks needs no key and calls no model.
 
 ## Failure cases

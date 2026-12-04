@@ -9,7 +9,7 @@ docker build -t vtf .
 docker run --rm vtf
 ```
 
-The short check takes about <!--n:DOCKER_CHECK_MIN-->9<!--/n--> minutes on a 4-core machine with no GPU and ends with one `PASS` or `FAIL` (<!--n:DOCKER_CHECK_URL|proof on GitHub-->[proof on GitHub](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077)<!--/n-->, [docker.md](docs/reports/docker.md)).
+The short check takes <!--n:DOCKER_CHECK_MIN-->9 to 12<!--/n--> minutes on a 4-core machine with no GPU and ends with one `PASS` or `FAIL` (<!--n:DOCKER_CHECK_URL|proof on GitHub-->[proof on GitHub](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077)<!--/n-->, [docker.md](docs/reports/docker.md)).
 
 | The guide asks for | Where it is |
 | --- | --- |
@@ -115,7 +115,7 @@ docker run --rm vtf full                           # the full quickstart and ver
 docker run --rm vtf help                           # the other modes: tests, truth (needs the network), mutation
 ```
 
-The short check takes about <!--n:DOCKER_CHECK_MIN-->9<!--/n--> minutes and the full run about <!--n:DOCKER_FULL_MIN-->36<!--/n-->, measured on GitHub's 4-core Linux machine with no GPU and networking off (<!--n:DOCKER_CHECK_URL|the green run-->[the green run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077)<!--/n-->; the time of each step, the image's size (<!--n:DOCKER_IMAGE_GB-->1<!--/n--> GB) and the comparison with our Mac are in [docker.md](docs/reports/docker.md)). The check renders one scene on the CPU, gates its tasks, runs the validation matrix and `vtf verify`, and compares the scene files, settled scenes, task IDs and answers with our Mac's. The image is pinned to linux/amd64: on Apple Silicon it runs emulated, and slower. On a plain Ubuntu machine without Docker, `bash scripts/docker/setup_linux.sh` installs the same pieces.
+The short check takes <!--n:DOCKER_CHECK_MIN-->9 to 12<!--/n--> minutes and the full run <!--n:DOCKER_FULL_MIN-->36 to 49<!--/n-->, measured on GitHub's 4-core Linux machine with no GPU and networking off (<!--n:DOCKER_CHECK_URL|the green run-->[the green run](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077)<!--/n-->; the time of each step, the image's size (<!--n:DOCKER_IMAGE_GB-->1<!--/n--> GB) and the comparison with our Mac are in [docker.md](docs/reports/docker.md)). The check renders one scene on the CPU, gates its tasks, runs the validation matrix and `vtf verify`, and compares the scene files, settled scenes, task IDs and answers with our Mac's. The image is pinned to linux/amd64: on Apple Silicon it runs emulated, and slower. On a plain Ubuntu machine without Docker, `bash scripts/docker/setup_linux.sh` installs the same pieces.
 
 **With uv and Blender.**
 
