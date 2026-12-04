@@ -69,9 +69,10 @@ def entries() -> dict[str, dict[str, Any]]:
     n["HOOD_GATE_REJECTED"] = e(reached - passed, c(reached - passed), MEDIA, "FUNNEL: reached the gates - passed G1 to G4, G7")
     n["HOOD_G5_DROPPED"] = e(twins - shipped, c(twins - shipped), MEDIA, "FUNNEL: with G6 twins - shipped (frozen v1)")
     n["HOOD_DROPS_LOGGED"] = e(tiles["rejected"], c(tiles["rejected"]), REPORT, "tiles.rejected")
-    for k in ("G2", "G3", "G4"):
-        r = g[k]["run"] - g[k]["pass"]
-        n[f"HOOD_{k}_REJECTED"] = e(r, c(r), FROZEN, f"gates.{k}.run - gates.{k}.pass")
+    # G2 is the first pixel gate, so its failures are exactly its rejections (docs/VALIDATION.md: 167);
+    # G3's and G4's run - pass overlap G2's, so they are not rejection counts and are not built here
+    r = g["G2"]["run"] - g["G2"]["pass"]
+    n["HOOD_G2_REJECTED"] = e(r, c(r), FROZEN, "gates.G2.run - gates.G2.pass")
     shipped_pct = round(100 * shipped / cand)
     n["HOOD_SHIPPED_SHARE"] = e(shipped_pct, f"{shipped_pct}%", MEDIA, "FUNNEL: shipped / candidate questions")
 
