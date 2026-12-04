@@ -59,7 +59,7 @@ SEG = ROOT / "docs" / "video" / "segments"
 PAGES = ROOT / "docs" / "video" / "pages"
 PACK = ROOT / "docs" / "media" / "pack"
 OUTV = ROOT / "out" / "video"
-EXPLORER = os.environ.get("VTF_EXPLORER", "https://vtf-task-explorer.vercel.app").rstrip("/")
+EXPLORER = os.environ.get("VTF_EXPLORER", "https://vtf-task-explorer.vercel.app/explore").rstrip("/")
 FPS = 30
 W, H = 1920, 1080
 # Explorer pages: a 1440 x 810 CSS viewport at 4/3 device pixels gives 1920 x 1080 screenshots
