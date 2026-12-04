@@ -1,5 +1,7 @@
 # VTF demo story (draft 25 Nov 2026, for Run 3: slides and video)
 
+**Superseded (4 Dec 2026):** the story as first drafted for the slides and a desk-recorded video. The story judges see now is the guided site ([vtf-task-explorer.vercel.app](https://vtf-task-explorer.vercel.app)) and its film; this draft is kept as the record.
+
 ## One-line pitch
 
 Robots now see through vision-language models. We built a factory that proves, with exact answers and no AI in the checking, where those models get spatial questions wrong, and we test it on real photos too.
