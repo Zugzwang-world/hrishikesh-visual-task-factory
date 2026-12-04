@@ -68,9 +68,7 @@ export function flowTotal(spec: FlowSpec): number {
 }
 
 export default function Flow({ spec, run }: { spec: FlowSpec; run: number }) {
-  const step = spec.step ?? 460;
   const t = useTimeline(flowTotal(spec), run);
-  const uid = svgId(useId());
   return (
     <svg
       className="flow"
@@ -79,6 +77,17 @@ export default function Flow({ spec, run }: { spec: FlowSpec; run: number }) {
       aria-label={spec.label}
       preserveAspectRatio="xMidYMid meet"
     >
+      <FlowLayer spec={spec} t={t} />
+    </svg>
+  );
+}
+
+/** The boxes and edges of a spec at time t (ms), as a group, for diagrams that compose several parts. */
+export function FlowLayer({ spec, t }: { spec: FlowSpec; t: number }) {
+  const step = spec.step ?? 460;
+  const uid = svgId(useId());
+  return (
+    <g className="flow-layer">
       <defs>
         {spec.edges.map((e, i) =>
           e.dashed ? (
@@ -168,6 +177,6 @@ export default function Flow({ spec, run }: { spec: FlowSpec; run: number }) {
           </g>
         );
       })}
-    </svg>
+    </g>
   );
 }

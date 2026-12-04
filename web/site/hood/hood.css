@@ -2,7 +2,8 @@
    moves by CSS: every diagram moves on the engine clock. Blue and orange appear only for the true
    answer and the 2D shortcut; teal (--accent) carries the flow. */
 
-.hood-drawer {
+.hood.hood-drawer {
+  background: var(--ground);
   display: flex;
   flex-direction: column;
   overscroll-behavior: contain;
@@ -62,8 +63,8 @@
 
 .hood-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
-  gap: var(--s-48);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-24);
   align-items: start;
 }
 .hood-figure {
@@ -81,26 +82,17 @@
   width: 100%;
   min-width: 720px;
   height: auto;
+  max-height: max(420px, calc(100vh - var(--chrome-h) - var(--film-safe) - 250px));
 }
 .hood-words {
   font-size: var(--fs-text-m);
   line-height: 1.55;
   color: var(--ink-2);
-  max-width: 30em;
+  max-width: 46em;
 }
 .hood-words p {
-  margin: 0 0 1em;
-}
-
-.hood-drawer.is-film .hood-scroll > svg {
-  max-height: calc(100vh - var(--chrome-h) - var(--film-safe) - 150px);
-}
-
-@media (max-width: 1100px) {
-  .hood-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-24);
-  }
+  margin: 0 0 0.8em;
+  break-inside: avoid;
 }
 
 /* ---- the flow diagrams ---- */
@@ -182,4 +174,83 @@
   font-size: 11px;
   letter-spacing: 0.04em;
   fill: var(--ink-muted);
+}
+
+/* ---- shared labels ---- */
+.flow .hood-axis {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--ink-faint);
+}
+
+/* ---- h4: the funnel and the gates ---- */
+.flow .h4-row {
+  font-size: 15px;
+  fill: var(--ink);
+}
+.h4-bar {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+.h4-ghost {
+  fill: none;
+  stroke: var(--hairline-2);
+  stroke-dasharray: 3 3;
+}
+.h4-add {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.flow .h4-n {
+  font-size: 14px;
+}
+.flow .h4-gate {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+.h4-rule {
+  stroke: var(--hairline);
+}
+.h4-track {
+  fill: var(--hairline);
+}
+.h4-rate {
+  fill: var(--accent);
+}
+
+/* ---- h6: the hunt ---- */
+.h6-axis {
+  stroke: var(--hairline-2);
+  stroke-width: 1.5;
+}
+.h6-tick {
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.h6-tick.key {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.h6-lead {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.h6-grid {
+  stroke: var(--hairline);
+}
+.h6-band {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.h6-pred {
+  fill: var(--ground);
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.h6-obs {
+  fill: var(--ink);
 }
