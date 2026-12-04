@@ -145,7 +145,7 @@ def mode_block(art: Path, mode: str) -> dict[str, Any]:
         "gates": gates,
         "every_task_passed_every_gate": not m.get("tasks_failing_a_gate"),
         "fake_oracle": (m.get("eval") or {}).get("fake-oracle"),
-        "matrix": {k: mx.get(k) for k in ("pass", "tasks", "nop", "oracle")},
+        "matrix": {k: mx.get(k) for k in ("pass", "tasks", "nop", "oracle", "families")},
         "verify": {
             "sampled": v.get("sampled"),
             "truth": "ALL MATCH" if v.get("truth_ok") else "DIFFERENT",
