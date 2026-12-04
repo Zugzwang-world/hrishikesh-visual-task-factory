@@ -71,7 +71,10 @@ def renders() -> None:
     cam = man.camera(trap["camera"])
     rgb = read_rgb_png(rdir / cam.beauty).copy()
     index = np.array(Image.open(rdir / cam.index))
-    for ids, colour in ((trap["truth_object_ids"], (42, 120, 214)), (trap["shortcut_object_ids"], (235, 104, 52))):
+    for ids, colour in (
+        (trap["truth_object_ids"], (42, 120, 214)),
+        (trap["shortcut_object_ids"], (235, 104, 52)),
+    ):
         mask = np.isin(index, [pass_index[i] for i in ids]).astype(np.uint8)
         mask = cv2.dilate(mask, np.ones((7, 7), np.uint8))
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
@@ -84,7 +87,11 @@ def renders() -> None:
     palette = rng.integers(60, 235, size=(int(index.max()) + 1, 3)).astype(np.uint8)
     palette[0] = (34, 38, 46)
     ids, counts = np.unique(index[index > 0], return_counts=True)
-    palette[ids[np.argmax(counts)]] = (120, 128, 140)  # the table top: the largest region, kept quiet
+    palette[ids[np.argmax(counts)]] = (
+        120,
+        128,
+        140,
+    )  # the table top: the largest region, kept quiet
     known = palette[index]
     split = beauty.shape[1] // 2
     both = beauty.copy()
@@ -105,14 +112,20 @@ def renders() -> None:
 
     # 5. the real photo of layout H1 and its as-placed twin, both cropped to the mat
     photo = Image.open(run_dir("out/twins_real/images/H1_front.png"))
-    twin = Image.open(run_dir("out/twins_real/sim/scenes/hero_0297_asplaced/render/front/beauty.png"))
+    twin = Image.open(
+        run_dir("out/twins_real/sim/scenes/hero_0297_asplaced/render/front/beauty.png")
+    )
     save(photo.crop((0, 150, 1024, 735)), "real_photo.jpg", 700)
     save(twin.crop((110, 250, 880, 690)), "real_twin.jpg", 700)
 
     # 6. one hunt-mode hard case (the README's sheet: every Claude model we tested took the 2D answer)
     sheet = Image.open(ROOT / "docs/media/hunt_hard_cases.jpg")
     sx = sheet.width / 700
-    save(sheet.crop((round(469 * sx), round(35 * sx), round(693 * sx), round(190 * sx))), "hard_case.jpg", 640)
+    save(
+        sheet.crop((round(469 * sx), round(35 * sx), round(693 * sx), round(190 * sx))),
+        "hard_case.jpg",
+        640,
+    )
 
 
 def screens() -> None:
@@ -138,7 +151,9 @@ def screens() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--renders", action="store_true", help="only the pictures from out/ (no network)")
+    ap.add_argument(
+        "--renders", action="store_true", help="only the pictures from out/ (no network)"
+    )
     ap.add_argument("--screens", action="store_true", help="only the live site's screens")
     a = ap.parse_args()
     both = not (a.renders or a.screens)
