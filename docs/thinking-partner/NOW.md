@@ -1,6 +1,6 @@
 # NOW
 
-**Updated:** 5 Dec 2026, about 05:30 IST (VTF-13 done: locked for submission)
+**Updated:** 5 Dec 2026, about 05:45 IST (VTF-13 done: locked for submission)
 **Stage:** Locked. Tag `v1.1-submission` (signed) with a GitHub release carrying the deck; `v1.0-submission` (94308fd) unmoved as the frozen data. **Read [docs/reports/lock/REPORT.md](../reports/lock/REPORT.md) first.** What is left is the founder's: paste the form fields from [docs/submission.md](../submission.md), upload [docs/slides/vtf_deck.pdf](../slides/vtf_deck.pdf), submit; optionally upload the film to YouTube.
 **Deadline:** the form closes 6 Dec 2026, 23:55 IST.
 
@@ -11,8 +11,8 @@
 - **Mutation testing:** 67,787 of 67,822 caught on frozen v1, every survivor named; three real faults in shipped code found (none changes a shipped answer), each pinned by a strict xfail test. [mutation.md](../reports/mutation.md).
 - **Harbor:** 12 v1 tasks as Harbor 0.25 task folders, nop 0.0 and oracle 1.0 on GitHub. [harbor.md](../reports/harbor.md).
 - **Documents:** [TECHNICAL_EXPLANATION.md](../TECHNICAL_EXPLANATION.md) and [VALIDATION_EVIDENCE.md](../VALIDATION_EVIDENCE.md) under the guide's headings; README's first screen is the judge's path; QA answers 18 to 20; the superseded video plan labelled.
-- **Deck:** docs/slides/vtf_deck.pdf, 19 pages on the template, 0.94 MB, every section in order, reviewed by a stranger and a layout judge, all 24 points fixed; live at /deck.pdf.
-- **Site:** one production deploy (https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app); the six-part gate passed locally and live. The judges' page is the organizers' guide, ticked, with a way to check each row and the judge's own ticks; /film/ plays the film; a replay of a real Docker run.
+- **Deck:** docs/slides/vtf_deck.pdf, 19 pages on the template, 0.94 MB, every section in order, reviewed by a stranger, a layout judge and a judge's review of the live site, every point fixed; live at /deck.pdf, byte for byte.
+- **Site:** two production deploys, each gated locally and live (the second, https://vtf-task-explorer-q88oowsf1-hrizzup.vercel.app, only corrected wording a fresh judge flagged). The judges' page is the organizers' guide, ticked, with a way to check each row and the judge's own ticks; /film/ plays the film; a replay of a real Docker run.
 - **Form:** every field's exact text in docs/submission.md, generated from the tokens; `scripts/form_texts.py --check` passes (brief 991 characters, stack 623).
 - **Identity:** the Mac quickstart matches the reference on all five hashes; v1 matches FROZEN.json; the film's SHA-256 unchanged. 385 tests pass, 3 strict xfail; CI green.
 - **Numbers:** every new number through numbers.json (scripts/site/numbers_lock.py), into the site, the deck, the form (`scripts/form_texts.py`) and the Markdown (`scripts/fill_docs.py`).

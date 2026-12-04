@@ -99,14 +99,18 @@
    "links": true,
    "numbers": true
   },
-  "deployment": "https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app",
+  "deployment": "https://vtf-task-explorer-q88oowsf1-hrizzup.vercel.app",
   "explorer": "clean at 1440 x 900 and 390 x 844, locally and live",
   "deck_pdf_live_matches_repo": true,
-  "film_page": "200, plays"
+  "film_page": "200, plays",
+  "deployments": [
+   "https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app (first: the locked site)",
+   "https://vtf-task-explorer-q88oowsf1-hrizzup.vercel.app (second: the wording a fresh judge flagged)"
+  ]
  },
  "deck": {
   "path": "docs/slides/vtf_deck.pdf",
-  "bytes": 937106,
+  "bytes": 938829,
   "pages": 19,
   "sections_in_template_order": true,
   "under_4_5_mb": true,
@@ -114,11 +118,17 @@
   "unresolved_tokens": 0,
   "smallest_text": "body 12 pt; labels and sources 9 pt",
   "links": "every link answers (35)",
-  "reviews": "a stranger (PDF only) and a layout judge; all 24 points fixed"
+  "reviews": "a stranger (PDF only) and a layout judge; all 24 points fixed",
+  "sha256": "9a472363b6c495d33c331da49d77e1b8f5cf6184128cf35b56d16bf828ba934b"
  },
  "links": {
   "command": "uv run python scripts/check_doc_links.py",
-  "result": "43 addresses in the README and documents, 0 failing; 0 relative links missing",
+  "result": "44 addresses in the README and documents, 0 failing; 0 relative links missing",
   "site": "81 addresses on the judges' page and chapter 8, live, 0 dead"
+ },
+ "reviews": {
+  "deck_stranger": "understood the deck alone; 12 points fixed",
+  "deck_layout": "12 points fixed",
+  "judge": "found every one of the guide's 12 rows, no broken link; overstatements fixed in the documents, the deck and the site (second deploy)"
  }
 }

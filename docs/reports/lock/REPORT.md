@@ -1,13 +1,13 @@
 # VTF-13 report: locked for submission
 
-5 Dec 2026, one unattended run from 00:30 to about 05:30 IST. The brief: [VTF-13](../../briefs/VTF-13-submission-lock.md). The run's log: [RUN.md](RUN.md). Every gate result with its evidence: [gate.json](gate.json).
+5 Dec 2026, one unattended run from 00:30 to about 05:45 IST. The brief: [VTF-13](../../briefs/VTF-13-submission-lock.md). The run's log: [RUN.md](RUN.md). Every gate result with its evidence: [gate.json](gate.json).
 
 ## Five lines
 
 1. Locked: tag `v1.1-submission`, signed, with a GitHub release that carries the deck. `v1.0-submission` has not moved, and main is green.
 2. A judge with Docker and nothing else can now run `docker build -t vtf .` and `docker run --rm vtf`: a short check of 9 to 12 minutes on a 4-core machine that ends in PASS or FAIL, proven green on GitHub with networking off. The full run takes 36 to 49 minutes.
 3. The deck is `docs/slides/vtf_deck.pdf`: 19 pages on the organizers' template, 0.94 MB, every section in order. The same file is live at https://vtf-task-explorer.vercel.app/deck.pdf and attached to the release.
-4. Nothing was cut. Harbor, the optional last item, went green on the first attempt. One thing is only yours to do: the film's YouTube link, if you want one; until then the form's video link is the film's own page.
+4. Nothing was cut. Harbor, the optional last item, went green on the first attempt. Only yours to decide: whether to add a licence file (a judge noticed there is none; CLAUDE.md says no licensing work), and whether to upload the film to YouTube (until then the form's video link is the film's own page).
 5. Next for you: open the form, paste each field from [docs/submission.md](../../submission.md), upload the deck, and submit before 6 Dec, 23:55 IST.
 
 ## The guide, row by row
@@ -81,7 +81,7 @@ Two readers reviewed it. A stranger with only the PDF understood what it is, why
 
 ## The site
 
-Production changed once, after the six-part gate passed on the local build. The same six checks then passed live, and the Explorer check was clean at laptop and phone sizes. No rollback was needed.
+Production changed twice. Each time, the six-part gate passed on the local build first, then the same checks passed live, and the Explorer check was clean at laptop and phone sizes. The second deploy only corrected wording a fresh judge flagged (below). No rollback was needed.
 
 - **The judges' page** is now the organizers' guide, ticked, in seven sections. Every row has four parts: done or partly, our answer, its proof, and "check it yourself" with a copy button. A judge's own ticks are kept in their browser, with a count.
 - **/film/** plays a web-sized copy of the film.
@@ -90,6 +90,22 @@ Production changed once, after the six-part gate passed on the local build. The 
 - **Chapter 4** has one plain line on mutation testing.
 - **Chapter 9's hub** follows the judges' page.
 - No tour stop and no spoken line changed, so the site still matches the film.
+
+## What a judge saw
+
+A fresh agent that had seen neither the repo nor this brief started from the judges' page and checked the guide's twelve rows. It found every one, every link answered, the film and the replay played, and no page logged an error. In its own words, "an unusually well-evidenced submission", strongest on repeatability and validation.
+
+It also caught overstatements, and these were fixed:
+- "Seven checks on every task": five run on every task, the twin on a sample, the balance over the set. Fixed on the judges' page, in the README, the technical explanation and the deck.
+- "385 tests pass, and CI runs them": CI runs the 334 that need neither Blender nor the assets and skips 51; Docker runs all 385. Fixed everywhere.
+- The deck said the Explorer holds every task: it holds 201 from 18 scenes; all 3,181 are on Hugging Face. Fixed.
+- The wrong-grasp figure read as if the rest were right picks: the right picks (26 to 50 in a hundred) and the answers naming no object are now said beside it.
+- The mutation total read as 67,822 broken programs: it is now split by layer (67,348 answers, 433 tasks, 41 programs).
+- The Explorer still said the real photos were "to come" and that masks and depth rebuild "exactly": fixed (exactly on one machine).
+
+To ship those fixes, production changed a second time, through the same gate locally and live. One overstatement stays: chapter 4's card in the tour says "Seven checks on every task". The film shows that card, and the site must keep matching the film.
+
+Left as they are, and worth knowing: only Claude models; one person's audit, which found about one sampled task in five buggy or ambiguous (disclosed); no licence file; the film tours the site rather than recording the pipeline (the judges' page has the replay of a real run).
 
 ## What was cut, and what it costs
 
