@@ -1,0 +1,25 @@
+{
+ "what": "the film's web copy for /film/: re-encoded for size only (scripts/site/media_lock.py)",
+ "source": {
+  "path": "out/film/vtf_tour.mp4",
+  "sha256": "b5964de7643401a9906fc7cf15443f10a61febf84ef1cfad9a1a911d0066b958",
+  "bytes": 23580847,
+  "seconds": 176.967,
+  "width": 1920,
+  "height": 1080
+ },
+ "web": {
+  "path": "web/public/site/media/film/vtf_tour_web.mp4",
+  "url": "/site/media/film/vtf_tour_web.mp4",
+  "poster": "/site/media/film/vtf_tour_web.jpg",
+  "poster_at_s": 4.0,
+  "sha256": "7446bd6263307cafa98553a26ef997f9bbb991265105bd933e2e0a816bfdb93a",
+  "bytes": 8455314,
+  "mb": 8.5,
+  "seconds": 176.967,
+  "width": 1920,
+  "height": 1080,
+  "settings": "-map 0:v:0 -map 0:a:0 -c:v libx264 -preset slow -crf 29 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 64k -ac 1 -movflags +faststart -map_metadata -1"
+ },
+ "source_unchanged": true
+}
