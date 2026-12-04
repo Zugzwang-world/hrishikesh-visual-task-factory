@@ -88,8 +88,11 @@ def comparison(cmp: dict[str, Any]) -> dict[str, Any]:
         r = rows.get(k)
         if not r:
             continue
-        word = "match" if r["differing"] == 0 else "differ"
-        out[k] = f"{word} ({r['match']} of {r['of']})"
+        out[k] = (
+            f"match ({r['match']} of {r['of']})"
+            if r["differing"] == 0
+            else f"differ ({r['differing']} of {r['of']})"
+        )
         out[f"{k}_match"] = r["match"]
         out[f"{k}_of"] = r["of"]
     t = rows.get("task_ids") or {}
