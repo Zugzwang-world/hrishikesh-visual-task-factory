@@ -193,7 +193,7 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
 .g-caption[data-slot="br"],
 .g-caption[data-slot="bl"] {
   transform: none;
-  width: min(480px, calc(100vw - 32px));
+  width: min(540px, calc(100vw - 56px));
 }
 .g-caption[data-slot="br"] {
   left: auto;

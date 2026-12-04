@@ -140,7 +140,9 @@ export default function Guide() {
         (t.isContentEditable ||
           t.tagName === "TEXTAREA" ||
           t.tagName === "SELECT" ||
-          (t.tagName === "INPUT" && !["button", "checkbox", "radio", "submit"].includes((t as HTMLInputElement).type)));
+          (t.tagName === "INPUT" && !["button", "checkbox", "radio", "submit"].includes((t as HTMLInputElement).type)) ||
+          // a control that takes the arrow keys itself (a wipe, a slider, a dial)
+          !!t.closest?.('[role="slider"],[role="spinbutton"],[role="radiogroup"],[role="tablist"],[role="listbox"]'));
       if (e.key === "Escape") {
         e.preventDefault();
         if (s.hood) closeHood();
