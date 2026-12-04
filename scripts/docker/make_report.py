@@ -220,6 +220,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--check-run")
     p.add_argument("--full-run")
+    p.add_argument(
+        "--also-green", nargs="*", default=[], help="Earlier green runs: kept as links and times."
+    )
     p.add_argument("--out", type=Path, default=OUT)
     args = p.parse_args(argv)
     doc: dict[str, Any] = load(args.out) or {}
@@ -267,6 +270,21 @@ def main(argv: list[str] | None = None) -> int:
         doc["full"]["masks_depth_detail"] = pixel_detail(art, "full")
         doc["comparison"] = doc["full"]["comparison"]
         doc["comparison"]["masks_depth_detail"] = doc["full"]["masks_depth_detail"].get("lines")
+    if args.also_green:
+        doc["runs"]["also_green"] = []
+        for rid in args.also_green:
+            meta = run_meta(rid)
+            row: dict[str, Any] = {"url": meta["url"], "commit": meta["commit"]}
+            for mode, name in (("check", "docker-check"), ("full", "docker-full")):
+                if meta["jobs"].get(mode, {}).get("conclusion") == "success":
+                    art = fetch(rid, name)
+                    t = load(art / f"docker_{mode}_time.json") or {}
+                    b = load(art / "docker_build.json") or {}
+                    if t.get("run_seconds") is not None:
+                        row[f"{mode}_minutes"] = round(t["run_seconds"] / 60, 1)
+                    if b.get("build_seconds") is not None:
+                        row[f"{mode}_build_minutes"] = round(b["build_seconds"] / 60, 1)
+            doc["runs"]["also_green"].append(row)
     blocks = [doc[k] for k in ("check", "full") if k in doc]
     sizes = [b["image_bytes"] for b in blocks if b.get("image_bytes")]
     builds = [b["build_minutes"] for b in blocks if b.get("build_minutes") is not None]

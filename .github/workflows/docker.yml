@@ -1,14 +1,13 @@
 name: docker
 
 # Build the Dockerfile on a GitHub machine exactly as a judge would (`docker build -t vtf .`),
-# then run the image's modes with networking off: `check` (the default) and `tests` in one job,
-# `full` (the README quickstart, as rerun.yml runs it) in another. Each job builds the image
-# from nothing, so the build time is a fresh clone's. Started by hand: Actions, docker, Run
-# workflow. Results: the job summaries, and the logs and summary JSON as artifacts.
+# then run the image's modes: `check` (the default), `tests` and `mutation` with networking off
+# and `truth` (it downloads v1's files) in one job; `full` (the README quickstart, as rerun.yml
+# runs it) with networking off in another. Each job builds the image from nothing, so the build
+# time is a fresh clone's. Started by hand: Actions, docker, Run workflow. Results: the job
+# summaries; the logs, summary JSON and data passes as artifacts (docs/reports/docker.md).
 on:
   workflow_dispatch:
-  push:
-    branches: [worktree-agent-ac1f51e6f85e9aad9] # development only: remove at merge
 
 permissions:
   contents: read

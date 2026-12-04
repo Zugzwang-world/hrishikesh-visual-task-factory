@@ -32,6 +32,7 @@ def camera_diff(a_dir: Path, a_cam, b_dir: Path, b_cam) -> dict[str, Any]:
     fa, fb = np.isfinite(da), np.isfinite(db)
     both = fa & fb
     dd = np.abs(da[both].astype(np.float64) - db[both].astype(np.float64))
+    same_index = (ia == ib)[both]
     keys = sorted(set(a_cam.amodal) | set(b_cam.amodal), key=str)
     amodal_px, amodal_px_total = 0, 0
     for k in keys:
@@ -50,6 +51,9 @@ def camera_diff(a_dir: Path, a_cam, b_dir: Path, b_cam) -> dict[str, Any]:
         "depth_max_abs_m": float(dd.max()) if dd.size else 0.0,
         "depth_p99_abs_m": float(np.percentile(dd, 99)) if dd.size else 0.0,
         "depth_mean_abs_m": float(dd.mean()) if dd.size else 0.0,
+        "depth_px_over_1mm": int(np.count_nonzero(dd > 1e-3)),
+        "depth_px_over_1mm_index_differs": int(np.count_nonzero((dd > 1e-3) & ~same_index)),
+        "depth_max_abs_m_index_same": float(dd[same_index].max()) if same_index.any() else 0.0,
         "amodal_masks": len(keys),
         "amodal_px_differ": amodal_px,
         "amodal_px_covered": amodal_px_total,
@@ -91,6 +95,9 @@ def run_diff(a: Path, b: Path) -> dict[str, Any]:
             "finite_mismatch_px": sum(c["depth_finite_mismatch_px"] for c in v),
             "max_abs_m": max(c["depth_max_abs_m"] for c in v),
             "max_p99_abs_m": max(c["depth_p99_abs_m"] for c in v),
+            "px_over_1mm": sum(c["depth_px_over_1mm"] for c in v),
+            "px_over_1mm_index_differs": sum(c["depth_px_over_1mm_index_differs"] for c in v),
+            "max_abs_m_index_same": max(c["depth_max_abs_m_index_same"] for c in v),
         },
         "amodal": {
             "masks": sum(c["amodal_masks"] for c in v),
@@ -114,9 +121,11 @@ def describe(d: dict[str, Any]) -> list[str]:
         f"({i['share_of_pixels']:.4%}; at most {i['max_px_one_camera']} in one camera), "
         f"on {i['cameras_differ']} cameras",
         f"depth: {dp['px_differ']} pixels differ ({dp['share_of_pixels']:.2%}) on "
-        f"{dp['cameras_differ']} cameras; at most {dp['max_abs_m'] * 1000:.3f} mm "
-        f"(99th percentile at most {dp['max_p99_abs_m'] * 1000:.4f} mm); "
-        f"{dp['finite_mismatch_px']} pixels see the background on one machine only",
+        f"{dp['cameras_differ']} cameras, by at most {dp['max_p99_abs_m'] * 1000:.4f} mm at "
+        f"each camera's 99th percentile; {dp['px_over_1mm']} pixels by more than 1 mm "
+        f"({dp['px_over_1mm_index_differs']} where the object index differs too; elsewhere at "
+        f"most {dp['max_abs_m_index_same'] * 1000:.1f} mm; largest {dp['max_abs_m'] * 1000:.1f} "
+        f"mm); {dp['finite_mismatch_px']} pixels see the background on one machine only",
         f"amodal masks: {am['px_differ']} pixels differ over {am['masks']} masks "
         f"({am['share_of_mask_pixels']:.4%} of mask pixels) on {am['cameras_differ']} cameras",
     ]
