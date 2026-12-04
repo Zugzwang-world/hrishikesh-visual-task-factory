@@ -759,54 +759,53 @@
      ]
     },
     {
-     "scene": "scene_0075",
-     "task_id": "t3b1e22e326aef6c6",
-     "family": "nearest_to_gripper",
+     "scene": "scene_0090",
+     "task_id": "tcbd127d0f24a21cf",
+     "family": "free_space",
      "camera": "gripper",
-     "image": "/data/scene_0075/gripper.jpg",
-     "question": "Which object is closest to the tip of the gripper?",
-     "truth": "elephant",
-     "shortcut": "box",
+     "image": "/data/scene_0090/gripper.jpg",
+     "question": "Would the apple fit on the table in the gap between the block and the tape?",
+     "truth": "no",
+     "shortcut": "yes",
      "truth_object_ids": [
-      "obj_00"
+      "obj_03",
+      "obj_00",
+      "obj_08",
+      "obj_10"
      ],
-     "shortcut_object_ids": [
-      "obj_03"
-     ],
+     "shortcut_object_ids": [],
      "choices": [
-      "box",
-      "pot",
-      "bowl",
-      "elephant"
+      "yes",
+      "no"
      ],
      "models": [
       {
        "setting": "claude-haiku-5-5",
        "label": "Haiku 5.5",
-       "answer": "box",
+       "answer": "yes",
        "correct": false,
        "took_shortcut": true
       },
       {
        "setting": "claude-sonnet-5-5",
        "label": "Sonnet 5.5",
-       "answer": "box",
-       "correct": false,
-       "took_shortcut": true
+       "answer": "no",
+       "correct": true,
+       "took_shortcut": false
       },
       {
        "setting": "claude-opus-5-5",
        "label": "Opus 5.5",
-       "answer": "box",
-       "correct": false,
-       "took_shortcut": true
+       "answer": "no",
+       "correct": true,
+       "took_shortcut": false
       },
       {
        "setting": "claude-opus-5-5-xhigh",
        "label": "Opus 5.5, thinking harder",
-       "answer": "box",
-       "correct": false,
-       "took_shortcut": true
+       "answer": "no",
+       "correct": true,
+       "took_shortcut": false
       }
      ]
     }
@@ -821,19 +820,19 @@
     {
      "setting": "claude-sonnet-5-5",
      "label": "Sonnet 5.5",
-     "right": 0,
+     "right": 1,
      "of": 5
     },
     {
      "setting": "claude-opus-5-5",
      "label": "Opus 5.5",
-     "right": 0,
+     "right": 1,
      "of": 5
     },
     {
      "setting": "claude-opus-5-5-xhigh",
      "label": "Opus 5.5, thinking harder",
-     "right": 0,
+     "right": 1,
      "of": 5
     }
    ]
