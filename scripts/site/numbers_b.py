@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +65,11 @@ def choices(scene: dict[str, Any], task: dict[str, Any], n: int = N_CHOICES) -> 
     if task["answer_type"] == "bool":
         return sorted(["yes", "no"], key=lambda w: hkey(tid, w))
     truth, short = answer_word(task["answer"]), answer_word(task.get("shortcut_answer"))
+    # a question that names its two objects ("Of the bowl and the lime, ...") offers just those two
+    if task["family"] == "front_to_back" and short and short != truth:
+        return sorted([truth, short], key=lambda w: hkey(tid, w))
     taken = set(task.get("truth_object_ids") or []) | set(task.get("shortcut_object_ids") or [])
+    question = task["question"].lower()
     cats: dict[str, int] = {}
     for o in scene["objects"]:
         cats[o["category"]] = cats.get(o["category"], 0) + 1
@@ -73,6 +78,9 @@ def choices(scene: dict[str, Any], task: dict[str, Any], n: int = N_CHOICES) -> 
         if o["id"] in taken:
             continue
         w = o["category"] if cats[o["category"]] == 1 else o["name"]
+        # never offer the object the question itself uses as its reference ("hidden by the bowl")
+        if re.search(rf"\b{re.escape(o['category'].lower())}\b", question):
+            continue
         if w not in names and w not in (truth, short):
             names.append(w)
     names.sort(key=lambda w: hkey(tid, w))
@@ -238,6 +246,7 @@ def ch3() -> dict[str, dict[str, Any]]:
         out.append({
             "scene": sid, "seed": str(sc["seed"]), "n_objects": d["n_objects"], "clutter": d["clutter"],
             "lighting": d["lighting"], "n_stacks": d["n_stacks"], "n_containers": d["n_containers"],
+            "objects": [o["name"] for o in sc["objects"]],
             "images": {c["camera_id"]: f"/data/{sid}/{c['image']}" for c in sc["cameras"]},
             "known": {"outline": f"/site/media/b/{sid}_front_outline.jpg", "distance": f"/site/media/b/{sid}_front_distance.jpg"},
         })  # fmt: skip

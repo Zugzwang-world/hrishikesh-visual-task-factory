@@ -22,6 +22,7 @@ type Made = {
   lighting: string;
   n_stacks: number;
   n_containers: number;
+  objects?: string[];
   images: Record<string, string>;
   known: { outline: string; distance: string };
 };
@@ -41,7 +42,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   const [si, setSi] = useControl<number>("ch3.scene", 0);
   const [madeN, setMadeN] = useControl<number>("ch3.make", 0);
   const [camsOn, setCamsOn] = useControl<number>("ch3.cameras", 0);
-  const [wipe, setWipe] = useControl<number>("ch3.wipe", 0);
+  const [wipe, setWipe] = useControl<number>("ch3.wipe", 0.1);
   const [layer, setLayer] = useControl<string>("ch3.layer", "outline");
   const [kind, setKind] = useControl<number | null>("ch3.kind", null);
   const s = made[Math.min(si, Math.max(0, made.length - 1))];
@@ -55,10 +56,15 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   // cause and effect: the stage clears, the recipe and the seed fill in, then the scene's objects
   // appear where they were placed and settle where physics left them (lane A's settle replay)
   const make = async (index?: number) => {
-    const i = typeof index === "number" ? index : (getState().controls["ch3.scene"] as number | undefined) ?? 0;
+    // "Make a scene" makes the next of the three real scenes (the first press, the first one), so
+    // every press visibly changes the seed, the recipe and what is on the table
+    const n = (getState().controls["ch3.make"] as number | undefined) ?? 0;
+    const cur = (getState().controls["ch3.scene"] as number | undefined) ?? 0;
+    const i = typeof index === "number" ? index : n === 0 ? cur : (cur + 1) % Math.max(1, made.length);
     const sc = made[i];
     if (!sc) return;
-    setMadeN(((getState().controls["ch3.make"] as number | undefined) ?? 0) + 1);
+    setSi(i);
+    setMadeN(n + 1);
     build.reset();
     arrive.reset();
     insetBeside(makePanel.current, "left");
@@ -78,7 +84,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   const wipeTo = async (v: number) => {
     setLayer("outline");
     wipeCancel.current();
-    const from = (getState().controls["ch3.wipe"] as number | undefined) ?? 0;
+    const from = (getState().controls["ch3.wipe"] as number | undefined) ?? 0.1;
     await new Promise<void>((resolve) => {
       wipeCancel.current = tween({ dur: DUR.camera, onUpdate: (k) => setWipe(from + (v - from) * k), onDone: resolve });
     });
@@ -205,16 +211,26 @@ export default function Ch3({ words }: { words: ChapterWords }) {
               <p className="meta">{t(3, "recipe")}</p>
               <dl>
                 {recipe.map(([lab, v], i) => (
-                  <div key={lab} style={{ opacity: madeN ? 0.2 + 0.8 * seg(k, i * 0.13, i * 0.13 + 0.25) : 1 }}>
+                  <div key={lab}>
                     <dt>{lab}</dt>
-                    <dd className="number">{v}</dd>
+                    <dd className="number" style={{ opacity: seg(k, i * 0.12, i * 0.12 + 0.2) }}>
+                      {madeN ? v : " "}
+                    </dd>
                   </div>
                 ))}
-                <div style={{ opacity: madeN ? 0.2 + 0.8 * seg(k, 0.7, 1) : 1 }}>
+                <div>
                   <dt>{t(3, "seed")}</dt>
-                  <dd className="number b-seed">{s.seed}</dd>
+                  <dd className="number b-seed" style={{ opacity: seg(k, 0.62, 0.85) }}>
+                    {madeN ? s.seed : " "}
+                  </dd>
                 </div>
               </dl>
+              <p className="b-made-line" style={{ opacity: seg(k, 0.85, 1) }}>
+                {madeN ? `${fill(sceneW.label)} ${si + 1} · ${t(3, "made")}` : " "}
+              </p>
+              <p className="b-objlist" style={{ opacity: madeN ? arrive.k : 0 }}>
+                <span className="meta">{t(3, "r_list")}</span> {madeN ? (s.objects ?? []).join(", ") : ""}
+              </p>
             </div>
             <button type="button" className="btn btn-primary" onClick={() => void make()}>
               {fill(makeW.label)}
@@ -266,7 +282,9 @@ export default function Ch3({ words }: { words: ChapterWords }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={layer === "distance" ? s.known.distance : s.known.outline} alt={t(3, "known")} draggable={false} />
             </div>
-            <div className="b-wipe-handle" style={{ left: `${100 * (1 - wipe)}%` }} />
+            <div className="b-wipe-handle" style={{ left: `${100 * (1 - wipe)}%` }}>
+              <span className="b-wipe-knob meta">{t(3, "drag")}</span>
+            </div>
             <span className="b-wipe-l meta">{t(3, "photo")}</span>
             <span className="b-wipe-r meta" style={{ opacity: wipe > 0.05 ? 1 : 0 }}>
               {t(3, "known")}
@@ -305,6 +323,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
               >
                 <span className="number b-kind-n">{String(i + 1).padStart(2, "0")}</span>
                 <span>{nm}</span>
+                <span className="b-kind-open meta">{t(3, "open")}</span>
               </button>
             ))}
           </div>

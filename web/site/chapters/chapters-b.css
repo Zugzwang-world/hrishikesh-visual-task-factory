@@ -43,7 +43,9 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--s-48);
   align-items: center;
-  max-width: 1320px;
+  max-width: 1140px;
+  width: 100%;
+  margin-inline: auto;
 }
 .b-side {
   background: var(--scrim);
@@ -599,7 +601,7 @@
 }
 .b-fchange {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--ink-2);
   text-transform: none;
   letter-spacing: 0.02em;
 }
@@ -624,7 +626,7 @@
 .b-flabel {
   margin: 0;
   font-size: var(--fs-text-s);
-  color: var(--ink-muted);
+  color: var(--ink-2);
 }
 .b-twin {
   position: relative;
@@ -787,4 +789,91 @@
 .b-shipped .b-flabel {
   font-size: var(--fs-text-m);
   color: var(--ink-2);
+}
+
+/* send the robot: room under the button; the range across the models heads each grid, and the
+   grid itself is the chosen model, named */
+.b-send {
+  margin-bottom: var(--s-24);
+}
+.b-range {
+  margin: 0 0 var(--s-8);
+  min-height: 3.2em;
+}
+.b-range .number {
+  font-size: var(--fs-text-l);
+  color: var(--wrong);
+  margin-right: 4px;
+}
+.b-picks-n {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.b-picks-n .number {
+  font-size: var(--fs-text-l);
+}
+.b-picks-model {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
+}
+.b-you-next {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  margin: var(--s-16) 0 0;
+}
+.b-you-next .b-verdict {
+  margin: 0;
+}
+
+/* make a scene: what changed is visible */
+.b-made-line {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-text-m);
+  color: var(--ink);
+}
+.b-objlist {
+  margin: 0 0 var(--s-16);
+  font-size: var(--fs-text-s);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.b-objlist .meta {
+  margin: 0 8px 0 0;
+}
+.b-recipe dl > div {
+  padding: 2px 0;
+}
+
+/* the wipe has a handle you can see and grab; the twelve tiles read as buttons */
+.b-wipe-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.b-kind {
+  position: relative;
+  padding-right: 52px;
+}
+.b-kind-open {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  margin: 0;
+  color: var(--accent-ink);
+}
+.b-kind:hover .b-kind-open,
+.b-kind.on .b-kind-open {
+  color: var(--ink);
 }
