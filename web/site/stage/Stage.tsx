@@ -236,6 +236,7 @@ function stillStage(setStill: (s: string) => void): StageAPI {
     home: done,
     inset: () => {},
     drift: () => {},
+    zoom: done,
   };
 }
 

@@ -268,6 +268,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   let lensOpacity = 0;
   let camsLit = 0; // 0 faint .. 1 lit
   let insetRect: { x: number; y: number; w: number; h: number } | null = null;
+  let zoomK = 1;
   const labelEls: Array<{ el: HTMLElement; at: () => THREE.Vector3 | null; below?: boolean; mid?: boolean }> = [];
   const lineMats = new Set<LineMaterial>();
   const camCancel = { fn: null as null | (() => void), resolve: null as null | (() => void) };
@@ -315,7 +316,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     const { w, h } = size();
     camera.position.copy(camState.pos);
     camera.quaternion.copy(camState.quat);
-    camera.fov = camState.fov;
+    // the guide's zoom narrows the lens, so an eye view still lines up with its picture
+    camera.fov = zoomK === 1 ? camState.fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camState.fov) / 2) / zoomK));
     const shift = w > h * 1.15 ? camState.shift : 0;
     if (insetRect && insetRect.w > 10 && insetRect.h > 10) {
       camera.aspect = insetRect.w / insetRect.h;
@@ -1407,6 +1409,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       await pending;
       if (!cur) return;
       undim();
+      void zoomTo(1, opts?.dur ?? DUR.camera);
       lastShot = name;
       // marks and lines set in the same moment are framed by this move
       if (name === "pullback") await null;
@@ -1435,6 +1438,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       await pending;
       if (!cur) return;
       undim();
+      void zoomTo(1, opts?.dur ?? DUR.camera);
       const dur = opts?.dur ?? DUR.camera;
       if (!open) {
         lastShot = "eye";
@@ -1676,6 +1680,10 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       if (!fin) insetCancel = stop;
     },
 
+    async zoom(factor = 1, opts) {
+      await zoomTo(Math.max(0.5, Math.min(4, factor)), opts?.dur ?? DUR.move);
+    },
+
     lastUse() {
       return lastUse;
     },
@@ -1771,6 +1779,28 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   }
   let lastUse = -Infinity;
   let insetCancel: (() => void) | null = null;
+  let zoomCancel: (() => void) | null = null;
+  function zoomTo(k: number, dur: number): Promise<void> {
+    zoomCancel?.();
+    const from = zoomK;
+    if (Math.abs(from - k) < 1e-4) return Promise.resolve();
+    return new Promise((resolve) => {
+      let fin = false;
+      const stop = tween({
+        dur,
+        onUpdate: (x) => {
+          zoomK = from + (k - from) * x;
+          applyCamera();
+        },
+        onDone: () => {
+          fin = true;
+          zoomCancel = null;
+          resolve();
+        },
+      });
+      if (!fin) zoomCancel = stop;
+    });
+  }
   let insetEl: HTMLElement | null = null;
   type InsetRect = { x: number; y: number; w: number; h: number };
   function elRect(el: HTMLElement): InsetRect {

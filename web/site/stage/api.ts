@@ -66,6 +66,9 @@ export interface StageAPI {
   inset(target: { x: number; y: number; w: number; h: number } | HTMLElement | null, opts?: { dur?: number }): void;
   /** A slow orbit from wherever the camera is, without a move to start it (behind flat content). */
   drift(): void;
+  /** The guide's zoom on a 3D stop: the view narrows toward its centre on the clock (1 = as framed;
+   * 2 = twice as close). An eye view stays lined up with its picture. A new shot returns it to 1. */
+  zoom(factor: number, opts?: { dur?: number }): Promise<void>;
   /** True once WebGL is running; false means the fallback still is showing. */
   readonly live: boolean;
 }
@@ -89,6 +92,7 @@ const stub: StageAPI = {
   home: noop,
   inset: () => {},
   drift: () => {},
+  zoom: noop,
   live: false,
 };
 
