@@ -51,7 +51,7 @@ NAR = FILM / "narration"
 VOICE_JSON = FILM / "voice.json"
 HERE = story.HERE
 MAIN = eleven.main_root()
-TIMELINE = MAIN / "web" / "public" / "site" / "film" / "timeline.json"
+TIMELINE = HERE / "web" / "public" / "site" / "film" / "timeline.json"
 OPENING = "A robot looks at a table through its camera and asks an AI model what it sees. Then it acts on the answer."
 CANDIDATES = [
     ("George", "JBFqnCBsd6RMkjVDRZzb"),
@@ -62,6 +62,8 @@ SETTINGS: dict = {}  # the model's defaults; part of every cache key
 PACE = (150.0, 160.0)
 LEAD = 0.6
 MIN_HOLD = 0.4
+CLOSE_HOLD = 2.0  # the closing line's hold never goes below this
+FPS = 30
 LENGTH = (150.0, 180.0)
 TARGET_SHORT = 152.0  # aim a little inside 2:30 when lengthening
 MOVING = ["ch1.pullback", "ch3.make", "ch4.gates", "ch6.hunt", "ch7.refuse", "ch2.cost"]
@@ -226,31 +228,31 @@ def stage_timeline(stops: list[story.Stop]) -> dict:
             )
             speak[s.id] = round(words(s.voice) / wpm * 60 + 0.3, 3)
             files[s.id] = ""
-    holds = {s.id: s.hold for s in stops}
+    orig = {s.id: s.hold for s in stops}
+    holds = dict(orig)
     kept = list(stops)
     notes = []
     total = _layout(kept, holds, speak)
     if total > LENGTH[1]:
-        # 1. shorten holds, down to MIN_HOLD each
-        spare = sum(max(0.0, holds[s.id] - MIN_HOLD) for s in kept)
-        over = total - LENGTH[1] + 0.5
-        if spare > 0:
-            f = min(1.0, over / spare)
-            for s in kept:
-                holds[s.id] = round(
-                    holds[s.id] - (holds[s.id] - MIN_HOLD) * f
-                    if holds[s.id] > MIN_HOLD
-                    else holds[s.id],
-                    3,
-                )
-            notes.append(f"holds shortened by {min(over, spare):.1f} s")
-        # 2. drop the cut lines, 1 then 2 then 3
+        # The last line keeps a closing hold; every other hold may go down to MIN_HOLD.
+        last = stops[-1].id
+        low = {k: min(v, CLOSE_HOLD if k == last else MIN_HOLD) for k, v in orig.items()}
+        aim = LENGTH[1] - 0.5
+        # 1. shorten holds first; 2. only if the shortest holds still run over, drop cut 1, 2, 3 in turn.
         for c in (1, 2, 3):
-            if _layout(kept, holds, speak) <= LENGTH[1]:
+            if _layout(kept, low, speak) <= aim:
                 break
             drop = [s for s in kept if s.cut == c]
             kept = [s for s in kept if s.cut != c]
             notes += [f"dropped {s.id} (cut {c})" for s in drop]
+        # Then give the holds back, in proportion, up to the length (never past their words-file value).
+        tmin, tmax = _layout(kept, low, speak), _layout(kept, orig, speak)
+        f = 1.0 if tmax <= aim else max(0.0, (aim - tmin) / (tmax - tmin)) if tmax > tmin else 0.0
+        holds = {k: round(low[k] + (orig[k] - low[k]) * f, 3) for k in orig}
+        if f < 1.0:
+            notes.append(
+                f"holds shortened to {f:.0%} of their words-file length above {MIN_HOLD} s"
+            )
     total = _layout(kept, holds, speak)
     if total < LENGTH[0]:
         movers = [s for s in kept if s.id in MOVING] or kept
@@ -261,10 +263,13 @@ def stage_timeline(stops: list[story.Stop]) -> dict:
     t = 0.0
     out_stops, chapters = [], []
     for s in kept:
-        dur = round(LEAD + speak[s.id] + holds[s.id], 3)
+        # Every stop lasts a whole number of frames, so slices, audio and the page clock meet on frames.
+        frames = round((LEAD + speak[s.id] + holds[s.id]) * FPS)
+        dur = round(frames / FPS, 4)
+        holds[s.id] = round(dur - LEAD - speak[s.id], 4)
         out_stops.append({"id": s.id, "chapter": s.chapter, "start": round(t, 3), "lead": LEAD, "speak": speak[s.id],
                           "hold": holds[s.id], "dur": dur, "say": s.say, "audio": files[s.id]})  # fmt: skip
-        t = round(t + dur, 3)
+        t = round(t + dur, 4)
     for n in sorted({s["chapter"] for s in out_stops}):
         mine = [s for s in out_stops if s["chapter"] == n]
         chapters.append(

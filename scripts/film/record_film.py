@@ -42,7 +42,7 @@ W, H = 1920, 1080
 PORT = 3106
 LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
 SLICES = FILM / "slices"
-TIMELINE = main_root() / "web" / "public" / "site" / "film" / "timeline.json"
+TIMELINE = ROOT / "web" / "public" / "site" / "film" / "timeline.json"
 ENCODE = [
     "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
     "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
