@@ -71,7 +71,7 @@
     "hunted": "Hunted scenes",
     "sealed": "Sealed",
     "committed": "Committed at {{PREDICTION_COMMITTED}}",
-    "first_batch": "First images sent at {{PREDICTION_FIRST_BATCH}}",
+    "first_batch": "First images started at {{PREDICTION_FIRST_BATCH}}",
     "predicted": "Predicted",
     "measured": "Measured",
     "hardest": "On the hardest kind, the models were right {{HUNT_NTG_RANGE}} of the time.",

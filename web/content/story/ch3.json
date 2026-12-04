@@ -110,7 +110,7 @@
     "r_objects": "Objects",
     "r_clutter": "Clutter",
     "r_lighting": "Light",
-    "r_stacks": "Stacks",
+    "r_stacks": "Objects stacked",
     "r_containers": "Containers"
   }
 }
