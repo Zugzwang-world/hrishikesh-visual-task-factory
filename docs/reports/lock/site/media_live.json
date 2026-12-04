@@ -1,0 +1,27 @@
+{
+ "site": "https://vtf-task-explorer.vercel.app",
+ "/film/": {
+  "found": true,
+  "src": "https://vtf-task-explorer.vercel.app/site/media/film/vtf_tour_web.mp4",
+  "played_s": 3.84,
+  "paused": false,
+  "readyState": 4,
+  "duration": 176.967,
+  "width": 1920,
+  "height": 1080,
+  "error": null
+ },
+ "/judges/": {
+  "found": true,
+  "src": "https://vtf-task-explorer.vercel.app/site/media/reel/docker_check.mp4",
+  "played_s": 4,
+  "paused": false,
+  "readyState": 4,
+  "duration": 40,
+  "width": 1920,
+  "height": 1080,
+  "error": null
+ },
+ "console_errors": [],
+ "pass": true
+}
