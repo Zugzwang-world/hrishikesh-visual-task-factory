@@ -1,4 +1,22 @@
 {
+ "ASSETS_CC0": {
+  "value": 40,
+  "text": "40",
+  "source": "assets/manifest.json",
+  "key": "assets[source == polyhaven] (count)"
+ },
+ "ASSETS_PROCEDURAL": {
+  "value": 4,
+  "text": "4",
+  "source": "assets/manifest.json",
+  "key": "assets[source == procedural] (count)"
+ },
+ "ASSETS_TOTAL": {
+  "value": 44,
+  "text": "44",
+  "source": "assets/manifest.json",
+  "key": "assets (count)"
+ },
  "AUDIT_ANSWERED": {
   "value": 130,
   "text": "130",
@@ -2755,6 +2773,18 @@
   "text": "500",
   "source": "docs/reports/v1/FROZEN.json",
   "key": "scenes_in_v1"
+ },
+ "V1_LIGHTING": {
+  "value": 4,
+  "text": "four",
+  "source": "recipes/v1.yaml",
+  "key": "lighting.conditions: normal, dim, harsh, coloured"
+ },
+ "V1_QUALITY": {
+  "value": 4,
+  "text": "four",
+  "source": "recipes/v1.yaml",
+  "key": "cameras.quality.weights: clean, mild, harsh, cctv"
  },
  "V1_SCENES": {
   "value": 300,

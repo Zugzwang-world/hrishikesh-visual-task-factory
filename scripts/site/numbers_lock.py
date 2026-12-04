@@ -24,6 +24,8 @@ MATRIX = "docs/reports/validation_matrix.json"
 MUTATION = "docs/reports/mutation.json"
 GATE = "docs/reports/lock/gate.json"
 GATES_DIR = "packages/vtf/src/vtf/validate/gates"
+ASSETS = "assets/manifest.json"
+RECIPE = "recipes/v1.yaml"
 WORDS = {
     1: "one",
     2: "two",
@@ -76,6 +78,31 @@ def entries() -> dict[str, dict[str, Any]]:
         WORDS.get(len(on_tasks), str(len(on_tasks))),
         GATES_DIR,
         "g1_*.py to g7_*.py (G8 judges photos)",
+    )
+
+    am = load(ASSETS)["assets"]
+    cc0 = sum(1 for a in am if a["source"] == "polyhaven")
+    n["ASSETS_TOTAL"] = e(len(am), str(len(am)), ASSETS, "assets (count)")
+    n["ASSETS_CC0"] = e(cc0, str(cc0), ASSETS, "assets[source == polyhaven] (count)")
+    n["ASSETS_PROCEDURAL"] = e(
+        len(am) - cc0, str(len(am) - cc0), ASSETS, "assets[source == procedural] (count)"
+    )
+    import yaml
+
+    rc = yaml.safe_load((ROOT / RECIPE).read_text())
+    light = list(rc["lighting"]["conditions"])
+    quality = list(rc["cameras"]["quality"]["weights"])
+    n["V1_LIGHTING"] = e(
+        len(light),
+        WORDS.get(len(light), str(len(light))),
+        RECIPE,
+        "lighting.conditions: " + ", ".join(light),
+    )
+    n["V1_QUALITY"] = e(
+        len(quality),
+        WORDS.get(len(quality), str(len(quality))),
+        RECIPE,
+        "cameras.quality.weights: " + ", ".join(quality),
     )
 
     d = load(DOCKER)
