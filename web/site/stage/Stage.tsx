@@ -22,6 +22,14 @@ const CHAPTER_SCENE: Record<number, SceneRef> = {
   0: HOME,
   1: HOME,
   2: HOME,
+  // the factory: the first of the three scenes whose settle is replayed
+  3: { pack: "data", sceneId: "scene_0014" },
+  4: HOME,
+  5: HOME,
+  6: HOME,
+  // the real table's as-placed twin
+  7: { pack: "data_real", sceneId: "hero_0297_asplaced" },
+  8: HOME,
   9: HOME,
 };
 
@@ -199,6 +207,10 @@ function stillStage(setStill: (s: string) => void): StageAPI {
     slide: done,
     clear: () => {},
     dim: done,
+    turn: done,
+    home: done,
+    inset: () => {},
+    drift: () => {},
   };
 }
 
