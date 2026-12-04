@@ -1,0 +1,126 @@
+# ruff: noqa: E501  (source keys read better unwrapped)
+"""VTF-13 (lock for submission): the numbers tonight's proof adds, for the site, the deck and the form.
+
+Every entry is {"value", "text", "source", "key"}, read from a committed file. A file that does not
+exist yet adds no entry, so its tokens stay unresolved (and visible) until it lands:
+
+  docs/reports/docker.json             DOCKER_*      the Docker image's green runs, times and size
+  docs/reports/validation_matrix.json  MATRIX_*      nop 0, oracle 1, blind as recorded, per set
+  docs/reports/mutation.json           MUT_*         mutants made and caught, survivors named
+  docs/reports/lock/gate.json          TESTS_PASSED  the lock gate's test count
+
+GATES_ON_TASKS counts the gate modules that judge a generated task (G1 to G7); G8 judges photos.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+DOCKER = "docs/reports/docker.json"
+MATRIX = "docs/reports/validation_matrix.json"
+MUTATION = "docs/reports/mutation.json"
+GATE = "docs/reports/lock/gate.json"
+GATES_DIR = "packages/vtf/src/vtf/validate/gates"
+WORDS = {
+    1: "one",
+    2: "two",
+    3: "three",
+    4: "four",
+    5: "five",
+    6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+}
+
+
+def load(rel: str) -> Any:
+    p = ROOT / rel
+    return json.loads(p.read_text()) if p.is_file() else None
+
+
+def e(value: Any, text: str | None, source: str, key: str) -> dict[str, Any]:
+    return {
+        "value": value,
+        "text": text if text is not None else str(value),
+        "source": source,
+        "key": key,
+    }
+
+
+def dig(d: Any, path: str) -> Any:
+    for part in path.split("."):
+        if not isinstance(d, dict) or part not in d:
+            return None
+        d = d[part]
+    return d
+
+
+def fmt(n: Any) -> str:
+    if isinstance(n, int):
+        return f"{n:,}"
+    if isinstance(n, float):
+        return f"{n:.1f}".rstrip("0").rstrip(".") if n < 10 else f"{round(n):,}"
+    return str(n)
+
+
+def entries() -> dict[str, dict[str, Any]]:
+    n: dict[str, dict[str, Any]] = {}
+    gates = sorted(p.stem.split("_")[0].upper() for p in (ROOT / GATES_DIR).glob("g[0-9]_*.py"))
+    on_tasks = [g for g in gates if g != "G8"]
+    n["GATES_ON_TASKS"] = e(
+        len(on_tasks),
+        WORDS.get(len(on_tasks), str(len(on_tasks))),
+        GATES_DIR,
+        "g1_*.py to g7_*.py (G8 judges photos)",
+    )
+
+    d = load(DOCKER)
+    if d:
+        # Only a green run is quoted: a claim never runs ahead of its proof.
+        for token, path in (
+            ("DOCKER_CHECK_MIN", "check.minutes"),
+            ("DOCKER_FULL_MIN", "full.minutes"),
+            ("DOCKER_IMAGE_GB", "image_size_gb"),
+            ("DOCKER_CHECK_URL", "runs.check_url"),
+            ("DOCKER_FULL_URL", "runs.full_url"),
+            ("DOCKER_CHECK_SCENES", "check.scenes"),
+            ("DOCKER_CHECK_TASKS", "check.tasks"),
+        ):
+            mode = path.split(".")[0]
+            green = dig(d, f"{mode}.green") if mode in ("check", "full") else True
+            if token.endswith("_URL"):
+                green = dig(d, f"{token.split('_')[1].lower()}.green")
+            v = dig(d, path)
+            if v is not None and green:
+                n[token] = e(v, fmt(round(v) if token.endswith("_MIN") else v), DOCKER, path)
+
+    m = load(MATRIX)
+    if m and isinstance(m.get("sets"), dict):
+        sets = m["sets"]
+        tasks = sum(int(dig(s, "n") or dig(s, "tasks") or 0) for s in sets.values())
+        n["MATRIX_SETS"] = e(
+            len(sets), WORDS.get(len(sets), str(len(sets))), MATRIX, "sets (count)"
+        )
+        if tasks:
+            n["MATRIX_TASKS"] = e(tasks, f"{tasks:,}", MATRIX, "sets.<set>.n (sum)")
+
+    mu = load(MUTATION)
+    if mu:
+        made, caught = dig(mu, "total.made"), dig(mu, "total.caught")
+        if made is not None and caught is not None:
+            n["MUT_MADE"] = e(made, f"{made:,}", MUTATION, "total.made")
+            n["MUT_CAUGHT"] = e(caught, f"{caught:,}", MUTATION, "total.caught")
+            n["MUT_SURVIVORS"] = e(
+                made - caught, f"{made - caught:,}", MUTATION, "total.made - total.caught"
+            )
+
+    g = load(GATE)
+    if g and dig(g, "tests.passed") is not None:
+        n["TESTS_PASSED"] = e(
+            g["tests"]["passed"], f"{g['tests']['passed']:,}", GATE, "tests.passed"
+        )
+    return n

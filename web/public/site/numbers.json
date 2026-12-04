@@ -1563,6 +1563,12 @@
   "source": "docs/reports/v1/FROZEN.json",
   "key": "gates"
  },
+ "GATES_ON_TASKS": {
+  "value": 7,
+  "text": "seven",
+  "source": "packages/vtf/src/vtf/validate/gates",
+  "key": "g1_*.py to g7_*.py (G8 judges photos)"
+ },
  "HARD_CASES": {
   "value": 12,
   "text": "12",
