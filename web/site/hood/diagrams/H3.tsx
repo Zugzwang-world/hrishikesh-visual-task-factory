@@ -23,7 +23,7 @@ export const LINE: FlowSpec = {
     },
     {
       id: "settled", x: 10, y: 330, w: 220, h: 110, step: 8,
-      title: "Settled scene", sub: ["poses written back", "to the scene file"], count: ["{{HOOD_SCENES_VALIDATED}} validated"],
+      title: "Settled scene", sub: ["settled poses saved", "as a scene file"], count: ["{{HOOD_SCENES_VALIDATED}} validated"],
     },
     {
       id: "cycles", x: 330, y: 250, w: 300, h: 110, step: 10,
