@@ -25,6 +25,13 @@ type Case = {
 };
 
 const HUNT_MS = 6400;
+
+/** Each file is fetched once per page, however often the chapter mounts. */
+const cache = new Map<string, Promise<Response>>();
+function once(url: string): Promise<Response> {
+  if (!cache.has(url)) cache.set(url, fetch(url));
+  return cache.get(url)!.then((r) => r.clone());
+}
 const OPEN_MS = 3400;
 
 export default function Ch6({ words }: { words: ChapterWords }) {
@@ -55,7 +62,7 @@ function HuntStop({ focus, replay, card }: { focus: string; replay: string; card
   const [data, setData] = useState<Hunt | null>(null);
   useEffect(() => {
     let live = true;
-    fetch("/site/media/c/hunt.json")
+    once("/site/media/c/hunt.json")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => live && setData(d))
       .catch(() => {});
@@ -264,7 +271,7 @@ function CasesStop({ focus, card }: { focus: string; card?: ControlWords }) {
   const [cases, setCases] = useState<Case[]>([]);
   useEffect(() => {
     let live = true;
-    fetch("/data_hard/index.json")
+    once("/data_hard/index.json")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => live && d && setCases(d.gallery ?? []))
       .catch(() => {});
