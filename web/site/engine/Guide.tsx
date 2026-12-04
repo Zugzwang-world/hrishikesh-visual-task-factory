@@ -80,8 +80,23 @@ export default function Guide() {
         else setState({ guide: true });
       }
     });
+    // A "Show me" link on this same page (/?guide=1#chN) changes only the hash.
+    const onHash = () => {
+      if (getState().film) return;
+      const at = parseHash(window.location.hash);
+      if (!at) return;
+      stripURL(false);
+      if (getState().guide) {
+        void enterStop(at, { reset: true });
+      } else {
+        pending = { ...at, reset: true, instant: false };
+        setState({ guide: true });
+      }
+    };
+    window.addEventListener("hashchange", onHash);
     return () => {
       cancelled = true;
+      window.removeEventListener("hashchange", onHash);
     };
   }, []);
 

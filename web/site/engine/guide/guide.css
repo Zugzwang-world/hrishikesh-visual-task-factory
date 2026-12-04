@@ -334,11 +334,19 @@ html.film .g-invite {
   .g-caption:not([data-slot="top"]) {
     bottom: 8px;
   }
-  .g-keys {
+  .g-keys,
+  .g-press {
     display: none;
   }
+  .g-say {
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  .g-meta {
+    margin-bottom: 4px;
+  }
   .g-btn {
-    padding: 8px 12px;
+    padding: 7px 12px;
   }
   .g-rail {
     display: none;
