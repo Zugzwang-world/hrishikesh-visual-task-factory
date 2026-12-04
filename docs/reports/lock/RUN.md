@@ -32,6 +32,11 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 
 - ~02:10 lane F merged; ~02:30 lane A merged; Docker, mutation, Harbor and test tokens in; README, QA (18 to 20), WALKTHROUGH, both documents, CHECKLIST updated; lane D resumed for phase 2 (no deploy).
 
+- 02:29 Mac quickstart (out/quick_lock, 3.7 min GPU) matches the reference on all five hashes; v1 matches FROZEN.json; film hash unchanged (gate.json).
+- 02:40 lane D phase 2 merged (fae6458); final runs dispatched on fae6458: CI green, harbor green (47425597804), rerun 47425592102 and docker 47425586372 running.
+- 02:45 to 02:55 two fresh reviewers on the deck; lane C fixed all 24 points (459d0d1).
+- 03:00 docker run 47423387001 (0f15a4a) green, but its report-only mutation step printed FAIL on the one-scene check run: three program faults only the second computation catches, and one scene exposes none. Lane B resumed: tests that catch them (tests only). After that merge, the final runs are dispatched again on the new head.
+
 ## The lock, in order (from here)
 
 1. Lane D phase 2 merged (reel from the Docker log, Harbor row, notes).
