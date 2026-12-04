@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -994,9 +995,33 @@ def render(doc: str, pdf: Path) -> dict[str, Any]:
         page.pdf(path=str(pdf), width="10in", height="5.625in", print_background=True, prefer_css_page_size=True,
                  margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}, tagged=True, outline=True)  # fmt: skip
         browser.close()
+    pin_dates(pdf)
     checks["fonts_loaded"] = [f for f in fonts if f[2] == "loaded"]
     checks["fonts_failed"] = [f for f in fonts if f[2] != "loaded"]
     return checks
+
+
+def pin_dates(pdf: Path) -> None:
+    """Chromium stamps the print time; stamp the time of the last commit of the deck's inputs instead,
+    so the same inputs give the same bytes (the dates are the only part that changed between builds)."""
+    import subprocess
+    from datetime import UTC, datetime
+
+    inputs = ["scripts/build_slides.py", "web/public/site/numbers.json", "docs/slides/src", "docs/slides/fonts",
+              "docs/slides/template", "web/content/story"]  # fmt: skip
+    try:
+        iso = subprocess.run(["git", "log", "-1", "--format=%cI", "--", *inputs], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout.strip()  # fmt: skip
+        when = datetime.fromisoformat(iso).astimezone(UTC)
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return
+    stamp = when.strftime("D:%Y%m%d%H%M%S+00'00'").encode()
+
+    def sub(m: re.Match) -> bytes:
+        new = b"/" + m.group(1) + b" (" + stamp + b")"
+        return new if len(new) == len(m.group(0)) else m.group(0)  # same length: the xref offsets stay valid
+
+    pdf.write_bytes(re.sub(rb"/(CreationDate|ModDate) \(D:\d{14}[^)]*\)", sub, pdf.read_bytes()))
 
 
 CHECK_JS = """() => {
@@ -1120,7 +1145,9 @@ def main() -> int:
 
 
 def build(n: Any = None, check_links_too: bool = False, docker: bool = True) -> int:
-    """Rebuild the PDF and the notes; print the checks. `n` is accepted for scripts/refresh_numbers.py."""
+    """Rebuild the PDF and the notes; print the checks. `n` is accepted for scripts/refresh_numbers.py
+    (the deck reads numbers.json itself). VTF_DECK_WITHOUT_DOCKER=1 has the effect of --without-docker."""
+    docker = docker and os.environ.get("VTF_DECK_WITHOUT_DOCKER") != "1"
     WORK.mkdir(parents=True, exist_ok=True)
     tk = Tokens()
     deck = Deck(tk, docker)

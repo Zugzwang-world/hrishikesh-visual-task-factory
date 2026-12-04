@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["python-pptx>=1.0.2", "pillow>=10", "pyyaml>=6", "playwright>=1.50"]
+# dependencies = ["pillow>=10", "pyyaml>=6", "playwright==1.64.0", "pypdf>=5", "qrcode>=8"]
 # ///
 # ruff: noqa: E501
 """Fill every demo-pack placeholder from findings.json and Phase 2's outputs (brief VTF-09, section 7).
@@ -16,7 +16,8 @@ Reads, through scripts/demo_numbers.py:
   docs/submission_inputs.json              team name, team leader, video and slides links
 
 and rewrites, idempotently (run it again whenever a number changes):
-  docs/slides/vtf_slides.pptx and .pdf     rebuilt (scripts/build_slides.py, render_slides.py)
+  docs/slides/vtf_deck.pdf and notes.md    rebuilt (scripts/build_slides.py, from web/public/site/numbers.json;
+                                           VTF_DECK_WITHOUT_DOCKER=1 drops the Docker claims)
   docs/video/script.md, shot_list.md/.pdf, captions.srt   regenerated (scripts/video_kit.py docs)
   docs/submission.md, docs/QA.md           the <!--ph:KEY-->...<!--/ph--> spans
   README.md                                the headline's human-baseline and real-photo lines
@@ -27,6 +28,7 @@ A value that is not available yet stays {{KEY}} (invisible in the README). Nothi
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -73,16 +75,23 @@ def fill_marked(path: Path, n: dict) -> tuple[int, list[str]]:
     return count, left
 
 
-def placeholders_left() -> dict[str, list[str]]:
-    from pptx import Presentation
+def deck_tokens() -> list[str]:
+    """The {{KEY}} placeholders the deck PDF still prints, read from its text; and a stale deck."""
+    from pypdf import PdfReader
 
+    if not build_slides.OUT.is_file():
+        return [f"(no deck: {build_slides.OUT.relative_to(ROOT)})"]
+    text = "".join(p.extract_text() or "" for p in PdfReader(str(build_slides.OUT)).pages)
+    left = set(TOKEN.findall(re.sub(r"\s+", "", text)))  # a placeholder never wraps, but be safe
+    known = set(json.loads(build_slides.NUMBERS.read_text()))
+    stale = sorted(t for t in left if t[2:-2] in known)  # numbers.json has it now: rebuild the deck
+    return sorted(left - set(stale)) + [f"{t} (in numbers.json now: rebuild the deck)" for t in stale]
+
+
+def placeholders_left() -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
-    prs = Presentation(str(build_slides.OUT))
-    toks = {t for s in prs.slides for sh in s.shapes if sh.has_text_frame for t in TOKEN.findall(sh.text_frame.text)}
-    if any(sh.name.startswith("PHOTO_H1") for s in prs.slides for sh in s.shapes):
-        toks.add("(H1 photo)")
-    found["slides"] = sorted(toks)
-    for p in [ROOT / "docs/video/captions.srt", ROOT / "docs/video/script.md", *MARKED]:
+    found["slides"] = deck_tokens()
+    for p in [ROOT / "docs/video/captions.srt", ROOT / "docs/video/script.md", ROOT / "docs/slides/notes.md", *MARKED]:
         found[str(p.relative_to(ROOT))] = sorted(set(TOKEN.findall(p.read_text(encoding="utf-8"))))
     return found
 
@@ -90,18 +99,15 @@ def placeholders_left() -> dict[str, list[str]]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--twins", default=None, help="the vtf twin register output (default: the main checkout's out/twins_real)")
-    ap.add_argument("--no-render", action="store_true", help="skip the slide PNG and PDF render")
+    ap.add_argument("--no-render", action="store_true", help="skip rebuilding the deck PDF")
     ap.add_argument("--check", action="store_true", help="only list the placeholders left; exit 1 if any")
     args = ap.parse_args()
     if not args.check:
         n = numbers(Path(args.twins) if args.twins else None)
         filled = [k for k in ("AUDIT", "SIM2REAL", "REAL_TRAP", "TEAM_NAME", "TEAM_LEADER", "VIDEO_URL", "SLIDES_URL") if n.get(k)]
         print(f"refresh: filled {', '.join(filled) or 'nothing new'}; v1 numbers from findings.json")
-        build_slides.build(n)
         if not args.no_render:
-            import render_slides
-
-            render_slides.render()
+            build_slides.build(n)
         video_kit.cmd_docs(n)
         for p in MARKED:
             count, left = fill_marked(p, n)
