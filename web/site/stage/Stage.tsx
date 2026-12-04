@@ -48,6 +48,8 @@ export default function Stage() {
       try {
         const mod = await import("./world");
         if (cancelled || !host.current || !labels.current || !veil.current) return;
+        // ?still=1 shows the fallback on purpose (to check it without breaking WebGL)
+        if (new URLSearchParams(window.location.search).get("still") === "1") throw new Error("still");
         w = mod.createWorld(host.current, labels.current, veil.current);
         worldRef.current = w;
         w.onDrag(() => {
@@ -119,6 +121,9 @@ export default function Stage() {
       if (ref) void w.load(ref);
     }
     const shot = CHAPTERS[chapter]?.stops[stop]?.shot;
+    const prevShot = CHAPTERS[prev.chapter]?.stops[prev.stop]?.shot;
+    // the same shot on the next stop of a chapter holds the view (what the visitor turned stays)
+    if (shot && !chapterChanged && shot === prevShot && prev.chapter === chapter) return;
     if (shot) follow(w, shot, false);
     else {
       // flat content in front: the stage recedes and drifts (any move on stage lights it again)
