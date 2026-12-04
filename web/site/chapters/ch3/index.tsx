@@ -198,7 +198,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
         </div>
       </StopBlock>
 
-      <StopBlock id="ch3.cameras">
+      <StopBlock id="ch3.cameras" className="b-cams-stop">
         <div className="b-cams" data-focus="ch3.cameras">
           {CAMS.map((c, i) => {
             const kk = camsOn ? seg(cams.k, i * 0.25, i * 0.25 + 0.5) : 0;

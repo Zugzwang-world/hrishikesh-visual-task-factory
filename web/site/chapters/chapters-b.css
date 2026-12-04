@@ -751,3 +751,11 @@
     order: 0;
   }
 }
+
+/* the three pictures sit low, so the three cameras lighting up on the stage stay in view above */
+.stop.b-cams-stop {
+  justify-content: flex-end;
+}
+.b-cams-stop .b-cams {
+  max-width: 1080px;
+}
