@@ -2,6 +2,7 @@
 // embeds `map` (render <HOODS.map.Component run={0} />; bump `run` to replay).
 
 import type { ComponentType } from "react";
+import "./hood.css"; // so a diagram embedded outside the drawer (the hub's map) is styled too
 import { fill } from "../engine/words";
 import WORDS from "./words.json";
 import MapDiagram from "./diagrams/Map";
