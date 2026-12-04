@@ -122,6 +122,30 @@ async function settleView(el: HTMLElement, z: number, instant?: boolean) {
   await settleRect(cy - h / 2, cy + h / 2, instant);
 }
 
+function isLarge(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  return r.width * r.height >= 0.4 * window.innerWidth * window.innerHeight;
+}
+
+/**
+ * The visitor changed a control by hand: the view does not jump. If what it produced now runs
+ * below the free room, the page eases just far enough to show it (never past the stop's top).
+ */
+export async function keepInView(s: Stop | undefined) {
+  if (!s || moving) return;
+  const my = seq;
+  await wait(DUR.beat);
+  if (my !== seq || moving) return;
+  const c = unionRect(contentOf(blockEl(s)));
+  if (!c) return;
+  const a = safeArea();
+  const over = c.y + c.h - a.bottom;
+  if (over <= 2) return;
+  const dy = Math.min(over, Math.max(0, c.y - a.top));
+  if (dy < 2) return;
+  await scrollToY(window.scrollY + dy, DUR.move);
+}
+
 /** the furthest the guide shrinks a stop so that all of it shows above the caption */
 const MIN_FIT = 0.7;
 /** this stop's whole content fits in view (so its act's result is in view too) */
@@ -187,6 +211,16 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   if (my !== seq) return;
   const el = focusEl(s);
   const block = blockEl(s);
+  // A stop whose focus is a whole block over the 3D stage (the arrival, the close): no cut-out
+  // box through the scene and no zoom; the dim simply lifts.
+  if (el && s.shot && isLarge(el)) {
+    fitsWhole = true;
+    focusOn(null, { instant: opts.instant });
+    placeForStop(null, null, block, 1);
+    await zoomTo(block, el, 1, { instant: opts.instant });
+    if (my === seq) moving = false;
+    return;
+  }
   const plan = el ? planZoom(el, block, s.zoom ?? 1) : null;
   const z = plan ? plan.z : 1;
   fitsWhole = !!plan?.whole;

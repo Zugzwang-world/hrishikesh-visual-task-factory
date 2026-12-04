@@ -2,7 +2,9 @@
 // Where the guide's caption sits (lane E). Chosen once per stop, before the stop's zoom starts,
 // and never moved during the stop (only a window resize places it again). It avoids the focus
 // element first and the rest of the stop's content second; a bottom corner is preferred, then
-// bottom centre, then the top. Measured in one frame, so the places it tried never show.
+// bottom centre, then the top. If every place still covers some of the stop, the caption folds
+// to one line (its sentence and next and back) and takes the place where that covers least.
+// Measured in one frame, so the places it tried never show.
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -18,6 +20,23 @@ function overlap(a: DOMRect, b: Rect | null): number {
   return ox * oy;
 }
 
+function best(cap: HTMLElement, focus: Rect | null, content: Rect | null): { slot: string; score: number } {
+  let slot: string = SLOTS[0];
+  let score = Infinity;
+  for (const s of SLOTS) {
+    cap.dataset.slot = s;
+    const r = cap.getBoundingClientRect();
+    // covering the focus element costs far more than covering the rest of the stop
+    const v = overlap(r, focus) * 20 + overlap(r, content);
+    if (v < score - 1) {
+      slot = s;
+      score = v;
+    }
+    if (v === 0) break;
+  }
+  return { slot, score };
+}
+
 /**
  * Place the caption for a stop. `focus`: the focus element's rect as it will be once zoomed;
  * `content`: everything the stop's block shows (what the act will reveal), also as it will be.
@@ -28,24 +47,22 @@ export function placeCaption(focus: Rect | null, content: Rect | null) {
   lastContent = content;
   const cap = document.querySelector<HTMLElement>(".g-caption");
   if (!cap) return;
+  delete cap.dataset.compact;
   if (!focus && !content) {
     cap.dataset.slot = "bl";
     return;
   }
-  let best: string = SLOTS[0];
-  let bestScore = Infinity;
-  for (const slot of SLOTS) {
-    cap.dataset.slot = slot;
-    const r = cap.getBoundingClientRect();
-    // covering the focus element costs far more than covering the rest of the stop
-    const score = overlap(r, focus) * 20 + overlap(r, content);
-    if (score < bestScore - 1) {
-      best = slot;
-      bestScore = score;
+  const full = best(cap, focus, content);
+  if (full.score > 0) {
+    cap.dataset.compact = "1";
+    const small = best(cap, focus, content);
+    if (small.score < full.score) {
+      cap.dataset.slot = small.slot;
+      return;
     }
-    if (score === 0) break;
+    delete cap.dataset.compact;
   }
-  cap.dataset.slot = best;
+  cap.dataset.slot = full.slot;
 }
 
 /** The window changed size: place again from the same stop. */
