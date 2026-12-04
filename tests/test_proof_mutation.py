@@ -46,6 +46,17 @@ def test_answer_layer_on_the_fixture(run: Path, tmp_path: Path) -> None:
     assert a["must_score_wrong"]["made"] > 0 and a["must_score_right"]["made"] > 0
 
 
+def test_report_reads_right_on_a_small_run(run: Path, tmp_path: Path) -> None:
+    """A run with no stored model replies (a fresh quickstart, Docker's check) gets a report that
+    says so, not one full of zero counts."""
+    md = tmp_path / "m.md"
+    assert mutation.main(["--run", str(run), "--layers", "answers", "--work",
+                          str(tmp_path / "work"), "--markdown", str(md)]) == 0  # fmt: skip
+    text = md.read_text()
+    assert "no unexpected survivor" in text
+    assert "holds no stored model replies" in text and "0 result files" not in text
+
+
 def test_refuses_to_write_inside_the_run(run: Path) -> None:
     with pytest.raises(SystemExit):
         mutation.main(["--run", str(run), "--layers", "answers", "--work", str(run / "m")])

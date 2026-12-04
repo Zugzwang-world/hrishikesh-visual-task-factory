@@ -27,44 +27,59 @@ def _real_faults(r: dict[str, Any]) -> list[str]:
             "behaviour, fails today, and fails loudly the day the fault is fixed.", ""]
     if m:
         c = m["colourless_object"]
-        marks = sum(c["right_object_or_set_marks"].values())
-        ex = c["unchecked_examples"][:2]
-        eg = "; ".join(f"{e['source'].split('/')[-1]} said '{e['reply']}' for the {e['truth']}"
-                       for e in ex)
-        out.append(
-            "1. **The scorer accepts a colour it cannot check.** An object with no colour word in "
-            "the scene file cannot be ruled out by a colour, and nouns the vocabulary does not "
-            "know are dropped. So a reply like 'blue cup' resolves to the only visible object "
-            "without a colour word. Layer 1 found it on one task's flat-picture answer. In the "
-            f"stored model replies ({len(c['result_files'])} result files, {_n(marks)} right "
-            "marks on object and set questions), "
-            f"{c['colour_matches_replies'] + c['colour_unchecked_replies']} were marked right "
-            "on a colour word with no noun the vocabulary knows. In "
-            f"{c['colour_matches_replies']} of them ({c['colour_matches_tasks']} tasks) the "
-            "colour matched the object, such as 'white ring' for the white tape. The other "
-            f"{c['colour_unchecked_replies']}, on {c['colour_unchecked_tasks']} tasks, rested on "
-            f"a colour the scorer could not check (e.g. {eg}). At most "
-            f"{c['colour_unchecked_replies']} marks across all stored runs.")
+        a = L["answers"]
+        here = any(x.get("explained_by") == "scorer.colourless_object"
+                   for k in a["survivor_kinds"].values() for x in k["examples"])
+        text = ("1. **The scorer accepts a colour it cannot check.** An object with no colour "
+                "word in the scene file cannot be ruled out by a colour, and nouns the "
+                "vocabulary does not know are dropped. So a reply like 'blue cup' resolves to "
+                "the only visible object without a colour word."
+                + (" Layer 1 found it in this run on a flat-picture answer." if here else ""))
+        if c["result_files"]:
+            marks = sum(c["right_object_or_set_marks"].values())
+            eg = "; ".join(f"{e['source'].split('/')[-1]} said '{e['reply']}' for the "
+                           f"{e['truth']}" for e in c["unchecked_examples"][:2])
+            text += (
+                f" In this run's stored model replies ({len(c['result_files'])} result files, "
+                f"{_n(marks)} right marks on object and set questions), "
+                f"{c['colour_matches_replies'] + c['colour_unchecked_replies']} were marked "
+                "right on a colour word with no noun the vocabulary knows. In "
+                f"{c['colour_matches_replies']} of them ({c['colour_matches_tasks']} tasks) the "
+                "colour matched the object, such as 'white ring' for a white tape. The other "
+                f"{c['colour_unchecked_replies']}, on {c['colour_unchecked_tasks']} tasks, "
+                "rested on a colour the scorer could not check"
+                + (f" (e.g. {eg})" if eg else "")
+                + f". At most {c['colour_unchecked_replies']} marks across the stored runs.")
+        else:
+            text += (" This run holds no stored model replies to measure it on; the report on "
+                     "frozen v1 (docs/reports/mutation.md) does.")
+        out.append(text)
         e = m["no_visible_objects"]
-        out.append(
-            "2. **With no object in view, a set answer of 'none' cannot be read.** A task "
-            "whose picture shows no object has an empty `scene_objects`, and the scorer then "
-            "falls back to the v0.1 rule for sets. Under that rule 'none' and 'nothing' score "
-            "wrong and an empty string scores right. Only the list [] is read as intended. "
-            f"It touches {e['object_or_set_tasks']} v1 task (`{', '.join(e['task_ids'])}`, "
-            f"{', '.join(e['families'])}). Of the {e['stored_replies']} stored replies on it, "
-            f"{e['stored_marked_right']} answered [] and were marked right; no stored mark is "
-            "wrong because of it.")
+        text = ("2. **With no object in view, a set answer of 'none' cannot be read.** A task "
+                "whose picture shows no object has an empty `scene_objects`, and the scorer "
+                "then falls back to the v0.1 rule for sets. Under that rule 'none' and "
+                "'nothing' score wrong and an empty string scores right. Only the list [] is "
+                "read as intended.")
+        if e["object_or_set_tasks"]:
+            text += (f" In this run it touches {e['object_or_set_tasks']} task(s) "
+                     f"(`{', '.join(e['task_ids'])}`, {', '.join(e['families'])}). Of the "
+                     f"{e['stored_replies']} stored replies on them, {e['stored_marked_right']} "
+                     "were marked right"
+                     + ("; no stored mark is wrong because of it." if e["stored_replies"]
+                        else "."))
+        else:
+            text += " No task in this run shows an empty view, so it touches none here."
+        out.append(text)
     if pf:
         found = pf["found_by"]
         out.append(
             "3. **The support program's refusal crashes.** When an object rests on nothing "
             "clear, `support` should refuse with `ProgramReject('unclear_support')`. It passes "
-            f"`reason=` twice and raises `{pf['probe'].get('error', pf['probe'])}` instead. "
-            f"Layer 2 hit it {len(found)} time(s): moving an object in a copy's scene file left "
-            "another one floating. In a real run it would stop `vtf validate` with a crash "
-            "instead of logging a rejection. It touches no shipped answer: "
-            f"{pf['why_none']}")
+            f"`reason=` twice and raises `{pf['probe'].get('error', pf['probe'])}` instead"
+            + (f". Layer 2 hit it {len(found)} time(s): moving an object in a copy's scene file "
+               "left another one floating" if found else " (shown by a probe on a small scene)")
+            + ". In a real run it would stop `vtf validate` with a crash instead of logging a "
+            f"rejection. It touches no shipped answer: {pf['why_none']}")
     out.append("")
     return out
 
@@ -75,7 +90,8 @@ def _g3_note(g: dict) -> str:
         return ""
     old = sum(bool(e.get("g3_passes_without_frame_share")) for e in ex)
     return (f" Today's G3 rejects what it let through: in layer 2's sample, {len(ex)} unmutated "
-            f"v1 tasks fail today's G3, and {old} of them pass G3 when it is run the old way "
+            f"tasks of this run fail today's G3, and {old} of them pass G3 when it is run the "
+            "old way "
             "(visibility inside the frame only).")
 
 
