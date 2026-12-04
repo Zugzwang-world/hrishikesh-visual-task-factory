@@ -31,6 +31,11 @@ export default function StoryPage() {
     if (film) setState({ film: true, guide: true });
     document.documentElement.classList.toggle("film", film);
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    // read-only hooks for the site checks (scripts/site/check_site.py) and the recorder
+    Object.assign(window, {
+      __vtfState: getState,
+      __vtfStops: CHAPTERS.flatMap((c) => c.stops.map((s) => ({ chapter: c.n, id: s.id, focus: s.focus, hood: s.hood ?? c.hood, film: s.film !== false }))),
+    });
 
     setGoTo(async (chapter, stop = 0, opts) => {
       setState({ chapter, stop, progress: 0 });

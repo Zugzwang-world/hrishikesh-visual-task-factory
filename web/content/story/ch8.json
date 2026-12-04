@@ -36,6 +36,8 @@
     "rows.settled": "Settled scenes",
     "rows.tasks": "Task IDs",
     "rows.answers": "Answers",
+    "rows.pixels": "Object outlines and distance maps",
+    "count": "{n} of {of}",
     "plain": "Object outlines and distance maps differ at the pixel level between the two machines, as documented.",
     "fork": "To press Run workflow yourself, fork the repository first.",
     "link.repo": "The repository",

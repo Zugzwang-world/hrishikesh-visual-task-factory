@@ -1,0 +1,68 @@
+{
+  "kicker": "Under the hood",
+  "replay": "Replay",
+  "still": "Still",
+  "map": {
+    "title": "The whole system",
+    "body": [
+      "A recipe and seed go through the sampler into a scene file: the truth. Blender {{HOOD_BLENDER}} settles and renders it; typed programs ask and answer from it (G1); model-free gates G2 to G7 check them against the pixels.",
+      "{{SHIPPED}} of {{CANDIDATES}} candidates shipped, every drop logged. Dashed: the hunt screens before rendering; the physical twin is G8."
+    ]
+  },
+  "h1": {
+    "title": "How this answer is known",
+    "body": [
+      "The program reads the settled scene file and measures from the gripper's tip to each object's nearest surface: the {{HOOD_H1_TRUTH}} is nearest. The 2D rule picks the {{HOOD_H1_SHORTCUT}}, nearest in pixels; they disagree, so the task is a trap.",
+      "G2 recomputes from the depth pixels and {{HOOD_H1_G2_AGREE}}; G4 checks the margin is no near-tie."
+    ]
+  },
+  "h2": {
+    "title": "How the models were asked and scored",
+    "body": [
+      "Every setting got the same tasks: the image and the question only. A typed scorer, never a model, compares each reply with the program's answer.",
+      "Intervals come from a bootstrap over whole scenes; the trap effect is checked within the same family and camera, and by logistic regression. A fixed rule turns each answer into what a robot would do."
+    ]
+  },
+  "h3": {
+    "title": "The factory line",
+    "body": [
+      "A recipe names the objects, cameras and dials; the seeded sampler turns it into a scene file, so one seed always gives one scene and task IDs are content hashes.",
+      "Headless Blender settles the objects with rigid-body physics and saves the settled poses; Cycles renders each camera with its object index, depth and masks."
+    ]
+  },
+  "h4": {
+    "title": "How the answers are proven",
+    "body": [
+      "Each candidate meets the gates in order; a failure lands in the rejected log with its reason. G1 to G4 and G7 judge every task, G6 adds twins whose answer changed, and G5 balances the answers.",
+      "Then one person answered a blind sample, each miss was labelled, and the {{HOOD_AUDIT_BUGS}} bugs it found were fixed for new runs."
+    ]
+  },
+  "h5": {
+    "title": "How a breaking-point curve is made",
+    "body": [
+      "Each dial's tasks are binned: objects on the table, how much of the evidence is visible, and the camera preset. Each bin's accuracy is adjusted for question kind, so a harder family can't fake a curve.",
+      "A logistic regression over every answer puts the dials side by side; below one, the odds of a right answer fall."
+    ]
+  },
+  "h6": {
+    "title": "vtf hunt, end to end",
+    "body": [
+      "vtf hunt samples {{HUNT_CANDIDATES}} scene files and screens each with the mesh ray caster on every camera, before any render. It keeps {{HUNT_KEPT}} scenes and pins their traps; only those are rendered and gated.",
+      "The accuracy prediction was committed at {{PREDICTION_COMMITTED}}, {{HOOD_PREDICTION_LEAD_S}} seconds before the first Message Batch went out."
+    ]
+  },
+  "h7": {
+    "title": "From photo to twin",
+    "body": [
+      "The photo's {{HOOD_REAL_MARKERS}} ArUco markers give the camera pose. G8 then rejected the placement against the planned layout. Each object was measured on the mat and the twin rebuilt as placed, which passed.",
+      "Its questions went through the same gates, and the question was committed before any model saw the photo."
+    ]
+  },
+  "h8": {
+    "title": "Quickstart and verify",
+    "body": [
+      "One command samples, renders, asks, gates and scores a small run, with a fake oracle checking the scorer and no API key. vtf verify re-makes sampled scenes from their seeds and compares content hashes.",
+      "On GitHub's Linux machines the scene files, settled scenes, task IDs and answers match the Mac; masks and depth pixels differ."
+    ]
+  }
+}

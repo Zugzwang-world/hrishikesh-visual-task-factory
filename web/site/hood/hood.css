@@ -1,0 +1,356 @@
+/* Under the hood: the drawer and its diagrams. Reads the tokens in app/site.css. Nothing here
+   moves by CSS: every diagram moves on the engine clock. Blue and orange appear only for the true
+   answer and the 2D shortcut; teal (--accent) carries the flow. */
+
+.hood.hood-drawer {
+  background: var(--ground);
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.hood-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-16) var(--s-24);
+  padding-bottom: var(--s-16);
+  margin-bottom: var(--s-24);
+  border-bottom: 1px solid var(--hairline);
+}
+.hood-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hood-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.4vw, 2.4rem);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.hood-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.hood-btn {
+  background: none;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hood-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+.hood-close {
+  color: var(--ink);
+}
+
+.hood-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-24);
+  align-items: start;
+}
+.hood-figure {
+  margin: 0;
+  min-width: 0;
+}
+.hood-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+}
+.hood-scroll > svg,
+.hood-scroll > .hood-still {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  max-height: max(420px, calc(100vh - var(--chrome-h) - var(--film-safe) - 250px));
+}
+.hood-words {
+  font-size: var(--fs-text-m);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 46em;
+}
+.hood-words p {
+  margin: 0 0 0.8em;
+  break-inside: avoid;
+}
+
+/* film: the words sit beside the diagram, and nothing enters the subtitles' bottom 180 px */
+.hood.hood-drawer.is-film {
+  overflow: hidden;
+}
+.hood-drawer.is-film .hood-body {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--s-48);
+}
+.hood-drawer.is-film .hood-scroll > svg,
+.hood-drawer.is-film .hood-scroll > .hood-still {
+  max-height: calc(100vh - var(--chrome-h) - var(--film-safe) - 170px);
+}
+.hood-drawer.is-film .hood-words {
+  font-size: var(--fs-text-s);
+}
+
+/* narrow screens: the header stacks, the diagram scrolls sideways inside its frame */
+@media (max-width: 720px) {
+  .hood-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .hood-scroll > svg,
+  .hood-scroll > .hood-still {
+    max-height: none;
+  }
+}
+
+/* ---- the flow diagrams ---- */
+.flow text {
+  font-family: var(--font-text);
+}
+.flow-box {
+  fill: var(--ground-2);
+  stroke: var(--hairline-2);
+  stroke-width: 1;
+}
+.flow-node.tone-truth .flow-box {
+  fill: #1c212b;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.flow-node.tone-out .flow-box {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.flow-node.tone-side .flow-box {
+  fill: rgba(22, 26, 34, 0.6);
+  stroke: var(--ink-faint);
+  stroke-dasharray: 5 4;
+}
+.flow-node.tone-drop .flow-box {
+  fill: var(--ground);
+  stroke: var(--hairline-2);
+}
+.flow-title {
+  font-size: 17px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+.flow-node.tone-drop .flow-title,
+.flow-node.tone-side .flow-title {
+  fill: var(--ink-2);
+}
+.flow-sub {
+  font-size: 12.5px;
+  fill: var(--ink-muted);
+}
+.flow .flow-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+.flow .flow-tag {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16px;
+  fill: var(--ink-2);
+}
+.flow-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.flow-head {
+  fill: var(--accent);
+}
+.flow-edge.tone-side .flow-line {
+  stroke: var(--ink-faint);
+}
+.flow-edge.tone-side .flow-line.dashed,
+.flow-line.dashed {
+  stroke-dasharray: 5 5;
+}
+.flow-edge.tone-side .flow-head,
+.flow-edge.tone-drop .flow-head {
+  fill: var(--ink-faint);
+}
+.flow-edge.tone-drop .flow-line {
+  stroke: var(--ink-faint);
+}
+.flow .flow-elabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  fill: var(--ink-muted);
+}
+
+/* ---- shared labels ---- */
+.flow .hood-axis {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--ink-faint);
+}
+
+/* ---- h4: the funnel and the gates ---- */
+.flow .h4-row {
+  font-size: 15px;
+  fill: var(--ink);
+}
+.h4-bar {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+.h4-ghost {
+  fill: none;
+  stroke: var(--hairline-2);
+  stroke-dasharray: 3 3;
+}
+.h4-add {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.flow .h4-n {
+  font-size: 14px;
+}
+.flow .h4-gate {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+.h4-rule {
+  stroke: var(--hairline);
+}
+.h4-track {
+  fill: var(--hairline);
+}
+.h4-rate {
+  fill: var(--accent);
+}
+
+/* ---- h6: the hunt ---- */
+.h6-axis {
+  stroke: var(--hairline-2);
+  stroke-width: 1.5;
+}
+.h6-tick {
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.h6-tick.key {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.h6-lead {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.h6-grid {
+  stroke: var(--hairline);
+}
+.h6-band {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.h6-pred {
+  fill: var(--ground);
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.h6-obs {
+  fill: var(--ink);
+}
+
+/* ---- h1: the trap's trace (blue is the true answer, orange the 2D shortcut, nothing else) ---- */
+.h1-bar {
+  fill: var(--hairline-2);
+}
+.h1-row.tone-truth .h1-bar {
+  fill: var(--truth);
+}
+.h1-row.tone-shortcut .h1-bar {
+  fill: var(--shortcut);
+}
+.flow .h1-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.flow .h1-tag.truth {
+  fill: var(--truth-ink);
+}
+.flow .h1-tag.shortcut {
+  fill: var(--shortcut-ink);
+}
+.h1-flag {
+  fill: var(--ground-2);
+  stroke: var(--hairline-2);
+}
+.h1-min {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* ---- h5: dials and terms ---- */
+.h5-chip {
+  fill: var(--ground-2);
+  stroke: var(--hairline-2);
+}
+.h5-ci {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+
+/* ---- h7: the mat ---- */
+.h7-mat {
+  fill: #12151c;
+  stroke: var(--hairline-2);
+}
+.h7-grid {
+  stroke: var(--hairline);
+  stroke-width: 0.5;
+}
+.h7-grid.bold {
+  stroke: var(--hairline-2);
+  stroke-width: 1.2;
+}
+.h7-move {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+/* ---- h8: the rerun table ---- */
+.flow .h8-verdict {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--ink-muted);
+}
+.flow .h8-verdict.differ {
+  fill: var(--ink);
+  font-weight: 600;
+}
