@@ -1,0 +1,1035 @@
+{
+ "AUDIT_ANSWERED": {
+  "value": 130,
+  "text": "130",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "splits.all.human.n"
+ },
+ "AUDIT_BY_MODEL": {
+  "value": [
+   {
+    "setting": "claude-haiku-5-5",
+    "label": "Haiku 5.5",
+    "accuracy": 54
+   },
+   {
+    "setting": "claude-sonnet-5-5",
+    "label": "Sonnet 5.5",
+    "accuracy": 66
+   },
+   {
+    "setting": "claude-opus-5-5",
+    "label": "Opus 5.5",
+    "accuracy": 65
+   },
+   {
+    "setting": "claude-opus-5-5-xhigh",
+    "label": "Opus 5.5, thinking harder",
+    "accuracy": 66
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "splits.all.models.<setting>.accuracy"
+ },
+ "AUDIT_HUMAN": {
+  "value": 73,
+  "text": "73%",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "splits.all.human.accuracy"
+ },
+ "AUDIT_MODELS_SPAN": {
+  "value": [
+   54,
+   66,
+   65,
+   66
+  ],
+  "text": "54 to 66%",
+  "source": "docs/reports/v1/human_vs_models.json",
+  "key": "splits.all.models.<setting>.accuracy"
+ },
+ "AUDIT_SAMPLED": {
+  "value": 150,
+  "text": "150",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "audit.tasks"
+ },
+ "BLIND_NO_IMAGE": {
+  "value": 15,
+  "text": "15%",
+  "source": "out/v1/baselines/blind.json",
+  "key": "accuracy"
+ },
+ "BLIND_PRIOR": {
+  "value": 25,
+  "text": "25%",
+  "source": "out/v1/baselines/prior.json",
+  "key": "after.accuracy"
+ },
+ "CAMERAS": {
+  "value": 3,
+  "text": "3",
+  "source": "docs/reports/v1/report_data.json",
+  "key": "tiles.rigs"
+ },
+ "CANDIDATES": {
+  "value": 7013,
+  "text": "7,013",
+  "source": "docs/reports/v1/report_data.json",
+  "key": "tiles.candidates"
+ },
+ "CONFLICT_TASKS": {
+  "value": 234,
+  "text": "234",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_conflict.conflict.n"
+ },
+ "DIAL_CURVES": {
+  "value": {
+   "objects": {
+    "title": "Objects on the table",
+    "bins": [
+     "2–5",
+     "6–10",
+     "11–15",
+     "16–20",
+     "21–25"
+    ],
+    "models": {
+     "claude-haiku-5-5": [
+      {
+       "bin": "2–5",
+       "accuracy": 53,
+       "ci95": [
+        47,
+        58
+       ]
+      },
+      {
+       "bin": "6–10",
+       "accuracy": 56,
+       "ci95": [
+        50,
+        62
+       ]
+      },
+      {
+       "bin": "11–15",
+       "accuracy": 50,
+       "ci95": [
+        45,
+        54
+       ]
+      },
+      {
+       "bin": "16–20",
+       "accuracy": 43,
+       "ci95": [
+        37,
+        48
+       ]
+      },
+      {
+       "bin": "21–25",
+       "accuracy": 47,
+       "ci95": [
+        42,
+        52
+       ]
+      }
+     ],
+     "claude-sonnet-5-5": [
+      {
+       "bin": "2–5",
+       "accuracy": 64,
+       "ci95": [
+        58,
+        69
+       ]
+      },
+      {
+       "bin": "6–10",
+       "accuracy": 69,
+       "ci95": [
+        63,
+        74
+       ]
+      },
+      {
+       "bin": "11–15",
+       "accuracy": 60,
+       "ci95": [
+        55,
+        64
+       ]
+      },
+      {
+       "bin": "16–20",
+       "accuracy": 57,
+       "ci95": [
+        51,
+        62
+       ]
+      },
+      {
+       "bin": "21–25",
+       "accuracy": 56,
+       "ci95": [
+        52,
+        61
+       ]
+      }
+     ],
+     "claude-opus-5-5": [
+      {
+       "bin": "2–5",
+       "accuracy": 68,
+       "ci95": [
+        62,
+        74
+       ]
+      },
+      {
+       "bin": "6–10",
+       "accuracy": 69,
+       "ci95": [
+        63,
+        75
+       ]
+      },
+      {
+       "bin": "11–15",
+       "accuracy": 63,
+       "ci95": [
+        58,
+        68
+       ]
+      },
+      {
+       "bin": "16–20",
+       "accuracy": 62,
+       "ci95": [
+        56,
+        68
+       ]
+      },
+      {
+       "bin": "21–25",
+       "accuracy": 65,
+       "ci95": [
+        60,
+        69
+       ]
+      }
+     ],
+     "claude-opus-5-5-xhigh": [
+      {
+       "bin": "2–5",
+       "accuracy": 68,
+       "ci95": [
+        63,
+        73
+       ]
+      },
+      {
+       "bin": "6–10",
+       "accuracy": 70,
+       "ci95": [
+        65,
+        76
+       ]
+      },
+      {
+       "bin": "11–15",
+       "accuracy": 67,
+       "ci95": [
+        63,
+        73
+       ]
+      },
+      {
+       "bin": "16–20",
+       "accuracy": 62,
+       "ci95": [
+        55,
+        69
+       ]
+      },
+      {
+       "bin": "21–25",
+       "accuracy": 61,
+       "ci95": [
+        56,
+        66
+       ]
+      }
+     ]
+    }
+   },
+   "visible": {
+    "title": "Evidence objects visible",
+    "bins": [
+     "fully",
+     "80–99%",
+     "60–79%",
+     "under 60%"
+    ],
+    "models": {
+     "claude-haiku-5-5": [
+      {
+       "bin": "fully",
+       "accuracy": 53,
+       "ci95": [
+        50,
+        57
+       ]
+      },
+      {
+       "bin": "80–99%",
+       "accuracy": 53,
+       "ci95": [
+        48,
+        58
+       ]
+      },
+      {
+       "bin": "60–79%",
+       "accuracy": 43,
+       "ci95": [
+        37,
+        49
+       ]
+      },
+      {
+       "bin": "under 60%",
+       "accuracy": 44,
+       "ci95": [
+        36,
+        51
+       ]
+      }
+     ],
+     "claude-sonnet-5-5": [
+      {
+       "bin": "fully",
+       "accuracy": 68,
+       "ci95": [
+        64,
+        71
+       ]
+      },
+      {
+       "bin": "80–99%",
+       "accuracy": 59,
+       "ci95": [
+        54,
+        63
+       ]
+      },
+      {
+       "bin": "60–79%",
+       "accuracy": 54,
+       "ci95": [
+        48,
+        60
+       ]
+      },
+      {
+       "bin": "under 60%",
+       "accuracy": 55,
+       "ci95": [
+        47,
+        63
+       ]
+      }
+     ],
+     "claude-opus-5-5": [
+      {
+       "bin": "fully",
+       "accuracy": 69,
+       "ci95": [
+        66,
+        73
+       ]
+      },
+      {
+       "bin": "80–99%",
+       "accuracy": 67,
+       "ci95": [
+        61,
+        71
+       ]
+      },
+      {
+       "bin": "60–79%",
+       "accuracy": 59,
+       "ci95": [
+        53,
+        65
+       ]
+      },
+      {
+       "bin": "under 60%",
+       "accuracy": 57,
+       "ci95": [
+        50,
+        64
+       ]
+      }
+     ],
+     "claude-opus-5-5-xhigh": [
+      {
+       "bin": "fully",
+       "accuracy": 70,
+       "ci95": [
+        67,
+        74
+       ]
+      },
+      {
+       "bin": "80–99%",
+       "accuracy": 68,
+       "ci95": [
+        64,
+        73
+       ]
+      },
+      {
+       "bin": "60–79%",
+       "accuracy": 57,
+       "ci95": [
+        52,
+        63
+       ]
+      },
+      {
+       "bin": "under 60%",
+       "accuracy": 59,
+       "ci95": [
+        51,
+        66
+       ]
+      }
+     ]
+    }
+   },
+   "camera": {
+    "title": "Camera quality",
+    "bins": [
+     "clean",
+     "mild",
+     "harsh",
+     "CCTV"
+    ],
+    "models": {
+     "claude-haiku-5-5": [
+      {
+       "bin": "clean",
+       "accuracy": 52,
+       "ci95": [
+        48,
+        55
+       ]
+      },
+      {
+       "bin": "mild",
+       "accuracy": 53,
+       "ci95": [
+        48,
+        58
+       ]
+      },
+      {
+       "bin": "harsh",
+       "accuracy": 48,
+       "ci95": [
+        40,
+        55
+       ]
+      },
+      {
+       "bin": "CCTV",
+       "accuracy": 42,
+       "ci95": [
+        36,
+        49
+       ]
+      }
+     ],
+     "claude-sonnet-5-5": [
+      {
+       "bin": "clean",
+       "accuracy": 65,
+       "ci95": [
+        62,
+        68
+       ]
+      },
+      {
+       "bin": "mild",
+       "accuracy": 61,
+       "ci95": [
+        57,
+        66
+       ]
+      },
+      {
+       "bin": "harsh",
+       "accuracy": 49,
+       "ci95": [
+        40,
+        58
+       ]
+      },
+      {
+       "bin": "CCTV",
+       "accuracy": 58,
+       "ci95": [
+        51,
+        64
+       ]
+      }
+     ],
+     "claude-opus-5-5": [
+      {
+       "bin": "clean",
+       "accuracy": 69,
+       "ci95": [
+        65,
+        72
+       ]
+      },
+      {
+       "bin": "mild",
+       "accuracy": 62,
+       "ci95": [
+        57,
+        67
+       ]
+      },
+      {
+       "bin": "harsh",
+       "accuracy": 57,
+       "ci95": [
+        48,
+        65
+       ]
+      },
+      {
+       "bin": "CCTV",
+       "accuracy": 64,
+       "ci95": [
+        58,
+        71
+       ]
+      }
+     ],
+     "claude-opus-5-5-xhigh": [
+      {
+       "bin": "clean",
+       "accuracy": 70,
+       "ci95": [
+        67,
+        73
+       ]
+      },
+      {
+       "bin": "mild",
+       "accuracy": 63,
+       "ci95": [
+        58,
+        68
+       ]
+      },
+      {
+       "bin": "harsh",
+       "accuracy": 57,
+       "ci95": [
+        49,
+        65
+       ]
+      },
+      {
+       "bin": "CCTV",
+       "accuracy": 64,
+       "ci95": [
+        58,
+        70
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "text": "",
+  "source": "docs/reports/v1/findings.json",
+  "key": "breaking_point.axes.{visible,camera,objects}.models.<setting>.adjusted"
+ },
+ "FAMILIES": {
+  "value": 12,
+  "text": "12",
+  "source": "docs/reports/v1/report_data.json",
+  "key": "tiles.families"
+ },
+ "GAP_ABOUT": {
+  "value": 25,
+  "text": "25",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.<setting>.acc.gap.points (mean of four, to the nearest 5)"
+ },
+ "GAP_BY_MODEL": {
+  "value": [
+   {
+    "setting": "claude-haiku-5-5",
+    "label": "Haiku 5.5",
+    "agree": 55,
+    "conflict": 30,
+    "gap": 25,
+    "n_agree": 558,
+    "n_conflict": 234
+   },
+   {
+    "setting": "claude-sonnet-5-5",
+    "label": "Sonnet 5.5",
+    "agree": 68,
+    "conflict": 44,
+    "gap": 24,
+    "n_agree": 558,
+    "n_conflict": 234
+   },
+   {
+    "setting": "claude-opus-5-5",
+    "label": "Opus 5.5",
+    "agree": 72,
+    "conflict": 46,
+    "gap": 26,
+    "n_agree": 558,
+    "n_conflict": 234
+   },
+   {
+    "setting": "claude-opus-5-5-xhigh",
+    "label": "Opus 5.5, thinking harder",
+    "agree": 74,
+    "conflict": 48,
+    "gap": 26,
+    "n_agree": 558,
+    "n_conflict": 234
+   }
+  ],
+  "text": "Haiku 5.5 55% vs 30%, Sonnet 5.5 68% vs 44%, Opus 5.5 72% vs 46%, Opus 5.5, thinking harder 74% vs 48%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.<setting>.acc.by_conflict.{no_conflict,conflict}.accuracy"
+ },
+ "GATES": {
+  "value": {
+   "G1": {
+    "run": 3653,
+    "pass": 3653,
+    "rate": 1.0
+   },
+   "G2": {
+    "run": 3653,
+    "pass": 3486,
+    "rate": 0.9543
+   },
+   "G3": {
+    "run": 3653,
+    "pass": 3633,
+    "rate": 0.9945
+   },
+   "G4": {
+    "run": 3653,
+    "pass": 3649,
+    "rate": 0.9989
+   },
+   "G6": {
+    "run": 484,
+    "pass": 484,
+    "rate": 1.0
+   },
+   "G7": {
+    "run": 3653,
+    "pass": 3653,
+    "rate": 1.0
+   }
+  },
+  "text": "",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "gates"
+ },
+ "HARSH_COST": {
+  "value": "12 to 16",
+  "text": "12 to 16",
+  "source": "docs/reports/v1/findings.json",
+  "key": "breaking_point.axes.camera.models.<setting>.vs_first.harsh.adjusted (Sonnet and Opus)"
+ },
+ "HIDDEN_COST": {
+  "value": "10 to 13",
+  "text": "10 to 13",
+  "source": "docs/reports/v1/findings.json",
+  "key": "breaking_point.axes.visible.models.<setting>.last_minus_first.adjusted"
+ },
+ "HUNT_CANDIDATES": {
+  "value": 1844,
+  "text": "1,844",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "screen.candidates"
+ },
+ "HUNT_DATE": {
+  "value": "2026-12-01",
+  "text": "1 December 2026",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "prediction_timing.committed_at"
+ },
+ "HUNT_KEPT": {
+  "value": 120,
+  "text": "120",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "screen.kept"
+ },
+ "HUNT_NTG_RANGE": {
+  "value": [
+   3,
+   5,
+   6
+  ],
+  "text": "3 to 6%",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "accuracy.sound.settings.<setting>.v1_hard.trap_by_family.nearest_to_gripper.accuracy"
+ },
+ "HUNT_PREDICTION": {
+  "value": [
+   {
+    "setting": "claude-haiku-5-5",
+    "label": "Haiku 5.5",
+    "predicted": 30,
+    "predicted_ci95": [
+     22,
+     37
+    ],
+    "observed": 32,
+    "inside": true
+   },
+   {
+    "setting": "claude-sonnet-5-5",
+    "label": "Sonnet 5.5",
+    "predicted": 45,
+    "predicted_ci95": [
+     36,
+     53
+    ],
+    "observed": 45,
+    "inside": true
+   },
+   {
+    "setting": "claude-opus-5-5",
+    "label": "Opus 5.5",
+    "predicted": 52,
+    "predicted_ci95": [
+     44,
+     60
+    ],
+    "observed": 52,
+    "inside": true
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "accuracy.sound.settings.<setting>.prediction"
+ },
+ "HUNT_SETTINGS": {
+  "value": 3,
+  "text": "three",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "answers.settings"
+ },
+ "HUNT_SHIPPED": {
+  "value": 1076,
+  "text": "1,076",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.balance.kept"
+ },
+ "HUNT_VALIDATED": {
+  "value": 96,
+  "text": "96",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "funnel.scene_status.validated"
+ },
+ "HUNT_YIELD": {
+  "value": 3.4,
+  "text": "3.4",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "yield.v1_hard / yield.v1 traps_per_rendered_scene"
+ },
+ "PASSED_GATES": {
+  "value": 3475,
+  "text": "3,475",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL (from docs/VALIDATION.md, FROZEN.json and validate_report.json)"
+ },
+ "PREDICTION_COMMITTED": {
+  "value": "2026-12-01T21:31:28+05:30",
+  "text": "21:31:28",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "prediction_timing.committed_at"
+ },
+ "PREDICTION_FIRST_BATCH": {
+  "value": "2026-12-01T21:31:47+05:30",
+  "text": "21:31:47",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "prediction_timing.first_batch_at"
+ },
+ "REACHED_GATES": {
+  "value": 3653,
+  "text": "3,653",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "gates.G1.run"
+ },
+ "REAL_GAP": {
+  "value": 7.3,
+  "text": "7.3",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.spot_gap_cm"
+ },
+ "REAL_MOVES": {
+  "value": [
+   0.31,
+   1.84
+  ],
+  "text": "0.3 to 1.8",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "objects.<id>.offset_cm"
+ },
+ "REAL_OBJECTS": {
+  "value": {
+   "obj_00": {
+    "name": "white tape",
+    "planned_cm": [
+     12.62,
+     -4.41
+    ],
+    "measured_cm": [
+     12.85,
+     -4.62
+    ],
+    "offset_cm": 0.31
+   },
+   "obj_01": {
+    "name": "white bottle",
+    "planned_cm": [
+     -8.52,
+     3.9
+    ],
+    "measured_cm": [
+     -7.3,
+     3.06
+    ],
+    "offset_cm": 1.48
+   },
+   "obj_02": {
+    "name": "brown onion",
+    "planned_cm": [
+     -11.07,
+     -5.72
+    ],
+    "measured_cm": [
+     -9.47,
+     -5.92
+    ],
+    "offset_cm": 1.61
+   },
+   "obj_03": {
+    "name": "brown kiwi",
+    "planned_cm": [
+     5.04,
+     4.24
+    ],
+    "measured_cm": [
+     3.84,
+     2.84
+    ],
+    "offset_cm": 1.84
+   },
+   "obj_04": {
+    "name": "green lime",
+    "planned_cm": [
+     2.59,
+     -5.47
+    ],
+    "measured_cm": [
+     1.99,
+     -5.97
+    ],
+    "offset_cm": 0.78
+   }
+  },
+  "text": "",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "objects.<id>"
+ },
+ "REAL_PHOTO_RIGHT": {
+  "value": 20,
+  "text": "20 of 20",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "right_of.<setting>.photo (sum)"
+ },
+ "REAL_RENDER_RIGHT": {
+  "value": 19,
+  "text": "19 of 20",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "right_of.<setting>.render (sum)"
+ },
+ "REAL_TAPE": {
+  "value": 5.7,
+  "text": "5.7",
+  "source": "docs/reports/improvements/real_h1.json",
+  "key": "tape_question.tape_cm"
+ },
+ "RERUN_IMAGES": {
+  "value": 21,
+  "text": "21",
+  "source": "docs/reports/improvements/rerun_reference.json",
+  "key": "counts.masks_depth"
+ },
+ "RERUN_SCENES": {
+  "value": 7,
+  "text": "7",
+  "source": "docs/reports/improvements/rerun_reference.json",
+  "key": "counts.scene_files"
+ },
+ "RERUN_TASKS": {
+  "value": 103,
+  "text": "103",
+  "source": "docs/reports/improvements/rerun_reference.json",
+  "key": "counts.task_ids"
+ },
+ "SHIPPED": {
+  "value": 3181,
+  "text": "3,181",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "tasks.manifest"
+ },
+ "TASKS_PER_MODEL": {
+  "value": 1567,
+  "text": "1,567",
+  "source": "docs/reports/v1/findings.json",
+  "key": "tasks_common"
+ },
+ "TWIN_BOTH_SPAN": {
+  "value": "34 to 52%",
+  "text": "34 to 52%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "twin_flip.models.<setting>.both_right.share"
+ },
+ "TWIN_PAIRS": {
+  "value": 484,
+  "text": "484",
+  "source": "docs/reports/v1/findings.json",
+  "key": "twin_flip.pairs_total"
+ },
+ "TWIN_TASKS": {
+  "value": 484,
+  "text": "484",
+  "source": "docs/reports/v1/FROZEN.json",
+  "key": "gates.G6.pass"
+ },
+ "V1_SETTINGS": {
+  "value": 4,
+  "text": "four",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models (four settings)"
+ },
+ "WITH_TWINS": {
+  "value": 3959,
+  "text": "3,959",
+  "source": "scripts/make_media_pack.py",
+  "key": "FUNNEL"
+ },
+ "WRONG_GRASP_BY_MODEL": {
+  "value": [
+   {
+    "setting": "claude-haiku-5-5",
+    "label": "Haiku 5.5",
+    "all": 25,
+    "trap": 39
+   },
+   {
+    "setting": "claude-sonnet-5-5",
+    "label": "Sonnet 5.5",
+    "all": 27,
+    "trap": 56
+   },
+   {
+    "setting": "claude-opus-5-5",
+    "label": "Opus 5.5",
+    "all": 26,
+    "trap": 64
+   },
+   {
+    "setting": "claude-opus-5-5-xhigh",
+    "label": "Opus 5.5, thinking harder",
+    "all": 26,
+    "trap": 56
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.{all,trap}.wrong_grasp.per_100"
+ },
+ "WRONG_GRASP_RANGE": {
+  "value": [
+   25,
+   27,
+   26,
+   26
+  ],
+  "text": "25 to 27",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.all.wrong_grasp.per_100"
+ },
+ "WRONG_GRASP_TRAPS_MAX": {
+  "value": 64,
+  "text": "64",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.trap.wrong_grasp.per_100 (max)"
+ },
+ "WRONG_GRASP_TRAPS_RANGE": {
+  "value": [
+   39,
+   56,
+   64,
+   56
+  ],
+  "text": "39 to 64",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "settings.<setting>.nearest_to_gripper.audit_sound.trap.wrong_grasp.per_100"
+ },
+ "XHIGH_GAP_CI": {
+  "value": [
+   -5,
+   5
+  ],
+  "text": "−5 to +5",
+  "source": "docs/reports/v1/findings.json",
+  "key": "comparisons.claude-opus-5-5-xhigh vs claude-opus-5-5.gap_change_ci95"
+ },
+ "XHIGH_GAP_POINTS": {
+  "value": "0",
+  "text": "0",
+  "source": "docs/reports/v1/findings.json",
+  "key": "comparisons.claude-opus-5-5-xhigh vs claude-opus-5-5.gap_change_points"
+ },
+ "YIELD_HARD": {
+  "value": 4.8,
+  "text": "4.8",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "yield.v1_hard.traps_per_rendered_scene"
+ },
+ "YIELD_V1": {
+  "value": 1.4,
+  "text": "1.4",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "yield.v1.traps_per_rendered_scene"
+ }
+}

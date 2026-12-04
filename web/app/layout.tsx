@@ -1,19 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
 
+// The root layout carries no styles: the story and the judges' hub load app/site.css, the
+// Explorer at /explore/ loads app/globals.css, and neither leaks into the other.
 export const metadata: Metadata = {
-  title: "Task Explorer · Visual Task Factory",
+  title: "Visual Task Factory",
   description:
-    "Rotate the 3D robot-workcell scene, switch cameras, and see each spatial question, its program-computed answer, every model's answer and the validation gates.",
+    "Questions a robot must get right. Answers that are proven, not guessed. A guided tour, the Task Explorer and everything for judges.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f3ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#151514" },
-  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

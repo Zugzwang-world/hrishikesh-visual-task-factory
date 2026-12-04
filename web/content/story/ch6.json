@@ -1,0 +1,79 @@
+{
+  "id": "ch6",
+  "n": 6,
+  "title": "It hunts for failures",
+  "line": "Ask for the hardest cases. Get them.",
+  "hood": "h6",
+  "stops": [
+    {
+      "id": "ch6.hunt",
+      "say": "It can also hunt. From {{HUNT_CANDIDATES}} candidate scenes it kept the ones richest in traps, by geometry alone, before a single image was made.",
+      "focus": "ch6.hunt",
+      "zoom": 1.05,
+      "act": { "control": "ch6.hunt", "at": 0.6 },
+      "hood": "h6",
+      "hold": 2.6,
+      "film": true
+    },
+    {
+      "id": "ch6.predict",
+      "say": "We wrote down each model's score before the first image was made. The results landed inside our prediction.",
+      "focus": "ch6.open",
+      "zoom": 1.15,
+      "act": { "control": "ch6.open", "at": 1.2 },
+      "hood": "h6",
+      "hold": 2.0,
+      "film": true
+    },
+    {
+      "id": "ch6.cases",
+      "say": "Twelve hard cases. Each opens in the Explorer.",
+      "focus": "ch6.cases",
+      "zoom": 1,
+      "act": null,
+      "hood": "h6",
+      "hold": 1,
+      "film": false
+    }
+  ],
+  "controls": {
+    "ch6.hunt": {
+      "label": "Hunt",
+      "card": {
+        "why": "Random scenes spend effort on easy cases.",
+        "did": "Checked every candidate's geometry and kept the trap-rich ones, without reading any model's answer.",
+        "solves": "Failures on demand, {{HUNT_YIELD}} times as many traps per scene."
+      }
+    },
+    "ch6.open": {
+      "label": "Open the prediction",
+      "card": {
+        "why": "Anyone can explain a result afterwards.",
+        "did": "Committed our prediction before the first scene was made.",
+        "solves": "Shows we understand the failure, not just collect examples of it."
+      }
+    },
+    "ch6.cases": {
+      "label": "Open a hard case",
+      "card": {
+        "why": "A summary hides the cases themselves.",
+        "did": "Kept twelve of the hunt's hard cases with every model's answer.",
+        "solves": "You can inspect each one in the Explorer."
+      }
+    }
+  },
+  "text": {
+    "replay": "A replay of our run on {{HUNT_DATE}}. The records are real.",
+    "candidates": "candidate scenes",
+    "kept": "kept",
+    "traps_per_scene": "traps per scene",
+    "random": "Random scenes",
+    "hunted": "Hunted scenes",
+    "sealed": "Sealed",
+    "committed": "Committed at {{PREDICTION_COMMITTED}}",
+    "first_batch": "First images sent at {{PREDICTION_FIRST_BATCH}}",
+    "predicted": "Predicted",
+    "measured": "Measured",
+    "hardest": "On the hardest kind, the models were right {{HUNT_NTG_RANGE}} of the time."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "ch5",
+  "n": 5,
+  "title": "Turn the dials",
+  "line": "Make a scene harder, and watch each model give way.",
+  "hood": "h5",
+  "stops": [
+    {
+      "id": "ch5.dials",
+      "say": "The factory controls how hard a scene is. Hide the evidence, degrade the camera, or crowd the table, and we see where each model starts to fail.",
+      "focus": "ch5.dials",
+      "zoom": 1.05,
+      "act": {
+        "control": "ch5.camera",
+        "value": 3,
+        "at": 4.0
+      },
+      "hood": "h5",
+      "hold": 2.4,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch5.visible": {
+      "label": "How much is hidden",
+      "card": {
+        "why": "Hard should be something you set, not something you hope for.",
+        "did": "Built controls for hidden evidence, camera quality and clutter, and measured every level.",
+        "solves": "Shows where each model breaks, not just its average."
+      }
+    },
+    "ch5.camera": {
+      "label": "Camera quality",
+      "card": {
+        "why": "Real robot cameras are noisy and blurred.",
+        "did": "Four camera settings, from clean to a security camera, applied to the same scenes.",
+        "solves": "Shows how much a worse camera costs each model."
+      },
+      "levels": [
+        "Clean",
+        "Mild",
+        "Harsh",
+        "Security camera"
+      ]
+    },
+    "ch5.objects": {
+      "label": "Objects on the table",
+      "card": {
+        "why": "Real tables are crowded.",
+        "did": "Scenes from few objects to many, all from the same recipes.",
+        "solves": "Shows whether clutter alone makes the models fail."
+      }
+    }
+  },
+  "text": {
+    "accuracy": "Right answers",
+    "level": "Level",
+    "none_example": "No real example at this level. The curve is measured."
+  }
+}

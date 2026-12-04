@@ -13,3 +13,6 @@ next-env.d.ts
 public/data_real/
 # The v1 dataset report, copied by scripts/report_site.py; deployed from disk.
 public/report/
+
+# VTF-12: the site's generated media (scripts/site_data.py); numbers.json and film/timeline.json are committed
+public/site/media/

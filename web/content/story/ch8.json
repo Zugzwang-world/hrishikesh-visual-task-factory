@@ -1,0 +1,47 @@
+{
+  "id": "ch8",
+  "n": 8,
+  "title": "Run it yourself",
+  "line": "One command. The same tasks, on any machine.",
+  "hood": "h8",
+  "stops": [
+    {
+      "id": "ch8.run",
+      "say": "One command rebuilds everything. A GitHub machine ran it and got the same scenes, the same tasks and the same answers as our Mac.",
+      "focus": "ch8.run",
+      "zoom": 1.1,
+      "act": { "control": "ch8.copy", "at": 1.0 },
+      "hood": "h8",
+      "hold": 2.4,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch8.copy": {
+      "label": "Copy the command",
+      "card": {
+        "why": "A result nobody can rerun is only a claim.",
+        "did": "One command, a rerun on GitHub's machines, and a frozen release.",
+        "solves": "Repeatability a judge can check."
+      }
+    }
+  },
+  "text": {
+    "copied": "Copied",
+    "ours": "Our Mac",
+    "theirs": "GitHub's machine",
+    "match": "match",
+    "differ": "differ",
+    "rows.scenes": "Scene files",
+    "rows.settled": "Settled scenes",
+    "rows.tasks": "Task IDs",
+    "rows.answers": "Answers",
+    "plain": "Object outlines and distance maps differ at the pixel level between the two machines, as documented.",
+    "fork": "To press Run workflow yourself, fork the repository first.",
+    "link.repo": "The repository",
+    "link.release": "The release",
+    "link.rerun": "The rerun",
+    "link.dataset": "The dataset",
+    "link.report": "The report"
+  }
+}

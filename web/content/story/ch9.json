@@ -1,0 +1,36 @@
+{
+  "id": "ch9",
+  "n": 9,
+  "title": "For judges",
+  "line": "Every ask, our answer, and its proof.",
+  "hood": "map",
+  "stops": [
+    {
+      "id": "ch9.hub",
+      "say": "Everything the challenge asks for is here, each with its proof, one click away.",
+      "focus": "ch9.hub",
+      "zoom": 1,
+      "act": null,
+      "hood": "map",
+      "hold": 1.6,
+      "film": true,
+      "cut": 3
+    },
+    {
+      "id": "ch9.close",
+      "say": "Visual Task Factory. Questions a robot must get right, with answers that are proven, not guessed.",
+      "focus": "ch9.close",
+      "zoom": 1,
+      "shot": "arrival",
+      "act": null,
+      "hood": "map",
+      "hold": 3.0,
+      "film": true
+    }
+  ],
+  "controls": {},
+  "text": {
+    "address": "vtf-task-explorer.vercel.app",
+    "open_hub": "Open the full page for judges"
+  }
+}

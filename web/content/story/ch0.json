@@ -1,0 +1,39 @@
+{
+  "id": "ch0",
+  "n": 0,
+  "title": "Visual Task Factory",
+  "line": "Questions a robot must get right. Answers that are proven, not guessed.",
+  "hood": "map",
+  "stops": [
+    {
+      "id": "ch0.arrive",
+      "say": "A robot looks at a table through its camera and asks an AI model what it sees. Then it acts on the answer.",
+      "focus": "ch0.head",
+      "zoom": 1,
+      "shot": "arrival",
+      "act": null,
+      "hood": "map",
+      "hold": 1.2,
+      "film": true
+    }
+  ],
+  "controls": {
+    "ch0.tour": {
+      "label": "Take the tour",
+      "card": {
+        "why": "The argument runs in ten short chapters.",
+        "did": "A guide that shows one thing at a time and does each step if you press next.",
+        "solves": "Anyone can follow it alone, with one key."
+      }
+    },
+    "ch0.explore": {
+      "label": "Explore on my own",
+      "card": {
+        "why": "Some visitors want the data itself.",
+        "did": "Every sample scene, camera and question, open in the Explorer.",
+        "solves": "Check any task without the tour."
+      }
+    }
+  },
+  "text": {}
+}
