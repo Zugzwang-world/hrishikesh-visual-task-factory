@@ -21,7 +21,16 @@ set -euo pipefail
 
 BLENDER_VERSION=5.3.0
 BLENDER_SHA256=dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
-BLENDER_URL="https://download.blender.org/release/Blender5.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+BLENDER_FILE="Blender5.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+# download.blender.org first, then official mirrors (blender.org's mirror list): it has refused
+# GitHub's machines with 403 at times. Every copy must match the same SHA-256, so the bytes are
+# the official build's whichever answers.
+BLENDER_URLS=(
+  "https://download.blender.org/release/${BLENDER_FILE}"
+  "https://mirrors.ocf.berkeley.edu/blender/release/${BLENDER_FILE}"
+  "https://ftp.nluug.nl/pub/graphics/blender/release/${BLENDER_FILE}"
+  "https://mirror.clarkson.edu/blender/release/${BLENDER_FILE}"
+)
 UV_VERSION=0.13.1
 UV_SHA256=eadd9d27c134ab5ac1ffd4473b97a741407f3ea238288f03121fc4deddf90220
 UV_URL="https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz"
@@ -57,8 +66,18 @@ step_blender() {
     echo "already there"
   else
     tmp=$(mktemp -d)
-    curl -fL --retry 3 -o "$tmp/blender.tar.xz" "$BLENDER_URL"
-    echo "${BLENDER_SHA256}  $tmp/blender.tar.xz" | sha256sum -c -
+    got=""
+    for url in "${BLENDER_URLS[@]}"; do
+      echo "from ${url}"
+      if curl -fL --retry 4 --retry-all-errors --retry-delay 15 -o "$tmp/blender.tar.xz" "$url" \
+        && echo "${BLENDER_SHA256}  $tmp/blender.tar.xz" | sha256sum -c -; then
+        got=$url
+        break
+      fi
+      echo "failed or did not match the SHA-256; trying the next source"
+      rm -f "$tmp/blender.tar.xz"
+    done
+    [ -n "$got" ] || { echo "Blender ${BLENDER_VERSION}: no source answered with the right file" >&2; exit 1; }
     mkdir -p "$BLENDER_DIR"
     tar -xJf "$tmp/blender.tar.xz" -C "$BLENDER_DIR" --strip-components=1
     rm -rf "$tmp"
@@ -102,7 +121,8 @@ step_project() {
 step_assets() {
   cd "$ROOT"
   say "the quick recipe's CC0 assets (Poly Haven)"
-  .venv/bin/python - <<'PY'
+  for attempt in 1 2 3; do  # a fetch resumes: only what is still missing is fetched again
+    if .venv/bin/python - <<'PY'
 from vtf.quickstart import DEFAULT_RECIPE, fetch_assets, missing_assets, required_assets
 
 models, hdris = required_assets(DEFAULT_RECIPE)
@@ -112,6 +132,11 @@ if left:
     raise SystemExit(f"setup: still missing {left}")
 print(f"quick recipe: {len(models)} models and {len(hdris)} HDRI cached")
 PY
+    then break; fi
+    [ "$attempt" -lt 3 ] || { echo "setup: the quick recipe's assets did not download" >&2; exit 1; }
+    echo "setup: asset fetch failed (attempt $attempt of 3); retrying in 30 s"
+    sleep 30
+  done
   say "the rest of assets/manifest.yaml, for the test suite (best effort)"
   .venv/bin/python assets/fetch_manifest.py || echo "setup: some optional assets did not download; the tests that need them will say so"
   du -sh assets/cache
