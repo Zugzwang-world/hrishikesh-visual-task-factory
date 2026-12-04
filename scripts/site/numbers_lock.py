@@ -178,7 +178,10 @@ def entries() -> dict[str, dict[str, Any]]:
     if h and h.get("status") == "green":
         green = [r for r in h.get("runs", []) if r.get("conclusion") == "success"]
         n["HARBOR_TASKS"] = e(len(h["tasks"]), str(len(h["tasks"])), HARBOR, "tasks (count)")
-        if green:
+        final = h.get("run_on_final_code") or {}
+        if final.get("conclusion") == "success":
+            n["HARBOR_URL"] = e(final["url"], final["url"], HARBOR, "run_on_final_code.url")
+        elif green:
             n["HARBOR_URL"] = e(
                 green[-1]["url"], green[-1]["url"], HARBOR, "runs[-1].url (last green)"
             )

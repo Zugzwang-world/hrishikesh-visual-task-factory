@@ -2107,10 +2107,10 @@
   "key": "tasks (count)"
  },
  "HARBOR_URL": {
-  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140",
-  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140",
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437107607",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437107607",
   "source": "docs/reports/harbor.json",
-  "key": "runs[-1].url (last green)"
+  "key": "run_on_final_code.url"
  },
  "HARD_CASES": {
   "value": 12,
