@@ -1,5 +1,5 @@
 "use client";
-// `h5` (still): how a breaking-point curve is made. The dials and their bins (the four camera
+// `h5`: how a breaking-point curve is made, built in order. The dials and their bins (the four camera
 // presets among them); each bin's accuracy adjusted for question kind (the camera dial, every
 // setting); the regression's terms as odds ratios against 1.
 
