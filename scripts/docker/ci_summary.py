@@ -98,7 +98,7 @@ def main(mode: str) -> None:
     print("\n".join(tail(f"{mode}.log")))
     print("```")
     if mode == "check":
-        for extra in ("tests", "mutation"):
+        for extra in ("tests", "mutation", "truth"):
             print(f"\n### `vtf {extra}`: last lines\n")
             print("```")
             print("\n".join(tail(f"{extra}.log", 6)))

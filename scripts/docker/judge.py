@@ -5,6 +5,7 @@
     docker run --rm -v "$PWD/out:/vtf/out" vtf   the same, keeping every file in ./out/docker/
     docker run --rm vtf full                     the README quickstart and verify, as rerun.yml
     docker run --rm vtf tests                    the test suite
+    docker run --rm vtf truth                    v1's shipped answers, recomputed (network)
     docker run --rm vtf mutation                 the mutation suite, on a check run
     docker run --rm vtf help                     this text
 
@@ -19,6 +20,9 @@ Modes
             .github/workflows/rerun.yml runs them, then the matrix and the comparison with the
             Mac reference over all five hashes. About 50 minutes on 4 CPU cores.
   tests     the test suite (pytest), with Blender and the CC0 assets in place.
+  truth     needs the network: downloads frozen v1's task and settled-scene files from Hugging
+            Face and the code that made v1 from GitHub, and recomputes every shipped scene hash,
+            task ID and answer (scripts/docker/truth.py). Minutes.
   mutation  scripts/proof/mutation.py on a check run (the latest one under out/docker/, or a
             fresh one-scene quickstart); exit 2 if this image has no mutation suite.
 
@@ -492,6 +496,10 @@ def main(argv: list[str]) -> int:
         return produce("full", out, FULL_SCENES, verify_sample=2)
     if mode == "tests":
         return tests(out)
+    if mode == "truth":
+        from truth import truth
+
+        return truth(out)
     if mode == "mutation":
         return mutation(Path(opts["--run"]) if "--run" in opts else None, out)
     print(f"unknown mode {mode!r}\n")

@@ -55,6 +55,15 @@ jobs:
           set -o pipefail
           docker run --rm --network none -v "$PWD/out:/vtf/out" vtf mutation --run out/docker/check --out out/docker/mutation 2>&1 | tee mutation.log
 
+      - name: docker run --rm vtf truth (needs the network; report only)
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          docker run --rm -v "$PWD/out:/vtf/out" vtf truth --out out/docker/truth 2>&1 | tee truth.log
+          echo "{\"run_seconds\": $(( $(date +%s) - start ))}" > docker_truth_time.json
+
       - name: Job summary
         if: always()
         continue-on-error: true
@@ -71,6 +80,7 @@ jobs:
             check.log
             tests.log
             mutation.log
+            truth.log
             docker_*.json
             out/docker/check/judge/
             out/docker/check/quickstart.json
@@ -80,6 +90,7 @@ jobs:
             out/docker/check/verify/verify_report.json
             out/docker/tests/judge/
             out/docker/mutation/judge/
+            out/docker/truth/judge/
 
   full:
     runs-on: ubuntu-latest

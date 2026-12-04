@@ -31,7 +31,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
 # The rerun workflow's list, then what GitHub's runner image has and a bare Ubuntu image lacks.
 RERUN_LIBS="libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 libepoxy0 libgomp1"
-BARE_IMAGE="ca-certificates curl xz-utils libx11-6 libxext6 libxinerama1 libxcursor1 libxrandr2 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0t64"
+BARE_IMAGE="ca-certificates curl git xz-utils libx11-6 libxext6 libxinerama1 libxcursor1 libxrandr2 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0t64"
 
 say() { printf '\n== setup: %s\n' "$*"; }
 need_root() {

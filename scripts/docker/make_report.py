@@ -201,6 +201,8 @@ def main(argv: list[str] | None = None) -> int:
         doc["runs"]["check_commit"] = meta["commit"]
         doc["runs"]["check_date"] = meta["started"][:10]
         doc["check"] = mode_block(art, "check")
+        job = meta["jobs"].get("check", {}).get("conclusion")
+        doc["check"]["green"] = bool(doc["check"]["pass"]) and job == "success"
         doc["tests"] = tests_block(art)
         mut = tail(art / "mutation.log", 5)
         doc["mutation_in_image"] = mut
@@ -212,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
         doc["runs"]["full_commit"] = meta["commit"]
         doc["runs"]["full_date"] = meta["started"][:10]
         doc["full"] = mode_block(art, "full")
+        job = meta["jobs"].get("full", {}).get("conclusion")
+        doc["full"]["green"] = bool(doc["full"]["pass"]) and job == "success"
         doc["comparison"] = doc["full"]["comparison"]
     blocks = [doc[k] for k in ("check", "full") if k in doc]
     sizes = [b["image_bytes"] for b in blocks if b.get("image_bytes")]
