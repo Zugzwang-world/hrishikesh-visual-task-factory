@@ -10,10 +10,10 @@ type G = Record<string, { run: number; pass: number; rate: number }>;
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-const ROW = 800;
-const GATES_AT = 4300;
-const AUDIT_AT = 6400;
-const TOTAL = AUDIT_AT + 9 * 360 + 600;
+const ROW = 680;
+const GATES_AT = 3700;
+const AUDIT_AT = 5500;
+const TOTAL = AUDIT_AT + 9 * 320 + 600;
 
 const BAR_X = 250;
 const BAR_W = 430;
@@ -21,7 +21,7 @@ const BAR_W = 430;
 const AUDIT: FlowSpec = {
   w: 1280,
   h: 640,
-  step: 360,
+  step: 320,
   label: "The audit's loop",
   nodes: [
     { id: "sample", x: 20, y: 494, w: 270, h: 106, step: 0, title: "Sample", sub: ["from frozen v1"], count: ["{{AUDIT_SAMPLED}} tasks"] },
@@ -119,7 +119,7 @@ export default function H4({ run }: { run: number }) {
         EACH GATE: METHOD, PASSED OF RUN
       </text>
       {table.map((r, j) => {
-        const s = GATES_AT + j * 240;
+        const s = GATES_AT + j * 200;
         const k = seg(t, s, 420);
         const kb = seg(t, s + 200, 600);
         const y = 60 + j * 54;
