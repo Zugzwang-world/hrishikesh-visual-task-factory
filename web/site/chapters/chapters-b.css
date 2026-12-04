@@ -43,7 +43,9 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--s-48);
   align-items: center;
-  max-width: 1320px;
+  max-width: 1140px;
+  width: 100%;
+  margin-inline: auto;
 }
 .b-side {
   background: var(--scrim);
@@ -470,7 +472,7 @@
 }
 .b-example {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   gap: var(--s-24);
   margin-top: var(--s-16);
   align-items: center;
@@ -599,7 +601,7 @@
 }
 .b-fchange {
   margin: 0;
-  color: var(--ink-faint);
+  color: var(--ink-2);
   text-transform: none;
   letter-spacing: 0.02em;
 }
@@ -624,7 +626,7 @@
 .b-flabel {
   margin: 0;
   font-size: var(--fs-text-s);
-  color: var(--ink-muted);
+  color: var(--ink-2);
 }
 .b-twin {
   position: relative;
@@ -686,4 +688,210 @@
   .b-thumb {
     width: 88px;
   }
+}
+
+.b-mark text.b-mark-label {
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* when the live stage draws the scene, the flat stand-in steps aside so the 3D settle shows */
+.b-made.b-gone {
+  visibility: hidden;
+}
+
+/* the pull-back panel keeps to the right edge so the 3D scene it gives way to stays in view */
+.b-pull-side {
+  max-width: 380px;
+  justify-self: end;
+}
+.b-pull-side .b-head {
+  font-size: var(--fs-text-l);
+}
+.b-pull-side .b-barrow {
+  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 5.5em;
+}
+@media (max-width: 860px) {
+  .b-pull-side {
+    max-width: none;
+    justify-self: stretch;
+  }
+}
+
+/* send the robot: a compact panel at the right edge, so the gripper travelling to the box stays in view */
+.b-cost {
+  align-self: flex-end;
+  max-width: 520px;
+}
+.b-cost .b-grid {
+  max-width: 190px;
+  gap: 3px;
+}
+.b-cost .b-picks2 {
+  gap: var(--s-24);
+}
+@media (max-width: 860px) {
+  .b-cost {
+    align-self: stretch;
+    max-width: none;
+  }
+}
+
+/* make a scene: the recipe card on the left, so the scene settling on the stage keeps the right */
+.b-split-rev {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.b-split-rev > .b-side {
+  order: -1;
+}
+@media (max-width: 860px) {
+  .b-split-rev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .b-split-rev > .b-side {
+    order: 0;
+  }
+}
+
+/* the three pictures sit low, so the three cameras lighting up on the stage stay in view above */
+.stop.b-cams-stop {
+  justify-content: flex-end;
+}
+.b-cams-stop .b-cams {
+  max-width: 1080px;
+}
+
+/* the funnel: the twins join as a side branch; the shipped figure closes it, big */
+.b-fbranch {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 2px 24px;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--accent);
+}
+.b-fbranch-bar {
+  height: 6px;
+  background: var(--accent);
+  border-radius: var(--radius);
+}
+.b-shipped {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 6px 0 0;
+}
+.b-shipped .number {
+  font-size: var(--fs-display-m);
+  color: var(--ink);
+  line-height: 1;
+}
+.b-shipped .b-flabel {
+  font-size: var(--fs-text-m);
+  color: var(--ink-2);
+}
+
+/* send the robot: room under the button; the range across the models heads each grid, and the
+   grid itself is the chosen model, named */
+.b-send {
+  margin-bottom: var(--s-24);
+}
+.b-range {
+  margin: 0 0 var(--s-8);
+  min-height: 3.2em;
+}
+.b-range .number {
+  font-size: var(--fs-text-l);
+  color: var(--wrong);
+  margin-right: 4px;
+}
+.b-picks-n {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.b-picks-n .number {
+  font-size: var(--fs-text-l);
+}
+.b-picks-model {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
+}
+.b-you-next {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  margin: var(--s-16) 0 0;
+}
+.b-you-next .b-verdict {
+  margin: 0;
+}
+
+/* make a scene: what changed is visible */
+.b-made-line {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-text-m);
+  color: var(--ink);
+}
+.b-objlist {
+  margin: 0 0 var(--s-16);
+  font-size: var(--fs-text-s);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.b-objlist .meta {
+  margin: 0 8px 0 0;
+}
+.b-recipe dl > div {
+  padding: 2px 0;
+}
+
+/* the wipe has a handle you can see and grab; the twelve tiles read as buttons */
+.b-wipe-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.b-kind {
+  position: relative;
+  padding-right: 52px;
+}
+.b-kind-open {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  margin: 0;
+  color: var(--accent-ink);
+}
+.b-kind:hover .b-kind-open,
+.b-kind.on .b-kind-open {
+  color: var(--ink);
+}
+
+/* the question photo is exactly 4:3, like the camera, so the 3D eye view framed on it agrees at
+   the sides; its edge is an outline, which does not change the box */
+.b-ask-photo {
+  align-self: center;
+}
+.b-ask-photo .b-photo {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: auto;
+  border: 0;
+  outline: 1px solid var(--hairline);
+}
+.b-ask-photo .b-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

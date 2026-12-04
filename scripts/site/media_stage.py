@@ -106,13 +106,18 @@ def slide(scene_id: str) -> dict[str, Any] | None:
 def build(out_dir: Path) -> None:
     dest = Path(out_dir) / "stage"
     dest.mkdir(parents=True, exist_ok=True)
+    index: dict[str, list[str]] = {"settle": [], "slide": []}
     for sid in settle_scenes():
         (dest / f"settle_{sid}.json").write_text(json.dumps(settle(sid), indent=1) + "\n")
+        index["settle"].append(sid)
     real_ix = _load(REAL_PACK / "index.json")
     for s in real_ix.get("scenes", []):
         doc = slide(s["scene_id"])
         if doc:
             (dest / f"slide_{s['scene_id']}.json").write_text(json.dumps(doc, indent=1) + "\n")
+            index["slide"].append(s["scene_id"])
+    # the stage reads this first, so it never asks for a file that isn't there
+    (dest / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
 
 if __name__ == "__main__":

@@ -31,11 +31,13 @@ export default function Chrome({ page = "story" }: { page?: "story" | "judges" }
             {SITE["chrome.guide"]}
           </a>
         )}
-        {page === "story" ? (
-          <button className="chrome-link" data-focus="chrome.hood" onClick={() => openHood(hoodId)}>
-            {SITE["chrome.hood"]}
-          </button>
-        ) : null}
+        <button
+          className="chrome-link"
+          data-focus="chrome.hood"
+          onClick={() => openHood(page === "story" ? hoodId : "map")}
+        >
+          {SITE["chrome.hood"]}
+        </button>
         <a className="chrome-link" href="/explore/" data-focus="chrome.explore">
           {SITE["chrome.explore"]}
         </a>

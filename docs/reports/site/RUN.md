@@ -6,8 +6,8 @@ Working time starts at time zero. Pauses for usage do not count (brief section 1
 | --- | --- | --- |
 | Start | 0:00 | 19:19:25 |
 | Contract | 0:15 | 19:34:25 (landed 19:30) |
-| First merge | 0:50 | 20:09:25 |
-| Feature stop | 1:35 | 20:54:25 |
+| First merge | 0:50 | 20:09:25 (every lane merged running work by 19:50) |
+| Feature stop | 1:35 | 20:54:25 (moved forward to 20:38: lanes A to D done, gate green at 20:26) |
 | Checks and fixes | 1:35 to 1:55 | 20:54 to 21:14 |
 | Film starts by | 1:50 | 21:09:25 |
 | Soft stop | 2:15 | 21:34:25 |

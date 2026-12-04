@@ -49,19 +49,23 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
   const [copied, setCopied] = useState(false);
 
   const press = async () => {
-    try {
-      await navigator.clipboard?.writeText(cmd);
-    } catch {
-      /* the picture still plays */
-    }
+    // the confirmation and the picture never wait on the clipboard (it can stall on a permission)
     setRuns(runsRef.current + 1);
     setCopied(true);
-    await wait(2200);
+    try {
+      navigator.clipboard?.writeText(cmd).catch(() => {});
+    } catch {
+      /* no clipboard here */
+    }
+    await wait(2600);
     setCopied(false);
   };
   const pressRef = useRef(press);
   pressRef.current = press;
-  useEffect(() => registerAction("ch8.copy", () => void pressRef.current()), []);
+  useEffect(
+    () => registerAction("ch8.copy", () => void pressRef.current()),
+    [],
+  );
 
   const p = usePlay(runs, TICK_MS);
   const n = rows.length;
@@ -71,9 +75,24 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
         <pre className="c8-pre">
           <code>{cmd}</code>
         </pre>
-        <button className="c-btn" data-focus="ch8.copy.button" onClick={() => void press()}>
-          {copied ? t(8, "copied") : fill(card?.label)}
-        </button>
+        <div className="c8-copy">
+          <button
+            className="c-btn"
+            data-focus="ch8.copy"
+            data-press
+            onClick={() => void press()}
+          >
+            {fill(card?.label)}
+          </button>
+          <span
+            className="c8-copied"
+            role="status"
+            aria-live="polite"
+            style={{ opacity: copied ? 1 : 0 }}
+          >
+            {copied ? t(8, "copied") : ""}
+          </span>
+        </div>
       </div>
 
       <div className="c8-table" role="table">
@@ -94,20 +113,33 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
               <span role="cell" className="c8-what">
                 {t(8, rowKey(r.truth))}
               </span>
-              <span role="cell" className="c8-cell number" style={{ opacity: ours }}>
-                {r.of}
-              </span>
-              <span role="cell" className="c8-cell number" style={{ opacity: theirs }}>
-                {r.of}
-              </span>
-              <span role="cell" className={`c8-verdict ${r.status}`} style={{ opacity: verdict }}>
-                <b>{r.status === "match" ? "=" : "≠"}</b> {t(8, r.status)} <span className="muted number">{count}</span>
+              {[ours, theirs].map((k, j) => (
+                <span key={j} role="cell" className="c8-cell number">
+                  {k > 0 ? (
+                    <span style={{ opacity: k }}>{r.of}</span>
+                  ) : (
+                    <span className="c8-empty" />
+                  )}
+                </span>
+              ))}
+              <span role="cell" className={`c8-verdict ${r.status}`}>
+                {verdict > 0 ? (
+                  <span style={{ opacity: verdict }}>
+                    <b>{r.status === "match" ? "=" : "≠"}</b> {t(8, r.status)}{" "}
+                    <span className="muted number">{count}</span>
+                  </span>
+                ) : (
+                  <span className="c8-empty" />
+                )}
               </span>
             </div>
           );
         })}
       </div>
-      <p className="c-note c8-plain" style={{ opacity: runs > 0 ? seg(p, 0.9, 1) : 1 }}>
+      <p
+        className="c-note c8-plain"
+        style={{ opacity: runs > 0 ? seg(p, 0.9, 1) : 1 }}
+      >
         {t(8, "plain")}
       </p>
 
@@ -122,7 +154,10 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
           ] as const
         ).map(([k, h]) => (
           <li key={k}>
-            <a href={href(h)} {...(external(h) ? { target: "_blank", rel: "noopener" } : {})}>
+            <a
+              href={href(h)}
+              {...(external(h) ? { target: "_blank", rel: "noopener" } : {})}
+            >
               {t(8, k)}
             </a>
           </li>

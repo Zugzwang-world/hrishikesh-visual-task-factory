@@ -32,14 +32,29 @@ export default function Hood() {
     };
   }, [id]);
 
-  // Escape closes; while open, the arrow keys close it too instead of moving the story behind it
+  // Escape closes; while open, the arrow keys close it too instead of moving the story behind it,
+  // and Tab stays inside the drawer
   useEffect(() => {
     if (!id) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const inFrame = (e.target as HTMLElement | null)?.classList?.contains("hood-scroll");
+      if (e.key === "Escape" || ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !inFrame)) {
         e.preventDefault();
         e.stopImmediatePropagation();
         closeHood();
+      } else if (e.key === "Tab" && box.current) {
+        const els = Array.from(box.current.querySelectorAll<HTMLElement>("button, a[href], [tabindex='0']"));
+        if (!els.length) return;
+        const first = els[0];
+        const last = els[els.length - 1];
+        const at = document.activeElement;
+        if (e.shiftKey && (at === first || at === box.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (at === last || !box.current.contains(at))) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -93,7 +108,7 @@ export default function Hood() {
       </header>
       <div className="hood-body">
         <figure className="hood-figure" data-focus={`hood.${id}`}>
-          <div className="hood-scroll">
+          <div className="hood-scroll" tabIndex={0} aria-label={h.title}>
             <D key={`${id}:${run}`} run={run} />
           </div>
         </figure>

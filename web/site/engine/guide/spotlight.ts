@@ -12,7 +12,7 @@ const DIM = 0.62;
 
 let scrimEl: HTMLDivElement | null = null;
 let target: HTMLElement | null = null;
-let extra: HTMLElement | null = null;
+let extras: HTMLElement[] = [];
 let level = 0; // 0..1, the scrim's strength
 let stopTrack: (() => void) | null = null;
 let cancelLevel: () => void = () => {};
@@ -26,6 +26,11 @@ let bottomReserve = 0;
 export function setBottomReserve(px: number) {
   bottomReserve = px;
 }
+/** The strip at the right edge the chapter rail keeps for itself, in px. */
+let rightReserve = 0;
+export function setRightReserve(px: number) {
+  rightReserve = px;
+}
 
 export function safeArea(): { top: number; bottom: number; left: number; right: number } {
   const css = getComputedStyle(document.documentElement);
@@ -35,7 +40,7 @@ export function safeArea(): { top: number; bottom: number; left: number; right: 
     top: chrome + 12,
     bottom: window.innerHeight - Math.max(film, bottomReserve) - 12,
     left: 12,
-    right: window.innerWidth - 12,
+    right: window.innerWidth - Math.max(12, rightReserve),
   };
 }
 
@@ -53,8 +58,13 @@ let morphFrom: Rect | null = null;
 let morphK = 1;
 let cancelMorph: () => void = () => {};
 
+/** The focus element (and the control the guide will press), padded, in viewport px; or null. */
+export function focusRect(): Rect | null {
+  return liveRect();
+}
+
 function liveRect(): Rect | null {
-  const els = [target, extra].filter((e): e is HTMLElement => !!e && e.isConnected);
+  const els = [target, ...extras].filter((e): e is HTMLElement => !!e && e.isConnected);
   if (!els.length) return null;
   let x0 = Infinity,
     y0 = Infinity,
@@ -93,7 +103,7 @@ function holeRect(): Rect | null {
 export function freeze() {
   frozen = shown;
   target = null;
-  extra = null;
+  extras = [];
   paint();
 }
 
@@ -123,7 +133,7 @@ export function focusOn(el: HTMLElement | null, opts: { instant?: boolean; also?
   const prev = shown;
   if (!el) frozen = prev;
   target = el;
-  extra = opts.also ?? null;
+  extras = opts.also ? [opts.also] : [];
   track();
   cancelMorph();
   if (el && prev && level > 0.01 && !opts.instant) {
@@ -164,8 +174,63 @@ export function focusOn(el: HTMLElement | null, opts: { instant?: boolean; also?
 
 /** Add (or clear) a second element inside the cut-out: the control the guide is about to press. */
 export function alsoShow(el: HTMLElement | null) {
-  extra = el;
+  extras = el ? [el] : [];
   paint();
+}
+
+/** After a stop's act: the cut-out widens, on the clock, to everything the stop's block shows. */
+export function liftTo(els: HTMLElement[], opts: { instant?: boolean } = {}) {
+  const prev = shown;
+  extras = els.slice();
+  cancelMorph();
+  if (prev && level > 0.01 && !opts.instant) {
+    morphFrom = prev;
+    morphK = 0;
+    cancelMorph = tween({
+      dur: DUR.move,
+      onUpdate: (k) => {
+        morphK = k;
+      },
+      onDone: () => {
+        morphFrom = null;
+        morphK = 1;
+      },
+    });
+  }
+  paint();
+}
+
+/** A stop block's visible content: its children that take up space. */
+export function contentOf(block: HTMLElement | null): HTMLElement[] {
+  if (!block) return [];
+  return Array.from(block.children).filter((c): c is HTMLElement => {
+    if (!(c instanceof HTMLElement)) return false;
+    const r = c.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
+}
+
+/** The union of some elements' rects, in viewport px (no padding). */
+export function unionRect(els: (HTMLElement | null | undefined)[]): Rect | null {
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const e of els) {
+    if (!e || !e.isConnected) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    x0 = Math.min(x0, r.left);
+    y0 = Math.min(y0, r.top);
+    x1 = Math.max(x1, r.right);
+    y1 = Math.max(y1, r.bottom);
+  }
+  return isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
+
+/** The zoom now on a block (1 when none). */
+export function zoomOf(block: HTMLElement | null): number {
+  return block && block === zoomEl ? zoomNow : 1;
 }
 
 /** Lift the scrim and the zoom (the guide is off). */
@@ -178,22 +243,31 @@ export function clearFocus(opts: { instant?: boolean } = {}) {
   }
 }
 
-/** The zoom that fits: never larger than asked, and the zoomed element stays inside the safe area. */
+/** the furthest the guide shrinks a focus element that is taller than the room it has */
+const MIN_FIT = 0.7;
+
+/**
+ * The zoom that fits: never larger than asked, and the zoomed element stays inside the safe area
+ * (under the chrome, above the caption or the film's subtitles). An element too big for that room
+ * is scaled down to fit (to 0.7 at most), so the caption never has to cover it.
+ */
 export function fitZoom(el: HTMLElement, want: number): number {
-  if (!want || want <= 1) return 1;
   const a = safeArea();
   const r = el.getBoundingClientRect();
-  const w = r.width / (zoomEl && el !== zoomEl && zoomEl.contains(el) ? zoomNow : 1);
-  const h = r.height / (zoomEl && el !== zoomEl && zoomEl.contains(el) ? zoomNow : 1);
+  const inZoom = zoomEl && el !== zoomEl && zoomEl.contains(el) ? zoomNow : 1;
+  const w = r.width / inZoom;
+  const h = r.height / inZoom;
   if (w < 1 || h < 1) return 1;
   const fit = Math.min((a.bottom - a.top) / h, (a.right - a.left) / w);
+  if (fit < 1) return Math.max(MIN_FIT, Math.round(fit * 1000) / 1000);
+  if (!want || want <= 1) return 1;
   return Math.max(1, Math.min(want, fit));
 }
 
 /** Scale the stop's block toward the focus element's centre, on the clock. */
 export async function zoomTo(block: HTMLElement | null, focus: HTMLElement | null, z: number, opts: { instant?: boolean } = {}) {
   if (zoomEl && zoomEl !== block) await unzoom({ instant: true });
-  if (!block || !focus || z <= 1.001) {
+  if (!block || !focus || Math.abs(z - 1) < 0.001) {
     await unzoom(opts);
     return;
   }
@@ -233,7 +307,7 @@ function runZoom(dur: number, onUpdate: (k: number) => void): Promise<void> {
 }
 
 /** Back to scale 1, then drop the transform. */
-export async function unzoom(opts: { instant?: boolean } = {}) {
+export async function unzoom(opts: { instant?: boolean; dur?: number } = {}) {
   const el = zoomEl;
   if (!el) return;
   cancelZoom();
@@ -254,7 +328,7 @@ export async function unzoom(opts: { instant?: boolean } = {}) {
   let cancelled = false;
   await new Promise<void>((resolve) => {
     const stop = tween({
-      dur: DUR.quick,
+      dur: opts.dur ?? DUR.quick,
       onUpdate: (k) => {
         zoomNow = from + (1 - from) * k;
         el.style.transform = `scale(${zoomNow.toFixed(4)})`;

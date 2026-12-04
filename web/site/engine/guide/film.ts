@@ -20,7 +20,7 @@ import { CHAPTERS, fill, stopById } from "../words";
 import { getState, setState } from "../store";
 import { now, wait } from "../clock";
 import { stageMounted } from "../../stage/api";
-import { enterStop, performAct, stopAt } from "./tour";
+import { enterStop, performAct, reveal, stopAt } from "./tour";
 import * as cursor from "./cursor";
 
 export type FilmStop = {
@@ -50,6 +50,8 @@ type FilmFlags = {
   t0?: number;
   total?: number;
   chapter?: number | null;
+  /** what the film is waiting on before `ready` (for a recorder that wants to say why) */
+  step?: string;
   error?: string;
   time?: () => number;
 };
@@ -212,22 +214,26 @@ export async function runFilm(): Promise<void> {
 
   // everything the chapters need, before the first frame
   const chapters = Array.from(new Set(stops.map((x) => x.at.chapter)));
-  try {
-    await (document as Document & { fonts?: FontFaceSet }).fonts?.ready;
-  } catch {
-    /* ignore */
-  }
-  await Promise.race([stageMounted(), realTimeout(8000), wait(8000)]);
-  await decodeImages(chapters);
+  // each wait is bounded in real time, so a stuck load can't hold the film forever
+  const bounded = (p: Promise<unknown>, ms: number) => Promise.race([p, realTimeout(ms), wait(ms)]);
+  flags.step = "fonts";
+  await bounded(Promise.resolve((document as Document & { fonts?: FontFaceSet }).fonts?.ready).catch(() => {}), 5000);
+  flags.step = "stage";
+  await bounded(stageMounted(), 8000);
+  flags.step = "images";
+  await bounded(decodeImages(chapters), 10000);
 
   // the first stop, on screen at once; the cursor rests where a visitor's hand would
+  flags.step = "first stop";
   const first = stops[0];
-  await enterStop({ chapter: first.at.chapter, stop: first.at.index }, { instant: true, reset: true });
+  await bounded(enterStop({ chapter: first.at.chapter, stop: first.at.index }, { instant: true, reset: true }), 3000);
   cursor.place({ x: window.innerWidth * 0.7, y: window.innerHeight * 0.6 });
   cursor.show({ instant: true });
   // images that the first stop's state revealed
-  await decodeImages(chapters);
+  flags.step = "images again";
+  await bounded(decodeImages(chapters), 5000);
 
+  flags.step = "ready";
   flags.ready = true;
   await timeZero();
   const t0 = now();
@@ -271,5 +277,11 @@ async function filmAct(chapter: number, index: number) {
   const s = stopAt({ chapter, stop: index });
   if (!s?.act) return;
   if (getState().chapter !== chapter) return;
-  await performAct(s.act, { film: true });
+  // a beat after the press the dim lifts on everything the stop shows (what the act produced)
+  await performAct(s.act, {
+    film: true,
+    afterPress: () => {
+      if (getState().chapter === chapter && getState().stop === index) reveal(s);
+    },
+  });
 }

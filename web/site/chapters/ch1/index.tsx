@@ -3,14 +3,14 @@
 // scene_0103, front camera, task t08138724d906efd6, read through numbers.json (B_TRAP and the two
 // lengths from the program's own trace; scripts/site/numbers_b.py). Nothing is recomputed here.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { tween, DUR } from "../../engine/clock";
 import type { ChapterWords } from "../../engine/types";
 import { fill, num, t, SITE } from "../../engine/words";
 import { registerAction, useControl, getState } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
-import { cw, seg, tok, useAt, usePicture, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
+import { cw, insetBeside, seg, tok, useAt, usePicture, useStageLive, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
 import "../chapters-b.css";
 
 const SCENE = { pack: "data" as const, sceneId: "scene_0103" };
@@ -22,13 +22,13 @@ function verdict(pick: string, c: TaskCard): string {
 }
 
 /** The robot's picture with the two marks; after a pick the marks name the truth and the shortcut. */
-function Photo({ c, show, lines }: { c: TaskCard; show: number; lines: number }) {
+function Photo({ c, show, lines, boxRef }: { c: TaskCard; show: number; lines: number; boxRef?: Ref<HTMLElement> }) {
   const [w, h] = c.image_size ?? [1024, 768];
   const tip = c.tip_uv;
   const truthCm = num("B_TRAP_TRUTH_CM");
   const shortCm = num("B_TRAP_SHORTCUT_CM");
   return (
-    <figure className="b-photo">
+    <figure className="b-photo" ref={boxRef}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={c.image} alt={c.question} width={w} height={h} />
       <svg viewBox={`0 0 ${w} ${h}`} className="b-photo-over" aria-hidden="true">
@@ -54,6 +54,11 @@ function Photo({ c, show, lines }: { c: TaskCard; show: number; lines: number })
                 </>
               ) : null}
               {k > 0 ? <circle cx={x} cy={y} r={26 + 10 * (1 - k)} style={{ opacity: k }} /> : null}
+              {k >= 1 && !(tip && lines > 0) ? (
+                <text className="b-mark-label" x={x} y={y + 64} textAnchor="middle">
+                  {role === "truth" ? SITE["label.truth"] : SITE["label.shortcut"]}
+                </text>
+              ) : null}
             </g>
           );
         })}
@@ -76,6 +81,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   const bars = usePicture(1800);
   const chips = usePicture(2400);
   const atPull = useAt(1, 1);
+  const live = useStageLive();
   const atModels = useAt(1, 2);
   const cRef = useRef(c);
   cRef.current = c;
@@ -147,7 +153,17 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   const inCh = useAt(1);
   useEffect(() => {
     if (inCh) void stage.load(SCENE);
+    else stage.inset(null);
   }, [inCh]);
+  // the 3D scene is framed in the part of the view the panel leaves clear
+  const pullPanel = useRef<HTMLDivElement>(null);
+  const modelsPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (atPull) insetBeside(pullPanel.current, "right");
+  }, [atPull]);
+  useEffect(() => {
+    if (atModels) insetBeside(modelsPanel.current, "left");
+  }, [atModels]);
   useEffect(() => {
     if (!atPull) return;
     if (!measured) void runRef.current();
@@ -158,6 +174,20 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   }, [atPull]); // eslint-disable-line react-hooks/exhaustive-deps
   // the reverse move: back at the question, the 3D world gives way to the flat picture again
   const atAsk = useAt(1, 0);
+  // at the question the robot's picture comes first, bright; the answers arrive after it
+  const intro = usePicture(1600);
+  const [introRan, setIntroRan] = useState(false);
+  const askPhoto = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!atAsk) return;
+    // the stage's eye shot lines up with the robot's picture: inset follows the photo's own box
+    // every frame, so the 3D eye view stays on the photo while the page scrolls
+    const el = askPhoto.current;
+    stage.inset(el && window.innerWidth >= 860 ? el : null);
+    setIntroRan(true);
+    void intro.play();
+  }, [atAsk]); // eslint-disable-line react-hooks/exhaustive-deps
+  const answersK = introRan ? seg(intro.k, 0.4, 1) : 1;
   useEffect(() => {
     if (atAsk && lensRef.current > 0) {
       void stage.lens(false, { camera: "front", dur: DUR.camera });
@@ -193,9 +223,11 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   return (
     <ChapterFrame words={words} className="b-ch1">
       <StopBlock id="ch1.ask">
-        <div className="b-split">
-          <Photo c={c} show={pick ? marks.k : 0} lines={0} />
-          <div className="b-side" data-focus="ch1.pick">
+        <div className="b-split" data-focus="ch1.pick">
+          <div className="b-lens b-ask-photo">
+            <Photo c={c} show={pick ? marks.k : 0} lines={0} boxRef={askPhoto} />
+          </div>
+          <div className="b-side" style={{ opacity: 0.2 + 0.8 * answersK }}>
             <p className="meta">{t(1, "question")}</p>
             <p className="b-question">{c.question}</p>
             <div className="b-choices" role="group" aria-label={fill(pickW.label)}>
@@ -225,10 +257,10 @@ export default function Ch1({ words }: { words: ChapterWords }) {
 
       <StopBlock id="ch1.pullback">
         <div className="b-split">
-          <div className="b-lens" style={{ opacity: stage.live ? 1 - lensK : 1 }} aria-hidden={stage.live && lensK >= 1}>
+          <div className="b-lens" style={{ opacity: live ? 1 - lensK : 1 }} aria-hidden={live && lensK >= 1}>
             <Photo c={c} show={1} lines={lines.k} />
           </div>
-          <div className="b-side" data-focus="ch1.turn">
+          <div className="b-side b-pull-side" data-focus="ch1.turn" ref={pullPanel}>
             <p className="b-head">{fill(turnW.label)}</p>
             <p className="meta">{t(1, "measured")}</p>
             <div className="b-bars" data-focus="ch1.measure">
@@ -260,7 +292,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch1.models">
-        <div className="b-side b-wide" data-focus="ch1.models">
+        <div className="b-side b-wide b-models" data-focus="ch1.models" ref={modelsPanel}>
           <p className="b-head">{fill(modelsW.label)}</p>
           <p className="b-question">{c.question}</p>
           <ul className="b-chips">

@@ -53,6 +53,22 @@ export interface StageAPI {
   clear(): void;
   /** Dim the stage behind flat content (0 = full, 1 = hidden). */
   dim(level: number, opts?: { dur?: number }): Promise<void>;
+  // ---- lane A additions ----
+  /** Turn the scene about what it looks at, on the clock (chapter 1's turn, about 40 degrees);
+   * the robot's picture gives way if it is showing. The guide presses it as "ch1.turn". */
+  turn(deg?: number, opts?: { dur?: number }): Promise<void>;
+  /** Put the gripper and every object back where the scene file has them. */
+  home(opts?: { dur?: number }): Promise<void>;
+  /** Frame the stage's subject inside a rectangle of the viewport (px), or inside an element's box
+   * (followed every frame, so it holds while the page scrolls), or the whole viewport (null). Moves
+   * there on the clock. An eye shot then lines up, pixel for pixel, with that camera's picture
+   * shown at the same box (the picture's aspect must match the camera's, 4:3 for the packs). */
+  inset(target: { x: number; y: number; w: number; h: number } | HTMLElement | null, opts?: { dur?: number }): void;
+  /** A slow orbit from wherever the camera is, without a move to start it (behind flat content). */
+  drift(): void;
+  /** The guide's zoom on a 3D stop: the view narrows toward its centre on the clock (1 = as framed;
+   * 2 = twice as close). An eye view stays lined up with its picture. A new shot returns it to 1. */
+  zoom(factor: number, opts?: { dur?: number }): Promise<void>;
   /** True once WebGL is running; false means the fallback still is showing. */
   readonly live: boolean;
 }
@@ -72,6 +88,11 @@ const stub: StageAPI = {
   slide: noop,
   clear: () => {},
   dim: noop,
+  turn: noop,
+  home: noop,
+  inset: () => {},
+  drift: () => {},
+  zoom: noop,
   live: false,
 };
 
