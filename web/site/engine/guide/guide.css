@@ -120,7 +120,8 @@
   content: "";
   position: absolute;
   top: -6px;
-  right: 180px;
+  left: var(--g-notch, auto);
+  right: auto;
   width: 10px;
   height: 10px;
   background: rgba(16, 19, 26, 0.94);
@@ -307,8 +308,5 @@ html.film .g-invite {
   .g-rail-item.on .g-rail-t,
   .g-rail-item:hover .g-rail-t {
     display: none;
-  }
-  .g-invite::before {
-    right: 120px;
   }
 }

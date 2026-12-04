@@ -175,6 +175,27 @@ function CursorView() {
 /** The invitation: beside the switch, for a first-time visitor. Off, only the switch is left. */
 function Invite() {
   const invited = useUI((g) => g.invited);
+  const ref = useRef<HTMLElement>(null);
+  // sit under the switch, with the notch pointing at it
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const place = () => {
+      const sw = document.querySelector<HTMLElement>('[data-focus="guide.switch"]');
+      if (!sw) return;
+      const r = sw.getBoundingClientRect();
+      const w = el.offsetWidth;
+      const cx = r.left + r.width / 2;
+      const left = Math.max(16, Math.min(window.innerWidth - w - 16, cx - w + 56));
+      el.style.left = `${left}px`;
+      el.style.right = "auto";
+      el.style.top = `${r.bottom + 12}px`;
+      el.style.setProperty("--g-notch", `${Math.max(12, Math.min(w - 22, cx - left - 5))}px`);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [invited]);
   if (invited) return null;
   const dismiss = () => {
     setUI({ invited: true });
@@ -185,7 +206,7 @@ function Invite() {
     }
   };
   return (
-    <aside className="g-invite" data-focus="guide.invite" aria-label={SITE["chrome.guide"]}>
+    <aside ref={ref} className="g-invite" data-focus="guide.invite" aria-label={SITE["chrome.guide"]}>
       <p className="g-invite-say">{SITE["guide.invite"]}</p>
       <dl className="g-invite-card">
         <div>
