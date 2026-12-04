@@ -15,17 +15,25 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 
 | Lane | Branch / worktree | State |
 | --- | --- | --- |
-| A Docker | | not started |
-| B Proof (matrix, mutation) | | not started |
-| C Deck | | not started |
-| D Site | | not started |
-| E Words | Coordinator | not started |
-| F Harbor | | not started |
+| A Docker | builder worktree (branch named in its hand-back) | running since 00:40: Dockerfile, modes, docker.yml, docs/reports/docker.* |
+| B Proof (matrix, mutation) | builder worktree | running since 00:45: scripts/proof/matrix.py first (lane A calls it), then mutation.py and their reports |
+| C Deck | builder worktree | running since 00:50: HTML on the template's frame, PDF to docs/slides/vtf_deck.pdf, notes.md |
+| D Site | | waits for a free lane (at most three at once) |
+| E Words | Coordinator, on main | form texts, both documents, README first screen, superseded labels, CHECKLIST guide rows: done; QA, WALKTHROUGH and the Docker/mutation lines wait for their results |
+| F Harbor | | last; first cut |
 
 ## Log
 
 - 00:3x preflight done; brief saved to docs/briefs/.
+- 00:40 lane A out; 00:45 lane B; 00:50 lane C.
+- Coordinator on main: `scripts/form_texts.py` (form fields into docs/submission.md, `--check` for limits), `docs/submission_inputs.json` (team), `scripts/site/numbers_lock.py` (the lock's tokens: DOCKER_* only when green, MATRIX_*, MUT_*, TESTS_PASSED, plus asset and recipe counts), `scripts/fill_docs.py` (`<!--n:KEY-->` spans in Markdown), docs/TECHNICAL_EXPLANATION.md, docs/VALIDATION_EVIDENCE.md, README first screen, superseded labels (docs/video, DEMO_STORY), repo homepage set, CHECKLIST guide rows.
+
+## Token contract (fixed for every lane)
+
+New numbers enter `web/public/site/numbers.json` through `scripts/site/numbers_lock.py` under: DOCKER_CHECK_MIN, DOCKER_FULL_MIN, DOCKER_IMAGE_GB, DOCKER_CHECK_URL, DOCKER_FULL_URL, DOCKER_CHECK_SCENES, DOCKER_CHECK_TASKS, MATRIX_SETS, MATRIX_TASKS, MUT_MADE, MUT_CAUGHT, MUT_SURVIVORS, TESTS_PASSED. Their files: docs/reports/docker.json, validation_matrix.json, mutation.json, lock/gate.json. Adjust numbers_lock.py to the real keys when each file lands.
 
 ## Next
 
-- Dispatch lane A (Docker) first.
+- Merge lane B's matrix commit to main as soon as it exists (lane A needs it).
+- When a lane finishes: review, merge, push; start lane D (site) in the freed slot.
+- After Docker is green: README Docker lines, QA three answers, WALKTHROUGH rerun stop, form_texts (Docker clause appears by itself).
