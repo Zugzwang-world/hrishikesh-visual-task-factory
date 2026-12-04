@@ -334,6 +334,15 @@ def format_markdown(r: dict[str, Any]) -> str:
                     "tests this suite added in `tests/test_proof_program_rules.py` (tests only, "
                     "no change to shipped code) they would survive. Each of those tests names "
                     "the fault it kills."]
+        added_too = [f["id"] for f in p["faults"]
+                     if set(f["caught_by"]) - {"tests"} and (f.get("tests") or {}).get("failed")
+                     and all(t.startswith("tests/test_proof_program_rules.py")
+                             for t in f["tests"]["failed"])]  # fmt: skip
+        if added_too:
+            out += ["", f"{len(added_too)} more ({', '.join(f'`{x}`' for x in added_too)}) are "
+                    "caught here by the second computation, but on a run too small to hold a "
+                    "task that exposes them (Docker's one-scene check) only a test can catch "
+                    "them, so tests for them were added too."]
         out += ["", "## The two faults the founder's blind audit found", ""]
         measured = _audit_measured()
         for f in p["audit"]:
