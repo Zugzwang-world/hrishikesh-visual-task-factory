@@ -584,7 +584,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         return orbitState(az - 0.62, 0.55, 1.5 * f, 0, 32, 0, at);
       }
       case "orbit":
-        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1 * f, 0.08 * f, 30, camState.shift);
+        return orbitState(sph(camState.pos, pivot()).az, 0.42, 2.55 * f, 0.1 * f, 30, 0.18);
       case "top": {
         const target = pivot();
         const pos = target.clone().add(new THREE.Vector3(0, span * 1.75, 0.001));
@@ -1335,7 +1335,20 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       const end = shotState(name, opts?.camera);
       const dur = opts?.dur ?? DUR.camera;
       if (name === "cameras") world.cameras(true);
-      await moveTo(end, dur);
+      // leaving the robot's eye for another view: its picture gives way on the way out
+      const eye = name.startsWith("eye_");
+      const was = eye ? 0 : lensOpacity;
+      await moveTo(end, dur, (k) => {
+        if (was > 0) {
+          lensOpacity = was * (1 - THREE.MathUtils.clamp(k / 0.5, 0, 1));
+          updateLensCard();
+        }
+      });
+      if (was > 0) {
+        lensOpacity = 0;
+        lensCam = null;
+        updateLensCard();
+      }
       if (name === "orbit") startOrbit();
       if (name === "pullback") await reframe();
     },
@@ -1554,6 +1567,18 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       // a slow orbit from wherever the camera is, without a move to start it
       if (orbitStop || camCancel.fn) return;
       lastShot = "orbit";
+      if (lensOpacity > 0) {
+        const was = lensOpacity;
+        tween({
+          dur: DUR.move,
+          onUpdate: (k) => {
+            lensOpacity = was * (1 - k);
+            if (k >= 1) lensCam = null;
+            updateLensCard();
+            invalidate();
+          },
+        });
+      }
       startOrbit();
     },
 
