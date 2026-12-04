@@ -180,8 +180,32 @@ def entries() -> dict[str, dict[str, Any]]:
                 green[-1]["url"], green[-1]["url"], HARBOR, "runs[-1].url (last green)"
             )
 
+    for key, label in (("answers", "ANSWERS"), ("gates", "TASKS"), ("programs", "PROGRAMS")):
+        lay = dig(mu, f"layers.{key}") if mu else None
+        if lay and "made" in lay and "caught" in lay:
+            for part in ("made", "caught"):
+                v = lay[part]
+                n[f"MUT_{label}_{part.upper()}"] = e(v, f"{v:,}", MUTATION, f"layers.{key}.{part}")
+
+    ex = load(
+        "web/public/data/index.json"
+    )  # the Explorer's v1 pack (exported by vtf.package.explorer)
+    if ex and ex.get("scenes"):
+        sc = ex["scenes"]
+        tasks = sum(s.get("n_tasks", 0) for s in sc)
+        n["EXPLORER_SCENES"] = e(
+            len(sc), str(len(sc)), "web/public/data/index.json", "scenes (count)"
+        )
+        n["EXPLORER_TASKS"] = e(
+            tasks, f"{tasks:,}", "web/public/data/index.json", "scenes[].n_tasks (sum)"
+        )
+
     g = load(GATE)
     if g and dig(g, "tests.passed") is not None:
+        ci = dig(g, "tests.ci")
+        if ci:
+            n["CI_TESTS_PASSED"] = e(ci["passed"], f"{ci['passed']:,}", GATE, "tests.ci.passed")
+            n["CI_TESTS_SKIPPED"] = e(ci["skipped"], f"{ci['skipped']:,}", GATE, "tests.ci.skipped")
         n["TESTS_PASSED"] = e(
             g["tests"]["passed"], f"{g['tests']['passed']:,}", GATE, "tests.passed"
         )

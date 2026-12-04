@@ -5,7 +5,20 @@
   "xfailed": 3,
   "failed": 0,
   "command": "uv run pytest -q",
-  "date": "2026-12-05"
+  "date": "2026-12-05",
+  "ci": {
+   "run": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437081136",
+   "passed": 334,
+   "skipped": 51,
+   "xfailed": 3,
+   "why_skipped": "GitHub's CI machine has neither Blender nor the CC0 assets; Docker's tests mode has both and runs all 385"
+  },
+  "docker": {
+   "run": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
+   "passed": 385,
+   "skipped": 0,
+   "xfailed": 3
+  }
  },
  "identity": {
   "mac_quickstart": {

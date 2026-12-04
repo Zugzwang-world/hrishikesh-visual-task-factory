@@ -927,6 +927,18 @@
   "source": "docs/reports/v1/report_data.json",
   "key": "tiles.candidates"
  },
+ "CI_TESTS_PASSED": {
+  "value": 334,
+  "text": "334",
+  "source": "docs/reports/lock/gate.json",
+  "key": "tests.ci.passed"
+ },
+ "CI_TESTS_SKIPPED": {
+  "value": 51,
+  "text": "51",
+  "source": "docs/reports/lock/gate.json",
+  "key": "tests.ci.skipped"
+ },
  "CONFLICT_TASKS": {
   "value": 234,
   "text": "234",
@@ -1947,6 +1959,18 @@
   "text": "1",
   "source": "docs/reports/docker.json",
   "key": "image_size_gb"
+ },
+ "EXPLORER_SCENES": {
+  "value": 18,
+  "text": "18",
+  "source": "web/public/data/index.json",
+  "key": "scenes (count)"
+ },
+ "EXPLORER_TASKS": {
+  "value": 201,
+  "text": "201",
+  "source": "web/public/data/index.json",
+  "key": "scenes[].n_tasks (sum)"
  },
  "FAMILIES": {
   "value": 12,
@@ -2994,6 +3018,18 @@
   "source": "docs/reports/validation_matrix.json",
   "key": "sets.<set>.tasks (sum)"
  },
+ "MUT_ANSWERS_CAUGHT": {
+  "value": 67343,
+  "text": "67,343",
+  "source": "docs/reports/mutation.json",
+  "key": "layers.answers.caught"
+ },
+ "MUT_ANSWERS_MADE": {
+  "value": 67348,
+  "text": "67,348",
+  "source": "docs/reports/mutation.json",
+  "key": "layers.answers.made"
+ },
  "MUT_CAUGHT": {
   "value": 67787,
   "text": "67,787",
@@ -3006,11 +3042,35 @@
   "source": "docs/reports/mutation.json",
   "key": "total.made"
  },
+ "MUT_PROGRAMS_CAUGHT": {
+  "value": 41,
+  "text": "41",
+  "source": "docs/reports/mutation.json",
+  "key": "layers.programs.caught"
+ },
+ "MUT_PROGRAMS_MADE": {
+  "value": 41,
+  "text": "41",
+  "source": "docs/reports/mutation.json",
+  "key": "layers.programs.made"
+ },
  "MUT_SURVIVORS": {
   "value": 35,
   "text": "35",
   "source": "docs/reports/mutation.json",
   "key": "total.made - total.caught"
+ },
+ "MUT_TASKS_CAUGHT": {
+  "value": 403,
+  "text": "403",
+  "source": "docs/reports/mutation.json",
+  "key": "layers.gates.caught"
+ },
+ "MUT_TASKS_MADE": {
+  "value": 433,
+  "text": "433",
+  "source": "docs/reports/mutation.json",
+  "key": "layers.gates.made"
  },
  "PASSED_GATES": {
   "value": 3475,
