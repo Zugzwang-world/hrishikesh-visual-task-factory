@@ -3455,8 +3455,8 @@
   "key": "tasks_common"
  },
  "TESTS_PASSED": {
-  "value": 381,
-  "text": "381",
+  "value": 385,
+  "text": "385",
   "source": "docs/reports/lock/gate.json",
   "key": "tests.passed"
  },

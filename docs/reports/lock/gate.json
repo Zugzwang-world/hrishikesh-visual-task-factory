@@ -1,7 +1,7 @@
 {
  "what": "The lock gate of brief VTF-13, section 7. Filled as each part runs; the final values are on the tag's commit.",
  "tests": {
-  "passed": 381,
+  "passed": 385,
   "xfailed": 3,
   "failed": 0,
   "command": "uv run pytest -q",
