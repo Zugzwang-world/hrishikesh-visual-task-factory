@@ -501,6 +501,7 @@
   border-radius: 50%;
   background: var(--accent-ink);
   border: 2px solid var(--ground);
+  transform: translate(-50%, -50%);
 }
 .c6p-end {
   position: absolute;

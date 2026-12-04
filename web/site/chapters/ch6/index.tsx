@@ -223,7 +223,7 @@ function PredictStop({ focus, replay, card }: { focus: string; replay: string; c
                   <span className="c6p-pred" style={{ left: at(r.predicted) }} />
                   <span
                     className="c6p-meas"
-                    style={{ left: at(r.observed), opacity: b, transform: `translate(-50%, -50%) scale(${0.4 + 0.6 * b})` }}
+                    style={{ left: at(r.observed), opacity: b, scale: String(0.4 + 0.6 * b) }}
                   />
                   {i === rows.length - 1 ? (
                     <>
