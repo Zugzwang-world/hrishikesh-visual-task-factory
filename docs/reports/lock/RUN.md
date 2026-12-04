@@ -41,7 +41,10 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 - 04:40 to 05:05 lane D's first deploy (https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app): six of six locally and live; /deck.pdf byte-identical; form links set to /film/ and /deck.pdf; form, placeholder and link checks pass.
 - 05:10 a fresh judge reviewed the live page: every row found, no broken link, overstatements flagged; documents fixed (917d451), deck fixed (f6231c0, bb74f5a), lane D resumed for the site fixes and a second gated deploy.
 
-## The lock, in order (from here)
+- 05:35 lane D's second deploy (https://vtf-task-explorer-q88oowsf1-hrizzup.vercel.app): six of six locally and live; /deck.pdf byte-identical to the repo's deck.
+- 05:40 the lock gate: 385 tests, ruff, no placeholder, form within limits, 44 document links and 81 site links answering, film and v1.0-submission unchanged. Then the signed tag v1.1-submission and its release; the workflows dispatched on the tag itself.
+
+## The lock, in order (as run)
 
 1. Lane D phase 2 merged (reel from the Docker log, Harbor row, notes).
 2. On that main: dispatch docker.yml, rerun.yml and harbor.yml; CI runs on push. Wait in the shell.
@@ -56,7 +59,11 @@ The brief: [docs/briefs/VTF-13-submission-lock.md](../../briefs/VTF-13-submissio
 
 New numbers enter `web/public/site/numbers.json` through `scripts/site/numbers_lock.py` under: DOCKER_CHECK_MIN, DOCKER_FULL_MIN, DOCKER_IMAGE_GB, DOCKER_CHECK_URL, DOCKER_FULL_URL, DOCKER_CHECK_SCENES, DOCKER_CHECK_TASKS, MATRIX_SETS, MATRIX_TASKS, MUT_MADE, MUT_CAUGHT, MUT_SURVIVORS, TESTS_PASSED. Their files: docs/reports/docker.json, validation_matrix.json, mutation.json, lock/gate.json. Adjust numbers_lock.py to the real keys when each file lands.
 
-## Next
+## Next (after the lock)
+
+- The founder's: paste the form fields from docs/submission.md, upload docs/slides/vtf_deck.pdf, submit by 6 Dec, 23:55 IST. Optional: the film's YouTube link into docs/submission_inputs.json (`film_youtube_url`), then the film page picks it up on the next deploy.
+
+## Earlier next steps
 
 - Lane B's matrix is on main (1706701, 22d3d47); lane A was told.
 - When a lane finishes: review, merge, push; start lane D (site) in the freed slot.
