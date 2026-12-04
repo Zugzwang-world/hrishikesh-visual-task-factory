@@ -1,672 +1,1200 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["python-pptx>=1.0.2", "pillow>=10"]
+# dependencies = ["playwright==1.64.0", "pillow>=10", "pypdf>=5", "qrcode>=8"]
 # ///
-# ruff: noqa: E501  (slide and caption copy is prose)
-"""The submission deck on the organizers' mandatory template (brief VTF-09, section 2).
+# ruff: noqa: E501  (slide copy is prose)
+"""The submission deck, on the organizers' template, as one PDF (brief VTF-13, section 4.6).
 
-    uv run scripts/build_slides.py            # writes docs/slides/vtf_slides.pptx
-    uv run scripts/render_slides.py           # PNG per slide and the PDF (see that script)
+    uv run scripts/build_slides.py                 # rebuild docs/slides/vtf_deck.pdf and docs/slides/notes.md
+    uv run scripts/build_slides.py --check-links   # the same, then ask every address in the PDF
+    uv run scripts/build_slides.py --without-docker   # only if the Docker run is not green: drops its claims
 
-Starts from the organizers' Google Slides template, exported as PowerPoint
-(docs/slides/template/innodata_template.pptx): its title card, its content-page design (black
-header with the Innodata and H2S logos, gradient bar at the foot) and its thank-you card. The
-template's own section prompts (brief about the idea, opportunity, features, process flow,
-technologies, cost) appear as the small blue kicker above each title.
+How it is built: every slide is laid out in HTML on the template's own frame and images, then
+headless Chromium (Playwright) prints the PDF, so the text stays text, the fonts are embedded and
+every address is a link. From docs/slides/template/innodata_template.pptx (a zip) it takes the
+title card, the content frame (the black header with both logos; the gradient bar at the foot is
+the template's own shape, redrawn) and the thank-you card. Each content slide carries the
+template's own prompt as its small heading, in the template's order. The template font, League
+Spartan, and Geist Mono for commands are static instances under docs/slides/fonts/ (OFL).
 
-Every number comes from scripts/demo_numbers.py: frozen v1 numbers from findings.json, and the
-three Phase 2 results ({{AUDIT}}, {{SIM2REAL}}, {{REAL_TRAP}}) left as orange placeholders until
-their outputs exist. scripts/refresh_numbers.py rebuilds this deck with them filled in.
+Every number is a token: {{KEY}} is read from web/public/site/numbers.json (built by
+scripts/site_data.py, every entry naming its source file), or from scripts/demo_numbers.py where
+numbers.json lacks it. A token that does not exist yet is printed as an orange {{KEY}} on the
+slide and listed at the end of the build; a rebuild after the numbers exist leaves none.
+
+Pictures come from docs/slides/src/ (scripts/deck/assets.py) and docs/media/; each is resized to
+the size it is shown at. Writes, besides the PDF and the notes, out/deck/: the HTML, a PNG per
+page, contact.png (every page on one sheet) and checks.json (sections in order, the size, the
+text-size floors, overflow, fonts, the links, the tokens left). No model is called.
 """
 
 from __future__ import annotations
 
-import copy
+import argparse
+import html
 import json
+import os
 import re
 import sys
+import urllib.request
+import zipfile
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.oxml.ns import qn
-from pptx.util import Emu, Inches, Pt
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from demo_numbers import ROOT, numbers  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import demo_numbers  # noqa: E402
 
+OUT = ROOT / "docs/slides/vtf_deck.pdf"
+NOTES = ROOT / "docs/slides/notes.md"
 TEMPLATE = ROOT / "docs/slides/template/innodata_template.pptx"
-OUT = ROOT / "docs/slides/vtf_slides.pptx"
+FONTS = ROOT / "docs/slides/fonts"
+SRC = ROOT / "docs/slides/src"
 MEDIA = ROOT / "docs/media"
-PACK = MEDIA / "pack"
+NUMBERS = ROOT / "web/public/site/numbers.json"
+BUILD = ROOT / "out/deck"
+WORK = BUILD / "build"
 
-HEAD, BODY, MONO = "League Spartan Medium", "League Spartan", "Courier New"
-INK = RGBColor(0x0F, 0x10, 0x16)
-GREY = RGBColor(0x55, 0x5B, 0x66)
-LIGHT = RGBColor(0xF2, 0xF4, 0xF7)
-LINE = RGBColor(0xD9, 0xDE, 0xE5)
-BLUE = RGBColor(0x17, 0x6E, 0xB8)  # template bar start
-ORANGE = RGBColor(0xDC, 0x83, 0x35)  # template bar end
-TRUTH = RGBColor(0x2A, 0x78, 0xD6)  # Explorer "true answer"
-SHORTCUT = RGBColor(0xEB, 0x68, 0x34)  # Explorer "2D shortcut"
-PH = RGBColor(0xD9, 0x3B, 0x00)  # unfilled placeholder
-WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-TERM_BG = RGBColor(0x14, 0x17, 0x1F)
+SITE = "https://vtf-task-explorer.vercel.app"
+REPO = "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory"
+BLOB = REPO + "/blob/main/"
+HF = "https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory"
+TEAM, LEADER, PROBLEM = "Zugzwang", "Hrishikesh Hundekari", "Visual Task Factory"
+# the Coordinator adds these to numbers.json after tonight's runs (brief VTF-13, lane C)
+COORDINATOR_KEYS = ["DOCKER_CHECK_MIN", "DOCKER_FULL_MIN", "DOCKER_IMAGE_GB", "DOCKER_CHECK_URL", "DOCKER_FULL_URL",
+                    "MATRIX_SETS", "MATRIX_TASKS", "MUT_MADE", "MUT_CAUGHT", "MUT_SURVIVORS", "TESTS_PASSED"]  # fmt: skip
 
-L, R = 0.40, 9.60
-W = R - L
-REPO = "github.com/Zugzwang-world/hrishikesh-visual-task-factory"
-EXPLORER = "vtf-task-explorer.vercel.app"
-DATASET = "huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory"
+# the template's sections, in its order, with its own prompts (docs/slides/template, slides 2 to 10)
+SECTIONS = [
+    "Brief about the Idea",
+    "Opportunity",
+    "List of features offered by the solution",
+    "Process flow diagram or Use-case diagram",
+    "Wireframes/Mock diagrams of the proposed solution (optional)",
+    "Architecture diagram of the proposed solution",
+    "Technologies to be used in the solution",
+    "Estimated implementation cost (optional)",
+    "Add as per the requirements of the hackathon",
+]
+OPP_DIFF = "Opportunity: How different is it from any of the other existing ideas?"
+OPP_USP = "Opportunity: How will it be able to solve the problem? USP of the proposed solution"
+REQ = SECTIONS[8]
 
-TOKEN = re.compile(r"(\*\*.+?\*\*|\^\^.+?\^\^|~~.+?~~|\{\{[A-Z0-9_]+\}\})")
+# the guide's criteria, in its words
+C_IMPL, C_VALID, C_TASK = "Implementation & Repeatability", "Validity & Validation Evidence", "Task Quality & Novelty"
+C_T2_PROBLEM, C_T2_FIND = "Track 2: visual problem & impact", "Track 2: findings"
+
+FAMILY_ORDER = ["count", "count_attribute", "nearest_to_gripper", "distance", "front_to_back", "relation", "support",
+                "containment", "occlusion", "reachability", "free_space", "gripper_view"]  # vtf.core.program.FAMILIES  # fmt: skip
 
 
-class Deck:
-    def __init__(self, n: dict[str, str | None], h1_photo: Path | None = None) -> None:
-        self.n = n
-        self.h1_photo = h1_photo
-        self.prs = Presentation(str(TEMPLATE))
-        content = self.prs.slides[1]
-        self.bg_blob = next(s for s in content.shapes if s.shape_type == 13).image.blob
-        self.bar = copy.deepcopy(
-            next(s for s in content.shapes if s.name.endswith(";66;p15"))._element
-        )
-        self.blank = next(lay for lay in self.prs.slide_layouts if lay.name == "BLANK")
-        # keep the title card (first) and the thank-you card (last); drop the template's examples
-        ids = self.prs.slides._sldIdLst
-        for sld in list(ids)[1:-1]:
-            self.prs.part.drop_rel(sld.get(qn("r:id")))
-            ids.remove(sld)
+# --------------------------------------------------------------------------- numbers and text
 
-    # ------------------------------------------------------------------ text
 
-    def fill(self, text: str) -> str:
+class Tokens:
+    def __init__(self) -> None:
+        self.n: dict[str, dict[str, Any]] = json.loads(NUMBERS.read_text())
+        self.d = {k: v for k, v in demo_numbers.numbers().items() if v is not None}
+        self.missing: set[str] = set()
+
+    def has(self, key: str) -> bool:
+        return key in self.n or key in self.d
+
+    def text(self, key: str) -> str | None:
+        if key in self.n:
+            return str(self.n[key]["text"])
+        if key in self.d:
+            return str(self.d[key])
+        self.missing.add(key)
+        return None
+
+    def value(self, key: str) -> Any:
+        if key not in self.n:
+            self.missing.add(key)
+            return None
+        return self.n[key]["value"]
+
+
+TOK = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+
+
+def ph(key: str) -> str:
+    return f'<span class="ph">{{{{{key}}}}}</span>'
+
+
+def make_t(tk: Tokens):
+    """T('text with {{KEY}}, **bold**, ^^true answer^^ and ~~flat-picture answer~~') -> HTML."""
+
+    def t(s: str) -> str:
+        s = html.escape(s, quote=False)
+
         def sub(m: re.Match) -> str:
-            v = self.n.get(m.group(1))
-            return v if v is not None else m.group(0)
+            v = tk.text(m.group(1))
+            return ph(m.group(1)) if v is None else html.escape(v, quote=False)
 
-        return re.sub(r"\{\{([A-Z0-9_]+)\}\}", sub, text)
-
-    def runs(self, p, text: str, size: float, color=INK, font=BODY, bold=False) -> None:
-        for part in TOKEN.split(self.fill(text)):
-            if not part:
-                continue
-            r = p.add_run()
-            f = r.font
-            f.size, f.name, f.bold = Pt(size), font, bold
-            f.color.rgb = color
-            if part.startswith("**"):
-                r.text, f.name = part[2:-2], HEAD
-            elif part.startswith("^^"):
-                r.text, f.name = part[2:-2], HEAD
-                f.color.rgb = BLUE
-            elif part.startswith("~~"):
-                r.text, f.name = part[2:-2], HEAD
-                f.color.rgb = ORANGE
-            elif part.startswith("{{"):
-                r.text, f.name, f.bold = part, HEAD, True  # an unfilled Phase 2 placeholder
-                f.color.rgb = PH
-            else:
-                r.text = part
-
-    def text(self, slide, x, y, w, h, paras, size=12.0, color=INK, font=BODY, align=PP_ALIGN.LEFT,
-             anchor=MSO_ANCHOR.TOP, bullets=False, space=4.0, line=1.0, name=None, bold=False):  # fmt: skip
-        box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-        if name:
-            box.name = name
-        tf = box.text_frame
-        tf.word_wrap = True
-        tf.auto_size = None
-        tf.vertical_anchor = anchor
-        for side in ("margin_left", "margin_right", "margin_top", "margin_bottom"):
-            setattr(tf, side, Inches(0.03))
-        if isinstance(paras, str):
-            paras = [paras]
-        for i, para in enumerate(paras):
-            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-            p.alignment = align
-            p.line_spacing = line
-            p.space_after = Pt(space)
-            psize = size
-            if isinstance(para, tuple):  # (text, size)
-                para, psize = para
-            if bullets:
-                pPr = p._p.get_or_add_pPr()
-                pPr.set("marL", str(Emu(Inches(0.17))))
-                pPr.set("indent", str(-Emu(Inches(0.17))))
-                bu_clr = pPr.makeelement(qn("a:buClr"), {})
-                clr = bu_clr.makeelement(qn("a:srgbClr"), {"val": "176EB8"})
-                bu_clr.append(clr)
-                pPr.append(bu_clr)
-                pPr.append(pPr.makeelement(qn("a:buFont"), {"typeface": "Arial"}))
-                pPr.append(pPr.makeelement(qn("a:buChar"), {"char": "•"}))
-            self.runs(p, para, psize, color, font, bold)
-        return box
-
-    def rect(self, slide, x, y, w, h, fill=LIGHT, line=None, shape=MSO_SHAPE.RECTANGLE,
-             radius=0.08, name=None):  # fmt: skip
-        s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
-        if name:
-            s.name = name
-        if fill is None:
-            s.fill.background()
-        else:
-            s.fill.solid()
-            s.fill.fore_color.rgb = fill
-        if line is None:
-            s.line.fill.background()
-        else:
-            s.line.color.rgb = line
-            s.line.width = Pt(1)
-        if shape == MSO_SHAPE.ROUNDED_RECTANGLE:
-            s.adjustments[0] = radius
-        s.shadow.inherit = False
+        s = TOK.sub(sub, s)
+        s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+        s = re.sub(r"\^\^(.+?)\^\^", r'<span class="truth">\1</span>', s)
+        s = re.sub(r"~~(.+?)~~", r'<span class="short">\1</span>', s)
         return s
 
-    def picture(self, slide, path: Path, x, y, w, h, align="center"):
-        iw, ih = Image.open(path).size
-        scale = min(w / iw, h / ih)
-        pw, ph = iw * scale, ih * scale
-        px = x + (w - pw) / 2 if align == "center" else x
-        py = y + (h - ph) / 2
-        return slide.shapes.add_picture(str(path), Inches(px), Inches(py), Inches(pw), Inches(ph))
-
-    # ------------------------------------------------------------------ pages
-
-    def page(self, kicker: str, title: str, notes: str = ""):
-        s = self.prs.slides.add_slide(self.blank)
-        s.shapes.add_picture(
-            _blob_path(self.bg_blob), 0, 0, self.prs.slide_width, self.prs.slide_height
-        )
-        s.shapes._spTree.append(copy.deepcopy(self.bar))
-        self.text(s, L, 0.70, W, 0.26, kicker.upper(), size=9.5, color=BLUE, font=HEAD, space=0)
-        self.text(s, L, 0.92, W, 0.52, title, size=21, font=HEAD, space=0, anchor=MSO_ANCHOR.TOP)
-        if notes:
-            s.notes_slide.notes_text_frame.text = self.fill(notes)
-        return s
-
-    def card(self, s, x, y, w, h, head, body, accent=BLUE, size=11.0, head_size=12.5, fill=LIGHT):
-        self.rect(s, x, y, w, h, fill=fill)
-        self.rect(s, x, y + 0.1, 0.06, h - 0.2, fill=accent, shape=MSO_SHAPE.RECTANGLE)
-        self.text(s, x + 0.16, y + 0.08, w - 0.26, 0.32, head, size=head_size, font=HEAD, space=0)
-        self.text(s, x + 0.16, y + 0.40, w - 0.26, h - 0.46, body, size=size, color=GREY, space=3,
-                  line=1.05)  # fmt: skip
-
-    def build(self) -> Presentation:
-        self.title_card()
-        self.stakes()
-        self.why_3d()
-        self.pipeline()
-        self.validation()
-        self.variation()
-        self.headline()
-        self.supporting()
-        self.physical_twins()
-        self.human_baseline()
-        self.repeatability()
-        self.impact()
-        ids = self.prs.slides._sldIdLst  # the thank-you card goes last
-        thanks = ids[1]
-        ids.remove(thanks)
-        ids.append(thanks)
-        # new slides reuse the dropped examples' part names; renumber so every part name is unique
-        self.prs.part.rename_slide_parts([sld.get(qn("r:id")) for sld in ids])
-        # Quick Look (render_slides.py) draws rounded boxes, arrows and dashed lines as separate
-        # PDFs and misplaces them across slides, so the deck uses only plain rectangles and text
-        # arrows; ids and names are made unique across the deck as well (harmless in PowerPoint)
-        for i, slide in enumerate(self.prs.slides, 1):
-            for el in slide.shapes._spTree.iter(qn("p:cNvPr")):
-                el.set("id", str(i * 1000 + int(el.get("id"))))
-                el.set("name", f"{el.get('name')} s{i}")  # it also keys on the name
-        return self.prs
-
-    def title_card(self) -> None:
-        s = self.prs.slides[0]
-        fields = {"Team Name": "{{TEAM_NAME}}", "Team Leader Name": "{{TEAM_LEADER}}",
-                  "Problem Statement": "Challenge 02, Visual Task Factory"}  # fmt: skip
-        for sh in s.shapes:
-            if not sh.has_text_frame:
-                continue
-            label = sh.text_frame.text.strip().rstrip(":").strip()
-            if label in fields:
-                p = sh.text_frame.paragraphs[0]
-                base = p.runs[0].font
-                size, color = base.size.pt if base.size else 18, base.color.rgb
-                for r in list(p.runs)[1:]:
-                    p._p.remove(r._r)
-                p.runs[0].text = f"{label} : "
-                self.runs(p, fields[label], size, color, BODY)
-        self.text(s, 5.15, 3.28, 4.45, 0.62, "Visual Task Factory", size=24, font=HEAD,
-                  align=PP_ALIGN.RIGHT, space=0)  # fmt: skip
-        self.text(s, 5.45, 3.9, 4.15, 1.0,
-                  "A 3D robot workcell: photoreal scenes, the spatial questions a robot must get "
-                  "right, every answer proven from the scene file with no AI in the checking, and "
-                  "the Claude models we tested measured against them.",
-                  size=11, color=GREY, align=PP_ALIGN.RIGHT, line=1.05, space=0)  # fmt: skip
-        s.notes_slide.notes_text_frame.text = (
-            "Visual Task Factory. A factory of 3D robot-workcell tasks with exact answers and no AI "
-            "in the checking, and what it finds in the Claude models we tested."
-        )
-
-    def stakes(self) -> None:
-        s = self.page("Brief about the idea", "Robots now act on what a vision model tells them",
-                      "Stakes: a robot asks a vision-language model where things are, then moves. "
-                      "In this scene every Claude setting we tested names the box; the jug is "
-                      "nearer in 3D. That is a wrong grasp.")  # fmt: skip
-        self.picture(s, PACK / "stakes_front.jpg", L, 1.55, 4.75, 3.56)
-        self.rect(
-            s, L, 1.55, 4.75, 0.42, fill=RGBColor(0x0F, 0x10, 0x16), shape=MSO_SHAPE.RECTANGLE
-        )
-        self.text(s, L + 0.1, 1.58, 4.6, 0.36, "Robot asks: “Which object is nearest to the gripper's tip?”",
-                  size=11.5, color=WHITE, font=HEAD, anchor=MSO_ANCHOR.MIDDLE, space=0)  # fmt: skip
-        x = 5.4
-        self.text(s, x, 1.55, R - x, 1.5, [
-            ("In the image the ~~box~~ looks nearest. In 3D it is the ^^jug^^. "
-             "Every Claude setting we tested answered the box.", 13.5),
-            ("A wrong spatial answer is a wrong grasp, a collision or a missed item.", 12),
-        ], space=8, line=1.05)  # fmt: skip
-        self.card(s, x, 3.2, R - x, 1.8, "Our idea: a visual task factory for robot perception", [
-            "Generates photoreal 3D robot-workcell scenes in Blender, seen by three robot cameras",
-            "Asks the spatial questions a robot must get right, with answers proven from the scene file",
-            "Finds where frontier vision models fail, and tests it on real photos",
-        ], size=10.5)  # fmt: skip
-
-    def why_3d(self) -> None:
-        s = self.page("Opportunity: how we differ, and our USP", "One dimension further than 2D entries",
-                      "Most entries generate charts and documents. We generate a world we fully "
-                      "know, so depth, distance, occlusion and reach are exact.")  # fmt: skip
-        rows = [
-            ("", "Most entries (2D)", "Our factory (3D robot workcell)"),
-            ("Image", "Charts, documents and diagrams",
-             "A world we fully know, seen by three robot cameras on a tabletop"),
-            ("Truth", "Depth, distance, occlusion and reach can't be measured",
-             "All exact: physics-settled scenes and typed programs on the scene file"),
-            ("Checking", "Answers checked by metadata or by a model",
-             "Every answer proven twice without AI: the scene file, and the rendered pixels"),
-            ("Variation", "Swapping colour or text",
-             "Clutter, stacks, containers, occlusion, camera quality and three viewpoints"),
-            ("Realism", "Synthetic only", "Physical twins: real objects on a measured mat, real photos with exact answers"),
-            ("Output", "A benchmark at the end", "A finding with intervals and confound checks, plus risk cards"),
-        ]  # fmt: skip
-        gf = s.shapes.add_table(len(rows), 3, Inches(L), Inches(1.55), Inches(W), Inches(3.3))
-        t = gf.table
-        t.first_row, t.horz_banding = True, False
-        for j, wdt in enumerate((1.25, 3.35, 4.6)):
-            t.columns[j].width = Inches(wdt)
-        for i, row in enumerate(rows):
-            t.rows[i].height = Inches(0.42 if i else 0.36)
-            for j, val in enumerate(row):
-                c = t.cell(i, j)
-                c.margin_left = c.margin_right = Inches(0.08)
-                c.margin_top = c.margin_bottom = Inches(0.04)
-                c.vertical_anchor = MSO_ANCHOR.MIDDLE
-                c.fill.solid()
-                head = i == 0
-                c.fill.fore_color.rgb = (INK if head else (RGBColor(0xEA, 0xF2, 0xFB) if j == 2 else
-                                         (WHITE if j == 1 else LIGHT)))  # fmt: skip
-                tf = c.text_frame
-                tf.word_wrap = True
-                p = tf.paragraphs[0]
-                color = WHITE if head else (INK if j != 1 else GREY)
-                self.runs(p, val, 11 if head else 10.5, color, HEAD if (head or j == 0) else BODY)
-        self.text(s, L, 4.93, W, 0.42,
-                  "Prior art, stated plainly: CLEVR (2017) rendered 3D toy shapes with program answers. "
-                  "We aim it at robots: real objects, robot cameras, robot questions, physical twins, "
-                  "an evaluation harness.", size=9.5, color=GREY, space=0)  # fmt: skip
-
-    def pipeline(self) -> None:
-        s = self.page("Process flow, architecture and technologies",
-                      "The scene file is the truth; images and answers both come from it",
-                      "A seeded recipe makes a scene file. Blender renders it; programs answer from "
-                      "it; eight model-free gates check both. Nothing in the answer path is a model.")  # fmt: skip
-        steps = [
-            ("Recipe", "YAML: families, clutter, cameras, difficulty"),
-            ("Sampler", "Seeded scene JSON: objects, poses, zones"),
-            ("Blender 5.3", "Physics settle; image, mask, depth per camera"),
-            ("Programs", "12 question families, typed answers"),
-            ("Gates G1–G8", "Model-free checks, every drop logged"),
-            ("Task package", "Image, question, answer, checker, evidence"),
-        ]
-        bw, gap, y, h = 1.36, 0.208, 1.58, 1.12
-        for i, (head, sub) in enumerate(steps):
-            x = L + i * (bw + gap)
-            accent = ORANGE if head.startswith("Gates") else BLUE
-            self.rect(s, x, y, bw, h, fill=LIGHT)
-            self.rect(s, x, y, bw, 0.07, fill=accent, shape=MSO_SHAPE.RECTANGLE)
-            self.text(s, x + 0.07, y + 0.14, bw - 0.14, 0.3, head, size=12, font=HEAD, space=0,
-                      align=PP_ALIGN.CENTER)  # fmt: skip
-            self.text(s, x + 0.07, y + 0.46, bw - 0.14, h - 0.5, sub, size=9.5, color=GREY,
-                      align=PP_ALIGN.CENTER, space=0, line=1.12)  # fmt: skip
-            if i < len(steps) - 1:  # a text arrow: renderers draw it natively, unlike arrow shapes
-                self.text(s, x + bw - 0.02, y + h / 2 - 0.2, gap + 0.04, 0.4, "→", size=16, color=GREY,
-                          font=HEAD, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, space=0)  # fmt: skip
-        outs = [
-            ("Eval harness", "Claude API, batched; typed scorer → findings, risk cards"),
-            ("Task Explorer", "3D viewer: rotate, switch cameras, see every answer"),
-            ("Dataset", "v1 on Hugging Face: 3,181 tasks, CC0"),
-            ("Robot learning", "Training data and verifiable rewards"),
-        ]
-        y2, ow, og = 3.08, 2.21, 0.123
-        self.text(s, L, y2 - 0.02, W, 0.26, "THEN", size=8.5, color=GREY, font=HEAD, space=0)
-        for i, (head, sub) in enumerate(outs):
-            x = L + i * (ow + og)
-            self.rect(s, x, y2 + 0.24, ow, 0.86, fill=RGBColor(0xEA, 0xF2, 0xFB))
-            self.text(s, x + 0.1, y2 + 0.3, ow - 0.2, 0.28, head, size=11.5, font=HEAD, space=0)
-            self.text(
-                s, x + 0.1, y2 + 0.58, ow - 0.2, 0.5, sub, size=9.5, color=GREY, space=0, line=1.12
-            )
-        self.text(s, L, 4.32, W, 1.0, [
-            "**Rules that hold it together:** answers come only from programs on the scene file; no "
-            "AI image generator anywhere; the core never imports Blender, which talks to it through "
-            "files; every generator is seeded, so a task ID is a content hash.",
-            "**Built with:** Python 3.12, pydantic, NumPy and OpenCV, Blender 5.3 (Cycles), Poly Haven "
-            "CC0 assets, Next.js and three.js on Vercel, the Anthropic Message Batches API, Hugging "
-            "Face, uv.",
-        ], size=10, color=INK, space=5, line=1.05)  # fmt: skip
-
-    def validation(self) -> None:
-        s = self.page("Features: validation evidence", "Every answer proven twice, with no AI in the checking",
-                      "The funnel on the left is frozen v1. Every drop has a logged reason. G2 "
-                      "recomputes each answer from the rendered pixels; G6 moves one object and "
-                      "requires the answer to change.")  # fmt: skip
-        self.picture(s, PACK / "gate_funnel.png", L, 1.6, 4.3, 3.0)
-        self.text(s, L, 4.7, 4.3, 0.6, "From 7,013 candidate questions to 3,181 shipped tasks. "
-                  "4,352 drops, each logged with its reason.", size=10, color=GREY, space=0)  # fmt: skip
-        gates = [
-            "**G1 Truth:** programs on the scene file, never a model (100%)",
-            "**G2 Second computation:** recomputed from the rendered mask and depth pixels; must "
-            "agree (95.4%; 167 disagreements rejected)",
-            "**G3 Visible:** the evidence is in the image (99.5%)",
-            "**G4 No near-ties** in depth or distance",
-            "**G5 Needs the image:** Sonnet without it scores 15%, below the 25% always-guess baseline",
-            "**G6 Counterfactual twins:** move one object; 484 of 484 answers changed",
-            "**G7 Deterministic:** same seed, byte-identical scene files and answers",
-            "**G8 Real photos** registered to their layout: 36 of 36 correct views pass, 3 of 3 "
-            "misplaced rejected",
-        ]  # fmt: skip
-        self.text(
-            s, 4.95, 1.55, R - 4.95, 3.8, gates, size=10.5, bullets=True, space=4.5, line=1.02
-        )
-
-    def variation(self) -> None:
-        s = self.page("Features: meaningful variation", "Variation in what is tested, not the banner colour",
-                      "The variation changes what the model must do: which skill, which camera, "
-                      "how cluttered, how hidden, how bad the camera. And the dials move the "
-                      "models' accuracy, which is the proof that they matter.")  # fmt: skip
-        self.picture(s, PACK / "hero_triptych.png", L, 1.52, 5.55, 1.56)
-        self.picture(s, PACK / "camera_dial_strip.png", L, 3.2, 5.55, 1.22)
-        self.text(s, L, 4.5, 5.55, 0.85, "One v1 scene from the three robot cameras (top) and its front "
-                  "view through the four camera-quality presets (bottom).", size=9.5, color=GREY,
-                  space=0)  # fmt: skip
-        x = 6.2
-        self.text(s, x, 1.52, R - x, 3.85, [
-            "**12 question families:** count, count by colour, nearest to gripper, front to back, "
-            "relation, occlusion, support, containment, reachability, free space, distance, gripper view",
-            "**3 robot cameras:** overhead, front, gripper",
-            "**Difficulty dials:** 3 to 25 objects, stacks, containers, look-alikes, occlusion, "
-            "4 lighting setups, camera quality from clean to CCTV; 44 everyday objects",
-            "**The dials move the models:** evidence under 60% visible costs {{HIDDEN_COST}} points; "
-            "a harsh camera costs Sonnet and Opus {{HARSH_COST_SONNET_OPUS}}; each 10 more objects "
-            "cuts the odds of a right answer to {{OBJECTS_OR_RANGE}}",
-        ], size=10.5, bullets=True, space=6, line=1.03)  # fmt: skip
-
-    def headline(self) -> None:
-        s = self.page("Evaluation of frontier models: the headline",
-                      "Claude models we tested drop ~{{GAP_ABOUT}} points when the 2D picture misleads",
-                      "Same {{TASKS_PER_MODEL}} tasks for every model. Where the flat 2D reading "
-                      "agrees with the 3D truth, accuracy is 55 to 74%; where it conflicts, 30 to "
-                      "48%. Thinking harder does not close it.")  # fmt: skip
-        self.picture(s, MEDIA / "shortcut_conflict_accuracy.png", L, 1.5, 5.75, 3.25)
-        self.text(s, L, 4.8, 5.75, 0.55,
-                  "The Claude models we tested, on the same {{TASKS_PER_MODEL}} tasks: "
-                  "{{SPATIAL_TASKS}} spatial, {{CONFLICT_TASKS}} where the 2D shortcut conflicts with "
-                  "the 3D truth. 95% intervals from a bootstrap over scenes.",
-                  size=9, color=GREY, space=0)  # fmt: skip
-        x, w = 6.35, R - 6.35
-        self.card(
-            s,
-            x,
-            1.52,
-            w,
-            1.18,
-            "More thinking doesn't help",
-            "Opus xhigh vs high changes the gap by {{XHIGH_GAP_CHANGE}}.",
-            size=10.5,
-        )
-        self.card(
-            s,
-            x,
-            2.82,
-            w,
-            1.18,
-            "The picture pulls the answer",
-            "On nearest to gripper, {{NEAREST_CAPTURE}}.",
-            accent=ORANGE,
-            size=10.5,
-        )
-        self.card(
-            s,
-            x,
-            4.12,
-            w,
-            1.2,
-            "Not just a harder subset",
-            "Same family and camera: {{MATCHED_RANGE}} points lower. Occlusion, margin, "
-            "clutter, camera held fixed: odds ratio {{CONFLICT_OR_RANGE}}.",
-            size=10,
-        )
-
-    def supporting(self) -> None:
-        s = self.page("Evaluation: what else breaks", "They don't track the scene, and the dials find where they break",
-                      "Counterfactual twins: same question, one object moved, a new truth. Breaking "
-                      "points: the factory's difficulty dials. Scale stated: give the grid scale "
-                      "and distances improve.")  # fmt: skip
-        y, h = 1.52, 1.95
-        half = (W - 0.15) / 2
-        for i, img in enumerate((MEDIA / "twin_flip.png", MEDIA / "breaking_point.png")):
-            x = L + i * (half + 0.15)
-            self.rect(s, x, y, half, h, fill=WHITE, line=LINE, radius=0.04)
-            self.picture(s, img, x + 0.06, y + 0.06, half - 0.12, h - 0.12)
-        cw, gap, y2, h2 = 2.97, 0.145, 3.6, 1.72
-        cards = [
-            ("Counterfactual twins", "Move one object and ask again: both versions right only "
-             "{{TWIN_BOTH_RIGHT}} of the time; on {{TWIN_STICKS}} of {{TWIN_PAIRS}} pairs they repeat "
-             "the old answer.", BLUE),
-            ("Breaking points", "Evidence under 60% visible: −{{HIDDEN_COST}} points. Harsh camera: "
-             "−{{HARSH_COST_SONNET_OPUS}} (Sonnet, Opus). Each 10 more objects: odds {{OBJECTS_OR_RANGE}}.",
-             BLUE),
-            ("Scale stated", "State the printed grid's scale and distance answers improve: ^^Sonnet "
-             "+10 points^^, Haiku +5, Opus +1, on 272 re-asked tasks. Programs 0.3.0 now state it.",
-             ORANGE),
-        ]  # fmt: skip
-        for i, (head, body, accent) in enumerate(cards):
-            self.card(s, L + i * (cw + gap), y2, cw, h2, head, body, accent=accent, size=10.5)
-
-    def physical_twins(self) -> None:
-        # The title states the ending the real photo gave (docs/twins/real_h1.md): "the failure is
-        # real" only when the filmed question is a 2D-shortcut trap the models fall for on the photo.
-        gap = self.n.get("SIM2REAL_ENDING") == "The factory measures the sim-to-real gap."
-        title = ("A real table, rebuilt as placed: the factory measures it" if gap
-                 else "It's real: the same trap on a real table")  # fmt: skip
-        s = self.page("Physical twins: real photos, exact answers", title,
-                      "Real objects on a printed mat laid out as a generated layout says. G8 "
-                      "registers each photo from the mat's markers, and the twin is rebuilt where "
-                      "the objects really stand, so the photo carries an exact answer. "
-                      "{{REAL_TRAP}} {{SIM2REAL}}")  # fmt: skip
-        iw, ih, y = 3.05, 2.29, 1.52
-        self.picture(s, ROOT / "docs/twins/media/H1_hero_0297_front.jpg", L, y, iw, ih)
-        self.text(
-            s,
-            L,
-            y + ih + 0.03,
-            iw,
-            0.26,
-            "Render of the planned layout H1",
-            size=9,
-            color=GREY,
-            space=0,
-        )
-        x2 = L + iw + 0.14
-        if self.h1_photo and self.h1_photo.is_file():
-            self.picture(s, self.h1_photo, x2, y, iw, ih)
-        else:
-            self.rect(s, x2, y, iw, ih, fill=RGBColor(0xFB, 0xF1, 0xE8), line=ORANGE, name="PHOTO_H1")
-            self.text(s, x2 + 0.1, y + 0.8, iw - 0.2, 0.7, ["Real photo of layout H1",
-                      ("goes here in Phase 2", 10)], size=12, color=ORANGE, font=HEAD,
-                      align=PP_ALIGN.CENTER, space=2)  # fmt: skip
-        self.text(
-            s,
-            x2,
-            y + ih + 0.03,
-            iw,
-            0.26,
-            "Real photo (iPhone), rebuilt as placed" if gap else "Real photo, same camera pose",
-            size=9,
-            color=GREY,
-            space=0,
-        )
-        x3 = x2 + iw + 0.2
-        planned = [
-            ("“Is there room to place the tape on the table between the bottle and the lime?”", 11.5),
-            ("**Truth: yes.** Gap 6.9 cm, tape 4.5 cm; check it on the printed grid.", 10.5),
-            ("On the render, Sonnet and Opus both say ~~no~~: the tape is nearer the lens, so it looks "
-             "wider than the gap.", 10.5),
-        ]  # fmt: skip
-        if gap:  # the real table: a wider tape, so the same question is a near tie, never filmed as a trap
-            real = json.loads((ROOT / "docs/reports/improvements/real_h1.json").read_text())["tape_question"]
-            planned = planned[:1] + [
-                ("**Planned render: truth yes** (gap 6.9 cm, tape 4.5 cm); Sonnet and Opus both say ~~no~~.",
-                 10.5),
-                (f"**Real table: a near tie.** The real tape is {real['tape_cm']} cm and the spot "
-                 f"{real['spot_gap_cm']} cm, inside the factory's margin, so it is not asked.", 10.5),
-            ]  # fmt: skip
-        self.text(s, x3, y - 0.02, R - x3, 2.6, planned, space=6, line=1.04)
-        self.card(
-            s, L, 4.2, 6.24, 1.13, "On the real photo", "{{REAL_TRAP}}", accent=ORANGE, size=10
-        )
-        self.card(s, 6.78, 4.2, R - 6.78, 1.13, "Sim to real", "{{SIM2REAL_SHORT}}. {{SIM2REAL_ENDING}}",
-                  size=10)  # fmt: skip
-        self.text(s, x3, 3.45, R - x3, 0.7, "Printed mat with a cm grid and ArUco markers; G8 rejects a "
-                  "photo whose objects are off their layout.", size=9, color=GREY, space=0)  # fmt: skip
-
-    def human_baseline(self) -> None:
-        s = self.page(
-            "Validation: a human check", "Human baseline: the founder's blind audit", "{{AUDIT}}"
-        )
-        self.rect(s, L, 1.6, 4.1, 2.3, fill=LIGHT)
-        self.text(s, L + 0.2, 1.72, 3.7, 2.1, ["{{AUDIT_SHORT}}",
-                  ("on the same audited tasks", 11)], size=24, font=HEAD, color=BLUE,
-                  anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, space=6)  # fmt: skip
-        x = 4.75
-        self.text(s, x, 1.6, R - x, 1.5, "{{AUDIT}}", size=13, line=1.08, space=0)
-        self.text(s, x, 3.15, R - x, 2.2, [
-            "150 tasks stratified by family, camera and shortcut conflict; 46 where the 2D shortcut misleads",
-            "Answered blind: no truth and no model answers on the page",
-            "Scored by the same typed checker as the models; distance questions state the grid scale for both",
-            "Every disagreement labelled: our bug, ambiguous, or human error",
-        ], size=10.5, bullets=True, color=GREY, space=4)  # fmt: skip
-        self.text(s, L, 4.05, 4.1, 1.2, "Why it matters: if a person reading the same images gets them "
-                  "right, the models' misses are model failures, not broken tasks.", size=10, color=GREY,
-                  space=0)  # fmt: skip
-
-    def repeatability(self) -> None:
-        s = self.page("Working, repeatable implementation", "One command gives a judge the same tasks",
-                      "Fresh clone, uv sync, vtf quickstart: about five minutes to 103 verified "
-                      "tasks. vtf verify re-renders and compares: truth exact, images near-exact.")  # fmt: skip
-        self.rect(s, L, 1.55, 4.75, 2.45, fill=TERM_BG, radius=0.04)
-        self.text(s, L + 0.15, 1.7, 4.5, 2.25, [
-            "$ git clone https://github.com/",
-            "    Zugzwang-world/hrishikesh-visual-task-factory",
-            "$ uv sync",
-            "$ uv run vtf quickstart",
-            "  7 scenes, 21 images, 103 tasks, 12 families",
-            "$ uv run vtf verify out/quick --sample 2",
-            "  truth: exact   images: SSIM ≥ 0.998",
-        ], size=10.5, color=RGBColor(0xE6, 0xE9, 0xEF), font=MONO, space=3, line=1.0)  # fmt: skip
-        self.text(s, L, 4.1, 4.75, 1.1, ["Needs uv and Blender 5.3; no API key to generate tasks.",
-                  "Judges who skip rendering can download the pre-rendered v1 from Hugging Face and "
-                  "re-check any task's answer from its scene file."], size=10, color=GREY, space=4)  # fmt: skip
-        x = 5.4
-        self.text(s, x, 1.52, R - x, 3.85, [
-            "**Fresh clone to verified tasks in about five minutes** (4 min 15 s in the recorded check)",
-            "**Byte-identical across checkouts:** scene files, masks, depth, task IDs and answers",
-            "**vtf verify** re-samples and re-renders: truth exact, images near-exact "
-            "(GPU re-render SSIM 0.998 to 0.9999)",
-            "It **caught a real renderer material bug** in v1; we disclose it (answers, masks "
-            "and depth unaffected)",
-            "Every generator seeded; a task ID is a content hash",
-            "**Dataset v1 on Hugging Face:** 3,181 tasks, 29,381 files, every gate's evidence and "
-            "every model answer, CC0",
-        ], size=10.5, bullets=True, space=5, line=1.03)  # fmt: skip
-
-    def impact(self) -> None:
-        s = self.page("Impact for Innodata, cost and links", "Find the failure before the robot does",
-                      "Innodata sells test and evaluation, training data and RL environments, and "
-                      "calls physical AI its next market. This factory serves all three.")  # fmt: skip
-        cols = [
-            ("Test and evaluation", "Risk cards per model in T&E terms: risk, severity, triggers, "
-             "error types, mitigation. A new skill is a recipe and a program."),
-            ("Training data", "Unlimited fresh scenes with exact answers, three cameras and "
-             "difficulty dials; never seen in any model's training data."),
-            ("Verifiable rewards", "Every answer is a program on the scene file: a reward for robot "
-             "learning with no AI judge."),
-        ]  # fmt: skip
-        cw, gap = 2.97, 0.145
-        for i, (head, body) in enumerate(cols):
-            self.card(s, L + i * (cw + gap), 1.55, cw, 1.42, head, body, size=10.5,
-                      accent=ORANGE if i == 2 else BLUE)  # fmt: skip
-        self.text(s, L, 3.1, W, 0.75, [
-            "**Cost:** every model call so far, about $46 (Message Batches, half price). Generating "
-            "tasks needs no API key: a fresh clone reaches 103 verified tasks in about five minutes "
-            "on a laptop.",
-            "**Ready to extend:** another model provider is one adapter in the same harness; a new "
-            "question family is a recipe and a program.",
-        ], size=10.5, space=5, line=1.04)  # fmt: skip
-        self.rect(s, L, 4.02, W, 1.12, fill=RGBColor(0xEA, 0xF2, 0xFB))
-        self.text(s, L + 0.18, 4.12, W - 0.3, 1.0, [
-            f"**Code:** {REPO}",
-            f"**Task Explorer:** {EXPLORER}   (conflict gallery: add ?view=gallery)",
-            f"**Dataset:** {DATASET}",
-            "**Findings and risk cards:** docs/reports/v1/findings.md and risk_cards.md in the repo",
-        ], size=10.5, space=3, line=1.0)  # fmt: skip
+    return t
 
 
-_BLOB_CACHE: dict[int, str] = {}
+def plain(tk: Tokens, s: str) -> str:
+    """Notes text: tokens filled, markup dropped; a missing token stays {{KEY}}."""
+    s = TOK.sub(lambda m: tk.text(m.group(1)) or m.group(0), s)
+    return re.sub(r"\*\*|\^\^|~~", "", s)
 
 
-def _blob_path(blob: bytes) -> str:
-    """add_picture wants a file; python-pptx dedups identical images, so the deck holds one copy."""
-    key = hash(blob)
-    if key not in _BLOB_CACHE:
-        import tempfile
-
-        f = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
-        f.write(blob)
-        f.close()
-        _BLOB_CACHE[key] = f.name
-    return _BLOB_CACHE[key]
+def a(url: str, label: str, cls: str = "") -> str:
+    c = f' class="{cls}"' if cls else ""
+    return f'<a href="{html.escape(url)}"{c}>{label}</a>'
 
 
-def build(
-    n: dict[str, str | None] | None = None, out: Path = OUT, h1_photo: Path | None = None
-) -> Path:
-    n = numbers() if n is None else n
-    if h1_photo is None and n.get("H1_PHOTO"):
-        h1_photo = Path(n["H1_PHOTO"])
-    prs = Deck(n, h1_photo).build()
-    out.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(str(out))
-    left = sorted({t for s in prs.slides for sh in s.shapes if sh.has_text_frame
-                   for t in re.findall(r"\{\{[A-Z0-9_]+\}\}", sh.text_frame.text)})  # fmt: skip
-    if not (h1_photo and h1_photo.is_file()):
-        left.append("H1 photo")
-    print(f"{out}: {len(prs.slides)} slides; placeholders left: {', '.join(left) or 'none'}")
+def blob(path: str, label: str | None = None, cls: str = "") -> str:
+    return a(BLOB + path, html.escape(label or path), cls)
+
+
+# --------------------------------------------------------------------------- pictures
+
+
+def prep(src: Path, name: str, width_px: int, crop: tuple[int, int, int, int] | None = None, quality: int = 80) -> str:
+    """Resize a picture to twice its width on the page (about 190 dpi) and save it as JPEG."""
+    img = Image.open(src)
+    if crop:
+        img = img.crop(crop)
+    if img.mode in ("RGBA", "LA", "P"):
+        img = img.convert("RGBA")
+        bg = Image.new("RGB", img.size, "white")
+        bg.paste(img, mask=img.split()[-1])
+        img = bg
+    target = 2 * width_px
+    if img.width > target:
+        img = img.resize((target, round(img.height * target / img.width)), Image.LANCZOS)
+    out = WORK / name
+    img.convert("RGB").save(out, quality=quality, optimize=True, progressive=False)
+    return name
+
+
+def template_images() -> dict[str, str]:
+    """The template's three images: title card, content frame (header strip only), thank-you card."""
+    with zipfile.ZipFile(TEMPLATE) as z:
+        def rel_image(slide: int) -> bytes:
+            rels = z.read(f"ppt/slides/_rels/slide{slide}.xml.rels").decode()
+            target = re.search(r'Target="\.\./media/([^"]+)"', rels).group(1)
+            return z.read(f"ppt/media/{target}")
+
+        title, frame, thanks = rel_image(1), rel_image(2), rel_image(11)
+    out = {}
+    for key, blob_, crop, w, q in (("title", title, None, 960, 82), ("thanks", thanks, None, 960, 82),
+                                   ("header", frame, (0, 0, 2048, 125), 960, 90)):  # fmt: skip
+        tmp = WORK / f"_{key}.png"
+        tmp.write_bytes(blob_)
+        out[key] = prep(tmp, f"tpl_{key}.jpg", w, crop, q)
+        tmp.unlink()
     return out
 
 
+# --------------------------------------------------------------------------- charts (SVG, 1:1 with the page)
+
+
+def svg_open(w: int, h: int, cls: str = "") -> str:
+    return f'<svg class="{cls}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">'
+
+
+ARROW_DEFS = """<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#555B66"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#176EB8"/></marker></defs>"""
+
+
+def chart_gap(tk: Tokens) -> str:
+    rows = tk.value("DECK_GAP_CI") or []
+    gaps = {g["setting"]: g["gap"] for g in tk.value("GAP_BY_MODEL") or []}  # the file's own gap, not a subtraction
+    w, h, x0, y0, y1 = 500, 282, 46, 26, 236
+    ph_ = y1 - y0
+    out = [svg_open(w, h, "chart")]
+    for v in (0, 25, 50, 75, 100):
+        y = y1 - ph_ * v / 100
+        out.append(f'<line x1="{x0}" x2="{w - 4}" y1="{y:.1f}" y2="{y:.1f}" stroke="#E3E7ED" stroke-width="1"/>')
+        out.append(f'<text x="{x0 - 8}" y="{y + 4:.1f}" text-anchor="end" class="ax" data-small="1">{v}%</text>')
+    gw = (w - x0 - 10) / max(1, len(rows))
+    bw = 40
+    for i, r in enumerate(rows):
+        cx = x0 + gw * i + gw / 2
+        for j, (key, colour) in enumerate((("agree", "#2A78D6"), ("conflict", "#EB6834"))):
+            v, ci = r[key], r[f"{key}_ci95"]
+            x = cx - bw - 3 + j * (bw + 6)
+            y = y1 - ph_ * v / 100
+            out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw}" height="{y1 - y:.1f}" fill="{colour}" rx="2"/>')
+            lo, hi = (y1 - ph_ * c / 100 for c in ci)
+            out.append(f'<line x1="{x + bw / 2:.1f}" x2="{x + bw / 2:.1f}" y1="{lo:.1f}" y2="{hi:.1f}" stroke="#0F1016" stroke-width="1.3"/>')
+            out.append(f'<text x="{x + bw / 2:.1f}" y="{y1 - 8:.1f}" text-anchor="middle" class="val in">{v}%</text>')
+        top = y1 - ph_ * max(r["agree_ci95"][1], r["conflict_ci95"][1]) / 100
+        out.append(f'<text x="{cx:.1f}" y="{top - 10:.1f}" text-anchor="middle" class="gap">−{gaps.get(r["setting"], "?")}</text>')
+        label = r["label"].replace(", thinking harder", "")
+        out.append(f'<text x="{cx:.1f}" y="{y1 + 20}" text-anchor="middle" class="lab">{html.escape(label)}</text>')
+        if "thinking harder" in r["label"]:
+            out.append(f'<text x="{cx:.1f}" y="{y1 + 38}" text-anchor="middle" class="lab">thinking harder</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def chart_families(tk: Tokens, names: dict[str, str]) -> str:
+    acc = tk.value("DECK_ACC_BY_FAMILY") or {}
+    key = "claude-opus-5-5"
+    rows = sorted(((names[f], acc[f][key], f) for f in acc), key=lambda r: -r[1])
+    strong = {f for _, _, f in rows[:2]}
+    robot = {"nearest_to_gripper", "distance", "occlusion"}
+    w, row_h, lx, bx, bmax = 540, 25, 196, 204, 268
+    h = int(row_h * len(rows)) + 26
+    out = [svg_open(w, h, "chart")]
+    for v in (0, 50, 100):
+        x = bx + bmax * v / 100
+        out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{h - 22}" stroke="#E3E7ED" stroke-width="1"/>')
+        out.append(f'<text x="{x:.1f}" y="{h - 6}" text-anchor="middle" class="ax" data-small="1">{v}%</text>')
+    for i, (name, v, fam) in enumerate(rows):
+        y = i * row_h + 4
+        colour = "#176EB8" if fam in strong else "#0F1016" if fam in robot else "#C3CAD4"
+        weight = ' font-weight="600"' if fam in strong | robot else ""
+        out.append(f'<text x="{lx}" y="{y + 15}" text-anchor="end" class="lab"{weight}>{html.escape(name)}</text>')
+        out.append(f'<rect x="{bx}" y="{y + 2}" width="{bmax * v / 100:.1f}" height="{row_h - 9}" fill="{colour}" rx="2"/>')
+        out.append(f'<text x="{bx + bmax * v / 100 + 6:.1f}" y="{y + 15}" class="val"{weight}>{v}%</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def chart_funnel(tk: Tokens) -> str:
+    steps = [("CANDIDATES", "candidate questions"), ("REACHED_GATES", "reached the checks"),
+             ("PASSED_GATES", "passed every check"), ("WITH_TWINS", "with twins whose answer changed"),
+             ("SHIPPED", "shipped in frozen v1")]  # fmt: skip
+    top = tk.value("CANDIDATES") or 1
+    w, bh, gap, bmax = 410, 40, 13, 165
+    h = len(steps) * (bh + gap)
+    out = [svg_open(w, h, "chart")]
+    for i, (key, label) in enumerate(steps):
+        v = tk.value(key) or 0
+        y = i * (bh + gap)
+        bw = max(40, bmax * v / top)
+        colour = "#0F1016" if key == "SHIPPED" else "#176EB8"
+        out.append(f'<rect x="0" y="{y}" width="{bw:.1f}" height="{bh}" fill="{colour}" rx="3"/>')
+        out.append(f'<text x="10" y="{y + 26}" class="fn">{html.escape(tk.text(key) or "")}</text>')
+        out.append(f'<text x="{bmax + 12}" y="{y + 26}" class="lab">{label}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def chart_yield(tk: Tokens) -> str:
+    rows = [("Random scenes (v1)", tk.value("YIELD_V1"), "#C3CAD4", "YIELD_V1"),
+            ("Hunted scenes", tk.value("YIELD_HARD"), "#176EB8", "YIELD_HARD")]  # fmt: skip
+    w, lx, bx, bmax, top = 420, 150, 160, 205, 5.0
+    out = [svg_open(w, 112, "chart")]
+    for i, (label, v, colour, key) in enumerate(rows):
+        y = i * 56
+        out.append(f'<text x="{lx}" y="{y + 28}" text-anchor="end" class="lab">{label}</text>')
+        out.append(f'<rect x="{bx}" y="{y + 6}" width="{bmax * (v or 0) / top:.1f}" height="34" fill="{colour}" rx="3"/>')
+        out.append(f'<text x="{bx + bmax * (v or 0) / top + 8:.1f}" y="{y + 31}" class="gap">{html.escape(tk.text(key) or "")}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def chart_prediction(tk: Tokens) -> str:
+    rows = tk.value("HUNT_PREDICTION") or []
+    w, lx, ax0, ax1, lo, hi = 430, 92, 104, 418, 0, 80
+    rh = 44
+    h = rh * len(rows) + 30
+
+    def X(v: float) -> float:
+        return ax0 + (ax1 - ax0) * (v - lo) / (hi - lo)
+
+    out = [svg_open(w, h, "chart")]
+    for v in range(lo, hi + 1, 20):
+        out.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="0" y2="{h - 22}" stroke="#E3E7ED"/>')
+        out.append(f'<text x="{X(v):.1f}" y="{h - 6}" text-anchor="middle" class="ax" data-small="1">{v}%</text>')
+    for i, r in enumerate(rows):
+        y = i * rh + 18
+        out.append(f'<text x="{lx}" y="{y + 5}" text-anchor="end" class="lab">{html.escape(r["label"])}</text>')
+        c0, c1 = r["predicted_ci95"]
+        out.append(f'<rect x="{X(c0):.1f}" y="{y - 9}" width="{X(c1) - X(c0):.1f}" height="18" fill="#D6E6F5" rx="3"/>')
+        out.append(f'<line x1="{X(r["predicted"]):.1f}" x2="{X(r["predicted"]):.1f}" y1="{y - 9}" y2="{y + 9}" stroke="#176EB8" stroke-width="2.5"/>')
+        out.append(f'<circle cx="{X(r["observed"]):.1f}" cy="{y}" r="5.5" fill="#0F1016"/>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def chart_costs(tk: Tokens) -> str:
+    sweep = tk.value("DECK_SWEEP_COST") or {}
+    rows = [(f"v1, {v['label']}", v["usd"]) for v in sweep.values()]
+    rows += [("Twins, every setting", tk.value("DECK_TWIN_COST")), ("Hunt split, three settings", tk.value("DECK_HUNT_COST"))]
+    top = max([v or 0 for _, v in rows] + [1])
+    w, lx, bx, bmax, rh = 470, 214, 222, 176, 30
+    out = [svg_open(w, rh * len(rows) + 4, "chart")]
+    for i, (label, v) in enumerate(rows):
+        y = i * rh
+        out.append(f'<text x="{lx}" y="{y + 19}" text-anchor="end" class="lab">{html.escape(label)}</text>')
+        out.append(f'<rect x="{bx}" y="{y + 5}" width="{max(2, bmax * (v or 0) / top):.1f}" height="19" fill="#176EB8" rx="2"/>')
+        out.append(f'<text x="{bx + max(2, bmax * (v or 0) / top) + 7:.1f}" y="{y + 19}" class="val">${(v or 0):.2f}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def qr_svg(url: str, size: int) -> str:
+    import qrcode
+
+    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
+    q.add_data(url)
+    q.make(fit=True)
+    m = q.get_matrix()
+    n = len(m)
+    d = "".join(f"M{x},{y}h1v1h-1z" for y, row in enumerate(m) for x, on in enumerate(row) if on)
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 {n} {n}" shape-rendering="crispEdges" '
+            f'xmlns="http://www.w3.org/2000/svg"><path d="{d}" fill="#0F1016"/></svg>')  # fmt: skip
+
+
+# --------------------------------------------------------------------------- the deck
+
+
+class Deck:
+    def __init__(self, tk: Tokens, docker: bool) -> None:
+        self.tk = tk
+        self.t = make_t(tk)
+        self.docker = docker
+        self.pages: list[str] = []
+        self.meta: list[dict[str, Any]] = []  # per page: section index, kicker, title, notes
+        story = ROOT / "web/content/story"
+        self.kinds = dict(zip(FAMILY_ORDER, json.loads((story / "ch3.json").read_text())["controls"]["ch3.kind"]["names"], strict=True))
+        self.checks = json.loads((story / "ch4.json").read_text())["controls"]["ch4.check"]["checks"]
+        self.img: dict[str, str] = {}
+
+    # ---- frames
+
+    def content(self, section: int, kicker: str, tag: str, title: str, body: str, source: str = "", notes: str = "") -> None:
+        n = len(self.pages) + 1
+        t = self.t
+        self.pages.append(f"""
+<section class="page content" id="p{n}">
+  <img class="hdr" src="{self.img['header']}" alt="">
+  <div class="frame">
+    <div class="top"><span class="kick" data-small="1">{html.escape(kicker)}</span><span class="tag" data-small="1">{html.escape(tag)}</span></div>
+    <h2 class="title">{t(title)}</h2>
+    <div class="body">{body}</div>
+    <div class="foot" data-small="1"><span class="src">{source}</span><span class="pno">{n}</span></div>
+  </div>
+  <div class="bar"></div>
+</section>""")
+        self.meta.append({"page": n, "section": section, "kicker": kicker, "tag": tag, "title": plain(self.tk, title), "notes": notes})
+
+    # ---- slides
+
+    def build(self) -> str:
+        self.img.update(template_images())
+        for name, w in (("trap_front.jpg", 440), ("known_front.jpg", 280), ("hard_case.jpg", 280), ("real_photo.jpg", 350),
+                        ("real_twin.jpg", 350), ("cam_overhead.jpg", 172), ("cam_front.jpg", 172), ("cam_gripper.jpg", 172),
+                        ("dial_clean.jpg", 126), ("dial_mild.jpg", 126), ("dial_harsh.jpg", 126), ("dial_cctv.jpg", 126),
+                        ("screen_explore.jpg", 276), ("screen_judges.jpg", 276), ("screen_report.jpg", 276)):  # fmt: skip
+            self.img[name] = prep(SRC / name, name, w)
+        self.img["ch1.jpg"] = prep(MEDIA / "site/ch1.jpg", "ch1.jpg", 276)
+        for fn in (self.title_card, self.trap, self.numbers, self.differ, self.usp, self.proven, self.variation,
+                   self.hunt, self.real, self.flow, self.screens, self.architecture, self.technologies, self.cost,
+                   self.evaluation, self.strengths, self.repeatable, self.guide, self.thanks):  # fmt: skip
+            fn()
+        return self.html()
+
+    def title_card(self) -> None:
+        t = self.t
+        self.pages.append(f"""
+<section class="page card" id="p1">
+  <img class="full" src="{self.img['title']}" alt="Innodata AI Hackathon">
+  <div class="field" style="top:345px">Team Name : <b>{TEAM}</b></div>
+  <div class="field" style="top:395px">Team Leader Name : <b>{LEADER}</b></div>
+  <div class="field" style="top:445px">Problem Statement : <b>{PROBLEM}</b></div>
+  <div class="tc-right">
+    <div class="tc-name">Visual Task Factory</div>
+    <div class="tc-line">{t("Fresh 3D robot-workcell scenes, the spatial questions a robot must get right, and answers proven from the scene itself, with no AI in the checking.")}</div>
+    <div class="tc-url">{a(SITE, "vtf-task-explorer.vercel.app")}</div>
+  </div>
+  <div class="bar"></div>
+</section>""")
+        self.meta.append({"page": 1, "section": 0, "kicker": "Title card", "tag": "", "title": f"Team Name : {TEAM}; Team Leader Name : {LEADER}; Problem Statement : {PROBLEM}",
+                          "notes": "We are Zugzwang, and this is Visual Task Factory. It makes fresh 3D robot-workcell tests whose answers are proven from the scene itself, and everything I show is live at vtf-task-explorer.vercel.app."})  # fmt: skip
+
+    def trap(self) -> None:
+        t, tk = self.t, self.tk
+        trap = tk.value("B_TRAP") or {}
+        W, H = 440, 330
+        tip = trap.get("tip_uv", [0.42, 0.31])
+        marks = {m["role"]: m for m in trap.get("marks", [])}
+        jug, box = marks.get("truth", {"uv": [0.58, 0.5]})["uv"], marks.get("shortcut", {"uv": [0.36, 0.42]})["uv"]
+        overlay = (f'{svg_open(W, H, "ov")}'
+                   f'<line x1="{tip[0] * W:.1f}" y1="{tip[1] * H:.1f}" x2="{jug[0] * W:.1f}" y2="{jug[1] * H:.1f}" stroke="#2A78D6" stroke-width="2.5" stroke-dasharray="6 4"/>'
+                   f'<line x1="{tip[0] * W:.1f}" y1="{tip[1] * H:.1f}" x2="{box[0] * W:.1f}" y2="{box[1] * H:.1f}" stroke="#EB6834" stroke-width="2.5" stroke-dasharray="6 4"/>'
+                   f'<circle cx="{tip[0] * W:.1f}" cy="{tip[1] * H:.1f}" r="7" fill="#fff" stroke="#0F1016" stroke-width="2.5"/></svg>')  # fmt: skip
+        body = f"""
+<div class="trap">
+  <div class="pic" style="width:{W}px;height:{H}px">
+    <img src="{self.img['trap_front.jpg']}" width="{W}" height="{H}" alt="The trap: the box looks nearest the gripper in the picture; the jug is nearest in 3D">
+    {overlay}
+    <div class="ask">Robot asks: “{t("{{B_TRAP}}")}”</div>
+    <div class="pill tip" data-small="1" style="left:{tip[0] * W + 14:.0f}px;top:{tip[1] * H - 30:.0f}px">gripper tip</div>
+    <div class="pill truthbg" style="right:8px;top:{jug[1] * H + 56:.0f}px">jug · {t("{{B_TRAP_TRUTH_CM}}")} cm in 3D · the truth</div>
+    <div class="pill shortbg" style="left:8px;top:{box[1] * H + 44:.0f}px">box · {t("{{B_TRAP_SHORTCUT_CM}}")} cm · looks nearest</div>
+  </div>
+  <div class="side">
+    <p class="lead">{t("All {{B_TRAP_TOOK_SHORTCUT}} Claude settings we tested answered ~~box~~.")}</p>
+    <p class="lead2">{t("In the flat picture the box looks nearest. In 3D the ^^jug^^ is: {{B_TRAP_TRUTH_CM}} cm from the gripper's tip, against {{B_TRAP_SHORTCUT_CM}} cm.")}</p>
+    <p class="lead2">A robot that trusts the picture grasps the wrong object.</p>
+  </div>
+</div>"""
+        self.content(1, SECTIONS[0], C_T2_PROBLEM, "A robot acts on what a vision model sees, and the model is wrong in a predictable way",
+                     body,
+                     f"Frozen dataset v1, task {html.escape(trap.get('task_id', ''))}, front camera. Blue: the true answer. Orange: the flat-picture answer. Explore it: " + a(SITE + "/explore/?view=gallery", "the conflict gallery"),
+                     "A robot asks which object is nearest its gripper; in the picture the box looks nearest, but in 3D the jug is, {{B_TRAP_TRUTH_CM}} cm against {{B_TRAP_SHORTCUT_CM}} cm. All {{B_TRAP_SETTINGS}} Claude settings we tested said box, and a robot that trusts them grasps the wrong object.")  # fmt: skip
+
+    def numbers(self) -> None:
+        t = self.t
+        tiles = [
+            ("{{SHIPPED}}", "tasks in frozen dataset v1, each answer computed from its 3D scene and proven by model-free checks", "#176EB8"),
+            ("{{GAP_ABOUT}} points", "lost by every Claude model we tested when the flat picture misleads", "#EB6834"),
+            ("{{WRONG_GRASP_RANGE}}", "wrong grasps in every hundred picks, for a robot that follows those answers", "#EB6834"),
+            ("{{HUNT_YIELD}}×", "as many traps per scene when the factory hunts for them, with the result predicted first", "#0F1016"),
+        ]  # fmt: skip
+        cells = "".join(f'<div class="tile" style="border-color:{c}"><div class="big">{t(n)}</div><div class="what">{t(w)}</div></div>' for n, w, c in tiles)
+        body = f'<div class="tiles">{cells}</div><p class="note">Every number on these slides is read from the repository’s own files.</p>'
+        self.content(1, SECTIONS[0], C_T2_FIND, "We built a factory of fresh 3D tests with proven answers", body,
+                     blob("docs/reports/v1/findings.md") + " · " + blob("docs/reports/improvements/robot_cost.md") + " · " + blob("docs/reports/improvements/hunt.md"),
+                     "We didn't find one trick question; we built a factory that makes them, {{SHIPPED}} tasks in the frozen dataset. Every Claude model we tested loses about {{GAP_ABOUT}} points when the flat picture misleads, that is {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks, and the factory can hunt for {{HUNT_YIELD}} times as many such traps.")  # fmt: skip
+
+    def differ(self) -> None:
+        t = self.t
+        rows = [
+            ("Image", "Charts, documents and diagrams", "A 3D world we fully know, seen by {{CAMERAS}} robot cameras"),
+            ("Truth", "Depth, distance, hiding and reach can’t be measured", "All exact, computed from the physics-settled scene"),
+            ("Checking", "By metadata, or by another model", "Proven twice without AI: from the scene and from the pixels"),
+            ("Variation", "Swap a colour or a word", "Clutter, stacks, containers, hiding, camera quality, viewpoint"),
+            ("Realism", "Synthetic only", "Real objects on a printed mat, photographed, with exact answers"),
+        ]  # fmt: skip
+        trs = "".join(f"<tr><th>{h}</th><td>{t(x)}</td><td>{t(y)}</td></tr>" for h, x, y in rows)
+        body = f"""<table class="cmp"><thead><tr><th></th><th>Most entries (2D)</th><th>This factory (3D robot workcell)</th></tr></thead><tbody>{trs}</tbody></table>
+<p class="note">Prior art, plainly: CLEVR rendered 3D toy shapes with program answers. We aim the idea at robots: real objects, robot cameras, robot questions, real photos.</p>"""
+        self.content(2, OPP_DIFF, C_TASK, "One dimension further than 2D entries", body, "",
+                     "Most entries generate flat images like charts and documents, where depth, distance and hiding can't be measured. We generate a 3D world we fully know, so every spatial answer is exact and checked twice without AI.")  # fmt: skip
+
+    def usp(self) -> None:
+        t = self.t
+        cols = [
+            ("known_front.jpg", "Exact truth, no AI in the answer path", "Every answer is computed from the scene file; the picture is drawn from the same file."),
+            ("hard_case.jpg", "Failures on demand, predicted first", "It hunts for scenes that fool the flat picture: {{HUNT_YIELD}}× the traps, accuracy predicted before the first render."),
+            ("real_photo.jpg", "Real photos with exact answers", "Real objects on a printed mat, photographed, and the scene rebuilt where they stand."),
+        ]  # fmt: skip
+        cells = "".join(f'<div class="col3"><img src="{self.img[i]}" alt=""><h3>{t(h)}</h3><p>{t(p)}</p></div>' for i, h, p in cols)
+        body = f'<div class="cols3">{cells}</div><p class="usp">The USP: a test no model can have memorised, with an answer key nobody has to trust.</p>'
+        self.content(2, OPP_USP, C_TASK, "Three things only a 3D factory can do", body,
+                     "Left: what the camera sees, and what the factory knows (every object’s outline). Middle: a hunted trap every Claude model we tested got wrong. Right: the real photo.",
+                     "Three things only a 3D factory can do: exact truth with no AI in the answer path, failures on demand with the result predicted first, and real photos with exact answers. That makes a test no model can have memorised, with an answer key nobody has to trust.")  # fmt: skip
+
+    def proven(self) -> None:
+        t = self.t
+        checks = "".join(f"<li>{html.escape(c)}</li>" for c in self.checks)
+        body = f"""<div class="proven">
+  <div class="left"><p class="cap">From candidate questions to shipped tasks; every drop logged with its reason</p>{chart_funnel(self.tk)}</div>
+  <div class="right">
+    <p class="cap">Checks on every task, none of them an AI</p><ol class="checks">{checks}</ol>
+    <div class="res"><b>Validation matrix.</b> {t("An agent that answers nothing scores nothing; the answer key scores full marks: on every family of {{MATRIX_SETS}} sets, {{MATRIX_TASKS}} tasks.")}</div>
+    <div class="res"><b>Mutation testing.</b> {t("{{MUT_CAUGHT}} of {{MUT_MADE}} deliberately broken answers, tasks and programs caught; {{MUT_SURVIVORS}} survivors, each named.")}</div>
+  </div>
+</div>"""
+        self.content(3, SECTIONS[2], C_VALID, "Every answer is proven twice, with no AI in the checking", body,
+                     blob("docs/VALIDATION.md") + " · " + blob("docs/reports/validation_matrix.md") + " · " + blob("docs/reports/mutation.md"),
+                     "Of {{CANDIDATES}} candidate questions, {{SHIPPED}} shipped, and every drop is logged with its reason; each answer is computed from the scene and again from the picture's own pixels. We also tested the tests: the validation matrix, and {{MUT_MADE}} deliberate faults, of which {{MUT_CAUGHT}} were caught.")  # fmt: skip
+
+    def variation(self) -> None:
+        t, i = self.t, self.img
+        cams = "".join(f'<figure><img src="{i[f"cam_{c}.jpg"]}" alt=""><figcaption>{lab}</figcaption></figure>' for c, lab in (("overhead", "Overhead"), ("front", "Front"), ("gripper", "Gripper")))
+        dials = "".join(f'<figure><img src="{i[f"dial_{c}.jpg"]}" alt=""><figcaption>{lab}</figcaption></figure>' for c, lab in (("clean", "Clean"), ("mild", "Mild"), ("harsh", "Harsh"), ("cctv", "Security camera")))
+        kinds = "".join(f"<li>{html.escape(self.kinds[f])}</li>" for f in FAMILY_ORDER)
+        body = f"""<div class="var">
+  <div class="left"><p class="cap">{t("One scene, {{CAMERAS}} robot cameras")}</p><div class="row3">{cams}</div>
+    <p class="cap">{t("The same view, {{DECK_CAMERA_QUALITY_N}} camera qualities")}</p><div class="row4">{dials}</div></div>
+  <div class="right"><p class="cap">{t("{{FAMILIES}} kinds of question")}</p><ul class="kinds">{kinds}</ul>
+    <p class="body2">{t("Dials: {{DECK_OBJECTS_RANGE}} of {{DECK_ASSETS}} everyday objects, stacks, containers, look-alikes, {{DECK_LIGHTING_N}} lighting setups. They move the models: hidden evidence costs {{HIDDEN_COST}} points, a harsh camera {{HARSH_COST}}.")}</p></div>
+</div>"""
+        self.content(3, SECTIONS[2], C_TASK, "Variation in what is tested, not in the colours", body,
+                     blob("recipes/v1.yaml") + " · " + blob("spec/families.md") + " · " + blob("docs/reports/v1/findings.md", "findings.md (breaking points)"),
+                     "The variation changes what is tested: {{FAMILIES}} kinds of question, {{CAMERAS}} robot cameras, clutter, hiding, lighting and camera quality. And the dials matter: hidden evidence costs the models {{HIDDEN_COST}} points, and a harsh camera {{HARSH_COST}}.")  # fmt: skip
+
+    def hunt(self) -> None:
+        t = self.t
+        body = f"""<div class="flowline"><span class="n">{t("{{HUNT_CANDIDATES}}")}</span> candidate scenes, screened by geometry alone <span class="arr">{svg_arrow()}</span> <span class="n">{t("{{HUNT_KEPT}}")}</span> kept, the richest in traps <span class="arr">{svg_arrow()}</span> <span class="n">{t("{{HUNT_SHIPPED}}")}</span> tasks shipped</div>
+<div class="hunt">
+  <div class="left">
+    <p class="cap">Trap tasks per rendered scene</p>{chart_yield(self.tk)}
+    <p class="body2">{t("No model’s answer is read to choose a scene. On the hunted nearest-to-the-gripper traps, the models are right only {{HUNT_NTG_RANGE}} of the time.")}</p>
+  </div>
+  <div class="right">
+    <p class="cap">Trap accuracy <span class="key k1"></span>interval <span class="key k2"></span>predicted <span class="key k3"></span>observed</p>
+    {chart_prediction(self.tk)}
+    <p class="body2">{t("Prediction committed at {{PREDICTION_COMMITTED}} on {{HUNT_DATE}}, {{HOOD_PREDICTION_LEAD_S}} seconds before the first render batch. All {{HUNT_SETTINGS}} settings landed inside it.")}</p>
+  </div>
+</div>"""
+        self.content(3, SECTIONS[2], C_TASK, "It hunts for failures, and we predicted the result first", body,
+                     blob("docs/reports/improvements/hunt.md") + " · prediction: " + blob("docs/reports/improvements/hunt_prediction.json", "hunt_prediction.json") + " (commit " + html.escape(self.tk.text("HOOD_PREDICTION_COMMIT") or "") + ")",
+                     "Hunt mode screened {{HUNT_CANDIDATES}} candidate scenes by geometry alone and kept the {{HUNT_KEPT}} richest in traps, {{HUNT_YIELD}} times as many per scene as random. We committed our prediction of each model's accuracy before the first render, and all {{HUNT_SETTINGS}} settings landed inside it.")  # fmt: skip
+
+    def real(self) -> None:
+        t, i = self.t, self.img
+        body = f"""<div class="real">
+  <div class="left"><div class="pair">
+    <figure><img src="{i['real_photo.jpg']}" alt=""><figcaption>The phone photo</figcaption></figure>
+    <figure><img src="{i['real_twin.jpg']}" alt=""><figcaption>Its twin, rebuilt as placed</figcaption></figure></div>
+    <p class="body2">Real objects on a printed mat. Its markers place the camera; each object is measured where it really stands, so the photo has exact answers.</p></div>
+  <div class="right">
+    <div class="big">{t("{{REAL_PHOTO_RIGHT}}")}</div><p class="what">{t("answers right on the photo, across the Claude settings we tested ({{REAL_RENDER_RIGHT}} on its renders)")}</p>
+    <div class="refused"><b>The refused question.</b> {t("The real tape is {{REAL_TAPE}} cm, the gap {{REAL_GAP}} cm: {{REAL_SPARE}} cm to spare, short of the {{REAL_YES_NEEDS}} cm a clear yes needs. So the factory does not ask it.")}</div>
+  </div>
+</div>"""
+        self.content(3, SECTIONS[2], C_TASK, "It holds on a real table, and says so when it can’t be sure", body,
+                     blob("docs/twins/real_h1.md") + " · in the Explorer: " + a(SITE + "/explore/?pack=real", "the real photo"),
+                     "We put real objects on a printed mat, photographed them and rebuilt the scene where they really stood, so the photo has exact answers; the Claude settings we tested got {{REAL_PHOTO_RIGHT}} answers right on it. Where the real tape left too little room to be sure, the factory refused to ask, which is the point.")  # fmt: skip
+
+    def flow(self) -> None:
+        t = self.t
+        steps = [
+            ("Recipe and seed", "What a scene may hold, and one number that fixes every draw"),
+            ("Scene file", "Every object’s shape, size and position: the truth"),
+            ("Settle and photograph", "Physics drops the objects; Blender renders {{CAMERAS}} cameras"),
+            ("Question and answer", "A program asks it and computes the answer from the scene file"),
+            ("The checks", "Recomputed from pixels, visible, one clear answer, needs the picture"),
+            ("Task package", "Image, question, answer and evidence; its ID is a content hash"),
+            ("Model answers", "Claude answers from the image; a typed checker scores it"),
+            ("Finding", "Accuracy with intervals, robot cost, the Explorer and the dataset"),
+        ]  # fmt: skip
+        boxes = "".join(f'<div class="step{" hot" if k in (1, 4) else ""}"><span class="sn">{k + 1}</span><h3>{h}</h3><p>{t(p)}</p></div>' for k, (h, p) in enumerate(steps))
+        bw, gx, bh, gy = (884 - 3 * 30) / 4, 30, 122, 46
+        arrows = []
+        for r in range(2):
+            for c in range(3):
+                x = c * (bw + gx) + bw + 4
+                y = r * (bh + gy) + bh / 2
+                arrows.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x + gx - 8:.1f}" y2="{y:.1f}" stroke="#555B66" stroke-width="2" marker-end="url(#ah)"/>')
+        x4, x5 = 3 * (bw + gx) + bw / 2, bw / 2
+        ym = bh + gy / 2
+        arrows.append(f'<path d="M{x4:.1f},{bh + 4} V{ym:.1f} H{x5:.1f} V{bh + gy - 4}" fill="none" stroke="#555B66" stroke-width="2" marker-end="url(#ah)"/>')
+        svg = f'{svg_open(884, int(2 * bh + gy), "ov")}{ARROW_DEFS}{"".join(arrows)}</svg>'
+        body = f'<div class="flow">{boxes}{svg}</div><p class="note">{t("One example: the jug and the box of slide 2 went through every step, and so did each of the {{SHIPPED}} tasks.")}</p>'
+        self.content(4, SECTIONS[3], C_IMPL, "One task’s life, from seed to finding", body,
+                     blob("docs/ARCHITECTURE.md") + " · " + blob("docs/WALKTHROUGH.md"),
+                     "Each task starts as a recipe and a seed, becomes a scene file, is settled and photographed, gets a question whose answer is computed from that file, and must pass the checks. Then models answer it, a typed checker scores them, and that becomes the finding.")  # fmt: skip
+
+    def screens(self) -> None:
+        i = self.img
+        shots = [("ch1.jpg", "The guided tour", SITE, "vtf-task-explorer.vercel.app"),
+                 ("screen_explore.jpg", "The Explorer", SITE + "/explore/", "…/explore/: every task in 3D"),
+                 ("screen_judges.jpg", "For judges", SITE + "/judges/", "…/judges/: every ask, with its proof"),
+                 ("screen_report.jpg", "The dataset report", SITE + "/report/", "…/report/: the dataset in numbers")]  # fmt: skip
+        cells = "".join(f'<figure>{a(u, f"<img src=\"{i[s]}\" alt=\"\">")}<figcaption>{h}</figcaption></figure>' for s, h, u, _ in shots)
+        links = "".join(f"<li>{a(u, html.escape(lab))}</li>" for _, _, u, lab in shots)
+        body = f"""<div class="screens"><div class="grid">{cells}</div>
+<div class="side"><p class="lead2">All live now, with no login.</p><ul class="plain links">{links}</ul>
+<p class="body2">In the Explorer, turn any scene in 3D, switch cameras, and see every model’s answer beside the truth.</p></div></div>"""
+        self.content(5, SECTIONS[4], C_IMPL, "Not a mock-up: it is live", body,
+                     "Screens taken from the live site. The dataset: " + a(HF, "huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory"),
+                     "This is not a mock-up: the guided tour, the Explorer, the judges' page and the dataset report are all live. In the Explorer you can turn any scene in 3D and see every model's answer beside the truth.")  # fmt: skip
+
+    def architecture(self) -> None:
+        t = self.t
+
+        def box(x, y, w, h, head, sub, count="", hot=False):
+            cls = "abox hot" if hot else "abox"
+            c = f'<div class="cnt" data-small="1">{t(count)}</div>' if count else ""
+            return f'<div class="{cls}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"><h3>{head}</h3><p data-small="1">{t(sub)}</p>{c}</div>'
+
+        # three rows: the truth and the two routes out of it, the programs, then the outputs
+        ya, yb, yc, h = 0, 118, 236, 90
+        boxes = [
+            box(0, ya, 112, h, "Recipe, seed", "recipes/*.yaml"),
+            box(136, ya, 124, h, "Sampler", "seeded; vtf.scene", "{{V1_GENERATED}} scenes; {{V1_SCENES}} in v1"),
+            box(284, ya, 142, h, "Scene file", "scene.json: every object, pose, camera. The truth", hot=True),
+            box(452, ya, 198, h, "Blender 5.3, own process", "settle; image, object index, depth and masks per camera", "{{HOOD_SCENES_VALIDATED}} scenes validated"),
+            box(452, yb, 198, h, "Typed programs", "{{FAMILIES}} families; the answer from the scene file (G1)", "{{CANDIDATES}} candidate questions"),
+            box(712, ya, 172, h, "Gates G2 to G7", "model-free; a second computation from the pixels", "{{HOOD_DROPS_LOGGED}} drops, each with its reason"),
+            box(712, yc, 172, h, "Task package", "image, question, answer, evidence; ID a content hash", "{{SHIPPED}} tasks"),
+            box(452, yc, 198, h, "Eval harness", "adapters, reply cache, typed scorer", "{{V1_SETTINGS}} settings × {{TASKS_PER_MODEL}} tasks"),
+            box(136, yc, 290, h, "Findings · Explorer · dataset", "report with intervals, risk cards, the 3D Explorer, Hugging Face"),
+        ]  # fmt: skip
+        L = '<line x1="{0}" y1="{1}" x2="{2}" y2="{3}" stroke="{4}" stroke-width="2" marker-end="url(#{5})"/>'
+        g, b = ("#555B66", "ah"), ("#176EB8", "ahb")
+        lines = [
+            L.format(113, 45, 132, 45, *g),
+            L.format(261, 45, 280, 45, *g),
+            L.format(427, 45, 448, 45, *b),
+            f'<path d="M355,{ya + h + 1} V{yb + 45} H448" fill="none" stroke="#176EB8" stroke-width="2" marker-end="url(#ahb)"/>',
+            L.format(651, 45, 708, 45, *g),
+            f'<path d="M651,{yb + 45} H684 V72 H708" fill="none" stroke="#555B66" stroke-width="2" marker-end="url(#ah)"/>',
+            L.format(798, ya + h + 1, 798, yc - 4, *g),
+            L.format(711, yc + 45, 654, yc + 45, *g),
+            L.format(451, yc + 45, 430, yc + 45, *g),
+        ]  # fmt: skip
+        svg = f'{svg_open(884, yc + h, "ov")}{ARROW_DEFS}{"".join(lines)}<text x="806" y="{yb + 50}" class="pass" data-small="1">pass</text></svg>'
+        body = f'<div class="arch">{svg}{"".join(boxes)}</div>'
+        self.content(6, SECTIONS[5], C_IMPL, "The scene file is the truth: image and answer both come from it", body,
+                     "The core package never imports Blender: they talk only through files. Every draw is seeded, so a task ID is a content hash. " + blob("docs/ARCHITECTURE.md"),
+                     "The scene file is the truth: Blender draws it, programs ask and answer from it, and the gates compare the two without any model. The core never imports Blender and every draw is seeded, so a task ID is a content hash.")  # fmt: skip
+
+    def technologies(self) -> None:
+        rows = [
+            ("Scenes and images", "Blender 5.3 (Cycles, rigid-body physics), Poly Haven CC0 models", "Photoreal and physically settled; no AI image generator anywhere"),
+            ("Truth and checks", "Python 3.12, pydantic, NumPy, OpenCV (ArUco markers)", "Typed contracts; answers by program; a second computation from pixels; photo registration"),
+            ("Runs anywhere", "uv (locked)" + (", Docker" if self.docker else "") + ", GitHub Actions", "One command; a clean machine rebuilds the same tasks"),
+            ("Tests", "pytest, Hypothesis, mutation testing", "The checks are checked too"),
+            ("Evaluation", "Anthropic Claude API with Message Batches; a typed scorer", "Batched at half price; every reply cached by task ID"),
+            ("Site and data", "Next.js, React, three.js on Vercel; Hugging Face Datasets", "Every task viewable in 3D; the dataset public, CC0"),
+        ]  # fmt: skip
+        trs = "".join(f"<tr><th>{h}</th><td>{x}</td><td>{y}</td></tr>" for h, x, y in rows)
+        body = f"""<table class="tech"><thead><tr><th>Layer</th><th>Technology</th><th>Why</th></tr></thead><tbody>{trs}</tbody></table>
+<p class="note"><b>Models evaluated:</b> Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 (effort high, and Opus also at xhigh). <b>Built with</b> Claude Code.</p>"""
+        self.content(7, SECTIONS[6], C_IMPL, "What it is built with, and why", body,
+                     blob("docs/TECHNICAL_EXPLANATION.md") + " · " + blob("docs/EVAL_PROTOCOL.md"),
+                     "Blender for photoreal, physics-settled scenes; Python with typed contracts for the truth and the checks; " + ("uv, Docker and GitHub Actions" if self.docker else "uv and GitHub Actions") + " so it runs anywhere. We evaluated Claude Haiku, Sonnet and Opus 5.5, and built it with Claude Code.")  # fmt: skip
+
+    def cost(self) -> None:
+        t = self.t
+        docker = f'<li>{t("The Docker check runs in {{DOCKER_CHECK_MIN}} minutes on a free GitHub machine.")}</li>' if self.docker else ""
+        body = f"""<div class="cost">
+  <div class="left"><p class="cap">To generate tasks</p><div class="big">No API key</div>
+    <ul class="plain"><li>{t("One laptop (an Apple M4 Mac): fresh clone to verified tasks in {{DECK_QUICKSTART_TIME}}.")}</li>
+    <li>{t("GitHub’s free machines rerun it in about {{DECK_RERUN_MIN}} minutes on {{DECK_RERUN_CORES}} CPU cores.")}</li>{docker}</ul></div>
+  <div class="right"><p class="cap">To evaluate: model calls, from the repository’s records</p>{chart_costs(self.tk)}
+    <p class="body2">{t("Per task: Opus 5.5 {{DECK_PER_TASK_OPUS}}, Haiku 5.5 {{DECK_PER_TASK_HAIKU}} (batched, half price). The v1 sweep, four settings on the same tasks: {{DECK_SWEEP_TOTAL}}.")}</p></div>
+</div>"""
+        self.content(8, SECTIONS[7], C_IMPL, "Free to generate, cheap to evaluate", body,
+                     blob("docs/EVAL_PROTOCOL.md", "EVAL_PROTOCOL.md (costs)") + " · " + blob("docs/reports/v1/findings.json", "findings.json (twin_flip.cost)") + " · " + blob("docs/reports/improvements/hunt.json", "hunt.json (answers.plan)") + " · " + blob("docs/reports/quickstart_check.md", "quickstart_check.md"),
+                     "Generating tasks needs no API key: one laptop goes from a fresh clone to verified tasks in {{DECK_QUICKSTART_TIME}}. Evaluating is cheap: the whole v1 sweep of four settings cost {{DECK_SWEEP_TOTAL}}.")  # fmt: skip
+
+    def evaluation(self) -> None:
+        t = self.t
+        body = f"""<div class="eval">
+  <div class="left"><p class="cap"><span class="key kb"></span>the picture agrees with the truth <span class="key ko"></span>the picture misleads</p>{chart_gap(self.tk)}</div>
+  <div class="right">
+    <p class="lead2">{t("**Thinking harder doesn’t close it.** Opus at its highest effort moves the gap by {{XHIGH_GAP_POINTS}} points ({{XHIGH_GAP_CI}}).")}</p>
+    <p class="lead2">{t("**It is the picture.** On the traps, {{DECK_TRAP_TO_IMAGE}} wrong grasps go to the object nearest in the picture; chance would give about {{DECK_TRAP_CHANCE}}.")}</p>
+    <p class="lead2">{t("**For a robot:** {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks, up to {{WRONG_GRASP_TRAPS_MAX}} on the traps.")}</p>
+  </div>
+</div>"""
+        self.content(9, REQ + " · Model evaluation", C_T2_FIND, "Every Claude model we tested loses about {{GAP_ABOUT}} points when the flat picture misleads", body,
+                     t("Same {{TASKS_PER_MODEL}} tasks for every setting, {{CONFLICT_TASKS}} of them where the picture misleads; intervals from a bootstrap over whole scenes. ") + blob("docs/reports/v1/findings.md") + " · " + blob("docs/reports/improvements/robot_cost.md"),
+                     "On the same {{TASKS_PER_MODEL}} tasks, every Claude model we tested is about {{GAP_ABOUT}} points less accurate when the flat picture misleads, and thinking harder moves the gap by {{XHIGH_GAP_POINTS}} points. For a robot that is {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks.")  # fmt: skip
+
+    def strengths(self) -> None:
+        t = self.t
+        body = f"""<div class="sw">
+  <div class="left"><p class="cap">Opus 5.5: right answers by kind of question</p>{chart_families(self.tk, self.kinds)}</div>
+  <div class="right">
+    <p class="lead2">{t("**Strong:** which is in front {{DECK_OPUS_FRONT_TO_BACK}}, counting {{DECK_OPUS_COUNT}}.")}</p>
+    <p class="lead2">{t("**Weak where a robot needs it:** nearest to the gripper {{DECK_OPUS_NEAREST_TO_GRIPPER}}, distance {{DECK_OPUS_DISTANCE}}, hidden objects {{DECK_OPUS_OCCLUSION}}.")}</p>
+    <p class="lead2">{t("**They don’t track the scene:** move one object and ask again, and both answers are right only {{TWIN_BOTH_SPAN}} of the time. A person answering blind did better: {{AUDIT_HUMAN}} against {{AUDIT_MODELS_SPAN}}.")}</p>
+    <p class="limits">Limits, said once: Claude models only; one real photo; one person’s audit.</p>
+  </div>
+</div>"""
+        self.content(9, REQ + " · Strengths and weaknesses", C_T2_FIND, "Strong on what is in front, weak where a robot needs it most", body,
+                     blob("docs/reports/v1/findings.md") + " · " + blob("docs/reports/v1/human_vs_models.md") + " · " + blob("docs/reports/v1/risk_cards.md"),
+                     "The models are strong on which object is in front and on counting, and weakest on what a robot needs most: nearest to the gripper, distance and hidden objects. Our limits, plainly: we tested Claude models only, on one real photo, with one person's blind audit.")  # fmt: skip
+
+    def repeatable(self) -> None:
+        t, tk = self.t, self.tk
+        rows = tk.value("RERUN_ROWS") or []
+        trs = "".join(f'<tr><td>{html.escape(r["truth"].replace(" (decoded pixels)", ""))}</td><td class="{"ok" if r["status"] == "match" else "diff"}">{r["status"]}</td><td>{r["n"]} of {r["of"]}</td></tr>' for r in rows)
+        dock_cmd = '<div class="cm" data-small="1"># with Docker and nothing else</div><div>docker build -t vtf .</div><div>docker run --rm vtf</div>' if self.docker else ""
+        docker_runs = ""
+        if self.docker:
+            def run(key: str, label: str) -> str:
+                url = tk.text(key)
+                return a(url, label) if url else ph(key)
+
+            docker_runs = (f'<li>{t("Docker’s check: {{DOCKER_CHECK_MIN}} min, with networking off")} ({run("DOCKER_CHECK_URL", "the run")}); '
+                           f'{t("the full run: {{DOCKER_FULL_MIN}} min")} ({run("DOCKER_FULL_URL", "the run")}); {t("image {{DOCKER_IMAGE_GB}} GB.")}</li>')  # fmt: skip
+        body = f"""<div class="rep">
+  <div class="left"><div class="term"><div class="cm" data-small="1"># on a Mac or Linux, with uv and Blender</div><div>uv run vtf quickstart</div>{dock_cmd}</div>
+    <ul class="plain"><li>{t("Our Mac: fresh clone to verified tasks in {{DECK_QUICKSTART_TIME}}.")}</li>
+    <li>{t("GitHub’s machine: about {{DECK_RERUN_MIN}} min, no key.")} {a(tk.text("DECK_RERUN_URL") or REPO, "The rerun")}</li>{docker_runs}
+    <li>{t("{{TESTS_PASSED}} tests pass.")}</li></ul></div>
+  <div class="right"><p class="cap">GitHub’s Linux machine against our Mac, same command</p>
+    <table class="match"><tbody>{trs}</tbody></table>
+    <p class="body2">Answers come from the scene file, so pixel-level differences in masks and depth never change one.</p></div>
+</div>"""
+        title = "One command, on our Mac, on GitHub’s machine, or in your Docker" if self.docker else "One command, on our Mac or on GitHub’s machine"
+        self.content(9, REQ + " · Runnable source code", C_IMPL, title, body,
+                     blob("docs/reports/improvements/rerun.md") + (" · " + blob("docs/reports/docker.md") if self.docker else "") + " · " + a(REPO + "#readme", "README quickstart"),
+                     "One command runs the whole factory on a laptop" + (", GitHub's machines rerun it with identical tasks and answers, and two Docker commands run it on any machine." if self.docker else ", and GitHub's machines rerun it with identical tasks and answers.") + " Scene files, settled scenes, task IDs and answers match exactly between our Mac and GitHub.")  # fmt: skip
+
+    def guide(self) -> None:
+        tick = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#176EB8"/><path d="M4.6,9.4 L7.6,12.3 L13.4,5.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        deliver = [
+            ("Runnable source code", a(REPO + "#readme", "the repository and its README")),
+            ("Sample outputs", a(SITE + "/explore/", "the Explorer") + " · " + a(HF, "the dataset")),
+            ("Validation evidence", blob("docs/VALIDATION_EVIDENCE.md", "VALIDATION_EVIDENCE.md")),
+            ("Technical explanation", blob("docs/TECHNICAL_EXPLANATION.md", "TECHNICAL_EXPLANATION.md")),
+            ("Walkthrough demo", a(SITE + "/film/", "the film") + " · " + a(SITE, "the guided tour")),
+        ]  # fmt: skip
+        crit = [
+            (C_IMPL, (blob("docs/reports/docker.md", "Docker run") + " · " if self.docker else "") + blob("docs/reports/improvements/rerun.md", "rerun on GitHub")),
+            (C_VALID, blob("docs/reports/validation_matrix.md", "validation matrix") + " · " + blob("docs/reports/mutation.md", "mutation testing")),
+            (C_TASK, blob("docs/reports/v1/findings.md", "findings") + " · " + a(SITE + "/explore/?view=gallery", "conflict gallery")),
+        ]  # fmt: skip
+        track2 = ("Track 2: image family, problem, pipeline, outputs, strengths and weaknesses",
+                  a(SITE + "/judges/", "each on the judges’ page"))  # fmt: skip
+        li = "".join(f'<li>{tick}<span><b>{h}</b><br>{v}</span></li>' for h, v in deliver)
+        lc = "".join(f'<li>{tick}<span><b>{h}</b><br>{v}</span></li>' for h, v in [*crit, track2])
+        body = f"""<div class="guide">
+  <div class="c1"><p class="cap">The five things to submit</p><ul class="ticks">{li}</ul></div>
+  <div class="c2"><p class="cap">How you judge</p><ul class="ticks">{lc}</ul></div>
+  <div class="c3">{a(SITE + "/judges/", qr_svg(SITE + "/judges/", 150))}<p class="qrcap" data-small="1">{a(SITE + "/judges/", "vtf-task-explorer.vercel.app<br>/judges/")}</p><p class="body2">Each row: our answer, its proof, and how to check it yourself.</p></div>
+</div>"""
+        self.content(9, REQ + " · The guide, ticked", "All three criteria", "Everything your guide asks for, in one place", body,
+                     "Repository: " + a(REPO, "github.com/Zugzwang-world/hrishikesh-visual-task-factory"),
+                     "Every deliverable and criterion in your guide is ticked here, each with its link. Scan the code for the judges' page, where each row has its proof and a way to check it yourself.")  # fmt: skip
+
+    def thanks(self) -> None:
+        n = len(self.pages) + 1
+        self.pages.append(f'<section class="page card" id="p{n}"><img class="full" src="{self.img["thanks"]}" alt="Thank you"></section>')
+        self.meta.append({"page": n, "section": 10, "kicker": "Thank you", "tag": "", "title": "Thank you",
+                          "notes": "Thank you. Everything is at vtf-task-explorer.vercel.app, and one command rebuilds it."})  # fmt: skip
+
+    # ---- the document
+
+    def html(self) -> str:
+        faces = "".join(
+            f'@font-face{{font-family:"{fam}";font-weight:{w};font-style:normal;src:url("{(FONTS / f).as_uri()}") format("truetype");}}'
+            for fam, w, f in (("League Spartan", 400, "LeagueSpartan-Regular.ttf"), ("League Spartan", 500, "LeagueSpartan-Medium.ttf"),
+                              ("League Spartan", 600, "LeagueSpartan-SemiBold.ttf"), ("League Spartan", 700, "LeagueSpartan-Bold.ttf"),
+                              ("Geist Mono", 400, "GeistMono-Regular.ttf")))  # fmt: skip
+        return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Visual Task Factory · Zugzwang</title>
+<style>{faces}{CSS}</style></head><body>{"".join(self.pages)}</body></html>"""
+
+
+def svg_arrow() -> str:
+    return '<svg width="22" height="12" viewBox="0 0 22 12"><path d="M0,6 H17 M12,1 L18,6 L12,11" fill="none" stroke="#555B66" stroke-width="2"/></svg>'
+
+
+CSS = """
+@page { size: 10in 5.625in; margin: 0; }
+:root { --ink:#0F1016; --grey:#555B66; --mute:#8A919C; --line:#D9DEE5; --light:#F2F4F7; --blue:#176EB8; --orange:#DC8335;
+        --truth:#2A78D6; --short:#EB6834; --ph:#D93B00; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:#fff; }
+body { font-family:"League Spartan"; font-weight:400; color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+a { color:var(--blue); text-decoration:none; }
+b { font-weight:600; }
+.page { position:relative; width:960px; height:540px; overflow:hidden; break-after:page; page-break-after:always; background:#fff; }
+.page:last-child { break-after:auto; page-break-after:auto; }
+.full { position:absolute; left:0; top:0; width:960px; height:540px; }
+.hdr { position:absolute; left:0; top:0; width:960px; height:58.6px; }
+.bar { position:absolute; left:-1px; top:526.5px; width:962px; height:13.5px; background:linear-gradient(45deg,#176EB8,#DC8335); }
+.frame { position:absolute; left:38px; right:38px; top:67px; bottom:20px; display:flex; flex-direction:column; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:20px; }
+.kick { font-weight:600; font-size:14.67px; color:var(--blue); line-height:1.1; }
+.tag { flex:none; font-weight:600; font-size:12px; color:var(--grey); border:1px solid var(--line); background:var(--light); border-radius:10px; padding:3px 9px 1px; line-height:1.2; white-space:nowrap; }
+.title { font-weight:500; font-size:31px; line-height:1.06; margin:6px 0 0; letter-spacing:-0.2px; }
+.body { flex:1; position:relative; margin-top:12px; min-height:0; }
+.foot { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; font-size:12px; color:var(--grey); line-height:1.25; margin-top:4px; }
+.foot .pno { color:var(--mute); }
+.ph { color:var(--ph); font-weight:600; white-space:nowrap; }
+.truth { color:var(--truth); font-weight:600; }
+.short { color:var(--short); font-weight:600; }
+.cap { font-weight:600; font-size:16px; color:var(--grey); margin:0 0 8px; line-height:1.2; }
+.note { font-size:17px; color:var(--grey); margin:14px 0 0; line-height:1.3; }
+.body2 { font-size:16px; line-height:1.3; margin:10px 0 0; color:var(--ink); }
+.lead { font-size:25px; font-weight:500; line-height:1.15; margin:0 0 14px; }
+.lead2 { font-size:18px; line-height:1.3; margin:0 0 12px; }
+.big { font-weight:600; font-size:54px; line-height:1; letter-spacing:-1px; }
+.what { font-size:17px; line-height:1.3; margin:6px 0 0; color:var(--ink); }
+ul.plain { list-style:none; padding:0; margin:12px 0 0; }
+ul.plain li { font-size:16px; line-height:1.3; margin:0 0 8px; padding-left:14px; position:relative; }
+ul.plain li::before { content:"•"; position:absolute; left:0; color:var(--blue); }
+.key { display:inline-block; width:12px; height:12px; border-radius:2px; margin:0 5px -1px 8px; }
+.key.kb { background:var(--truth); margin-left:0; } .key.ko { background:var(--short); }
+.key.k1 { background:#D6E6F5; } .key.k2 { background:var(--blue); width:3px; } .key.k3 { background:var(--ink); border-radius:6px; }
+svg.chart text { font-family:"League Spartan"; fill:var(--ink); }
+svg.chart .ax { font-size:12.5px; fill:var(--grey); }
+svg.chart .lab { font-size:16px; }
+svg.chart .val { font-size:16px; }
+svg.chart .val.in { fill:#fff; font-weight:600; }
+svg.chart .gap { font-size:17px; font-weight:600; }
+svg.chart .fn { font-size:17px; font-weight:600; fill:#fff; }
+svg.ov { position:absolute; left:0; top:0; pointer-events:none; }
+
+/* title card */
+.card .field { position:absolute; left:45px; font-weight:500; font-size:24px; color:#202729; line-height:1.2; }
+.card .field b { font-weight:600; color:var(--ink); }
+.tc-right { position:absolute; right:40px; top:330px; width:380px; text-align:right; }
+.tc-name { font-weight:600; font-size:24px; line-height:1.1; }
+.tc-line { font-size:16px; line-height:1.3; color:var(--grey); margin-top:8px; }
+.tc-url { font-size:18px; font-weight:600; margin-top:10px; }
+
+/* 2: the trap */
+.trap { display:flex; gap:26px; height:100%; }
+.trap .pic { position:relative; flex:none; border-radius:6px; overflow:hidden; }
+.trap .pic img { display:block; }
+.trap .ask { position:absolute; left:0; right:0; top:0; background:rgba(15,16,22,.86); color:#fff; font-weight:500; font-size:17px; padding:8px 12px 6px; }
+.pill { position:absolute; font-size:16px; font-weight:600; color:#fff; border-radius:6px; padding:4px 9px 2px; white-space:nowrap; }
+.pill.truthbg { background:var(--truth); } .pill.shortbg { background:var(--short); }
+.pill.tip { background:#fff; color:var(--ink); border:1.5px solid var(--ink); font-size:14px; padding:2px 7px 0; }
+.trap .side { flex:1; padding-top:6px; }
+
+/* 3: numbers */
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:16px 22px; margin-top:4px; }
+.tile { border-left:6px solid var(--blue); background:var(--light); border-radius:4px; padding:14px 18px 14px; }
+.tile .big { font-size:50px; }
+.tile .what { font-size:17px; }
+
+/* 4: comparison */
+table { border-collapse:collapse; width:100%; }
+table.cmp th, table.cmp td { text-align:left; vertical-align:middle; padding:7px 12px 5px; font-size:17px; line-height:1.25; border-bottom:1px solid var(--line); }
+table.cmp thead th { font-weight:600; font-size:16px; color:#fff; background:var(--ink); border:none; }
+table.cmp tbody th { font-weight:600; width:118px; color:var(--ink); }
+table.cmp tbody td:nth-child(2) { color:var(--grey); width:330px; }
+table.cmp tbody td:nth-child(3) { background:#EAF2FB; font-weight:500; }
+
+/* 5: three things */
+.cols3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.col3 img { width:100%; height:176px; object-fit:cover; border-radius:5px; display:block; }
+.col3 h3 { font-weight:600; font-size:19px; margin:10px 0 4px; line-height:1.15; }
+.col3 p { font-size:16px; line-height:1.3; margin:0; color:var(--ink); }
+.usp { font-weight:500; font-size:20px; margin:14px 0 0; color:var(--blue); }
+
+/* 6: proven */
+.proven { display:flex; gap:30px; height:100%; }
+.proven .left { flex:none; width:410px; }
+.proven .right { flex:1; }
+ol.checks { margin:0 0 6px; padding-left:22px; }
+ol.checks li { font-size:16px; line-height:1.24; margin:0 0 2px; }
+.res { font-size:16px; line-height:1.28; background:var(--light); border-left:4px solid var(--blue); padding:6px 10px 4px; margin-top:7px; border-radius:3px; }
+
+/* 7: variation */
+.var { display:flex; gap:26px; }
+.var .left { flex:none; width:500px; }
+.var .right { flex:1; }
+.row3, .row4 { display:flex; gap:12px; margin-bottom:10px; }
+.var figure { margin:0; }
+.row3 img { width:158px; height:118px; object-fit:cover; border-radius:4px; display:block; }
+.row4 img { width:116px; height:87px; object-fit:cover; border-radius:4px; display:block; }
+.var figcaption { font-size:16px; margin-top:3px; color:var(--grey); }
+ul.kinds { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:5px 8px; }
+ul.kinds li { font-size:16px; line-height:1.1; background:var(--light); border-radius:4px; padding:6px 7px 4px; white-space:nowrap; }
+
+/* 8: hunt */
+.hunt { display:flex; gap:28px; }
+.hunt .left { flex:none; width:420px; }
+.hunt .right { flex:1; }
+.flowline { font-size:17px; margin:0 0 16px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.flowline .n { font-weight:600; font-size:26px; }
+.flowline .arr { display:inline-flex; margin:0 2px; }
+
+/* 9: real */
+.real { display:flex; gap:26px; }
+.real .left { flex:none; width:592px; }
+.real .right { flex:1; }
+.pair { display:flex; gap:12px; }
+.pair figure { margin:0; }
+.pair img { width:290px; height:200px; object-fit:cover; border-radius:5px; display:block; }
+.pair figcaption { font-size:16px; color:var(--grey); margin-top:3px; }
+.real .big { font-size:52px; }
+.refused { margin-top:16px; font-size:16px; line-height:1.3; background:var(--light); border-left:4px solid var(--orange); padding:8px 12px 6px; border-radius:3px; }
+
+/* 10: flow */
+.flow { position:relative; display:grid; grid-template-columns:repeat(4,1fr); column-gap:30px; row-gap:46px; }
+.step { position:relative; height:122px; background:var(--light); border-radius:6px; padding:10px 12px 8px; border-top:4px solid var(--blue); }
+.step.hot { background:#EAF2FB; }
+.step .sn { position:absolute; right:10px; top:6px; font-weight:600; font-size:16px; color:var(--blue); }
+.step h3 { font-weight:600; font-size:18px; margin:0 0 4px; line-height:1.1; padding-right:16px; }
+.step p { font-size:16px; line-height:1.22; margin:0; }
+
+/* 11: screens */
+.screens { display:flex; gap:24px; }
+.screens .grid { flex:none; display:grid; grid-template-columns:276px 276px; gap:8px 14px; }
+.screens figure { margin:0; }
+.screens img { width:276px; height:155px; object-fit:cover; object-position:top; border-radius:4px; border:1px solid var(--line); display:block; }
+.screens figcaption { font-size:16px; font-weight:600; margin-top:3px; line-height:1.2; white-space:nowrap; }
+ul.links li { font-size:16px; margin-bottom:6px; }
+.screens .side { flex:1; padding-top:4px; }
+
+/* 12: architecture */
+.arch { position:relative; width:884px; height:326px; }
+svg.ov text.pass { font-family:"League Spartan"; font-size:13px; fill:#555B66; }
+.abox { position:absolute; background:var(--light); border:1px solid var(--line); border-radius:6px; padding:7px 9px 5px; }
+.abox.hot { background:#EAF2FB; border:2px solid var(--blue); }
+.abox h3 { font-weight:600; font-size:16px; margin:0; line-height:1.1; }
+.abox p { font-size:13px; margin:2px 0 0; line-height:1.15; color:var(--grey); }
+.abox .cnt { font-size:12.5px; font-weight:600; color:var(--blue); margin-top:3px; line-height:1.15; }
+
+/* 13: technologies */
+table.tech th, table.tech td { text-align:left; vertical-align:top; padding:7px 10px 5px; font-size:16px; line-height:1.22; border-bottom:1px solid var(--line); }
+table.tech thead th { color:#fff; background:var(--ink); font-weight:600; border:none; }
+table.tech tbody th { font-weight:600; width:160px; }
+table.tech tbody td:nth-child(2) { width:350px; }
+table.tech tbody td:nth-child(3) { color:var(--grey); }
+
+/* 14: cost */
+.cost { display:flex; gap:30px; }
+.cost .left { flex:none; width:350px; background:var(--light); border-radius:6px; padding:14px 18px; }
+.cost .left .big { font-size:46px; color:var(--blue); }
+.cost .right { flex:1; }
+
+/* 15, 16: findings */
+.eval, .sw { display:flex; gap:28px; }
+.eval .left { flex:none; width:500px; }
+.sw .left { flex:none; width:540px; }
+.eval .right, .sw .right { flex:1; padding-top:4px; }
+.sw .lead2, .eval .lead2 { font-size:17px; }
+.limits { font-size:16px; font-weight:600; color:var(--grey); border-top:1px solid var(--line); padding-top:8px; margin:6px 0 0; }
+
+/* 17: repeatable */
+.rep { display:flex; gap:28px; }
+.rep .left { flex:none; width:430px; }
+.rep .right { flex:1; }
+.term { background:#14171F; color:#E6E9EF; border-radius:6px; padding:12px 16px 10px; font-family:"Geist Mono"; font-size:16px; line-height:1.45; }
+.term .cm { color:#8A93A3; font-size:13px; }
+table.match td { font-size:16px; padding:7px 8px 5px; border-bottom:1px solid var(--line); }
+table.match td.ok { color:var(--blue); font-weight:600; }
+table.match td.diff { color:var(--ink); font-weight:600; }
+
+/* 18: the guide */
+.guide { display:flex; gap:22px; }
+.guide .c1 { flex:none; width:340px; } .guide .c2 { flex:none; width:300px; } .guide .c3 { flex:1; text-align:center; }
+ul.ticks { list-style:none; padding:0; margin:0; }
+ul.ticks li { display:flex; gap:9px; align-items:flex-start; font-size:16px; line-height:1.22; margin:0 0 9px; }
+ul.ticks li svg { flex:none; margin-top:1px; }
+.qrcap { font-size:13px; font-weight:600; margin:6px 0 0; line-height:1.25; }
+"""
+
+
+# --------------------------------------------------------------------------- print and check
+
+
+def render(doc: str, pdf: Path) -> dict[str, Any]:
+    from playwright.sync_api import sync_playwright
+
+    page_file = WORK / "deck.html"
+    page_file.write_text(doc, encoding="utf-8")
+    pages_dir = BUILD / "pages"
+    pages_dir.mkdir(parents=True, exist_ok=True)
+    for old in pages_dir.glob("page_*.png"):
+        old.unlink()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 960, "height": 540}, device_scale_factor=2)
+        page.goto(page_file.as_uri(), wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")
+        fonts = page.evaluate("[...document.fonts].map(f => [f.family, f.weight, f.status])")
+        checks = page.evaluate(CHECK_JS)
+        for i, el in enumerate(page.query_selector_all("section.page"), 1):
+            el.screenshot(path=str(pages_dir / f"page_{i:02d}.png"))
+        page.emulate_media(media="print")
+        page.pdf(path=str(pdf), width="10in", height="5.625in", print_background=True, prefer_css_page_size=True,
+                 margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}, tagged=True, outline=True)  # fmt: skip
+        browser.close()
+    pin_dates(pdf)
+    checks["fonts_loaded"] = [f for f in fonts if f[2] == "loaded"]
+    checks["fonts_failed"] = [f for f in fonts if f[2] != "loaded"]
+    return checks
+
+
+def pin_dates(pdf: Path) -> None:
+    """Chromium stamps the print time; stamp the time of the last commit of the deck's inputs instead,
+    so the same inputs give the same bytes (the dates are the only part that changed between builds)."""
+    import subprocess
+    from datetime import UTC, datetime
+
+    inputs = ["scripts/build_slides.py", "web/public/site/numbers.json", "docs/slides/src", "docs/slides/fonts",
+              "docs/slides/template", "web/content/story"]  # fmt: skip
+    try:
+        iso = subprocess.run(["git", "log", "-1", "--format=%cI", "--", *inputs], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout.strip()  # fmt: skip
+        when = datetime.fromisoformat(iso).astimezone(UTC)
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return
+    stamp = when.strftime("D:%Y%m%d%H%M%S+00'00'").encode()
+
+    def sub(m: re.Match) -> bytes:
+        new = b"/" + m.group(1) + b" (" + stamp + b")"
+        return new if len(new) == len(m.group(0)) else m.group(0)  # same length: the xref offsets stay valid
+
+    pdf.write_bytes(re.sub(rb"/(CreationDate|ModDate) \(D:\d{14}[^)]*\)", sub, pdf.read_bytes()))
+
+
+CHECK_JS = """() => {
+  const out = {text: [], overflow: []};
+  const pages = [...document.querySelectorAll('section.page')];
+  pages.forEach((pg, i) => {
+    const pr = pg.getBoundingClientRect();
+    const w = document.createTreeWalker(pg, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.textContent.trim()) continue;
+      const el = n.parentElement;
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      const svg = el.closest('svg');
+      if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) px *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      out.text.push({page: i + 1, pt: Math.round(px * 0.75 * 100) / 100, small: !!el.closest('[data-small]'), text: n.textContent.trim().slice(0, 50)});
+    }
+    pg.querySelectorAll('*').forEach(el => {
+      if (el.closest('.full')) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (r.left < pr.left - 1 || r.right > pr.right + 1 || r.top < pr.top - 1 || r.bottom > pr.bottom + 1)
+        if (!el.classList.contains('bar')) out.overflow.push({page: i + 1, el: el.tagName + '.' + (el.getAttribute('class') || ''), why: 'outside the page'});
+    });
+    const body = pg.querySelector('.body'), foot = pg.querySelector('.foot');
+    if (body) {
+      const br = body.getBoundingClientRect();
+      body.querySelectorAll('*').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height && r.bottom > br.bottom + 1) out.overflow.push({page: i + 1, el: el.tagName + '.' + (el.getAttribute('class') || ''), why: `below the body by ${Math.round(r.bottom - br.bottom)}px`});
+        if (r.width && r.height && r.right > br.right + 1) out.overflow.push({page: i + 1, el: el.tagName + '.' + (el.getAttribute('class') || ''), why: `right of the body by ${Math.round(r.right - br.right)}px`});
+      });
+    }
+    if (foot) { const fr = foot.getBoundingClientRect(); if (fr.bottom - pr.top > 526) out.overflow.push({page: i + 1, el: 'foot', why: `foot reaches ${Math.round(fr.bottom - pr.top)}px (bar at 526.5)`}); }
+  });
+  return out;
+}"""
+
+
+def contact_sheet(n: int) -> Path:
+    pages = [Image.open(BUILD / "pages" / f"page_{i:02d}.png").convert("RGB") for i in range(1, n + 1)]
+    cols, tw, th, pad = 4, 480, 270, 12
+    rows = (n + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * (tw + pad) + pad, rows * (th + pad) + pad), (200, 204, 210))
+    for i, p in enumerate(pages):
+        sheet.paste(p.resize((tw, th), Image.LANCZOS), (pad + (i % cols) * (tw + pad), pad + (i // cols) * (th + pad)))
+    out = BUILD / "contact.png"
+    sheet.save(out, optimize=True)
+    return out
+
+
+def pdf_facts(pdf: Path) -> dict[str, Any]:
+    from pypdf import PdfReader
+
+    r = PdfReader(str(pdf))
+    text = [p.extract_text() or "" for p in r.pages]
+    links, fonts = [], {}
+    for i, p in enumerate(r.pages, 1):
+        for an in p.get("/Annots") or []:
+            o = an.get_object()
+            uri = (o.get("/A") or {}).get("/URI")
+            if uri:
+                links.append((i, str(uri)))
+        res = p.get("/Resources") or {}
+        for _, f in ((res.get("/Font") or {}).items()):
+            f = f.get_object()
+            desc = f.get("/FontDescriptor")
+            if desc is None and "/DescendantFonts" in f:
+                desc = f["/DescendantFonts"][0].get_object().get("/FontDescriptor")
+            desc = desc.get_object() if desc is not None else {}
+            fonts[str(f.get("/BaseFont"))] = any(k in desc for k in ("/FontFile", "/FontFile2", "/FontFile3"))
+    return {"pages": len(r.pages), "text": text, "links": links, "fonts": fonts}
+
+
+def check_links(links: list[tuple[int, str]]) -> dict[str, list]:
+    ok, bad, pending = [], [], []
+    seen: dict[str, int] = {}
+    for _, url in links:
+        if url in seen:
+            continue
+        code = 0
+        for method in ("HEAD", "GET"):
+            try:
+                req = urllib.request.Request(url, method=method, headers={"User-Agent": "vtf-deck-check/1.0"})
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    code = resp.status
+            except urllib.error.HTTPError as e:
+                code = e.code
+            except OSError:
+                code = -1
+            if code and code < 400:
+                break
+        seen[url] = code
+        if code and 0 < code < 400:
+            ok.append([url, code])
+        elif url.startswith(BLOB) or url == SITE + "/film/":
+            pending.append([url, code])  # documents and pages other lanes add tonight
+        else:
+            bad.append([url, code])
+    return {"ok": ok, "pending_other_lanes": pending, "failed": bad}
+
+
+def write_notes(deck: Deck) -> None:
+    lines = ["# Speaker notes for the deck",
+             "",
+             "What the founder says on each slide, two sentences each. Generated by `uv run scripts/build_slides.py` "
+             "with docs/slides/vtf_deck.pdf, from the same numbers; do not edit by hand.",
+             ""]  # fmt: skip
+    for m in deck.meta:
+        if m["section"] in (0, 10):
+            lines += [f"## {m['page']}. {m['kicker']}", ""]
+        else:
+            lines += [f"## {m['page']}. {m['title']}", "", f"*{m['kicker']}*", ""]
+        lines += [plain(deck.tk, m["notes"]), ""]
+    NOTES.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check-links", action="store_true", help="also ask every address in the PDF (needs the network)")
+    ap.add_argument("--without-docker", action="store_true", help="drop the Docker claims (only if its run is not green)")
+    args = ap.parse_args()
+    return build(check_links_too=args.check_links, docker=not args.without_docker)
+
+
+def build(n: Any = None, check_links_too: bool = False, docker: bool = True) -> int:
+    """Rebuild the PDF and the notes; print the checks. `n` is accepted for scripts/refresh_numbers.py
+    (the deck reads numbers.json itself). VTF_DECK_WITHOUT_DOCKER=1 has the effect of --without-docker."""
+    docker = docker and os.environ.get("VTF_DECK_WITHOUT_DOCKER") != "1"
+    WORK.mkdir(parents=True, exist_ok=True)
+    tk = Tokens()
+    deck = Deck(tk, docker)
+    doc = deck.build()
+    write_notes(deck)
+    for m in deck.meta:  # notes may name tokens the slides do not
+        plain(tk, m["notes"])
+    checks = render(doc, OUT)
+    sheet = contact_sheet(len(deck.pages))
+    facts = pdf_facts(OUT)
+    size = OUT.stat().st_size
+    sections = [m["section"] for m in deck.meta]
+    order_ok = sections == sorted(sections) and set(range(1, 10)) <= set(sections)
+    body_min = min((x["pt"] for x in checks["text"] if not x["small"]), default=0)
+    small_min = min((x["pt"] for x in checks["text"] if x["small"]), default=0)
+    too_small = [x for x in checks["text"] if (not x["small"] and x["pt"] < 12) or x["pt"] < 9]
+    left = sorted(tk.missing)
+    in_pdf = sorted({k for page in facts["text"] for k in TOK.findall(page)})
+    report: dict[str, Any] = {
+        "pdf": str(OUT.relative_to(ROOT)), "bytes": size, "mb": round(size / 1e6, 2), "pages": facts["pages"],
+        "sections_in_order": order_ok,
+        "kickers": [f"{m['page']:>2} {m['kicker']} | {m['title']}" for m in deck.meta],
+        "text_floor_pt": {"body": body_min, "labels_and_sources": small_min, "rule": "body >= 12 pt; labels, tags and source lines >= 9 pt"},
+        "too_small": too_small, "overflow": checks["overflow"],
+        "fonts_embedded": facts["fonts"], "fonts_failed_to_load": checks["fonts_failed"],
+        "links": sorted({u for _, u in facts["links"]}),
+        "tokens_unresolved": left, "tokens_in_pdf_text": in_pdf,
+        "contact_sheet": str(sheet.relative_to(ROOT)),
+    }  # fmt: skip
+    if check_links_too:
+        report["link_check"] = check_links(facts["links"])
+    (BUILD / "checks.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    print(f"{OUT.relative_to(ROOT)}: {facts['pages']} pages, {size / 1e6:.2f} MB; notes: {NOTES.relative_to(ROOT)}; contact sheet: {sheet.relative_to(ROOT)}")
+    print(f"sections in the template's order: {'yes' if order_ok else 'NO'}")
+    print(f"smallest text: body {body_min} pt, labels and sources {small_min} pt" + (f"; UNDER THE FLOOR: {len(too_small)}" if too_small else ""))
+    print(f"fonts embedded: {all(facts['fonts'].values())} ({', '.join(sorted(facts['fonts']))})")
+    if checks["overflow"]:
+        print(f"OVERFLOW: {json.dumps(checks['overflow'][:12])}")
+    if "link_check" in report:
+        lc = report["link_check"]
+        print(f"links: {len(lc['ok'])} answer, {len(lc['pending_other_lanes'])} not there yet (other lanes' files), {len(lc['failed'])} failed {lc['failed']}")
+    print(f"tokens unresolved: {', '.join(left) if left else 'none'}")
+    return 0
+
+
 if __name__ == "__main__":
-    build()
+    sys.exit(main())

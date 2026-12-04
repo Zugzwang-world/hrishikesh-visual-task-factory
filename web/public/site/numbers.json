@@ -933,6 +933,371 @@
   "source": "docs/reports/v1/findings.json",
   "key": "models.claude-opus-5-5.acc.by_conflict.conflict.n"
  },
+ "DECK_ACC_BY_FAMILY": {
+  "value": {
+   "containment": {
+    "n": 149,
+    "claude-haiku-5-5": 52,
+    "claude-sonnet-5-5": 60,
+    "claude-opus-5-5": 64,
+    "claude-opus-5-5-xhigh": 63
+   },
+   "count": {
+    "n": 151,
+    "claude-haiku-5-5": 64,
+    "claude-sonnet-5-5": 76,
+    "claude-opus-5-5": 80,
+    "claude-opus-5-5-xhigh": 76
+   },
+   "count_attribute": {
+    "n": 156,
+    "claude-haiku-5-5": 70,
+    "claude-sonnet-5-5": 74,
+    "claude-opus-5-5": 72,
+    "claude-opus-5-5-xhigh": 72
+   },
+   "distance": {
+    "n": 124,
+    "claude-haiku-5-5": 16,
+    "claude-sonnet-5-5": 26,
+    "claude-opus-5-5": 51,
+    "claude-opus-5-5-xhigh": 55
+   },
+   "free_space": {
+    "n": 148,
+    "claude-haiku-5-5": 69,
+    "claude-sonnet-5-5": 72,
+    "claude-opus-5-5": 72,
+    "claude-opus-5-5-xhigh": 76
+   },
+   "front_to_back": {
+    "n": 153,
+    "claude-haiku-5-5": 75,
+    "claude-sonnet-5-5": 85,
+    "claude-opus-5-5": 89,
+    "claude-opus-5-5-xhigh": 93
+   },
+   "gripper_view": {
+    "n": 49,
+    "claude-haiku-5-5": 45,
+    "claude-sonnet-5-5": 63,
+    "claude-opus-5-5": 59,
+    "claude-opus-5-5-xhigh": 61
+   },
+   "nearest_to_gripper": {
+    "n": 151,
+    "claude-haiku-5-5": 26,
+    "claude-sonnet-5-5": 46,
+    "claude-opus-5-5": 46,
+    "claude-opus-5-5-xhigh": 49
+   },
+   "occlusion": {
+    "n": 77,
+    "claude-haiku-5-5": 27,
+    "claude-sonnet-5-5": 47,
+    "claude-opus-5-5": 52,
+    "claude-opus-5-5-xhigh": 52
+   },
+   "reachability": {
+    "n": 110,
+    "claude-haiku-5-5": 46,
+    "claude-sonnet-5-5": 59,
+    "claude-opus-5-5": 61,
+    "claude-opus-5-5-xhigh": 61
+   },
+   "relation": {
+    "n": 153,
+    "claude-haiku-5-5": 33,
+    "claude-sonnet-5-5": 52,
+    "claude-opus-5-5": 58,
+    "claude-opus-5-5-xhigh": 57
+   },
+   "support": {
+    "n": 146,
+    "claude-haiku-5-5": 58,
+    "claude-sonnet-5-5": 66,
+    "claude-opus-5-5": 66,
+    "claude-opus-5-5-xhigh": 67
+   }
+  },
+  "text": "",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.<setting>.acc.by_family.<family>.{accuracy,n}"
+ },
+ "DECK_ASSETS": {
+  "value": 44,
+  "text": "44",
+  "source": "assets/manifest.yaml",
+  "key": "assets (count)"
+ },
+ "DECK_CAMERA_QUALITY_N": {
+  "value": 4,
+  "text": "four",
+  "source": "recipes/v1.yaml",
+  "key": "cameras.quality.weights (count)"
+ },
+ "DECK_GAP_CI": {
+  "value": [
+   {
+    "setting": "claude-haiku-5-5",
+    "label": "Haiku 5.5",
+    "agree": 55,
+    "agree_ci95": [
+     51,
+     59
+    ],
+    "conflict": 30,
+    "conflict_ci95": [
+     25,
+     36
+    ]
+   },
+   {
+    "setting": "claude-sonnet-5-5",
+    "label": "Sonnet 5.5",
+    "agree": 68,
+    "agree_ci95": [
+     65,
+     72
+    ],
+    "conflict": 44,
+    "conflict_ci95": [
+     38,
+     51
+    ]
+   },
+   {
+    "setting": "claude-opus-5-5",
+    "label": "Opus 5.5",
+    "agree": 72,
+    "agree_ci95": [
+     68,
+     76
+    ],
+    "conflict": 46,
+    "conflict_ci95": [
+     40,
+     52
+    ]
+   },
+   {
+    "setting": "claude-opus-5-5-xhigh",
+    "label": "Opus 5.5, thinking harder",
+    "agree": 74,
+    "agree_ci95": [
+     70,
+     77
+    ],
+    "conflict": 48,
+    "conflict_ci95": [
+     42,
+     55
+    ]
+   }
+  ],
+  "text": "",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.<setting>.acc.by_conflict.{no_conflict,conflict}.{accuracy,ci95}"
+ },
+ "DECK_HUNT_COST": {
+  "value": 9.03,
+  "text": "$9.03",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "answers.plan.cost_usd"
+ },
+ "DECK_LIGHTING_N": {
+  "value": 4,
+  "text": "four",
+  "source": "recipes/v1.yaml",
+  "key": "lighting.conditions (count)"
+ },
+ "DECK_OBJECTS_RANGE": {
+  "value": [
+   3,
+   25
+  ],
+  "text": "3 to 25",
+  "source": "recipes/v1.yaml",
+  "key": "objects.clutter.<level>.count (min to max)"
+ },
+ "DECK_OPUS_CONTAINMENT": {
+  "value": 64,
+  "text": "64%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.containment.accuracy"
+ },
+ "DECK_OPUS_COUNT": {
+  "value": 80,
+  "text": "80%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.count.accuracy"
+ },
+ "DECK_OPUS_COUNT_ATTRIBUTE": {
+  "value": 72,
+  "text": "72%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.count_attribute.accuracy"
+ },
+ "DECK_OPUS_DISTANCE": {
+  "value": 51,
+  "text": "51%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.distance.accuracy"
+ },
+ "DECK_OPUS_FREE_SPACE": {
+  "value": 72,
+  "text": "72%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.free_space.accuracy"
+ },
+ "DECK_OPUS_FRONT_TO_BACK": {
+  "value": 89,
+  "text": "89%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.front_to_back.accuracy"
+ },
+ "DECK_OPUS_GRIPPER_VIEW": {
+  "value": 59,
+  "text": "59%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.gripper_view.accuracy"
+ },
+ "DECK_OPUS_NEAREST_TO_GRIPPER": {
+  "value": 46,
+  "text": "46%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.nearest_to_gripper.accuracy"
+ },
+ "DECK_OPUS_OCCLUSION": {
+  "value": 52,
+  "text": "52%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.occlusion.accuracy"
+ },
+ "DECK_OPUS_REACHABILITY": {
+  "value": 61,
+  "text": "61%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.reachability.accuracy"
+ },
+ "DECK_OPUS_RELATION": {
+  "value": 58,
+  "text": "58%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.relation.accuracy"
+ },
+ "DECK_OPUS_SUPPORT": {
+  "value": 66,
+  "text": "66%",
+  "source": "docs/reports/v1/findings.json",
+  "key": "models.claude-opus-5-5.acc.by_family.support.accuracy"
+ },
+ "DECK_PER_TASK": {
+  "value": {
+   "claude-haiku-5-5": 0.000174,
+   "claude-sonnet-5-5": 0.00271,
+   "claude-opus-5-5": 0.005435
+  },
+  "text": "Haiku 5.5 $0.0002, Sonnet 5.5 $0.0027, Opus 5.5 $0.0054",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "answers.plan.per_task_usd.<setting>"
+ },
+ "DECK_PER_TASK_HAIKU": {
+  "value": 0.000174,
+  "text": "$0.0002",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "answers.plan.per_task_usd.claude-haiku-5-5"
+ },
+ "DECK_PER_TASK_OPUS": {
+  "value": 0.005435,
+  "text": "$0.0054",
+  "source": "docs/reports/improvements/hunt.json",
+  "key": "answers.plan.per_task_usd.claude-opus-5-5"
+ },
+ "DECK_QUICKSTART_TIME": {
+  "value": 255,
+  "text": "4 min 15 s",
+  "source": "docs/reports/quickstart_check.md",
+  "key": "'Total … minutes … seconds from `git clone` to a verified run' (run 2)"
+ },
+ "DECK_RERUN_CORES": {
+  "value": 4,
+  "text": "4",
+  "source": "docs/reports/improvements/rerun.md",
+  "key": "'… CPU cores' (first run)"
+ },
+ "DECK_RERUN_MIN": {
+  "value": 50,
+  "text": "50",
+  "source": "docs/reports/improvements/rerun.md",
+  "key": "'About … minutes' (first run)"
+ },
+ "DECK_RERUN_URL": {
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/46633525367",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/46633525367",
+  "source": "docs/reports/improvements/rerun.md",
+  "key": "## First run: the run link"
+ },
+ "DECK_SWEEP_COST": {
+  "value": {
+   "claude-haiku-5-5": {
+    "label": "Haiku 5.5",
+    "tasks": 1567,
+    "usd": 0.23
+   },
+   "claude-sonnet-5-5": {
+    "label": "Sonnet 5.5",
+    "tasks": 1567,
+    "usd": 6.96
+   },
+   "claude-opus-5-5": {
+    "label": "Opus 5.5",
+    "tasks": 1567,
+    "usd": 7.2
+   },
+   "claude-opus-5-5-xhigh": {
+    "label": "Opus 5.5, thinking harder",
+    "tasks": 1567,
+    "usd": 11.52
+   }
+  },
+  "text": "Haiku 5.5 $0.23, Sonnet 5.5 $6.96, Opus 5.5 $7.20, Opus 5.5, thinking harder $11.52",
+  "source": "docs/EVAL_PROTOCOL.md",
+  "key": "## Costs (table: Model | Tasks | ... | Cost)"
+ },
+ "DECK_SWEEP_TOTAL": {
+  "value": 25.9,
+  "text": "$25.90",
+  "source": "docs/EVAL_PROTOCOL.md",
+  "key": "'The sweep came to $…'"
+ },
+ "DECK_TRAP_CHANCE": {
+  "value": 18,
+  "text": "18%",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "findings_section.text ('where chance would give about …%')"
+ },
+ "DECK_TRAP_TO_IMAGE": {
+  "value": [
+   64,
+   77
+  ],
+  "text": "64 of 77",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "findings_section.text ('… of … across the four settings go to the object nearest in the image')"
+ },
+ "DECK_TWIN_ANSWERS": {
+  "value": 1920,
+  "text": "1,920",
+  "source": "docs/reports/v1/findings.json",
+  "key": "twin_flip.cost.answers"
+ },
+ "DECK_TWIN_COST": {
+  "value": 7.02,
+  "text": "$7.02",
+  "source": "docs/reports/v1/findings.json",
+  "key": "twin_flip.cost.total_usd"
+ },
  "DIAL_CURVES": {
   "value": {
    "objects": {
