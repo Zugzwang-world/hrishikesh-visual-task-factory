@@ -69,6 +69,29 @@ def _real_faults(r: dict[str, Any]) -> list[str]:
     return out
 
 
+def _g3_note(g: dict) -> str:
+    ex = [e for e in g["baseline"]["excluded_tasks"] if "G3" in e["failed"]]
+    if not ex:
+        return ""
+    old = sum(bool(e.get("g3_passes_without_frame_share")) for e in ex)
+    return (f" Today's G3 rejects what it let through: in layer 2's sample, {len(ex)} unmutated "
+            f"v1 tasks fail today's G3, and {old} of them pass G3 when it is run the old way "
+            "(visibility inside the frame only).")
+
+
+def _audit_measured() -> dict[str, int]:
+    """v1 tasks each audit fault touched, from docs/reports/v1/audit_robustness.json."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "docs/reports/v1/audit_robustness.json"
+    if not path.is_file():
+        return {}
+    pats = json.loads(path.read_text()).get("patterns", {})
+    keys = {"audit.free_space_between": "blocker_leaves_room", "audit.g3_frame_cut": "frame_cut"}
+    return {k: pats[v]["v1_tasks"] for k, v in keys.items() if v in pats}
+
+
 def _same(f: dict) -> int:
     return f["recompute_tasks"] - f["recompute_disagree"] - f["recompute_rejects"]
 
@@ -164,11 +187,18 @@ def format_markdown(r: dict[str, Any]) -> str:
             "on today's code and only those are mutated.",
         ]
         if b["excluded"]:
-            out.append(f" The other {b['excluded']} do not, for these reasons: "
-                       + ", ".join(f"`{k}` x{v}" for k, v in b["excluded_reasons"].items())
-                       + " (v1 was validated by validate 0.2.1 and programs 0.2.2; today's "
-                       "G3 counts the part of an object outside the frame, and today's "
-                       "free-space program finds room beside a blocker).")
+            reasons = b["excluded_reasons"]
+            why = []
+            if any(k.startswith("G3") for k in reasons):
+                why.append("today's G3 counts the part of an object outside the frame (the "
+                           "audit's G3 fault, fixed in validate 0.3.0)")
+            if any(not k.startswith("G3") for k in reasons):
+                why.append("today's programs differ from the ones that made these tasks (for "
+                           "free space: room beside a blocker, programs 0.4.0)")
+            out.append(f" The other {b['excluded']} do not: "
+                       + ", ".join(f"`{k}` x{v}" for k, v in reasons.items())
+                       + ". These are not mutants: the tasks were made by older code, and "
+                       + "; ".join(why) + ".")
         out += [
             "",
             "| Mutant | Must fail | Made | Caught | By the gates | By the expected gate | "
@@ -222,8 +252,11 @@ def format_markdown(r: dict[str, Any]) -> str:
                     f"{_n(ic.get('seed_matches', 0))} seeds match their settled scene files."]
         g8 = g.get("g8")
         if g8:
-            out += ["", "**G8 (physical twin)** needs photos, so it is not re-run here; its "
-                    "negative controls are on file."]
+            have = any(k in g8 for k in ("digital", "real_photo_planned", "real_photo_as_placed"))
+            out += ["", "**G8 (physical twin)** needs photos, so it is not re-run here; "
+                    + ("its negative controls are on file:" if have else
+                       "its records are not in this run's out/ folder (they live in the main "
+                       "checkout: docs/twins/g8_digital_check.md, docs/twins/real_h1.md).")]
             if "digital" in g8:
                 d = g8["digital"]
                 out.append(f"- Digital twins: {d['misplaced_rejected']} of "
@@ -286,6 +319,7 @@ def format_markdown(r: dict[str, Any]) -> str:
                     "no change to shipped code) they would survive. Each of those tests names "
                     "the fault it kills."]
         out += ["", "## The two faults the founder's blind audit found", ""]
+        measured = _audit_measured()
         for f in p["audit"]:
             tests = (f.get("tests") or {}).get("failed") or []
             out.append(
@@ -298,7 +332,11 @@ def format_markdown(r: dict[str, Any]) -> str:
                    f"recomputed answers match v1's on {_same(f)}"
                    if f.get("recompute_tasks") else "")
                 + f". Named tests: {', '.join('`' + x + '`' for x in f.get('named_tests', []))}."
-                + f" What it touched in v1 is measured in `{f.get('measured')}`."
+                + (f" In v1 it touched {measured[f['id']]} of the 3,181 tasks "
+                   f"(`{f.get('measured')}`)." if f["id"] in measured else
+                   f" What it touched in v1 is measured in `{f.get('measured')}`.")
+                + (_g3_note(L["gates"]) if f["id"] == "audit.g3_frame_cut" and "gates" in L
+                   else "")
             )
         out.append("")
     secs = r.get("seconds", {})

@@ -125,7 +125,12 @@ def _worker(argv: list[str]) -> int:
         _install_patch(spec["module"], spec["patched_file"])
     if mode == "pytest":
         import pytest
+        from hypothesis import settings
 
+        # Property tests draw seeded examples and keep no example database, so whether a fault
+        # is caught does not depend on the run before it.
+        settings.register_profile("mutation", derandomize=True, database=None)
+        settings.load_profile("mutation")
         return int(pytest.main(rest))
     if mode == "recompute":
         out = _recompute(spec)
@@ -984,8 +989,11 @@ def layer_gates(run: Path, work: Path, per_family: int) -> dict:
         base = bases[row.scene_id]
         ev = lab.evaluate(lab.overlay(base, f"m/{row.task_id}/unmutated", {}), row.path)
         if ev["failed"] or ev["outside"]:
-            excluded.append({"task_id": row.task_id, "family": row.family,
-                             "failed": ev["failed"], "outside": ev["outside"]})  # fmt: skip
+            rec = {"task_id": row.task_id, "family": row.family, "failed": ev["failed"],
+                   "outside": ev["outside"]}
+            if "G3" in ev["failed"]:  # the audit's G3 fault: would v1's rule have passed it?
+                rec["g3_passes_without_frame_share"] = _g3_without_frame_share(ev)
+            excluded.append(rec)
             continue
         others = [s for s in scene_order if s != row.scene_id]
         other = None
@@ -1058,6 +1066,21 @@ def layer_gates(run: Path, work: Path, per_family: int) -> dict:
     }  # fmt: skip
 
 
+def _g3_without_frame_share(ev: dict) -> bool:
+    """G3 as validate 0.2.1 ran it (visibility inside the frame only) on an evaluated copy."""
+    from vtf.validate.gates import g3_evidence_visible as g3
+
+    ctx, settled, result = ev["ctx"], ev["settled"], ev["result"]
+    if result is None:
+        return False
+    old = g3.visibility_table(ctx.passes.index, ctx.passes.amodal,
+                              [o.pass_index for o in settled.objects])  # fmt: skip
+    task = ev["task"]
+    return g3.check_g3(result.evidence_object_ids, {o.id: o.pass_index for o in settled.objects},
+                       old, family=task.family, params=task.program.params,
+                       scene=settled).passed  # fmt: skip
+
+
 GATE_CAUSES: dict[str, str] = {
     **KNOWN,
     "moved_non_evidence": "An object moved in the settled scene file stopped being evidence (the "
@@ -1112,11 +1135,12 @@ def identity_census(run: Path) -> dict:
     return dict(c)
 
 
-def g8_records() -> dict:
-    """G8 (physical twin) is not re-run here (it needs photos): the records it already holds."""
+def g8_records(out_dir: Path) -> dict:
+    """G8 (physical twin) is not re-run here (it needs photos): the records it already holds,
+    read from the out/ folder the run sits in."""
     out: dict[str, Any] = {"note": "G8 compares a real photo with its layout; its negative "
                            "controls are on file and are cited, not re-run."}  # fmt: skip
-    digital = ROOT / "out/twins_digital/g8_check.json"
+    digital = out_dir / "twins_digital/g8_check.json"
     if digital.is_file():
         s = json.loads(digital.read_text())["summary"]
         out["digital"] = {"source": "out/twins_digital/g8_check.json "
@@ -1126,14 +1150,14 @@ def g8_records() -> dict:
                           "misplaced_error_mm": s["misplaced_object_error_mm"],
                           "correct_views": s["correct_views"],
                           "correct_pass": s["correct_pass"]}  # fmt: skip
-    planned = ROOT / "out/twins_real/planned/summary.json"
+    planned = out_dir / "twins_real/planned/summary.json"
     if planned.is_file():
         p = json.loads(planned.read_text())
         out["real_photo_planned"] = {
             "source": "out/twins_real/planned/summary.json (docs/twins/real_h1.md, section 2)",
             "photos": p["photos"], "accepted": p["accepted"],
             "rejected": [r["reason"] for r in p["rejected"]]}  # fmt: skip
-    placed = ROOT / "out/twins_real/summary.json"
+    placed = out_dir / "twins_real/summary.json"
     if placed.is_file():
         p = json.loads(placed.read_text())
         out["real_photo_as_placed"] = {"source": "out/twins_real/summary.json",
@@ -1399,9 +1423,9 @@ def program_findings(run: Path, gates: dict | None) -> dict:
                      if "TypeError" in str(c["failed"].get("program"))],
         "unclear_support_rejections_in_run": unclear,
         "shipped_tasks_touched": 0,
-        "why_none": "A shipped support task is one whose support resolved; the crash is on the "
-                    "refusal path only, so it can stop a validate run but never changes a "
-                    "shipped answer.",
+        "why_none": "a shipped support task is one whose support resolved, and the crash is "
+                    "on the refusal path only, so it can stop a validate run but never changes "
+                    "a shipped answer.",
     }}  # fmt: skip
 
 
@@ -1494,7 +1518,7 @@ def main(argv: list[str] | None = None) -> int:
     if "gates" in layers_wanted:
         layers["gates"] = layer_gates(run, work, 1 if args.quick else 3)
         layers["gates"]["identity_census"] = identity_census(run)
-        layers["gates"]["g8"] = g8_records()
+        layers["gates"]["g8"] = g8_records(run.parent)
         seconds["gates"] = layers["gates"]["seconds"]
         _say_gates(layers["gates"])
     if "programs" in layers_wanted:

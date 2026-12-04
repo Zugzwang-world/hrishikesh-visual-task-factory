@@ -190,3 +190,15 @@ def test_distance_is_measured_along_the_table() -> None:
     result = run_program("distance_cm", {"a": "obj_00", "b": "obj_01"},
                          scene([short, tall], grid=0.01), "overhead")  # fmt: skip
     assert result.answer == pytest.approx(30.0)
+
+
+def test_distance_refuses_objects_closer_than_8_cm() -> None:
+    """Below 8 cm a distance question is refused (G4's floor too). The property test samples
+    points that rarely fall that close, so a fault there could pass it.
+    Kills distance.min_ignored."""
+    a = obj(0, "box", 0.03, 0.0, 0.0, "red")
+    b = obj(1, "box", 0.03, 0.05, 0.0, "blue")
+    with pytest.raises(ProgramReject) as rej:
+        run_program("distance_cm", {"a": "obj_00", "b": "obj_01"}, scene([a, b], grid=0.01),
+                    "overhead")  # fmt: skip
+    assert rej.value.reason == "too_close"
