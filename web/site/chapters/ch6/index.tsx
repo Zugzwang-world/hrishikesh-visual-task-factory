@@ -24,7 +24,7 @@ type Case = {
   thumb: string;
 };
 
-const HUNT_MS = 7200;
+const HUNT_MS = 6400;
 const OPEN_MS = 3400;
 
 export default function Ch6({ words }: { words: ChapterWords }) {
@@ -67,7 +67,7 @@ function HuntStop({ focus, replay, card }: { focus: string; replay: string; card
   const yv1 = num("YIELD_V1");
   const yh = num("YIELD_HARD");
   const ymax = Math.max(yv1, yh);
-  const kShown = seg(p, 0.64, 0.74);
+  const kShown = seg(p, 0.54, 0.64);
   return (
     <div className="c-panel c6" data-focus={focus}>
       <p className="c-replay">{replay}</p>
@@ -76,7 +76,7 @@ function HuntStop({ focus, replay, card }: { focus: string; replay: string; card
           {fill(card?.label)}
         </button>
         <div className="c6-counts">
-          <span className="c6-count" style={{ opacity: seg(p, 0.0, 0.08) }}>
+          <span className="c6-count">
             <b className="number">{fill("{{HUNT_CANDIDATES}}")}</b> {t(6, "candidates")}
           </span>
           <span className="c6-count lit" style={{ opacity: kShown }}>
@@ -85,35 +85,37 @@ function HuntStop({ focus, replay, card }: { focus: string; replay: string; card
         </div>
       </div>
       <Field data={data} p={p} />
-      <p className="c-note" style={{ opacity: seg(p, 0.2, 0.3) }}>
+      <p className="c-note">
         {t(6, "geometry")} {t(6, "lit")}
       </p>
-      <div className="c6-yield">
-        <p className="c-label">{t(6, "traps_per_scene")}</p>
-        {[
-          { label: t(6, "random"), v: yv1, text: fill("{{YIELD_V1}}"), a: 0.8, b: 0.88, lit: false },
-          { label: t(6, "hunted"), v: yh, text: fill("{{YIELD_HARD}}"), a: 0.88, b: 0.98, lit: true },
-        ].map((r) => {
-          const k = seg(p, r.a, r.b);
-          return (
-            <div key={r.label} className="c6-bar-row">
-              <span className="c6-bar-label">{r.label}</span>
-              <span className="c6-bar-track">
-                <span className={`c6-bar${r.lit ? " lit" : ""}`} style={{ width: `${(100 * r.v * k) / ymax}%` }} />
-              </span>
-              <span className="c6-bar-val number" style={{ opacity: k >= 1 ? 1 : 0 }}>
-                {r.text}
-              </span>
-            </div>
-          );
-        })}
+      <div className="c6-bottom">
+        <div className="c6-yield">
+          <p className="c-label">{t(6, "traps_per_scene")}</p>
+          {[
+            { label: t(6, "random"), v: yv1, text: fill("{{YIELD_V1}}"), a: 0.7, b: 0.8, lit: false },
+            { label: t(6, "hunted"), v: yh, text: fill("{{YIELD_HARD}}"), a: 0.8, b: 0.94, lit: true },
+          ].map((r) => {
+            const k = seg(p, r.a, r.b);
+            return (
+              <div key={r.label} className="c6-bar-row">
+                <span className="c6-bar-label">{r.label}</span>
+                <span className="c6-bar-track">
+                  <span className={`c6-bar${r.lit ? " lit" : ""}`} style={{ width: `${(100 * r.v * k) / ymax}%` }} />
+                </span>
+                <span className="c6-bar-val number" style={{ opacity: k >= 1 ? 1 : 0 }}>
+                  {r.text}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <ControlCard card={card?.card} focus="ch6.hunt" />
       </div>
-      <ControlCard card={card?.card} focus="ch6.hunt" />
     </div>
   );
 }
 
-/** The candidates as points: they appear, the check sweeps them, the kept ones stay lit. */
+/** The candidates as points: at rest all of them, unlit; the check sweeps them; the kept ones stay lit. */
 function Field({ data, p }: { data: Hunt | null; p: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -127,7 +129,7 @@ function Field({ data, p }: { data: Hunt | null; p: number }) {
     return () => ro.disconnect();
   }, []);
   const n = data?.score.length ?? 0;
-  const cols = w >= 640 ? 64 : 36;
+  const cols = w >= 900 ? 96 : w >= 600 ? 72 : 40;
   const rows = n ? Math.ceil(n / cols) : 0;
   const cell = w / cols;
   const h = Math.ceil(rows * cell);
@@ -142,20 +144,18 @@ function Field({ data, p }: { data: Hunt | null; p: number }) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const kept = new Set(data.kept);
-    const appear = seg(p, 0, 0.16, (x) => x);
-    const sweepX = seg(p, 0.2, 0.6, (x) => x) * (cols + 2) - 1; // in columns
-    const settle = seg(p, 0.64, 0.76);
+    const sweepX = seg(p, 0.04, 0.5, (x) => x) * (cols + 2) - 1; // in columns
+    const settle = seg(p, 0.54, 0.66);
     const r = Math.max(1.2, cell * 0.28);
     for (let i = 0; i < n; i++) {
-      if (i / n > appear || p <= 0) break;
       const col = i % cols;
       const row = Math.floor(i / cols);
       const x = col * cell + cell / 2;
       const y = row * cell + cell / 2;
       const s = data.score[i] / Math.max(1, data.score_max);
       const swept = col < sweepX;
-      let a = 0.18;
-      if (swept) a = 0.18 + 0.72 * s;
+      let a = 0.22;
+      if (swept && p > 0) a = 0.22 + 0.68 * s;
       const isKept = kept.has(i);
       if (settle > 0) a = isKept ? a + (1 - a) * settle : a + (0.1 - a) * settle;
       g.globalAlpha = a;
@@ -165,7 +165,7 @@ function Field({ data, p }: { data: Hunt | null; p: number }) {
       g.fill();
     }
     // the check's sweep line
-    if (p > 0.2 && p < 0.62) {
+    if (p > 0.04 && p < 0.52) {
       g.globalAlpha = 0.6;
       g.fillStyle = "#7fd1cc";
       g.fillRect(Math.max(0, sweepX) * cell, 0, 1.5, h);
@@ -223,7 +223,7 @@ function PredictStop({ focus, replay, card }: { focus: string; replay: string; c
                   <span className="c6p-pred" style={{ left: at(r.predicted) }} />
                   <span
                     className="c6p-meas"
-                    style={{ left: at(r.observed), opacity: b, transform: `translate(-50%, -50%) scale(${0.4 + 0.6 * b})` }}
+                    style={{ left: at(r.observed), opacity: b, scale: String(0.4 + 0.6 * b) }}
                   />
                   {i === rows.length - 1 ? (
                     <>
