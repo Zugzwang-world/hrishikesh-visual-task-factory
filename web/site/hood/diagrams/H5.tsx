@@ -142,7 +142,7 @@ export default function H5() {
         );
       })}
       <text x={FX} y={100 + TERMS.length * 56} className="flow-elabel">
-        below 1: the odds of a right answer fall
+        below one: the odds of a right answer fall
       </text>
     </svg>
   );
