@@ -177,6 +177,12 @@ async def run() -> dict:
             sid = here[st["stop"]]["id"] if st["stop"] < len(here) else None
             if sid and sid != last:
                 meta = next(s for s in stops if s["id"] == sid)
+                # wait until the guide's move has settled (scroll still for 600 ms, at most 8 s)
+                await page.evaluate(
+                    """() => new Promise(res => { let y = scrollY, still = 0, n = 0;
+                       const t = setInterval(() => { n++; if (Math.abs(scrollY - y) < 1) still++; else still = 0; y = scrollY;
+                         if (still >= 6 || n > 80) { clearInterval(t); res(); } }, 100); })"""
+                )
                 on_screen = await page.evaluate(
                     """(f) => { const el = document.querySelector(`[data-focus="${f}"]`); if (!el) return 'missing';
                        const r = el.getBoundingClientRect(); return (r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width > 0) ? 'on' : 'off' }""",
