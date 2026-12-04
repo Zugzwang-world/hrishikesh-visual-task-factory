@@ -197,7 +197,7 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
 }
 .g-caption[data-slot="br"] {
   left: auto;
-  right: 64px; /* clear of the rail */
+  right: 40px; /* clear of the rail's strip */
 }
 .g-caption[data-slot="bl"] {
   left: 16px;
@@ -242,28 +242,31 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
   color: var(--ink-faint);
 }
 
-/* ---- the chapter rail ---- */
+/* ---- the chapter rail: thin ticks in a strip at the far right edge; a chapter's name shows
+   only while its tick is hovered or focused ---- */
 .g-rail {
   position: fixed;
   z-index: 45;
-  right: 14px;
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
+  width: 30px;
 }
 .g-rail ol {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
+  gap: 0;
 }
 .g-rail-item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
   width: 100%;
-  padding: 5px 6px;
+  height: 22px;
+  padding: 0 8px 0 0;
   background: none;
   border: 0;
   cursor: pointer;
@@ -273,38 +276,42 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.g-rail-tick {
+  display: block;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hairline-2);
+}
 .g-rail-n {
-  display: inline-block;
-  min-width: 2.2em;
-  padding: 2px 0;
-  text-align: right;
-  border-right: 2px solid var(--hairline-2);
-  padding-right: 8px;
+  display: none;
 }
 .g-rail-t {
   display: none;
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
   white-space: nowrap;
   color: var(--ink-2);
-  background: rgba(14, 17, 23, 0.9);
-  padding: 2px 6px;
+  background: rgba(14, 17, 23, 0.94);
+  border: 1px solid var(--hairline);
+  padding: 3px 8px;
   border-radius: 2px;
 }
-.g-rail-item.past {
-  color: var(--ink-muted);
+.g-rail-item.past .g-rail-tick {
+  background: var(--ink-faint);
 }
-.g-rail-item.on {
-  color: var(--ink);
+.g-rail-item.on .g-rail-tick {
+  width: 18px;
+  background: var(--accent-ink);
 }
-.g-rail-item.on .g-rail-n {
-  border-right-color: var(--accent-ink);
+.g-rail-item:hover .g-rail-tick {
+  background: var(--ink);
 }
-.g-rail-item.on .g-rail-t,
 .g-rail-item:hover .g-rail-t,
 .g-rail-item:focus-visible .g-rail-t {
-  display: inline-block;
-}
-.g-rail-item:hover {
-  color: var(--ink);
+  display: block;
 }
 
 /* film mode: no caption, no rail, no invitation (the subtitles carry the words) */
@@ -366,20 +373,24 @@ html.film .g-invite {
   }
   .g-rail-row .g-rail-item {
     width: auto;
+    height: auto;
     padding: 4px 2px;
   }
+  .g-rail-row .g-rail-tick {
+    display: none;
+  }
   .g-rail-row .g-rail-n {
-    min-width: 0;
-    border-right: 0;
+    display: inline-block;
     border-bottom: 2px solid var(--hairline-2);
     padding: 2px 3px;
   }
   .g-rail-row .g-rail-item.on .g-rail-n {
+    color: var(--ink);
     border-bottom-color: var(--accent-ink);
   }
   .g-rail-row .g-rail-t,
-  .g-rail-row .g-rail-item.on .g-rail-t,
-  .g-rail-row .g-rail-item:hover .g-rail-t {
+  .g-rail-row .g-rail-item:hover .g-rail-t,
+  .g-rail-row .g-rail-item:focus-visible .g-rail-t {
     display: none;
   }
   /* the invitation: a sheet at the bottom with the sentence and the two buttons */
