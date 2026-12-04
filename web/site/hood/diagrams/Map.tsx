@@ -36,7 +36,7 @@ export const MAP: FlowSpec = {
     {
       id: "package", x: 1085, y: 196, w: 185, h: 126, step: 10, tone: "out",
       title: "Task package", sub: ["manifest, images, traces", "G6 twins, G5 balance"],
-      count: ["{{SHIPPED}} tasks shipped"],
+      count: ["+{{TWIN_TASKS}} G6 twins", "{{SHIPPED}} shipped after G5"],
     },
     {
       id: "rejected", x: 865, y: 420, w: 175, h: 96, step: 10, tone: "drop",
