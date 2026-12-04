@@ -194,6 +194,9 @@ async def record_slice(url: str, out: Path, frames: int, *, film: bool, fmt: str
                 await page.clock.run_for(ms)
             if scroller:
                 await scroller.at(page, k / FPS)
+            # The clip is in document coordinates: follow the scroll position (as record.py does).
+            sx, sy = await page.evaluate("[scrollX, scrollY]")
+            shot["clip"] = dict(shot["clip"], x=sx, y=sy)
             r = await cdp.send("Page.captureScreenshot", shot)
             img = base64.b64decode(r["data"])
             enc.write(img)
@@ -282,7 +285,9 @@ def main() -> None:
         webout = ROOT / "web" / "out"
         if not (webout / "index.html").is_file():
             raise SystemExit("no web/out/index.html: run `npm run build` in web/ first")
-        if TIMELINE.is_file() and a.test is None:  # the build copied public/ when it ran: serve today's timeline
+        if (
+            TIMELINE.is_file() and a.test is None
+        ):  # the build copied public/ when it ran: serve today's timeline
             served = webout / "site" / "film" / "timeline.json"
             served.parent.mkdir(parents=True, exist_ok=True)
             served.write_bytes(TIMELINE.read_bytes())
