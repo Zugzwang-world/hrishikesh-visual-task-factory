@@ -44,7 +44,7 @@ function once(url: string): Promise<Response> {
   if (!cache.has(url)) cache.set(url, fetch(url));
   return cache.get(url)!.then((r) => r.clone());
 }
-const OPEN_MS = 3400;
+const OPEN_MS = 4200;
 
 export default function Ch6({ words }: { words: ChapterWords }) {
   const controls = (words.controls ?? {}) as Record<string, ControlWords>;
@@ -111,7 +111,7 @@ function HuntStop({
   const yv1 = num("YIELD_V1");
   const yh = num("YIELD_HARD");
   const ymax = Math.max(yv1, yh);
-  const kShown = seg(p, 0.54, 0.64);
+  const kShown = seg(p, 0.58, 0.66);
   return (
     <div className="c-panel c6" data-focus={focus}>
       <p className="c-replay">{replay}</p>
@@ -214,8 +214,10 @@ function Field({ data, p }: { data: Hunt | null; p: number }) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const kept = new Set(data.kept);
-    const sweepX = seg(p, 0.04, 0.5, (x) => x) * (cols + 2) - 1; // in columns
-    const settle = seg(p, 0.54, 0.66);
+    // the check sweeps left to right; each point flares by its traps as the line crosses it,
+    // then settles at once: kept points lit, the rest dimmed. No moment where all are lit.
+    const BAND = 4; // columns behind the line in which a point settles
+    const sweepX = seg(p, 0.04, 0.6, (x) => x) * (cols + BAND + 1) - 1; // in columns
     const r = Math.max(1.2, cell * 0.28);
     for (let i = 0; i < n; i++) {
       const col = i % cols;
@@ -223,26 +225,26 @@ function Field({ data, p }: { data: Hunt | null; p: number }) {
       const x = col * cell + cell / 2;
       const y = row * cell + cell / 2;
       const s = data.score[i] / Math.max(1, data.score_max);
-      const swept = col < sweepX;
-      let a = 0.22;
-      if (swept && p > 0) a = 0.22 + 0.68 * s;
       const isKept = kept.has(i);
-      if (settle > 0)
-        a = isKept ? a + (1 - a) * settle : a + (0.1 - a) * settle;
+      const d = p > 0 ? sweepX - col : -1; // columns since the line passed
+      let a = 0.22;
+      let lit = false;
+      let rr = r;
+      if (d >= 0) {
+        const k = Math.min(1, d / BAND);
+        const flare = 0.22 + 0.68 * s;
+        a = isKept ? flare + (1 - flare) * k : flare + (0.08 - flare) * k;
+        lit = isKept;
+        rr = isKept ? r * (1 + 0.6 * k) : r;
+      }
       g.globalAlpha = a;
-      g.fillStyle = isKept && settle > 0 ? "#7fd1cc" : "#f2efe8";
+      g.fillStyle = lit ? "#7fd1cc" : "#f2efe8";
       g.beginPath();
-      g.arc(
-        x,
-        y,
-        isKept && settle > 0 ? r * (1 + 0.5 * settle) : r,
-        0,
-        Math.PI * 2,
-      );
+      g.arc(x, y, rr, 0, Math.PI * 2);
       g.fill();
     }
     // the check's sweep line
-    if (p > 0.04 && p < 0.52) {
+    if (p > 0.04 && p < 0.6) {
       g.globalAlpha = 0.6;
       g.fillStyle = "#7fd1cc";
       g.fillRect(Math.max(0, sweepX) * cell, 0, 1.5, h);
@@ -280,7 +282,8 @@ function PredictStop({
   );
   const p = usePlay(runs, OPEN_MS);
   const rows = entry<Pred[]>("HUNT_PREDICTION") ?? [];
-  const seal = 1 - seg(p, 0, 0.16);
+  // the cover parts along its seal line, then each measured score lands beside its prediction
+  const lift = seg(p, 0.02, 0.3);
   // the scale runs from nothing to just past the largest value on it
   const hi =
     Math.ceil(
@@ -294,32 +297,30 @@ function PredictStop({
       <p className="c-replay">{replay}</p>
       <div className={`c6p-card${p > 0 ? " open" : ""}`}>
         <div className="c6p-head">
-          <span className="c6p-seal" style={{ opacity: seal }}>
-            {t(6, "sealed")}
-          </span>
-          <span className="c6p-time">{t(6, "committed")}</span>
-          <span className="c6p-time muted">{t(6, "first_batch")}</span>
+          <div className="c6p-times">
+            <span className="c6p-time">{t(6, "committed")}</span>
+            <span className="c6p-time muted">{t(6, "first_batch")}</span>
+          </div>
+          <button
+            className="c-btn"
+            data-focus="ch6.open.button"
+            data-press
+            onClick={() => setRuns(runs + 1)}
+          >
+            {fill(card?.label)}
+          </button>
         </div>
-        <button
-          className="c-btn"
-          data-focus="ch6.open.button"
-          data-press
-          onClick={() => setRuns(runs + 1)}
-        >
-          {fill(card?.label)}
-        </button>
-        {p > 0 ? (
-          <div className="c6p-rows">
-            <div className="c6p-legend" style={{ opacity: seg(p, 0.16, 0.3) }}>
+        <div className="c6p-body">
+          <div className="c6p-rows" aria-hidden={lift < 1}>
+            <div className="c6p-legend">
               <span className="c6p-key band" /> {t(6, "range")}
               <span className="c6p-key pred" /> {t(6, "predicted")}
               <span className="c6p-key meas" /> {t(6, "measured")}
             </div>
             {rows.map((r, i) => {
-              const a = seg(p, 0.18 + i * 0.1, 0.34 + i * 0.1);
-              const b = seg(p, 0.62 + i * 0.1, 0.76 + i * 0.1);
+              const b = seg(p, 0.42 + i * 0.16, 0.56 + i * 0.16);
               return (
-                <div key={r.setting} className="c6p-row" style={{ opacity: a }}>
+                <div key={r.setting} className="c6p-row">
                   <span className="c6p-name">{r.label}</span>
                   <span className="c6p-scale">
                     <span
@@ -350,17 +351,35 @@ function PredictStop({
                   </span>
                   <span className="c6p-vals number">
                     <span>
-                      {t(6, "predicted")} {r.predicted}%
+                      {t(6, "predicted")} <b>{r.predicted}%</b>
                     </span>
-                    <span style={{ opacity: b }}>
-                      {t(6, "measured")} {r.observed}%
+                    <span className="meas" style={{ opacity: b }}>
+                      {t(6, "measured")} <b>{r.observed}%</b>
                     </span>
                   </span>
                 </div>
               );
             })}
           </div>
-        ) : null}
+          {lift < 1 ? (
+            <>
+              <div
+                className="c6p-cover top"
+                style={{ transform: `translateY(${-100 * lift}%)` }}
+              />
+              <div
+                className="c6p-cover bottom"
+                style={{ transform: `translateY(${100 * lift}%)` }}
+              />
+              <span
+                className="c6p-seal"
+                style={{ opacity: 1 - seg(lift, 0, 0.35) }}
+              >
+                {t(6, "sealed")}
+              </span>
+            </>
+          ) : null}
+        </div>
       </div>
       <ControlCard card={card?.card} focus="ch6.open" />
     </div>

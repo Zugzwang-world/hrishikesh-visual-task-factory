@@ -7,7 +7,20 @@ import type { Act, Stop } from "../types";
 import { CHAPTERS } from "../words";
 import { getControl, getState, goTo, hasAction, press, resetChapter, setState, touched } from "../store";
 import { DUR, play, scrollToY, wait } from "../clock";
-import { alsoShow, clearFocus, fitZoom, focusOn, freeze, safeArea, unzoom, zoomTo } from "./spotlight";
+import {
+  alsoShow,
+  clearFocus,
+  contentOf,
+  fitZoom,
+  focusOn,
+  freeze,
+  liftTo,
+  safeArea,
+  unionRect,
+  unzoom,
+  zoomOf,
+  zoomTo,
+} from "./spotlight";
 import * as cursor from "./cursor";
 import { getUI, setUI } from "./gstore";
 import { placeCaption } from "./place";
@@ -35,15 +48,23 @@ export function blockEl(s: Stop): HTMLElement | null {
   return q(`[data-stop="${esc(s.id)}"]`);
 }
 
-/** The element the guide presses for an act: the option itself if the control marks one. */
+/**
+ * The element the guide presses for an act, as a visitor would: the control's own button
+ * (`[data-press]` inside it), else the option for the value (`[data-value]` inside it, or
+ * `data-focus="<control>.<value>"`), else an element with that focus id that is itself a button,
+ * link or input, else the first element with that focus id.
+ */
 export function actEl(a: Act): HTMLElement | null {
   const c = esc(a.control);
+  const pressEl = q(`[data-focus="${c}"] [data-press]`);
+  if (pressEl) return pressEl;
   if (a.value !== undefined && a.value !== null) {
     const v = esc(String(a.value));
-    const opt = q(`[data-focus="${c}.${v}"]`) || q(`[data-focus="${c}"] [data-value="${v}"]`);
+    const opt = q(`[data-focus="${c}"] [data-value="${v}"]`) || q(`[data-focus="${c}.${v}"]`);
     if (opt) return opt;
   }
-  return q(`[data-focus="${c}"]`);
+  const all = Array.from(document.querySelectorAll<HTMLElement>(`[data-focus="${c}"]`));
+  return all.find((e) => /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(e.tagName)) ?? all[0] ?? null;
 }
 
 // ---- persistence: the guide survives a refresh ---------------------------------------------
@@ -120,6 +141,7 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   if (!s) return;
   const my = ++seq;
   moving = true;
+  revealed = null;
   const entering = p.chapter !== lastChapter;
   if (opts.reset === true || (opts.reset === undefined && entering)) resetChapter(p.chapter);
   lastChapter = p.chapter;
@@ -137,13 +159,53 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   if (my !== seq) return;
   const act = s.act && actEl(s.act);
   focusOn(el, { instant: opts.instant, also: act && block?.contains(act) ? act : null });
-  // the caption goes where the zoomed focus will be clear of it, before the zoom starts
-  placeCaption(z);
+  // The caption's place for this whole stop, chosen before the zoom starts: clear of the focus
+  // as it will be once zoomed, and as clear as it can be of everything else the stop shows.
+  placeForStop(el, act && block?.contains(act) ? act : null, block, z);
   await zoomTo(block, el, z, { instant: opts.instant });
-  if (my === seq) {
-    moving = false;
-    placeCaption();
+  if (my === seq) moving = false;
+}
+
+function placeForStop(el: HTMLElement | null, act: HTMLElement | null, block: HTMLElement | null, z: number) {
+  const f = unionRect([el, act]);
+  if (!f) {
+    placeCaption(null, unionRect(contentOf(block)));
+    return;
   }
+  const ox = f.x + f.w / 2;
+  const oy = f.y + f.h / 2;
+  const scale = (r: { x: number; y: number; w: number; h: number } | null) =>
+    r && { x: ox + z * (r.x - ox), y: oy + z * (r.y - oy), w: r.w * z, h: r.h * z };
+  const natural = unionRect(contentOf(block));
+  const zoomed = scale(natural);
+  // the content as zoomed now, and as it is after the act (when a zoom-in eases back)
+  const content =
+    natural && zoomed
+      ? (() => {
+          const x0 = Math.min(natural.x, zoomed.x);
+          const y0 = Math.min(natural.y, zoomed.y);
+          const x1 = Math.max(natural.x + natural.w, zoomed.x + zoomed.w);
+          const y1 = Math.max(natural.y + natural.h, zoomed.y + zoomed.h);
+          return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        })()
+      : natural;
+  placeCaption(scale(f), content);
+}
+
+let revealed: string | null = null;
+
+/**
+ * After a stop's act: the dim lifts on everything the stop's block shows, and a zoom-in eases
+ * back so what the act produced is in view. `still`: the visitor did it by hand, so nothing
+ * moves under their pointer (the dim still lifts).
+ */
+export function reveal(s: Stop | undefined, opts: { still?: boolean } = {}) {
+  if (!s || revealed === s.id) return;
+  const block = blockEl(s);
+  if (!block) return;
+  revealed = s.id;
+  liftTo(contentOf(block));
+  if (!opts.still && zoomOf(block) > 1.001) void unzoom({ dur: DUR.move });
 }
 
 /** The tour is moving the view (scroll-end placement waits for it). */
@@ -188,10 +250,7 @@ export function actPending(s: Stop | undefined): boolean {
 export async function performAct(a: Act, opts: { from?: { x: number; y: number }; film?: boolean } = {}): Promise<void> {
   const el = actEl(a);
   if (!el && !hasAction(a.control)) return;
-  if (el) {
-    alsoShow(el);
-    placeCaption();
-  }
+  if (el) alsoShow(el);
   const cur = getControl<unknown>(a.control);
   const v = a.value;
   const drag = el && typeof v === "number" && v > 0 && v < 1 && typeof cur === "number" && cur >= 0 && cur <= 1;
@@ -250,7 +309,8 @@ export async function next(): Promise<void> {
       const btn = q('[data-focus="guide.next"]');
       const r = btn?.getBoundingClientRect();
       await performAct(s.act, { from: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined });
-      await beat(DUR.beat + 500);
+      reveal(s);
+      await beat(DUR.beat + 900);
       cursor.hide();
     }
     const n = ALL[i + 1];

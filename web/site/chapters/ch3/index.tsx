@@ -7,11 +7,11 @@
 import { useEffect, useRef, type PointerEvent as RPointerEvent } from "react";
 import type { ChapterWords } from "../../engine/types";
 import { fill, t, SITE } from "../../engine/words";
-import { getState, registerAction, useControl } from "../../engine/store";
+import { getState, registerAction, useControl, useSite } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
 import { tween, wait, DUR } from "../../engine/clock";
-import { cw, seg, tok, useAt, usePicture, useStageLive, TruthTag } from "../ch0/kit";
+import { cw, insetBeside, seg, tok, useAt, usePicture, useStageLive, TruthTag } from "../ch0/kit";
 import "../chapters-b.css";
 
 type Made = {
@@ -46,18 +46,28 @@ export default function Ch3({ words }: { words: ChapterWords }) {
   const [kind, setKind] = useControl<number | null>("ch3.kind", null);
   const s = made[Math.min(si, Math.max(0, made.length - 1))];
 
-  const build = usePicture(2600);
+  const build = usePicture(1800);
+  const arrive = usePicture(3400);
   const cams = usePicture(2000);
   const open = usePicture(700);
+  const makePanel = useRef<HTMLDivElement>(null);
 
+  // cause and effect: the stage clears, the recipe and the seed fill in, then the scene's objects
+  // appear where they were placed and settle where physics left them (lane A's settle replay)
   const make = async (index?: number) => {
     const i = typeof index === "number" ? index : (getState().controls["ch3.scene"] as number | undefined) ?? 0;
     const sc = made[i];
     if (!sc) return;
     setMadeN(((getState().controls["ch3.make"] as number | undefined) ?? 0) + 1);
     build.reset();
-    void stage.load({ pack: "data", sceneId: sc.scene }).then(() => stage.settle({ dur: 2400 }));
+    arrive.reset();
+    insetBeside(makePanel.current, "left");
+    void stage.dim(1, { dur: DUR.quick });
+    const loading = stage.load({ pack: "data", sceneId: sc.scene });
     await build.play();
+    await loading;
+    void arrive.play();
+    await stage.settle({ dur: 3400 });
   };
   const showCams = async () => {
     setCamsOn(1);
@@ -93,14 +103,31 @@ export default function Ch3({ words }: { words: ChapterWords }) {
     return () => offs.forEach((o) => o());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the chapter's scene is on the stage once the chapter is reached
+  // the scene is not put on the table before the recipe: making it is the picture. Scrolling in
+  // with the guide off plays it on arrival; the guide presses it itself.
   const inCh = useAt(3);
+  const atMake = useAt(3, 0);
+  const guideOn = useSite((s) => s.guide);
   useEffect(() => {
-    const sc = made[si];
-    if (inCh && sc) void stage.load({ pack: "data", sceneId: sc.scene });
-  }, [inCh]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!inCh) stage.inset(null);
+  }, [inCh]);
+  useEffect(() => {
+    if (atMake) insetBeside(makePanel.current, "left");
+    if (atMake && !guideOn && !madeN) void refs.current.make();
+  }, [atMake]); // eslint-disable-line react-hooks/exhaustive-deps
   const atCams = useAt(3, 1);
   const live = useStageLive();
+  // the three pictures sit low; the stage's lit cameras are framed in the clear band above them
+  const camsRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!atCams) return;
+    const el = camsRow.current;
+    const stop = el?.closest<HTMLElement>("[data-stop]");
+    if (el && stop && window.innerWidth >= 860) {
+      const top = el.getBoundingClientRect().top - stop.getBoundingClientRect().top;
+      stage.inset({ x: 0, y: 56, w: window.innerWidth, h: Math.max(200, top - 56 - 16) });
+    } else stage.inset(null);
+  }, [atCams]);
   useEffect(() => {
     if (atCams && !camsOn) void refs.current.showCams();
     if (!atCams) stage.cameras(false);
@@ -155,9 +182,9 @@ export default function Ch3({ words }: { words: ChapterWords }) {
         <div className="b-split b-split-rev">
           <figure className={`b-photo b-made ${live ? "b-gone" : ""}`} aria-hidden={live}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.images.front} alt="" style={{ opacity: seg(k, 0.6, 1) }} />
+            <img src={s.images.front} alt="" style={{ opacity: madeN ? arrive.k : 0 }} />
           </figure>
-          <div className="b-side" data-focus="ch3.make">
+          <div className="b-side" data-focus="ch3.make" ref={makePanel}>
             <div className="b-switch" role="group" aria-label={fill(sceneW.label)} data-focus="ch3.scene">
               {made.map((m, i) => (
                 <button
@@ -178,12 +205,12 @@ export default function Ch3({ words }: { words: ChapterWords }) {
               <p className="meta">{t(3, "recipe")}</p>
               <dl>
                 {recipe.map(([lab, v], i) => (
-                  <div key={lab} style={{ opacity: madeN ? 0.2 + 0.8 * seg(k, i * 0.08, i * 0.08 + 0.2) : 1 }}>
+                  <div key={lab} style={{ opacity: madeN ? 0.2 + 0.8 * seg(k, i * 0.13, i * 0.13 + 0.25) : 1 }}>
                     <dt>{lab}</dt>
                     <dd className="number">{v}</dd>
                   </div>
                 ))}
-                <div style={{ opacity: madeN ? 0.2 + 0.8 * seg(k, 0.42, 0.6) : 1 }}>
+                <div style={{ opacity: madeN ? 0.2 + 0.8 * seg(k, 0.7, 1) : 1 }}>
                   <dt>{t(3, "seed")}</dt>
                   <dd className="number b-seed">{s.seed}</dd>
                 </div>
@@ -198,8 +225,8 @@ export default function Ch3({ words }: { words: ChapterWords }) {
         </div>
       </StopBlock>
 
-      <StopBlock id="ch3.cameras">
-        <div className="b-cams" data-focus="ch3.cameras">
+      <StopBlock id="ch3.cameras" className="b-cams-stop">
+        <div className="b-cams" data-focus="ch3.cameras" ref={camsRow}>
           {CAMS.map((c, i) => {
             const kk = camsOn ? seg(cams.k, i * 0.25, i * 0.25 + 0.5) : 0;
             return (

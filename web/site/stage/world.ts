@@ -173,6 +173,8 @@ const CAMERA_WORD: Record<string, string> = { front: "front", overhead: "overhea
 export type World = StageAPI & {
   /** The scene on stage now. */
   readonly current: SceneRef | null;
+  /** When a chapter last moved something on the stage (clock ms), so the words don't override it. */
+  lastUse(): number;
   /** Film mode renders at a pixel ratio of 2, so a zoomed stage stays sharp. */
   setFilm(on: boolean): void;
   onDrag(f: () => void): void;
@@ -404,7 +406,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       const c = blenderToThree(pose.centerBlender);
       const k = corners.map((p) => blenderToThree(p));
       const pts = [c, k[0], c, k[1], c, k[2], c, k[3], k[0], k[1], k[1], k[2], k[2], k[3], k[3], k[0]];
-      const line = fatLines(pts, RIG, 1.2, 0.22, 5);
+      const line = fatLines(pts, RIG, 1, 0.13, 5);
       trackMat(line.material);
       const group = new THREE.Group();
       group.add(line);
@@ -553,6 +555,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       const o = cur.objects.get(id);
       if (o) pts.push(objWorldBox(o).getCenter(new THREE.Vector3()));
     }
+    // the gripper is always part of what is marked: it asks, and it travels
+    if (pts.length && cur.gripper.length && !lineSpecs.length) pts.push(tipNow());
     if (!pts.length) return null;
     const c = new THREE.Vector3();
     pts.forEach((p) => c.add(p));
@@ -584,7 +588,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         return orbitState(az - 0.62, 0.55, 1.5 * f, 0, 32, 0, at);
       }
       case "orbit":
-        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1 * f, 0.08 * f, 30, camState.shift);
+        return orbitState(sph(camState.pos, pivot()).az, 0.42, 2.55 * f, 0.1 * f, 30, 0.18);
       case "top": {
         const target = pivot();
         const pos = target.clone().add(new THREE.Vector3(0, span * 1.75, 0.001));
@@ -637,9 +641,10 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     const d0 = lookQuat(start.pos, start.target).invert().multiply(start.quat);
     const d1 = lookQuat(end.pos, end.target).invert().multiply(end.quat);
     const near = start.pos.distanceTo(end.pos) < 1e-4 && start.quat.angleTo(end.quat) < 1e-4;
-    return new Promise<void>((resolve) => {
+    const done = new Promise<void>((resolve) => {
       camCancel.resolve = resolve;
-      camCancel.fn = tween({
+      let fin = false;
+      const stop = tween({
         dur: near ? 0 : dur,
         ease: ease.inOut,
         onUpdate: (k) => {
@@ -660,13 +665,18 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
           onK?.(k);
         },
         onDone: () => {
+          fin = true;
           camCancel.fn = null;
           camCancel.resolve = null;
           resolve();
         },
       });
+      if (!fin) camCancel.fn = stop;
     });
+    camDone = done;
+    return done;
   }
+  let camDone: Promise<void> | null = null;
 
   function startOrbit() {
     if (reducedMotion()) return;
@@ -1088,7 +1098,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     const from = gripperOffset.clone();
     const lift = from.distanceTo(target) > 0.02 ? 0.07 : 0;
     return new Promise((resolve) => {
-      gripperCancel = tween({
+      let fin = false;
+      const stop = tween({
         dur,
         ease: ease.inOut,
         onUpdate: (k) => {
@@ -1097,10 +1108,12 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
           setGripper(o);
         },
         onDone: () => {
+          fin = true;
           gripperCancel = null;
           resolve();
         },
       });
+      if (!fin) gripperCancel = stop;
     });
   }
 
@@ -1139,7 +1152,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     const stagger = opts.stagger ?? 0;
     return new Promise((resolve) => {
       poseResolve = resolve;
-      poseCancel = tween({
+      let fin = false;
+      const stop = tween({
         dur,
         ease: ease.linear,
         onUpdate: (x) => {
@@ -1153,11 +1167,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
           invalidate();
         },
         onDone: () => {
+          fin = true;
           poseCancel = null;
           poseResolve = null;
           resolve();
         },
       });
+      if (!fin) poseCancel = stop;
     });
   }
 
@@ -1191,9 +1207,9 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     if (!cur) return;
     for (const r of cur.rigs.values()) {
       // quiet while something is marked, unless the cameras are the subject
-      const rest = markIds.length || lineSpecs.length ? 0 : 0.22;
-      r.line.material.opacity = rest + (0.95 - rest) * k;
-      r.line.material.linewidth = 1.2 + 0.8 * k;
+      const rest = markIds.length || lineSpecs.length ? 0 : 0.13;
+      r.line.material.opacity = rest + (0.9 - rest) * k;
+      r.line.material.linewidth = 1 + 0.8 * k;
       r.label.style.opacity = String(k);
     }
     invalidate();
@@ -1260,6 +1276,17 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   // ---- the render loop: draws only when something changed ----
   let frame = 0;
   const stopLoop = onFrame(() => {
+    if (insetEl && insetRect) {
+      if (!insetEl.isConnected) insetEl = null;
+      else {
+        const r = elRect(insetEl);
+        const d = Math.abs(r.x - insetRect.x) + Math.abs(r.y - insetRect.y) + Math.abs(r.w - insetRect.w) + Math.abs(r.h - insetRect.h);
+        if (d > 0.25) {
+          insetRect = r;
+          applyCamera();
+        }
+      }
+    }
     if (disposed || !dirty) return;
     // behind flat content the drift needs only every other frame (never in film mode)
     if (dimLevel > 0.5 && !film && ++frame % 2) return;
@@ -1335,7 +1362,20 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       const end = shotState(name, opts?.camera);
       const dur = opts?.dur ?? DUR.camera;
       if (name === "cameras") world.cameras(true);
-      await moveTo(end, dur);
+      // leaving the robot's eye for another view: its picture gives way on the way out
+      const eye = name.startsWith("eye_");
+      const was = eye ? 0 : lensOpacity;
+      await moveTo(end, dur, (k) => {
+        if (was > 0) {
+          lensOpacity = was * (1 - THREE.MathUtils.clamp(k / 0.5, 0, 1));
+          updateLensCard();
+        }
+      });
+      if (was > 0) {
+        lensOpacity = 0;
+        lensCam = null;
+        updateLensCard();
+      }
       if (name === "orbit") startOrbit();
       if (name === "pullback") await reframe();
     },
@@ -1430,7 +1470,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       // them (both poses from the run's files; the arrival lift is the only illustration)
       const arrive: Record<string, Pose> = {};
       for (const [id, p] of Object.entries(sampled))
-        arrive[id] = { position: [p.position[0], p.position[1], p.position[2] + 0.12], rotation: p.rotation };
+        arrive[id] = { position: [p.position[0], p.position[1], p.position[2] + 0.2], rotation: p.rotation };
       const [a, b] = opts?.reverse ? [settled, sampled] : [arrive, settled];
       clearMarks();
       clearLines();
@@ -1491,7 +1531,11 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     },
 
     async turn(deg = 40, opts) {
+      await pending;
+      // a move already under way (the pull-back) finishes first; the turn follows it
+      if (camCancel.fn && camDone) await camDone;
       if (!cur) return;
+      undim();
       lastShot = "turn";
       const tgt = camState.target.clone();
       const s = sph(camState.pos, tgt);
@@ -1508,7 +1552,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       const d0 = lookQuat(start.pos, tgt).invert().multiply(start.quat);
       await new Promise<void>((resolve) => {
         camCancel.resolve = resolve;
-        camCancel.fn = tween({
+        let fin = false;
+        const stop = tween({
           dur: opts?.dur ?? DUR.camera,
           onUpdate: (k) => {
             const pos = fromSph(tgt, s.r * (1 + 0.08 * k), s.az + rad * k, s.el + (Math.min(1.3, s.el + 0.12) - s.el) * k);
@@ -1520,12 +1565,14 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
             }
           },
           onDone: () => {
+            fin = true;
             camCancel.fn = null;
             camCancel.resolve = null;
             setCam(end);
             resolve();
           },
         });
+        if (!fin) camCancel.fn = stop;
       });
       if (was > 0) {
         lensOpacity = 0;
@@ -1539,21 +1586,66 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       const dur = opts?.dur ?? DUR.quick;
       const ref = refPoses();
       const moved = gripperOffset.lengthSq() > 1e-8;
-      const jobs: Promise<void>[] = [animatePoses(currentPoses(), ref, dur)];
-      if (moved) jobs.push(moveGripper(new THREE.Vector3(), dur));
+      const jobs: Promise<void>[] = [];
+      // a settle or slide already playing is the chapter's own picture: leave it
+      if (!poseCancel) jobs.push(animatePoses(currentPoses(), ref, dur));
+      if (moved && !gripperCancel) jobs.push(moveGripper(new THREE.Vector3(), dur));
       slideState = "measured";
       await Promise.all(jobs);
     },
 
-    inset(rect) {
-      insetRect = rect;
-      applyCamera();
+    inset(target, opts) {
+      // the framing moves to the new area on the clock, never a cut; an element is followed
+      // every frame after that (so a picture in a panel stays lined up while the page scrolls)
+      insetCancel?.();
+      insetEl = null;
+      const { w, h } = size();
+      const full = { x: 0, y: 0, w, h };
+      const el = target instanceof HTMLElement ? target : null;
+      const goal = () => (el ? elRect(el) : ((target as InsetRect | null) ?? full));
+      const a = insetRect ?? full;
+      let fin = false;
+      const stop = tween({
+        dur: opts?.dur ?? DUR.move,
+        onUpdate: (k) => {
+          const b = goal();
+          insetRect =
+            k >= 1 && !target
+              ? null
+              : { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k };
+          applyCamera();
+        },
+        onDone: () => {
+          fin = true;
+          insetCancel = null;
+          insetEl = el;
+        },
+      });
+      if (!fin) insetCancel = stop;
+    },
+
+    lastUse() {
+      return lastUse;
     },
 
     drift() {
       // a slow orbit from wherever the camera is, without a move to start it
       if (orbitStop || camCancel.fn) return;
+      // the robot's eye is held: it must keep lining up with its picture
+      if (lastShot === "eye" || lastShot?.startsWith("eye_")) return;
       lastShot = "orbit";
+      if (lensOpacity > 0) {
+        const was = lensOpacity;
+        tween({
+          dur: DUR.move,
+          onUpdate: (k) => {
+            lensOpacity = was * (1 - k);
+            if (k >= 1) lensCam = null;
+            updateLensCard();
+            invalidate();
+          },
+        });
+      }
       startOrbit();
     },
 
@@ -1617,7 +1709,16 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   }
   /** Anything that moves on the stage brings it back to full light. */
   function undim() {
+    lastUse = now();
     if (dimLevel > 1e-3 || dimCancel) void dimTo(0, DUR.move);
+  }
+  let lastUse = -Infinity;
+  let insetCancel: (() => void) | null = null;
+  let insetEl: HTMLElement | null = null;
+  type InsetRect = { x: number; y: number; w: number; h: number };
+  function elRect(el: HTMLElement): InsetRect {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
   }
   let lastShot: string | null = null;
   let pullFrom: Camera = "front";

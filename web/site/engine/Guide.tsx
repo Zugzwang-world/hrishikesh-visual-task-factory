@@ -8,12 +8,27 @@
 import "./guide/guide.css";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { CHAPTERS, SITE, fill } from "./words";
-import { closeHood, getState, openHood, setState, useSite } from "./store";
-import { attachScrim, setBottomReserve } from "./guide/spotlight";
+import { closeHood, getState, openHood, setState, touched, useSite } from "./store";
+import { attachScrim, setBottomReserve, setRightReserve } from "./guide/spotlight";
 import { attachCursor } from "./guide/cursor";
 import { getUI, setUI, useUI } from "./guide/gstore";
-import { ALL, actPending, back, enterStop, indexOf, isMoving, jump, leave, load, next, parseHash, save, stopAt } from "./guide/tour";
-import { placeCaption } from "./guide/place";
+import {
+  ALL,
+  actPending,
+  back,
+  enterStop,
+  indexOf,
+  isMoving,
+  jump,
+  leave,
+  load,
+  next,
+  parseHash,
+  reveal,
+  save,
+  stopAt,
+} from "./guide/tour";
+import { placeAgain } from "./guide/place";
 import { isFilmURL, runFilm } from "./guide/film";
 
 const INVITED = "vtf.guide.invited";
@@ -290,25 +305,28 @@ function Caption() {
     };
   }, []);
 
-  // Never over the focus element: placed at each stop (tour.ts), and again after the visitor
-  // scrolls or the window changes size.
+  // One place per stop (chosen in tour.ts as the stop starts); only a window resize moves it.
   useEffect(() => {
-    placeCaption();
+    placeAgain();
     let t: ReturnType<typeof setTimeout> | undefined;
     const later = () => {
       if (t) clearTimeout(t);
       t = setTimeout(() => {
-        if (!isMoving()) placeCaption();
+        if (!isMoving()) placeAgain();
       }, 160);
     };
-    window.addEventListener("scroll", later, { passive: true });
     window.addEventListener("resize", later);
     return () => {
       if (t) clearTimeout(t);
-      window.removeEventListener("scroll", later);
       window.removeEventListener("resize", later);
     };
   }, []);
+
+  // The visitor did the stop's thing by hand: the dim lifts on the whole stop (nothing moves).
+  const doneByHand = !!s?.act && touched(s.act.control) && !busy;
+  useEffect(() => {
+    if (doneByHand && !isMoving()) reveal(s, { still: true });
+  }, [doneByHand, s]);
 
   return (
     <div className="g-caption" ref={ref} role="region" aria-label={SITE["chrome.guide"]} aria-live="polite" data-focus="guide.caption">
@@ -354,6 +372,17 @@ function Caption() {
 function Rail({ row = false }: { row?: boolean }) {
   const chapter = useSite((s) => s.chapter);
   const id = row ? "guide.railrow" : "guide.rail";
+  // the side rail keeps a thin strip at the right edge for itself (no content is placed there)
+  useEffect(() => {
+    if (row) return;
+    const set = () => setRightReserve(window.innerWidth > 720 ? 34 : 0);
+    set();
+    window.addEventListener("resize", set);
+    return () => {
+      window.removeEventListener("resize", set);
+      setRightReserve(0);
+    };
+  }, [row]);
   return (
     <nav className={row ? "g-rail-row" : "g-rail"} aria-label={SITE["rail.label"]} data-focus={id}>
       <ol>
@@ -362,15 +391,20 @@ function Rail({ row = false }: { row?: boolean }) {
             <button
               className={`g-rail-item${c.n === chapter ? " on" : ""}${c.n < chapter ? " past" : ""}`}
               aria-current={c.n === chapter ? "step" : undefined}
+              aria-label={`${String(c.n).padStart(2, "0")} ${fill(c.title)}`}
               data-focus={`${id}.${c.n}`}
               onClick={() => {
                 if (getUI().busy && c.n === chapter) return;
                 void jump(c.n);
               }}
-              title={fill(c.title)}
             >
-              <span className="g-rail-n">{String(c.n).padStart(2, "0")}</span>
-              <span className="g-rail-t">{fill(c.title)}</span>
+              <span className="g-rail-tick" aria-hidden="true" />
+              <span className="g-rail-n" aria-hidden="true">
+                {String(c.n).padStart(2, "0")}
+              </span>
+              <span className="g-rail-t" aria-hidden="true">
+                {String(c.n).padStart(2, "0")} · {fill(c.title)}
+              </span>
             </button>
           </li>
         ))}

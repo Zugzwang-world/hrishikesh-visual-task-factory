@@ -2604,6 +2604,17 @@
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.tape_cm"
  },
+ "REAL_TRAP_PAIR": {
+  "value": {
+   "program": "room_between",
+   "a": "obj_01",
+   "b": "obj_04",
+   "item": "obj_00"
+  },
+  "text": "",
+  "source": "scripts/real_h1.py",
+  "key": "TAPE_Q.params (object ids from the constants)"
+ },
  "REAL_YES_NEEDS": {
   "value": 2.0,
   "text": "2",
