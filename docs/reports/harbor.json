@@ -38,6 +38,22 @@
    "oracle_job_runtime": "1m 22s",
    "nop": "12 of 12 scored 0.0, no errors",
    "oracle": "12 of 12 scored 1.0, no errors"
+  },
+  {
+   "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140",
+   "conclusion": "success",
+   "event": "push",
+   "head_sha": "8359d979cd488dcdbad42a33dc5a57b54743a0a3",
+   "date": "2026-12-04",
+   "runner": "ubuntu-latest",
+   "docker": "29.4.2",
+   "docker_compose": "v5.1.3",
+   "workflow_seconds": 191,
+   "nop_job_runtime": "1m 22s",
+   "oracle_job_runtime": "1m 18s",
+   "nop": "12 of 12 scored 0.0, no errors",
+   "oracle": "12 of 12 scored 1.0, no errors",
+   "note": "same task folders as run 1; this commit added only the report"
   }
  ],
  "lint": {
@@ -69,9 +85,11 @@
    "camera": "front",
    "question": "Which objects are inside the plate?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -83,9 +101,11 @@
    "camera": "overhead",
    "question": "How many limes are in the scene?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -97,9 +117,11 @@
    "camera": "overhead",
    "question": "Count the brown objects that are inside the plate. How many are there?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -111,9 +133,11 @@
    "camera": "front",
    "question": "On the table, what is the horizontal distance between the centre of the spoon and the centre of the croissant, in centimetres?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -125,9 +149,11 @@
    "camera": "overhead",
    "question": "Is there room to place the pot on the table between the lychee and the purple ball?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -139,9 +165,11 @@
    "camera": "front",
    "question": "Of the cube and the can, which one is nearer to the camera?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -153,9 +181,11 @@
    "camera": "gripper",
    "question": "In the gripper camera's view, which object is at the centre of the image?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -167,9 +197,11 @@
    "camera": "overhead",
    "question": "Which object is nearest to the gripper's tip?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -181,9 +213,11 @@
    "camera": "front",
    "question": "From the camera's view, which object does the white bottle block from view the most?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -195,9 +229,11 @@
    "camera": "front",
    "question": "Which objects have their centre inside the yellow reach zone marked on the table?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -209,9 +245,11 @@
    "camera": "front",
    "question": "From the camera's view, looking directly to the right of the red screwdriver, which object is closest to it?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   },
@@ -223,9 +261,11 @@
    "camera": "front",
    "question": "What is directly supporting the purple ball: another object, or the table?",
    "nop_reward": [
+    0.0,
     0.0
    ],
    "oracle_reward": [
+    1.0,
     1.0
    ]
   }

@@ -2,7 +2,7 @@
 
 Track 2 does not ask for this. It shows that our tasks run unchanged in Harbor, the harness Track 1 uses, under the check Track 1's guide sets: an agent that does nothing must score 0, and the reference solution must score 1.
 
-**Result: green.** On a GitHub machine, Harbor 0.25.0 ran twelve frozen v1 tasks, one per question family. The nop agent scored 0.0 on all twelve and the oracle agent 1.0 on all twelve, with no errors: [run 47418606591](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47418606591) (3 min 23 s in all). Numbers and links are in [harbor.json](harbor.json).
+**Result: green, twice.** On a GitHub machine, Harbor 0.25.0 ran twelve frozen v1 tasks, one per question family. The nop agent scored 0.0 on all twelve and the oracle agent 1.0 on all twelve, with no errors, in two runs on the same task folders: [run 47418606591](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47418606591) (3 min 23 s in all) and [run 47419564140](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140) (3 min 11 s). Numbers and links are in [harbor.json](harbor.json).
 
 ## The two commands
 
@@ -12,7 +12,7 @@ harbor run -p harbor/tasks -a nop -y         # does nothing: every task scores 0
 harbor run -p harbor/tasks -a oracle -y      # the reference solution: every task scores 1.0
 ```
 
-The workflow `.github/workflows/harbor.yml` runs exactly these (adding a job folder name and four trials at a time), then `harbor/check_rewards.py` reads every trial's `result.json` and fails unless each packaged task ran once, without an error, at the expected reward. It also checks, byte for byte, that the scorer inside each task is the repo's, and runs `harbor lint` with Harbor's default rules. Start it by hand: Actions, harbor, Run workflow.
+The workflow `.github/workflows/harbor.yml` runs exactly these (adding a job folder name and four trials at a time), then `harbor/check_rewards.py` reads every trial's `result.json` and fails unless each packaged task ran once, without an error, at the expected reward. It also checks, byte for byte, that the scorer inside each task is the repo's, and runs `harbor lint` with Harbor's default rules. It ran on pushes to the lane branch while it was built; it now starts only by hand: Actions, harbor, Run workflow.
 
 ## The format, and where it was checked
 
@@ -33,20 +33,20 @@ The workflow `.github/workflows/harbor.yml` runs exactly these (adding a job fol
 
 From `out/v1/manifest.jsonl`, every task the founder's blind audit questioned (`docs/reports/v1/audit/labels.json`) and every task an audit rule flags (`docs/reports/v1/audit_robustness.json`) is left out: 639 of the 3,181, leaving 2,542. Then, per family, the task with the smallest `sha256("vtf-harbor|seed=1|<task_id>")` is kept.
 
-| Family | Task | Answer | Camera | Question | nop | oracle |
+| Family | Task | Answer | Camera | Question | nop (runs 1, 2) | oracle (runs 1, 2) |
 | --- | --- | --- | --- | --- | --- | --- |
-| containment | `td1fb023ae1a33066` | set | front | Which objects are inside the plate? | 0.0 | 1.0 |
-| count | `t46279db2cc75aade` | int | overhead | How many limes are in the scene? | 0.0 | 1.0 |
-| count_attribute | `t717c524b44a84136` | int | overhead | Count the brown objects that are inside the plate. How many are there? | 0.0 | 1.0 |
-| distance | `tae72fef43b1d42a7` | number | front | On the table, what is the horizontal distance between the centre of the spoon and the centre of the croissant, in centimetres? | 0.0 | 1.0 |
-| free_space | `ta470100093d6c636` | bool | overhead | Is there room to place the pot on the table between the lychee and the purple ball? | 0.0 | 1.0 |
-| front_to_back | `t837589732be033c2` | object | front | Of the cube and the can, which one is nearer to the camera? | 0.0 | 1.0 |
-| gripper_view | `t7b1db4e73d715959` | object | gripper | In the gripper camera's view, which object is at the centre of the image? | 0.0 | 1.0 |
-| nearest_to_gripper | `t7cc2dbd2bbaa1e56` | object | overhead | Which object is nearest to the gripper's tip? | 0.0 | 1.0 |
-| occlusion | `td6753dc30efac1c9` | object | front | From the camera's view, which object does the white bottle block from view the most? | 0.0 | 1.0 |
-| reachability | `taac26254dd62ea72` | set | front | Which objects have their centre inside the yellow reach zone marked on the table? | 0.0 | 1.0 |
-| relation | `td5a949e90a3339a0` | object | front | From the camera's view, looking directly to the right of the red screwdriver, which object is closest to it? | 0.0 | 1.0 |
-| support | `tabda500d327aed08` | object | front | What is directly supporting the purple ball: another object, or the table? | 0.0 | 1.0 |
+| containment | `td1fb023ae1a33066` | set | front | Which objects are inside the plate? | 0.0, 0.0 | 1.0, 1.0 |
+| count | `t46279db2cc75aade` | int | overhead | How many limes are in the scene? | 0.0, 0.0 | 1.0, 1.0 |
+| count_attribute | `t717c524b44a84136` | int | overhead | Count the brown objects that are inside the plate. How many are there? | 0.0, 0.0 | 1.0, 1.0 |
+| distance | `tae72fef43b1d42a7` | number | front | On the table, what is the horizontal distance between the centre of the spoon and the centre of the croissant, in centimetres? | 0.0, 0.0 | 1.0, 1.0 |
+| free_space | `ta470100093d6c636` | bool | overhead | Is there room to place the pot on the table between the lychee and the purple ball? | 0.0, 0.0 | 1.0, 1.0 |
+| front_to_back | `t837589732be033c2` | object | front | Of the cube and the can, which one is nearer to the camera? | 0.0, 0.0 | 1.0, 1.0 |
+| gripper_view | `t7b1db4e73d715959` | object | gripper | In the gripper camera's view, which object is at the centre of the image? | 0.0, 0.0 | 1.0, 1.0 |
+| nearest_to_gripper | `t7cc2dbd2bbaa1e56` | object | overhead | Which object is nearest to the gripper's tip? | 0.0, 0.0 | 1.0, 1.0 |
+| occlusion | `td6753dc30efac1c9` | object | front | From the camera's view, which object does the white bottle block from view the most? | 0.0, 0.0 | 1.0, 1.0 |
+| reachability | `taac26254dd62ea72` | set | front | Which objects have their centre inside the yellow reach zone marked on the table? | 0.0, 0.0 | 1.0, 1.0 |
+| relation | `td5a949e90a3339a0` | object | front | From the camera's view, looking directly to the right of the red screwdriver, which object is closest to it? | 0.0, 0.0 | 1.0, 1.0 |
+| support | `tabda500d327aed08` | object | front | What is directly supporting the purple ball: another object, or the table? | 0.0, 0.0 | 1.0, 1.0 |
 
 ## Rebuild
 
