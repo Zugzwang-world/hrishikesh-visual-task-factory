@@ -10,6 +10,7 @@ import { DUR, play, scrollToY, wait } from "../clock";
 import { alsoShow, clearFocus, fitZoom, focusOn, freeze, safeArea, unzoom, zoomTo } from "./spotlight";
 import * as cursor from "./cursor";
 import { getUI, setUI } from "./gstore";
+import { placeCaption } from "./place";
 
 export type Pos = { chapter: number; stop: number };
 
@@ -118,6 +119,7 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   const s = stopAt(p);
   if (!s) return;
   const my = ++seq;
+  moving = true;
   const entering = p.chapter !== lastChapter;
   if (opts.reset === true || (opts.reset === undefined && entering)) resetChapter(p.chapter);
   lastChapter = p.chapter;
@@ -135,7 +137,19 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   if (my !== seq) return;
   const act = s.act && actEl(s.act);
   focusOn(el, { instant: opts.instant, also: act && block?.contains(act) ? act : null });
+  // the caption goes where the zoomed focus will be clear of it, before the zoom starts
+  placeCaption(z);
   await zoomTo(block, el, z, { instant: opts.instant });
+  if (my === seq) {
+    moving = false;
+    placeCaption();
+  }
+}
+
+/** The tour is moving the view (scroll-end placement waits for it). */
+let moving = false;
+export function isMoving(): boolean {
+  return moving;
 }
 
 export function current(): Pos {
@@ -174,7 +188,10 @@ export function actPending(s: Stop | undefined): boolean {
 export async function performAct(a: Act, opts: { from?: { x: number; y: number }; film?: boolean } = {}): Promise<void> {
   const el = actEl(a);
   if (!el && !hasAction(a.control)) return;
-  if (el) alsoShow(el);
+  if (el) {
+    alsoShow(el);
+    placeCaption();
+  }
   const cur = getControl<unknown>(a.control);
   const v = a.value;
   const drag = el && typeof v === "number" && v > 0 && v < 1 && typeof cur === "number" && cur >= 0 && cur <= 1;
@@ -271,6 +288,7 @@ export async function jump(chapter: number): Promise<void> {
 /** The guide is off: lift everything; the story stays where it is. */
 export function leave() {
   seq++;
+  moving = false;
   skip?.();
   clearFocus();
   cursor.hide();
