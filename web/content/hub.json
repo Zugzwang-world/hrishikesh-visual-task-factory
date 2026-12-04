@@ -149,7 +149,7 @@
       {
         "id": "S2",
         "item": "Sample outputs",
-        "answer": "{{SHIPPED}} frozen tasks on Hugging Face, browsable in the Explorer and summed up in the dataset report, with every model's answers and the findings.",
+        "answer": "All {{SHIPPED}} frozen tasks are on Hugging Face and summed up in the dataset report. The Explorer holds a sample ({{EXPLORER_TASKS}} tasks from {{EXPLORER_SCENES}} scenes) with every model's answers; the findings beside them.",
         "show": [3],
         "proof": [
           { "label": "Dataset", "href": "link:dataset" },
@@ -173,7 +173,7 @@
           { "label": "VALIDATION_EVIDENCE.md", "href": "docs/VALIDATION_EVIDENCE.md" },
           { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" }
         ],
-        "check": { "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }
+        "check": { "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed with Blender and the assets in place; without them, {{CI_TESTS_PASSED}} pass and {{CI_TESTS_SKIPPED}} skip, as on CI" }
       },
       {
         "id": "S4",
@@ -233,7 +233,7 @@
       {
         "id": "T2",
         "item": "A visual problem with practical impact",
-        "answer": "A robot picks what to grasp by asking a vision model what it sees, so a mistake about space is a wrong grasp: {{WRONG_GRASP_RANGE}} in every hundred picks.",
+        "answer": "A robot picks what to grasp by asking a vision model what it sees, so a mistake about space is a wrong grasp: {{WRONG_GRASP_RANGE}} in every hundred picks. Right only {{ROBOT_RIGHT_PICK}} in a hundred; the rest name no object or give no usable answer.",
         "show": [1, 2],
         "proof": [
           { "label": "robot_cost.md", "href": "docs/reports/improvements/robot_cost.md" },
@@ -249,7 +249,7 @@
       {
         "id": "T3",
         "item": "The pipeline",
-        "answer": "Recipe and seed, scene file, physics and render, questions answered from the scene, {{GATES_ON_TASKS}} model-free checks, task package. Every step is a program.",
+        "answer": "Recipe and seed, scene file, physics and render, questions answered from the scene, checks G1 to G7 in which no model sets or checks an answer, task package. Every step is a program.",
         "show": [3],
         "proof": [
           { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
@@ -416,7 +416,7 @@
           {
             "id": "I5",
             "item": "Test suite integrity",
-            "answer": "Mutation testing: we broke answers, tasks and question programs on purpose, and {{MUT_CAUGHT}} of {{MUT_MADE}} broken versions were caught; every survivor is named. {{TESTS_PASSED}} tests pass, and CI runs them on every push.",
+            "answer": "Mutation testing broke answers ({{MUT_ANSWERS_CAUGHT}} of {{MUT_ANSWERS_MADE}} caught), tasks ({{MUT_TASKS_CAUGHT}} of {{MUT_TASKS_MADE}}) and question programs ({{MUT_PROGRAMS_CAUGHT}} of {{MUT_PROGRAMS_MADE}}) on purpose; every survivor is named. {{TESTS_PASSED}} tests pass in the Docker image, with Blender and the assets; CI runs the {{CI_TESTS_PASSED}} that need neither on every push, skipping {{CI_TESTS_SKIPPED}}.",
             "show": [4],
             "proof": [
               { "label": "mutation.md", "href": "docs/reports/mutation.md", "needs": "MUT_MADE" },
@@ -425,8 +425,8 @@
             ],
             "check": {
               "cmd": "hf download Hrishi1802/hrishikesh-visual-task-factory --repo-type dataset --local-dir out/v1\nuv run python assets/fetch_manifest.py\nuv run python scripts/proof/mutation.py --run out/v1",
-              "expect": "every layer's mutants made and caught, and every survivor named: on v1, {{MUT_CAUGHT}} of {{MUT_MADE}} caught",
-              "more": [{ "label": "The test suite:", "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }]
+              "expect": "every layer's mutants made and caught, and every survivor named: on v1, answers {{MUT_ANSWERS_CAUGHT}} of {{MUT_ANSWERS_MADE}}, tasks {{MUT_TASKS_CAUGHT}} of {{MUT_TASKS_MADE}}, programs {{MUT_PROGRAMS_CAUGHT}} of {{MUT_PROGRAMS_MADE}}",
+              "more": [{ "label": "The test suite:", "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed with Blender and the assets in place; without them, {{CI_TESTS_PASSED}} pass and {{CI_TESTS_SKIPPED}} skip, as on CI" }]
             },
             "variants": [
               {
@@ -438,9 +438,10 @@
                     {
                       "label": "On frozen v1, from a clone (downloads v1 from Hugging Face, see the README):",
                       "cmd": "hf download Hrishi1802/hrishikesh-visual-task-factory --repo-type dataset --local-dir out/v1\nuv run python assets/fetch_manifest.py\nuv run python scripts/proof/mutation.py --run out/v1",
-                      "expect": "{{MUT_CAUGHT}} of {{MUT_MADE}} caught, every survivor named"
+                      "expect": "answers {{MUT_ANSWERS_CAUGHT}} of {{MUT_ANSWERS_MADE}}, tasks {{MUT_TASKS_CAUGHT}} of {{MUT_TASKS_MADE}}, programs {{MUT_PROGRAMS_CAUGHT}} of {{MUT_PROGRAMS_MADE}} caught, every survivor named"
                     },
-                    { "label": "The test suite:", "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }
+                    { "label": "The test suite, in the image:", "cmd": "docker run --rm vtf tests", "expect": "{{TESTS_PASSED}} passed" },
+                    { "label": "Or from a clone:", "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed with Blender and the assets in place; without them, {{CI_TESTS_PASSED}} pass and {{CI_TESTS_SKIPPED}} skip, as on CI" }
                   ]
                 }
               }
@@ -512,7 +513,7 @@
       {
         "id": "C01",
         "ask": "A real problem that matters",
-        "answer": "Robots act on what a vision model says it sees. A wrong answer about space is a wrong grasp: {{WRONG_GRASP_RANGE}} in every hundred picks.",
+        "answer": "Robots act on what a vision model says it sees. A wrong answer about space is a wrong grasp: {{WRONG_GRASP_RANGE}} in every hundred picks, right only {{ROBOT_RIGHT_PICK}}; the rest name no object or give no usable answer.",
         "show": [1, 2],
         "proof": [
           { "label": "README", "href": "README.md" },
@@ -607,7 +608,7 @@
         "id": "J2",
         "name": "Validity and validation evidence",
         "weight": "{{WEIGHT_J2}}",
-        "answer": "Seven checks on every task, none of them an AI, and a log of every reject. A person's blind audit. One real photo, rebuilt in 3D.",
+        "answer": "G1 to G4 and G7 check every task, G6 a seeded sample of twins, and G5 the balance of answers over the set; no model sets or checks an answer (G5's no-image baseline uses one only as a measure). A log of every reject. A person's blind audit. One real photo, rebuilt in 3D.",
         "show": [4, 7],
         "proof": [
           { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" },

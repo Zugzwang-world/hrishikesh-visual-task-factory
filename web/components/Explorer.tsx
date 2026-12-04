@@ -185,7 +185,7 @@ const CHECKS: { gate: string; title: string; body: string }[] = [
   { gate: "G3–G4", title: "Enough evidence, no near-ties", body: "Everything the answer needs is visible (99.5%), and no answer hangs on a near-tie (99.9%). Known issue: v1's G3 ignored the part of an object outside the picture (206 tasks, 6.5%); fixed for new runs." },
   { gate: "G5", title: "The image is needed", body: "Answers rebalanced so guessing fails: with no image, Claude Sonnet scores 15%, below a prior-only guess (25%)." },
   { gate: "G6", title: "Counterfactual twins", body: "Move one object and re-render: 484 of 484 twins changed their answer as the program said." },
-  { gate: "G7", title: "Rebuild byte for byte", body: "Scene files and answers rebuild identically from the seed; masks and depth exactly; vtf verify re-renders and compares." },
+  { gate: "G7", title: "Rebuild byte for byte", body: "Scene files and answers rebuild identically from the seed, on our Mac and on Linux; masks and depth exactly on the same machine, within rounding across the two. vtf verify re-renders and compares." },
 ];
 
 function VerifyPanel() {
@@ -196,7 +196,7 @@ function VerifyPanel() {
     <details className="verify" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
         <span className="verify-title">How it&apos;s verified</span>
-        <span className="verify-sub">No model and no human writes an answer. Seven gates check every task; it ships only if they all pass.</span>
+        <span className="verify-sub">No model and no human writes an answer. G1 to G4 and G7 check every task, G6 a seeded sample of twins, and G5 the balance of the whole set; a task ships only if it passes.</span>
       </summary>
       <ul className="verify-grid">
         {CHECKS.map((c) => (
@@ -219,7 +219,8 @@ function VerifyPanel() {
         <b>Founder&apos;s blind audit:</b> 130 of 150 tasks answered with no answers shown, 73% right, against 54 to 66% for
         the four Claude settings on the same tasks. It found two bugs, fixed for new runs and kept in frozen v1 as known
         issues: the frame cut under G3, and free space said no where the item fits beside the object in the way (69
-        tasks, none in the gallery). Still to come: the physical-twin photos (G8).
+        tasks, none in the gallery). The real photo ships too, beside its as-placed twin, which passed G8: see
+        the <a href="/explore/?pack=real">Real photo</a> tab.
       </p>
     </details>
   );
