@@ -205,12 +205,14 @@ def rescore_blind(run: Path, tasks: list[tuple[TaskPackage, Path]]) -> dict[str,
             continue
         n = correct = agree = unknown = 0
         fam: dict[str, Counter] = defaultdict(Counter)
+        blind_ok: dict[str, bool] = {}
         for rec in read_jsonl(results):
             task = by_id.get(rec["task_id"])
             if task is None:
                 unknown += 1
                 continue
             ok = score_task(task, rec.get("raw_response") or "").correct
+            blind_ok[task.task_id] = ok
             n += 1
             correct += int(ok)
             agree += int(ok == bool(rec.get("correct")))
@@ -222,8 +224,33 @@ def rescore_blind(run: Path, tasks: list[tuple[TaskPackage, Path]]) -> dict[str,
             "agrees_with_record": agree,
             "not_in_manifest": unknown,
             "families": {f: _cell(c["correct"], c["n"]) for f, c in sorted(fam.items())},
+            "with_image_same_tasks": _with_image(d, blind_ok, by_id),
         }
     return None
+
+
+def _with_image(
+    blind_dir: Path, blind_ok: dict[str, bool], by_id: dict[str, TaskPackage]
+) -> dict[str, Any] | None:
+    """The same model WITH the image on the blind-sample tasks it also answered (stored replies,
+    re-scored in memory), beside its blind score on those same tasks; None when it was not run."""
+    results = blind_dir.parent / blind_dir.name.removesuffix("__blind") / "results.jsonl"
+    if not results.is_file():
+        return None
+    n = correct = blind = 0
+    for rec in read_jsonl(results):
+        tid = rec["task_id"]
+        if tid in blind_ok:
+            n += 1
+            correct += int(score_task(by_id[tid], rec.get("raw_response") or "").correct)
+            blind += int(blind_ok[tid])
+    if not n:
+        return None
+    return {
+        "model": blind_dir.name.removesuffix("__blind"),
+        **_cell(correct, n),
+        "blind_on_same_tasks": _cell(blind, n),
+    }
 
 
 # --- sets, the report -------------------------------------------------------------------------
@@ -383,6 +410,13 @@ def format_markdown(m: dict[str, Any]) -> str:
                     else "No stored replies to re-score."
                 )
             )
+            w = r.get("with_image_same_tasks") if r else None
+            if w:
+                out.append(
+                    f"\nOn the {w['n']} of these tasks that {w['model']} also answered with the "
+                    f"image: {_pct(w['score'])} right with the image, "
+                    f"{_pct(w['blind_on_same_tasks']['score'])} without it."
+                )
         else:
             out.append("Blind: not recorded for this set (no G5 question-only files).")
         out += [

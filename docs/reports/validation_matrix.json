@@ -1,0 +1,1744 @@
+{
+  "matrix_version": "1.0.0",
+  "command": "uv run python scripts/proof/matrix.py v1=out/v1 v1_hard=out/v1_hard real_photo=out/twins_real/real real_photo_render=out/twins_real/sim quick_ref=out/quick_ref",
+  "rows": {
+    "nop": "Nop: an agent that answers nothing (fake-unparseable's prose, and an empty reply) must score 0 on every family. Proves that nothing scores without an answer.",
+    "oracle": "Oracle: an agent that returns the true answer (fake-oracle, which reads the task's own answer key) must score 1 on every family. Proves that the answer key and the checker agree.",
+    "blind": "Blind: the question with no image (gate G5), as recorded by the run's own G5 files; no new model call. Shows that the picture is needed."
+  },
+  "pass": true,
+  "total": {
+    "sets": 5,
+    "tasks": 4370,
+    "nop_correct": 0,
+    "oracle_correct": 4370
+  },
+  "sets": {
+    "v1": {
+      "name": "v1",
+      "run": "out/v1",
+      "tasks": 3181,
+      "missing_images": 0,
+      "nop": {
+        "correct": 0,
+        "n": 3181,
+        "score": 0.0,
+        "agents": {
+          "fake-unparseable": {
+            "correct": 0,
+            "n": 3181,
+            "score": 0.0
+          },
+          "empty-reply": {
+            "correct": 0,
+            "n": 3181,
+            "score": 0.0
+          }
+        },
+        "pass": true
+      },
+      "oracle": {
+        "correct": 3181,
+        "n": 3181,
+        "score": 1.0,
+        "agent": "fake-oracle",
+        "pass": true
+      },
+      "blind": {
+        "recorded": true,
+        "source": "out/v1/baselines/blind.json",
+        "model": "claude-sonnet-5-5__blind",
+        "prompt_version": "0.2.0+blind.1",
+        "n": 180,
+        "correct": 27,
+        "score": 0.15,
+        "ci95": [
+          0.1,
+          0.2056
+        ],
+        "prior_score": 0.2474,
+        "per_family_sample": 15,
+        "families": {
+          "containment": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.3491,
+            "parse_failures": 15
+          },
+          "count": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3495,
+            "parse_failures": 0
+          },
+          "count_attribute": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3498,
+            "parse_failures": 0
+          },
+          "distance": {
+            "n": 15,
+            "correct": 1,
+            "score": 0.0667,
+            "prior_score": 0.1313,
+            "parse_failures": 0
+          },
+          "free_space": {
+            "n": 15,
+            "correct": 7,
+            "score": 0.4667,
+            "prior_score": 0.5455,
+            "parse_failures": 0
+          },
+          "front_to_back": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.0928,
+            "parse_failures": 0
+          },
+          "gripper_view": {
+            "n": 15,
+            "correct": 1,
+            "score": 0.0667,
+            "prior_score": 0.1034,
+            "parse_failures": 13
+          },
+          "nearest_to_gripper": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1095,
+            "parse_failures": 12
+          },
+          "occlusion": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1809,
+            "parse_failures": 11
+          },
+          "reachability": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1381,
+            "parse_failures": 15
+          },
+          "relation": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.0428,
+            "parse_failures": 10
+          },
+          "support": {
+            "n": 15,
+            "correct": 6,
+            "score": 0.4,
+            "prior_score": 0.3491,
+            "parse_failures": 0
+          }
+        },
+        "rescored": {
+          "source": "claude-sonnet-5-5__blind/results.jsonl",
+          "correct": 27,
+          "n": 180,
+          "score": 0.15,
+          "agrees_with_record": 180,
+          "not_in_manifest": 0,
+          "families": {
+            "containment": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "count": {
+              "correct": 4,
+              "n": 15,
+              "score": 0.2667
+            },
+            "count_attribute": {
+              "correct": 4,
+              "n": 15,
+              "score": 0.2667
+            },
+            "distance": {
+              "correct": 1,
+              "n": 15,
+              "score": 0.0667
+            },
+            "free_space": {
+              "correct": 7,
+              "n": 15,
+              "score": 0.4667
+            },
+            "front_to_back": {
+              "correct": 4,
+              "n": 15,
+              "score": 0.2667
+            },
+            "gripper_view": {
+              "correct": 1,
+              "n": 15,
+              "score": 0.0667
+            },
+            "nearest_to_gripper": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "occlusion": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "reachability": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "relation": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "support": {
+              "correct": 6,
+              "n": 15,
+              "score": 0.4
+            }
+          },
+          "with_image_same_tasks": {
+            "model": "claude-sonnet-5-5",
+            "correct": 60,
+            "n": 111,
+            "score": 0.5405,
+            "blind_on_same_tasks": {
+              "correct": 15,
+              "n": 111,
+              "score": 0.1351
+            }
+          }
+        }
+      },
+      "pass": true,
+      "families": {
+        "containment": {
+          "n": 232,
+          "nop": {
+            "correct": 0,
+            "n": 232,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 232,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 232,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 232,
+            "n": 232,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.3491,
+            "parse_failures": 15
+          }
+        },
+        "count": {
+          "n": 309,
+          "nop": {
+            "correct": 0,
+            "n": 309,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 309,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 309,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 309,
+            "n": 309,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3495,
+            "parse_failures": 0
+          }
+        },
+        "count_attribute": {
+          "n": 486,
+          "nop": {
+            "correct": 0,
+            "n": 486,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 486,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 486,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 486,
+            "n": 486,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3498,
+            "parse_failures": 0
+          }
+        },
+        "distance": {
+          "n": 297,
+          "nop": {
+            "correct": 0,
+            "n": 297,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 297,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 297,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 297,
+            "n": 297,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 1,
+            "score": 0.0667,
+            "prior_score": 0.1313,
+            "parse_failures": 0
+          }
+        },
+        "free_space": {
+          "n": 308,
+          "nop": {
+            "correct": 0,
+            "n": 308,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 308,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 308,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 308,
+            "n": 308,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 7,
+            "score": 0.4667,
+            "prior_score": 0.5455,
+            "parse_failures": 0
+          }
+        },
+        "front_to_back": {
+          "n": 334,
+          "nop": {
+            "correct": 0,
+            "n": 334,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 334,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 334,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 334,
+            "n": 334,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.0928,
+            "parse_failures": 0
+          }
+        },
+        "gripper_view": {
+          "n": 87,
+          "nop": {
+            "correct": 0,
+            "n": 87,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 87,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 87,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 87,
+            "n": 87,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 1,
+            "score": 0.0667,
+            "prior_score": 0.1034,
+            "parse_failures": 13
+          }
+        },
+        "nearest_to_gripper": {
+          "n": 274,
+          "nop": {
+            "correct": 0,
+            "n": 274,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 274,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 274,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 274,
+            "n": 274,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1095,
+            "parse_failures": 12
+          }
+        },
+        "occlusion": {
+          "n": 94,
+          "nop": {
+            "correct": 0,
+            "n": 94,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 94,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 94,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 94,
+            "n": 94,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1809,
+            "parse_failures": 11
+          }
+        },
+        "reachability": {
+          "n": 181,
+          "nop": {
+            "correct": 0,
+            "n": 181,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 181,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 181,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 181,
+            "n": 181,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1381,
+            "parse_failures": 15
+          }
+        },
+        "relation": {
+          "n": 304,
+          "nop": {
+            "correct": 0,
+            "n": 304,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 304,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 304,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 304,
+            "n": 304,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.0428,
+            "parse_failures": 10
+          }
+        },
+        "support": {
+          "n": 275,
+          "nop": {
+            "correct": 0,
+            "n": 275,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 275,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 275,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 275,
+            "n": 275,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 6,
+            "score": 0.4,
+            "prior_score": 0.3491,
+            "parse_failures": 0
+          }
+        }
+      },
+      "seconds": 1.43
+    },
+    "v1_hard": {
+      "name": "v1_hard",
+      "run": "out/v1_hard",
+      "tasks": 1076,
+      "missing_images": 0,
+      "nop": {
+        "correct": 0,
+        "n": 1076,
+        "score": 0.0,
+        "agents": {
+          "fake-unparseable": {
+            "correct": 0,
+            "n": 1076,
+            "score": 0.0
+          },
+          "empty-reply": {
+            "correct": 0,
+            "n": 1076,
+            "score": 0.0
+          }
+        },
+        "pass": true
+      },
+      "oracle": {
+        "correct": 1076,
+        "n": 1076,
+        "score": 1.0,
+        "agent": "fake-oracle",
+        "pass": true
+      },
+      "blind": {
+        "recorded": true,
+        "source": "out/v1_hard/baselines/blind.json",
+        "model": "claude-sonnet-5-5__blind",
+        "prompt_version": "0.2.0+blind.1",
+        "n": 176,
+        "correct": 36,
+        "score": 0.2045,
+        "ci95": [
+          0.1477,
+          0.2614
+        ],
+        "prior_score": 0.2072,
+        "per_family_sample": 15,
+        "families": {
+          "containment": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.3429,
+            "parse_failures": 11
+          },
+          "count": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3333,
+            "parse_failures": 0
+          },
+          "count_attribute": {
+            "n": 15,
+            "correct": 8,
+            "score": 0.5333,
+            "prior_score": 0.35,
+            "parse_failures": 0
+          },
+          "distance": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.1507,
+            "parse_failures": 0
+          },
+          "free_space": {
+            "n": 15,
+            "correct": 9,
+            "score": 0.6,
+            "prior_score": 0.5492,
+            "parse_failures": 0
+          },
+          "front_to_back": {
+            "n": 15,
+            "correct": 7,
+            "score": 0.4667,
+            "prior_score": 0.1256,
+            "parse_failures": 0
+          },
+          "gripper_view": {
+            "n": 11,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1818,
+            "parse_failures": 8
+          },
+          "nearest_to_gripper": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.2017,
+            "parse_failures": 13
+          },
+          "occlusion": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.0758,
+            "parse_failures": 11
+          },
+          "reachability": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1316,
+            "parse_failures": 15
+          },
+          "relation": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.066,
+            "parse_failures": 11
+          },
+          "support": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3462,
+            "parse_failures": 0
+          }
+        },
+        "rescored": {
+          "source": "claude-sonnet-5-5__blind/results.jsonl",
+          "correct": 36,
+          "n": 176,
+          "score": 0.2045,
+          "agrees_with_record": 176,
+          "not_in_manifest": 0,
+          "families": {
+            "containment": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "count": {
+              "correct": 4,
+              "n": 15,
+              "score": 0.2667
+            },
+            "count_attribute": {
+              "correct": 8,
+              "n": 15,
+              "score": 0.5333
+            },
+            "distance": {
+              "correct": 4,
+              "n": 15,
+              "score": 0.2667
+            },
+            "free_space": {
+              "correct": 9,
+              "n": 15,
+              "score": 0.6
+            },
+            "front_to_back": {
+              "correct": 7,
+              "n": 15,
+              "score": 0.4667
+            },
+            "gripper_view": {
+              "correct": 0,
+              "n": 11,
+              "score": 0.0
+            },
+            "nearest_to_gripper": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "occlusion": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "reachability": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "relation": {
+              "correct": 0,
+              "n": 15,
+              "score": 0.0
+            },
+            "support": {
+              "correct": 4,
+              "n": 15,
+              "score": 0.2667
+            }
+          },
+          "with_image_same_tasks": null
+        }
+      },
+      "pass": true,
+      "families": {
+        "containment": {
+          "n": 35,
+          "nop": {
+            "correct": 0,
+            "n": 35,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 35,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 35,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 35,
+            "n": 35,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.3429,
+            "parse_failures": 11
+          }
+        },
+        "count": {
+          "n": 15,
+          "nop": {
+            "correct": 0,
+            "n": 15,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 15,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 15,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 15,
+            "n": 15,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3333,
+            "parse_failures": 0
+          }
+        },
+        "count_attribute": {
+          "n": 80,
+          "nop": {
+            "correct": 0,
+            "n": 80,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 80,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 80,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 80,
+            "n": 80,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 8,
+            "score": 0.5333,
+            "prior_score": 0.35,
+            "parse_failures": 0
+          }
+        },
+        "distance": {
+          "n": 73,
+          "nop": {
+            "correct": 0,
+            "n": 73,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 73,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 73,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 73,
+            "n": 73,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.1507,
+            "parse_failures": 0
+          }
+        },
+        "free_space": {
+          "n": 122,
+          "nop": {
+            "correct": 0,
+            "n": 122,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 122,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 122,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 122,
+            "n": 122,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 9,
+            "score": 0.6,
+            "prior_score": 0.5492,
+            "parse_failures": 0
+          }
+        },
+        "front_to_back": {
+          "n": 215,
+          "nop": {
+            "correct": 0,
+            "n": 215,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 215,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 215,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 215,
+            "n": 215,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 7,
+            "score": 0.4667,
+            "prior_score": 0.1256,
+            "parse_failures": 0
+          }
+        },
+        "gripper_view": {
+          "n": 11,
+          "nop": {
+            "correct": 0,
+            "n": 11,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 11,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 11,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 11,
+            "n": 11,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 11,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1818,
+            "parse_failures": 8
+          }
+        },
+        "nearest_to_gripper": {
+          "n": 119,
+          "nop": {
+            "correct": 0,
+            "n": 119,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 119,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 119,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 119,
+            "n": 119,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.2017,
+            "parse_failures": 13
+          }
+        },
+        "occlusion": {
+          "n": 66,
+          "nop": {
+            "correct": 0,
+            "n": 66,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 66,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 66,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 66,
+            "n": 66,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.0758,
+            "parse_failures": 11
+          }
+        },
+        "reachability": {
+          "n": 76,
+          "nop": {
+            "correct": 0,
+            "n": 76,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 76,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 76,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 76,
+            "n": 76,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.1316,
+            "parse_failures": 15
+          }
+        },
+        "relation": {
+          "n": 212,
+          "nop": {
+            "correct": 0,
+            "n": 212,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 212,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 212,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 212,
+            "n": 212,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 0,
+            "score": 0.0,
+            "prior_score": 0.066,
+            "parse_failures": 11
+          }
+        },
+        "support": {
+          "n": 52,
+          "nop": {
+            "correct": 0,
+            "n": 52,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 52,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 52,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 52,
+            "n": 52,
+            "score": 1.0
+          },
+          "blind": {
+            "n": 15,
+            "correct": 4,
+            "score": 0.2667,
+            "prior_score": 0.3462,
+            "parse_failures": 0
+          }
+        }
+      },
+      "seconds": 0.27
+    },
+    "real_photo": {
+      "name": "real_photo",
+      "run": "out/twins_real/real",
+      "tasks": 5,
+      "missing_images": 0,
+      "nop": {
+        "correct": 0,
+        "n": 5,
+        "score": 0.0,
+        "agents": {
+          "fake-unparseable": {
+            "correct": 0,
+            "n": 5,
+            "score": 0.0
+          },
+          "empty-reply": {
+            "correct": 0,
+            "n": 5,
+            "score": 0.0
+          }
+        },
+        "pass": true
+      },
+      "oracle": {
+        "correct": 5,
+        "n": 5,
+        "score": 1.0,
+        "agent": "fake-oracle",
+        "pass": true
+      },
+      "blind": {
+        "recorded": false,
+        "note": "not recorded"
+      },
+      "pass": true,
+      "families": {
+        "free_space": {
+          "n": 3,
+          "nop": {
+            "correct": 0,
+            "n": 3,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 3,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 3,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 3,
+            "n": 3,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "relation": {
+          "n": 2,
+          "nop": {
+            "correct": 0,
+            "n": 2,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 2,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 2,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 2,
+            "n": 2,
+            "score": 1.0
+          },
+          "blind": null
+        }
+      },
+      "seconds": 0.0
+    },
+    "real_photo_render": {
+      "name": "real_photo_render",
+      "run": "out/twins_real/sim",
+      "tasks": 5,
+      "missing_images": 0,
+      "nop": {
+        "correct": 0,
+        "n": 5,
+        "score": 0.0,
+        "agents": {
+          "fake-unparseable": {
+            "correct": 0,
+            "n": 5,
+            "score": 0.0
+          },
+          "empty-reply": {
+            "correct": 0,
+            "n": 5,
+            "score": 0.0
+          }
+        },
+        "pass": true
+      },
+      "oracle": {
+        "correct": 5,
+        "n": 5,
+        "score": 1.0,
+        "agent": "fake-oracle",
+        "pass": true
+      },
+      "blind": {
+        "recorded": false,
+        "note": "not recorded"
+      },
+      "pass": true,
+      "families": {
+        "free_space": {
+          "n": 3,
+          "nop": {
+            "correct": 0,
+            "n": 3,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 3,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 3,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 3,
+            "n": 3,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "relation": {
+          "n": 2,
+          "nop": {
+            "correct": 0,
+            "n": 2,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 2,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 2,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 2,
+            "n": 2,
+            "score": 1.0
+          },
+          "blind": null
+        }
+      },
+      "seconds": 0.0
+    },
+    "quick_ref": {
+      "name": "quick_ref",
+      "run": "out/quick_ref",
+      "tasks": 103,
+      "missing_images": 0,
+      "nop": {
+        "correct": 0,
+        "n": 103,
+        "score": 0.0,
+        "agents": {
+          "fake-unparseable": {
+            "correct": 0,
+            "n": 103,
+            "score": 0.0
+          },
+          "empty-reply": {
+            "correct": 0,
+            "n": 103,
+            "score": 0.0
+          }
+        },
+        "pass": true
+      },
+      "oracle": {
+        "correct": 103,
+        "n": 103,
+        "score": 1.0,
+        "agent": "fake-oracle",
+        "pass": true
+      },
+      "blind": {
+        "recorded": false,
+        "note": "not recorded"
+      },
+      "pass": true,
+      "families": {
+        "containment": {
+          "n": 14,
+          "nop": {
+            "correct": 0,
+            "n": 14,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 14,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 14,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 14,
+            "n": 14,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "count": {
+          "n": 12,
+          "nop": {
+            "correct": 0,
+            "n": 12,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 12,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 12,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 12,
+            "n": 12,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "count_attribute": {
+          "n": 16,
+          "nop": {
+            "correct": 0,
+            "n": 16,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 16,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 16,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 16,
+            "n": 16,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "distance": {
+          "n": 12,
+          "nop": {
+            "correct": 0,
+            "n": 12,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 12,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 12,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 12,
+            "n": 12,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "free_space": {
+          "n": 8,
+          "nop": {
+            "correct": 0,
+            "n": 8,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 8,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 8,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 8,
+            "n": 8,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "front_to_back": {
+          "n": 7,
+          "nop": {
+            "correct": 0,
+            "n": 7,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 7,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 7,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 7,
+            "n": 7,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "gripper_view": {
+          "n": 2,
+          "nop": {
+            "correct": 0,
+            "n": 2,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 2,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 2,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 2,
+            "n": 2,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "nearest_to_gripper": {
+          "n": 6,
+          "nop": {
+            "correct": 0,
+            "n": 6,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 6,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 6,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 6,
+            "n": 6,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "occlusion": {
+          "n": 4,
+          "nop": {
+            "correct": 0,
+            "n": 4,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 4,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 4,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 4,
+            "n": 4,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "reachability": {
+          "n": 6,
+          "nop": {
+            "correct": 0,
+            "n": 6,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 6,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 6,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 6,
+            "n": 6,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "relation": {
+          "n": 6,
+          "nop": {
+            "correct": 0,
+            "n": 6,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 6,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 6,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 6,
+            "n": 6,
+            "score": 1.0
+          },
+          "blind": null
+        },
+        "support": {
+          "n": 10,
+          "nop": {
+            "correct": 0,
+            "n": 10,
+            "score": 0.0,
+            "agents": {
+              "fake-unparseable": {
+                "correct": 0,
+                "n": 10,
+                "score": 0.0
+              },
+              "empty-reply": {
+                "correct": 0,
+                "n": 10,
+                "score": 0.0
+              }
+            }
+          },
+          "oracle": {
+            "correct": 10,
+            "n": 10,
+            "score": 1.0
+          },
+          "blind": null
+        }
+      },
+      "seconds": 0.02
+    }
+  },
+  "docker": "The Docker check and full runs add their own rows (the same script, inside the image): see docs/reports/docker.md and docs/reports/docker.json."
+}
