@@ -1,6 +1,6 @@
 # VTF-12 report: the guided site and its film
 
-4 Dec 2026. Working time 19:19 to about 21:00 IST, no pauses.
+4 Dec 2026. Working time 19:19 to 20:53 IST, no pauses.
 
 ## Five lines
 
@@ -55,7 +55,7 @@ Dark and cinematic: the kit's Night ground and ink, Newsreader for statements, G
 
 ## Time and calls
 
-About an hour and forty minutes of working time, no pauses. The contract landed at 0:10, every lane had merged running work by 0:24, the six-part gate first passed at 0:37, and the features stopped at 1:18, seventeen minutes early. ElevenLabs: 3 auditions and 23 narration clips, 2,788 characters in all, against a cap of two full passes. One music call was refused and not billed. Nothing else was paid.
+An hour and 34 minutes of working time, no pauses. The contract landed at 0:10, every lane had merged running work by 0:24, the six-part gate first passed at 0:37, and the features stopped at 1:18, seventeen minutes early. ElevenLabs: 3 auditions and 23 narration clips, 2,788 characters in all, against a cap of two full passes. One music call was refused and not billed. Nothing else was paid.
 
 ## For your walk
 

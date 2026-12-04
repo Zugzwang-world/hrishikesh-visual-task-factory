@@ -1,6 +1,6 @@
 # NOW
 
-**Updated:** 4 Dec 2026, about 21:00 IST (VTF-12 done: the guided site is live, the film's first cut exists)
+**Updated:** 4 Dec 2026, 20:52 IST (VTF-12 done: the guided site is live, the film's first cut exists)
 **Stage:** The tech is still frozen at tag v1.0-submission (94308fd, unmoved). On top of it, VTF-12 shipped the guided site and its film: **read [docs/reports/site/REPORT.md](../reports/site/REPORT.md) first.** What is left is the founder's: listen to the film and the voice samples, walk the site, the slides, the uploads and the form.
 **Deadline:** submissions close 6 Dec, 11:59 PM IST (organizers' page); our real deadline is the night of 5 Dec.
 
