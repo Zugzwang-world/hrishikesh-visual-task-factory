@@ -59,9 +59,11 @@ export interface StageAPI {
   turn(deg?: number, opts?: { dur?: number }): Promise<void>;
   /** Put the gripper and every object back where the scene file has them. */
   home(opts?: { dur?: number }): Promise<void>;
-  /** Frame the stage's subject inside a rectangle of the viewport (px), or the whole of it (null).
-   * Eye shots still line up with the picture inside that rectangle. */
-  inset(rect: { x: number; y: number; w: number; h: number } | null): void;
+  /** Frame the stage's subject inside a rectangle of the viewport (px), or inside an element's box
+   * (followed every frame, so it holds while the page scrolls), or the whole viewport (null). Moves
+   * there on the clock. An eye shot then lines up, pixel for pixel, with that camera's picture
+   * shown at the same box (the picture's aspect must match the camera's, 4:3 for the packs). */
+  inset(target: { x: number; y: number; w: number; h: number } | HTMLElement | null, opts?: { dur?: number }): void;
   /** A slow orbit from wherever the camera is, without a move to start it (behind flat content). */
   drift(): void;
   /** True once WebGL is running; false means the fallback still is showing. */

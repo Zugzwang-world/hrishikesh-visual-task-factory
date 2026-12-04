@@ -1276,6 +1276,17 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   // ---- the render loop: draws only when something changed ----
   let frame = 0;
   const stopLoop = onFrame(() => {
+    if (insetEl && insetRect) {
+      if (!insetEl.isConnected) insetEl = null;
+      else {
+        const r = elRect(insetEl);
+        const d = Math.abs(r.x - insetRect.x) + Math.abs(r.y - insetRect.y) + Math.abs(r.w - insetRect.w) + Math.abs(r.h - insetRect.h);
+        if (d > 0.25) {
+          insetRect = r;
+          applyCamera();
+        }
+      }
+    }
     if (disposed || !dirty) return;
     // behind flat content the drift needs only every other frame (never in film mode)
     if (dimLevel > 0.5 && !film && ++frame % 2) return;
@@ -1583,26 +1594,34 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       await Promise.all(jobs);
     },
 
-    inset(rect) {
-      // the framing moves to the new area on the clock, never a cut
+    inset(target, opts) {
+      // the framing moves to the new area on the clock, never a cut; an element is followed
+      // every frame after that (so a picture in a panel stays lined up while the page scrolls)
       insetCancel?.();
+      insetEl = null;
       const { w, h } = size();
       const full = { x: 0, y: 0, w, h };
+      const el = target instanceof HTMLElement ? target : null;
+      const goal = () => (el ? elRect(el) : ((target as InsetRect | null) ?? full));
       const a = insetRect ?? full;
-      const b = rect ?? full;
-      insetCancel = tween({
-        dur: DUR.move,
+      let fin = false;
+      const stop = tween({
+        dur: opts?.dur ?? DUR.move,
         onUpdate: (k) => {
+          const b = goal();
           insetRect =
-            k >= 1 && !rect
+            k >= 1 && !target
               ? null
               : { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k };
           applyCamera();
         },
         onDone: () => {
+          fin = true;
           insetCancel = null;
+          insetEl = el;
         },
       });
+      if (!fin) insetCancel = stop;
     },
 
     lastUse() {
@@ -1695,6 +1714,12 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   }
   let lastUse = -Infinity;
   let insetCancel: (() => void) | null = null;
+  let insetEl: HTMLElement | null = null;
+  type InsetRect = { x: number; y: number; w: number; h: number };
+  function elRect(el: HTMLElement): InsetRect {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  }
   let lastShot: string | null = null;
   let pullFrom: Camera = "front";
   let reframePending = false;
