@@ -895,3 +895,12 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* VTF-13: one plain line on chapter 4's checks card (the mutation result), in the card's text column */
+.b-card-line {
+  max-width: 34em;
+  margin: 6px 0 0;
+  padding-left: calc(4.5em + 12px);
+  font-size: var(--fs-text-s);
+  color: var(--ink);
+}

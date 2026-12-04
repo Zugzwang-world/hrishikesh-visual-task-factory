@@ -120,6 +120,8 @@ export default function Ch4({ words }: { words: ChapterWords }) {
                 {fill(checkW.label)}
               </button>
               <ControlCard card={checkW.card} focus="ch4.check" />
+              {/* VTF-13: the mutation result, one plain line on the checks' card */}
+              {checkW.broken ? <p className="b-card-line">{fill(checkW.broken as string)}</p> : null}
             </div>
             <div className="b-side b-funnel" data-focus="ch4.funnel">
               {funnel.map((s, i) => {
