@@ -1,6 +1,6 @@
 # Visual Task Factory: spatial questions a robot must get right
 
-**Start here: [the ten-stop walkthrough](docs/WALKTHROUGH.md).**
+**Start here: [the guided tour](https://vtf-task-explorer.vercel.app), then [the ten-stop walkthrough](docs/WALKTHROUGH.md).**
 
 A factory that keeps producing new visual tasks for robot perception, each with an answer that is proved, not guessed. It builds photoreal 3D tabletop scenes in Blender, looks at them through a robot's front, overhead and gripper cameras, asks the questions a robot needs answered exactly (what is nearest the gripper, what is in front of what, what is hidden, what sits on or inside what, what is inside the reach zone, how many), computes every answer with a program run on the 3D scene file, checks it with eight model-free gates, and then measures where frontier vision models break.
 

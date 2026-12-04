@@ -1,5 +1,7 @@
 # Walkthrough: ten stops, about fifteen minutes
 
+The guided tour of the same story is the site itself: https://vtf-task-explorer.vercel.app (the Task Explorer is at /explore/).
+
 A tour for a judge, in order. Each stop is one link: what to look at, and why it matters.
 
 **1. The headline.** [README, Headline finding](../README.md#headline-finding)\
@@ -14,12 +16,12 @@ Each card is a mistake proven from the scene file, with no model and no person d
 Drag the 3D view: the jug is nearest the gripper's tip, though the box looks nearer in the camera image.\
 The image and the 3D twin come from the same scene file, so the truth can be checked by eye from any angle.
 
-**4. How it's verified.** [Task Explorer, How it's verified](https://vtf-task-explorer.vercel.app/)\
+**4. How it's verified.** [Task Explorer, How it's verified](https://vtf-task-explorer.vercel.app/explore/)\
 The panel at the top: seven model-free gates, their pass rates, the known issues, and a link to the dataset report.\
 A task ships only if every gate passes, so a judge can trace any answer to the program and the evidence behind it.
 
 **5. The hard cases.** [Task Explorer, Hard cases](https://vtf-task-explorer.vercel.app/?pack=hard&view=gallery)\
-Twelve tasks from the hard split that every Claude model we tested got wrong, the same way: the 2D-shortcut answer.\
+Twelve tasks from the hard split that the three Claude settings we asked got wrong, the same way: the 2D-shortcut answer.\
 The factory finds failures on demand, not by luck: hunt mode chose these scenes by geometry alone.
 
 **6. The real photo.** [Task Explorer, Real photo](https://vtf-task-explorer.vercel.app/?pack=real)\
@@ -39,5 +41,5 @@ The founder took 150 tasks blind and answered 130: 73% right, against 54 to 66% 
 A person does better on the same images, and the two bugs the audit found are disclosed and fixed for new runs.
 
 **10. Rerun it yourself.** [The rerun workflow on GitHub](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml)\
-Press Run workflow: a GitHub Linux machine runs the quickstart with no API key and gets the same scene files, task IDs and answers as our Mac.\
+Fork the repository first, then press Run workflow in your fork: a GitHub Linux machine runs the quickstart with no API key and gets the same scene files, task IDs and answers as our Mac.\
 Or locally, `uv run vtf quickstart` ([README, Quickstart](../README.md#quickstart)): the factory is a program anyone can rerun, not a fixed dataset.
