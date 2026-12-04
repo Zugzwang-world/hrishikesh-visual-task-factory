@@ -198,6 +198,21 @@ def tests_block(art: Path) -> dict[str, Any]:
     }
 
 
+def pixel_detail(art: Path, mode: str) -> dict[str, Any]:
+    """Per pass, how the run's index, depth and amodal pixels differ from the Mac's (out/quick_ref
+    must be on this machine; scripts/docker/pixel_diff.py)."""
+    run = art / "out" / "docker" / mode / "run"
+    ref = REPO_ROOT / "out" / "quick_ref"
+    if not ref.exists() or not (run / "scenes").exists():
+        return {"available": False}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import pixel_diff
+
+    d = pixel_diff.run_diff(run, ref)
+    d.pop("per_camera", None)
+    return {"available": True, **d, "lines": pixel_diff.describe(d)}
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--check-run")
@@ -217,6 +232,8 @@ def main(argv: list[str] | None = None) -> int:
         "check_keep_results": 'docker run --rm -v "$PWD/out:/vtf/out" vtf',
         "full": "docker run --rm vtf full",
         "tests": "docker run --rm vtf tests",
+        "truth": "docker run --rm vtf truth",
+        "mutation": "docker run --rm vtf mutation",
         "help": "docker run --rm vtf help",
         "plain_ubuntu": "bash scripts/docker/setup_linux.sh && scripts/docker/entrypoint.sh check",
     }
@@ -230,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         doc["check"] = mode_block(art, "check")
         job = meta["jobs"].get("check", {}).get("conclusion")
         doc["check"]["green"] = bool(doc["check"]["pass"]) and job == "success"
+        doc["check"]["masks_depth_detail"] = pixel_detail(art, "check")
         doc["tests"] = tests_block(art)
         doc["mutation_in_image"] = {"tail": tail(art / "mutation.log", 5)}
         doc["truth"] = truth_block(art)
@@ -243,7 +261,9 @@ def main(argv: list[str] | None = None) -> int:
         doc["full"] = mode_block(art, "full")
         job = meta["jobs"].get("full", {}).get("conclusion")
         doc["full"]["green"] = bool(doc["full"]["pass"]) and job == "success"
+        doc["full"]["masks_depth_detail"] = pixel_detail(art, "full")
         doc["comparison"] = doc["full"]["comparison"]
+        doc["comparison"]["masks_depth_detail"] = doc["full"]["masks_depth_detail"].get("lines")
     blocks = [doc[k] for k in ("check", "full") if k in doc]
     sizes = [b["image_bytes"] for b in blocks if b.get("image_bytes")]
     builds = [b["build_minutes"] for b in blocks if b.get("build_minutes") is not None]

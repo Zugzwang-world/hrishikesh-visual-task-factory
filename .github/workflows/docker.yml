@@ -88,6 +88,11 @@ jobs:
             out/docker/check/run/manifest.jsonl
             out/docker/check/run/rejected.jsonl
             out/docker/check/run/verify/verify_report.json
+            out/docker/check/run/scenes/*/scene.json
+            out/docker/check/run/scenes/*/render/render_manifest.json
+            out/docker/check/run/scenes/*/render/*/index.png
+            out/docker/check/run/scenes/*/render/*/depth.npz
+            out/docker/check/run/scenes/*/render/*/amodal/
             out/docker/tests/judge/
             out/docker/mutation/judge/
             out/docker/truth/judge/
@@ -139,4 +144,9 @@ jobs:
             out/docker/full/run/manifest.jsonl
             out/docker/full/run/rejected.jsonl
             out/docker/full/run/verify/verify_report.json
+            out/docker/full/run/scenes/*/scene.json
+            out/docker/full/run/scenes/*/render/render_manifest.json
+            out/docker/full/run/scenes/*/render/*/index.png
+            out/docker/full/run/scenes/*/render/*/depth.npz
+            out/docker/full/run/scenes/*/render/*/amodal/
             out/docker/full/run/report/contact_sheet.png
