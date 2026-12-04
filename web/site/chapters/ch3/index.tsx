@@ -56,8 +56,7 @@ export default function Ch3({ words }: { words: ChapterWords }) {
     if (!sc) return;
     setMadeN(((getState().controls["ch3.make"] as number | undefined) ?? 0) + 1);
     build.reset();
-    await stage.load({ pack: "data", sceneId: sc.scene });
-    void stage.settle({ dur: 2400 });
+    void stage.load({ pack: "data", sceneId: sc.scene }).then(() => stage.settle({ dur: 2400 }));
     await build.play();
   };
   const showCams = async () => {
@@ -94,6 +93,12 @@ export default function Ch3({ words }: { words: ChapterWords }) {
     return () => offs.forEach((o) => o());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // the chapter's scene is on the stage once the chapter is reached
+  const inCh = useAt(3);
+  useEffect(() => {
+    const sc = made[si];
+    if (inCh && sc) void stage.load({ pack: "data", sceneId: sc.scene });
+  }, [inCh]); // eslint-disable-line react-hooks/exhaustive-deps
   const atCams = useAt(3, 1);
   useEffect(() => {
     if (atCams && !camsOn) void refs.current.showCams();
