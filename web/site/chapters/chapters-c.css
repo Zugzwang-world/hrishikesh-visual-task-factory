@@ -353,11 +353,27 @@
 .c6-field canvas {
   display: block;
 }
+.c6-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-32);
+  align-items: start;
+  margin-top: var(--s-8);
+}
+.c6-bottom .card {
+  margin-top: var(--s-16);
+}
 .c6-yield {
   margin-top: var(--s-16);
   display: grid;
   gap: 8px;
   max-width: 640px;
+}
+@media (max-width: 860px) {
+  .c6-bottom {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 .c6-bar-row {
   display: grid;
@@ -485,6 +501,7 @@
   border-radius: 50%;
   background: var(--accent-ink);
   border: 2px solid var(--ground);
+  transform: translate(-50%, -50%);
 }
 .c6p-end {
   position: absolute;
@@ -515,8 +532,22 @@
 }
 .c6c-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-16);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 1180px) {
+  .c6c-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.hub-compact .hub-step-note {
+  display: none;
+}
+.hub-compact .hub-row {
+  padding: 10px 0;
+}
+.hub-compact .hub-path {
+  margin-bottom: var(--s-24);
 }
 .c6c-case {
   display: flex;
@@ -524,7 +555,7 @@
   gap: 8px;
   text-decoration: none;
   color: var(--ink-2);
-  font-size: var(--fs-text-s);
+  font-size: 0.82rem;
   padding: 8px;
   border: 1px solid var(--hairline);
   background: var(--ground);
@@ -572,7 +603,7 @@
 
 /* ---- chapter 7: the real table ---- */
 .c7w {
-  max-width: 820px;
+  max-width: 720px;
 }
 .c7w-frame {
   cursor: ew-resize;
@@ -622,12 +653,13 @@
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   gap: var(--s-32);
-  margin-bottom: var(--s-24);
+  align-items: start;
 }
 .c7c-svg {
   width: 100%;
   height: auto;
   display: block;
+  max-height: 440px;
 }
 .c7-mat {
   fill: #f2efe8;
