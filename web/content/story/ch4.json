@@ -7,7 +7,7 @@
   "stops": [
     {
       "id": "ch4.gates",
-      "say": "No AI writes or checks an answer. Every task must pass seven checks. Of {{CANDIDATES}} candidate questions, {{SHIPPED}} shipped, and every rejection is logged with its reason.",
+      "say": "No AI writes or checks an answer: every task must pass seven checks. Of {{CANDIDATES}} candidate questions, {{SHIPPED}} shipped, and every rejection is logged with its reason.",
       "focus": "ch4.check",
       "zoom": 1.05,
       "act": {
