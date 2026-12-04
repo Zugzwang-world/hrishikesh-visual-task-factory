@@ -3402,6 +3402,18 @@
   "source": "docs/reports/mutation.md",
   "key": "'Mutation testing found … faults in shipped code'"
  },
+ "SUBMIT_SLIDES_URL": {
+  "value": "https://vtf-task-explorer.vercel.app/deck.pdf",
+  "text": "https://vtf-task-explorer.vercel.app/deck.pdf",
+  "source": "docs/submission_inputs.json",
+  "key": "slides_url"
+ },
+ "SUBMIT_VIDEO_URL": {
+  "value": "https://vtf-task-explorer.vercel.app/film/",
+  "text": "https://vtf-task-explorer.vercel.app/film/",
+  "source": "docs/submission_inputs.json",
+  "key": "video_url"
+ },
  "TAIL_QUICKSTART": {
   "value": [
    "vtf quickstart: done in 44.5 min",

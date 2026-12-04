@@ -1,5 +1,5 @@
 {
- "what": "The lock gate of brief VTF-13, section 7. Filled as each part runs; the final values are on the tag's commit.",
+ "what": "The lock gate of brief VTF-13, section 7: every part, with its evidence. All pass.",
  "tests": {
   "passed": 385,
   "xfailed": 3,
@@ -41,5 +41,71 @@
    "unchanged": true
   },
   "v1.0-submission": "94308fd6c6a5d966796a352f5bb7f89842977288 (unmoved)"
+ },
+ "lint": {
+  "command": "uv run ruff check .",
+  "result": "all checks passed"
+ },
+ "placeholders": {
+  "refresh_numbers": "uv run scripts/refresh_numbers.py --check: none left",
+  "fill_docs": "uv run python scripts/fill_docs.py --check: 57 spans, none stale or missing",
+  "form": "uv run python scripts/form_texts.py --check: pass (brief 991 of 1,000 characters, stack 623 of 1,000; the form allows 1,024)"
+ },
+ "final_runs": {
+  "code_commit": "55ced01cd3832cd9da35b5e9c942dee654e250c6",
+  "ci": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437081136",
+  "docker": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077",
+  "rerun": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437101193",
+  "harbor": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437107607",
+  "all": "success",
+  "docker_detail": "check PASS 8.9 min with networking off; full PASS 35.9 min; tests 385 passed, 3 xfailed; mutation 459 of 459 caught; truth 3,181 of 3,181 recomputed",
+  "after_these_runs": "only documents, data and media changed, plus scripts/check_doc_links.py (a link check); packages/, recipes/, spec/, tests/, Dockerfile and scripts/docker/ are identical to 55ced01"
+ },
+ "matrix": {
+  "report": "docs/reports/validation_matrix.md",
+  "result": "nop 0 and oracle 1 on every family of five sets, 4,370 tasks; also inside Docker's check and full, and on the Mac's lock quickstart (out/quick_lock)"
+ },
+ "mutation": {
+  "report": "docs/reports/mutation.md",
+  "result": "67,787 of 67,822 caught on frozen v1, every survivor named; three real faults in shipped code found, none changing a shipped answer, each pinned by a strict xfail test"
+ },
+ "site": {
+  "local": {
+   "clean": true,
+   "old_links": true,
+   "journey": true,
+   "surface": true,
+   "links": true,
+   "numbers": true
+  },
+  "live": {
+   "clean": true,
+   "old_links": true,
+   "journey": true,
+   "surface": true,
+   "links": true,
+   "numbers": true
+  },
+  "deployment": "https://vtf-task-explorer-6w4mpjrbr-hrizzup.vercel.app",
+  "explorer": "clean at 1440 x 900 and 390 x 844, locally and live",
+  "deck_pdf_live_matches_repo": true,
+  "film_page": "200, plays"
+ },
+ "deck": {
+  "path": "docs/slides/vtf_deck.pdf",
+  "bytes": 937106,
+  "pages": 19,
+  "sections_in_template_order": true,
+  "under_4_5_mb": true,
+  "fonts_embedded": true,
+  "unresolved_tokens": 0,
+  "smallest_text": "body 12 pt; labels and sources 9 pt",
+  "links": "every link answers (35)",
+  "reviews": "a stranger (PDF only) and a layout judge; all 24 points fixed"
+ },
+ "links": {
+  "command": "uv run python scripts/check_doc_links.py",
+  "result": "43 addresses in the README and documents, 0 failing; 0 relative links missing",
+  "site": "81 addresses on the judges' page and chapter 8, live, 0 dead"
  }
 }

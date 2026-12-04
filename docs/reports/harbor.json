@@ -269,5 +269,11 @@
     1.0
    ]
   }
- ]
+ ],
+ "run_on_final_code": {
+  "url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437107607",
+  "commit": "55ced01",
+  "conclusion": "success",
+  "note": "the same 12 task folders, dispatched by hand on main's final code"
+ }
 }
