@@ -99,7 +99,7 @@ def check_numbers() -> dict:
     # chapter components: figures inside JSX text or string literals that read as words
     for f in sorted((ROOT / "web/site/chapters").rglob("*.tsx")):
         src = f.read_text()
-        for m in re.finditer(r">([^<>{}]*\d[^<>{}]*)<", src):
+        for m in re.finditer(r">([^<>{}()=;&?:\"'`\n]*\d[^<>{}()=;&?:\"'`\n]*)<", src):
             txt = m.group(1).strip()
             if re.search(r"[A-Za-z]{3,}", txt) and not FIGURE_OK.sub("", txt).strip().isdigit():
                 if re.search(r"\d", FIGURE_OK.sub("", txt)):
