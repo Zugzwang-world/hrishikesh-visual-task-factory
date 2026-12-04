@@ -41,7 +41,7 @@ export default function H5({ run }: { run: number }) {
   const n = cam?.bins.length ?? 1;
   const bx = (i: number) => CX + (n > 1 ? (i * CW) / (n - 1) : 0);
   const ay = (a: number) => CY + CH - (a / 100) * CH;
-  const shades = ["#6b7280", "#a7aebb", "#d6d2ca", "#f2efe8"];
+  const shades = ["#8a919e", "#a7aebb", "#d6d2ca", "#f2efe8"];
 
   // the forest plot of odds ratios (log scale)
   const FX = 975;
@@ -58,7 +58,7 @@ export default function H5({ run }: { run: number }) {
   const endY = (j: number) => ends.find((e) => e.j === j)?.y ?? 0;
 
   return (
-    <svg className="flow h5" viewBox="0 0 1280 520" role="img" aria-label="How a breaking-point curve is made">
+    <svg className="flow h5" viewBox="0 0 1280 470" role="img" aria-label="How a breaking-point curve is made">
       <text x={10} y={26} className="hood-axis" opacity={seg(t, 0, 400)}>
         The dials, binned
       </text>
@@ -156,7 +156,7 @@ export default function H5({ run }: { run: number }) {
         );
       })}
       <text x={FX} y={100 + TERMS.length * 56} className="flow-elabel" opacity={seg(t, TERMS_AT + 400 + TERMS.length * 300, 400)}>
-        below one: the odds of a right answer fall
+        below one: the odds fall
       </text>
     </svg>
   );
