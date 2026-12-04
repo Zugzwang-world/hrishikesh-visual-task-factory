@@ -19,7 +19,7 @@
   "h2": {
     "title": "How the models were asked and scored",
     "body": [
-      "Every setting got the same tasks: the image and the question, nothing else. A typed scorer, never a model, compares each reply with the program's answer.",
+      "Every setting got the same tasks: the image and the question only. A typed scorer, never a model, compares each reply with the program's answer.",
       "Intervals come from a bootstrap over whole scenes; the trap effect is checked within the same family and camera, and by logistic regression. A fixed rule turns each answer into what a robot would do."
     ]
   },
