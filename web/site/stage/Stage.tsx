@@ -14,6 +14,9 @@ import type { World } from "./world";
 /** The scene on stage at mount, and behind the chapters that don't ask for another. */
 export const HOME: SceneRef = { pack: "data", sceneId: "scene_0103" };
 
+/** How far the stage recedes behind flat content (a stop with no shot). */
+const DIM_BEHIND = 0.78;
+
 /** Which scene sits behind a chapter by default (a chapter's own load() call wins). */
 const CHAPTER_SCENE: Record<number, SceneRef> = {
   0: HOME,
@@ -60,7 +63,12 @@ export default function Stage() {
         (window as unknown as { __stage?: World }).__stage = w; // for checks and the recorder
         setLive(true);
         const shot = CHAPTERS[s.chapter]?.stops[s.stop]?.shot;
+        last.current = { chapter: s.chapter, stop: s.stop };
         if (shot && shot !== "arrival") follow(w, shot, true);
+        else if (!shot) {
+          void w.dim(DIM_BEHIND, { dur: 0 });
+          w.drift();
+        }
       } catch {
         // no WebGL: the still stays
         if (w) {
@@ -112,6 +120,11 @@ export default function Stage() {
     }
     const shot = CHAPTERS[chapter]?.stops[stop]?.shot;
     if (shot) follow(w, shot, false);
+    else {
+      // flat content in front: the stage recedes and drifts (any move on stage lights it again)
+      void w.dim(DIM_BEHIND);
+      w.drift();
+    }
   }, [chapter, stop, live]);
 
   return (
