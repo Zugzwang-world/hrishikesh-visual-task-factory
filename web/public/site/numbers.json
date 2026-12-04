@@ -1982,6 +1982,18 @@
   "source": "packages/vtf/src/vtf/validate/gates",
   "key": "g1_*.py to g7_*.py (G8 judges photos)"
  },
+ "HARBOR_TASKS": {
+  "value": 12,
+  "text": "12",
+  "source": "docs/reports/harbor.json",
+  "key": "tasks (count)"
+ },
+ "HARBOR_URL": {
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140",
+  "source": "docs/reports/harbor.json",
+  "key": "runs[-1].url (last green)"
+ },
  "HARD_CASES": {
   "value": 12,
   "text": "12",

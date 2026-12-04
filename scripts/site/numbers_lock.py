@@ -8,6 +8,7 @@ exist yet adds no entry, so its tokens stay unresolved (and visible) until it la
   docs/reports/validation_matrix.json  MATRIX_*      nop 0, oracle 1, blind as recorded, per set
   docs/reports/mutation.json           MUT_*         mutants made and caught, survivors named
   docs/reports/lock/gate.json          TESTS_PASSED  the lock gate's test count
+  docs/reports/harbor.json             HARBOR_*      the Harbor export, only when green
 
 GATES_ON_TASKS counts the gate modules that judge a generated task (G1 to G7); G8 judges photos.
 """
@@ -23,6 +24,7 @@ DOCKER = "docs/reports/docker.json"
 MATRIX = "docs/reports/validation_matrix.json"
 MUTATION = "docs/reports/mutation.json"
 GATE = "docs/reports/lock/gate.json"
+HARBOR = "docs/reports/harbor.json"
 GATES_DIR = "packages/vtf/src/vtf/validate/gates"
 ASSETS = "assets/manifest.json"
 RECIPE = "recipes/v1.yaml"
@@ -144,6 +146,13 @@ def entries() -> dict[str, dict[str, Any]]:
             n["MUT_SURVIVORS"] = e(
                 made - caught, f"{made - caught:,}", MUTATION, "total.made - total.caught"
             )
+
+    h = load(HARBOR)
+    if h and h.get("status") == "green":
+        green = [r for r in h.get("runs", []) if r.get("conclusion") == "success"]
+        n["HARBOR_TASKS"] = e(len(h["tasks"]), str(len(h["tasks"])), HARBOR, "tasks (count)")
+        if green:
+            n["HARBOR_URL"] = e(green[-1]["url"], green[-1]["url"], HARBOR, "runs[-1].url (last green)")
 
     g = load(GATE)
     if g and dig(g, "tests.passed") is not None:
