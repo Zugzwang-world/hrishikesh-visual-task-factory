@@ -1,0 +1,144 @@
+{
+ "site": "https://vtf-task-explorer.vercel.app",
+ "clean": {
+  "pass": true,
+  "console_errors": [],
+  "failed_requests": []
+ },
+ "old_links": {
+  "pass": true,
+  "links": {
+   "/?view=gallery": {
+    "landed": "/explore/?view=gallery&scene=scene_0014&task=1",
+    "ok": true
+   },
+   "/?pack=hard&view=gallery": {
+    "landed": "/explore/?pack=hard&view=gallery&scene=scene_0015&task=1",
+    "ok": true
+   },
+   "/?pack=real": {
+    "landed": "/explore/?pack=real&scene=hero_0297_asplaced&task=1",
+    "ok": true
+   },
+   "/?scene=scene_0103&task=4": {
+    "landed": "/explore/?scene=scene_0103&task=4",
+    "ok": true
+   },
+   "/report/": {
+    "status": 200,
+    "ok": true
+   }
+  }
+ },
+ "journey": {
+  "pass": true,
+  "stops": 23,
+  "reached": 23,
+  "missing": [],
+  "focus_problems": [],
+  "hood_problems": [],
+  "console_errors": []
+ },
+ "surface": {
+  "pass": true,
+  "hits": {},
+  "word_budgets": []
+ },
+ "links": {
+  "pass": true,
+  "checked": 81,
+  "dead": {},
+  "must_be_linked_or_checked": [
+   "https://vtf-task-explorer.vercel.app/deck.pdf",
+   "https://vtf-task-explorer.vercel.app/film/"
+  ],
+  "missing": [],
+  "urls": {
+   "https://docs.google.com/document/d/1dk_C057AJFQsL5UzmNZ1YoQB7AWSml7go0NUrX-UrCM/edit": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory#quickstart": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47419564140": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47437096077/job/145404952918": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/ci.yml": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/README.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/ARCHITECTURE.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/EVAL_PROTOCOL.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/QA.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/TECHNICAL_EXPLANATION.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/VALIDATION.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/VALIDATION_EVIDENCE.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/VALIDATION_EVIDENCE.md#documented-manual-fixes": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/VALIDATION_EVIDENCE.md#mutation-testing": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/WALKTHROUGH.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/docker.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/harbor.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/improvements/hunt.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/improvements/rerun.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/improvements/robot_cost.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/mutation.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/mutation.md#real-faults-found-in-shipped-code": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/mutation.md#survivors-and-findings": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/quickstart_check.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/FROZEN.json": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/audit_robustness.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/findings.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/human_vs_models.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/risk_cards.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/verify_showcase.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/validation_matrix.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/thinking-partner/DECISIONS.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/twins/real_h1.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/recipes/v1.yaml": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/spec/families.md": 200,
+   "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/releases/tag/v1.0-submission": 200,
+   "https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory": 200,
+   "https://vtf-task-explorer.vercel.app/": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch0": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch1": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch2": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch3": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch4": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch5": 200,
+   "https://vtf-task-explorer.vercel.app/?guide=1#ch8": 200,
+   "https://vtf-task-explorer.vercel.app/deck.pdf": 200,
+   "https://vtf-task-explorer.vercel.app/explore/": 200,
+   "https://vtf-task-explorer.vercel.app/explore/?pack=hard&view=gallery": 200,
+   "https://vtf-task-explorer.vercel.app/explore/?pack=real": 200,
+   "https://vtf-task-explorer.vercel.app/explore/?scene=scene_0103&task=4": 200,
+   "https://vtf-task-explorer.vercel.app/explore/?view=gallery": 200,
+   "https://vtf-task-explorer.vercel.app/film/": 200,
+   "https://vtf-task-explorer.vercel.app/judges/": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#asks": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#judge": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#kickoff": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#notes": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#row-S1": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#row-S2": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#row-S3": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#row-S4": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#row-S5": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#submit": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#track": 200,
+   "https://vtf-task-explorer.vercel.app/judges/#ways": 200,
+   "https://vtf-task-explorer.vercel.app/report/": 200,
+   "https://vtf-task-explorer.vercel.app/report/#coverage": 200,
+   "https://vtf-task-explorer.vercel.app/report/#findings": 200,
+   "https://vtf-task-explorer.vercel.app/report/#g5": 200,
+   "https://vtf-task-explorer.vercel.app/report/#gates": 200,
+   "https://vtf-task-explorer.vercel.app/report/#models": 200,
+   "https://vtf-task-explorer.vercel.app/report/#rejections": 200,
+   "https://vtf-task-explorer.vercel.app/site/media/film/vtf_tour_web.jpg": 200,
+   "https://vtf-task-explorer.vercel.app/site/media/film/vtf_tour_web.mp4": 200,
+   "https://vtf-task-explorer.vercel.app/site/media/reel/docker_check.jpg": 200,
+   "https://vtf-task-explorer.vercel.app/site/media/reel/docker_check.mp4": 200
+  }
+ },
+ "numbers": {
+  "pass": true,
+  "problems": []
+ }
+}
