@@ -8,7 +8,7 @@ import Flow, { type FlowSpec } from "../Flow";
 export const MAP: FlowSpec = {
   w: 1280,
   h: 620,
-  step: 430,
+  step: 390,
   label: "System map: recipe and seed, sampler, scene file, Blender and typed programs, gates, task package, eval harness, findings",
   nodes: [
     { id: "recipe", x: 10, y: 216, w: 160, h: 80, step: 0, title: "Recipe and seed", sub: ["YAML parameters", "one run seed"] },
