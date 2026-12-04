@@ -1,41 +1,54 @@
 "use client";
-// Where the guide's caption sits (lane E): bottom centre unless that covers the focus element;
-// then the top, then a bottom corner; if every place covers some of it, the place that covers
-// least. Measured in one frame, so the caption moves without showing the places it tried.
+// Where the guide's caption sits (lane E). Chosen once per stop, before the stop's zoom starts,
+// and never moved during the stop (only a window resize places it again). It avoids the focus
+// element first and the rest of the stop's content second; a bottom corner is preferred, then
+// bottom centre, then the top. Measured in one frame, so the places it tried never show.
 
-import { focusRect } from "./spotlight";
+type Rect = { x: number; y: number; w: number; h: number };
 
-const SLOTS = ["bottom", "top", "br", "bl"] as const;
+const SLOTS = ["bl", "br", "bottom", "top"] as const;
 
-/** `scale`: the zoom the focus element is about to get (it grows about its own centre). */
-export function placeCaption(scale = 1) {
+let lastFocus: Rect | null = null;
+let lastContent: Rect | null = null;
+
+function overlap(a: DOMRect, b: Rect | null): number {
+  if (!b) return 0;
+  const ox = Math.max(0, Math.min(a.right, b.x + b.w) - Math.max(a.left, b.x));
+  const oy = Math.max(0, Math.min(a.bottom, b.y + b.h) - Math.max(a.top, b.y));
+  return ox * oy;
+}
+
+/**
+ * Place the caption for a stop. `focus`: the focus element's rect as it will be once zoomed;
+ * `content`: everything the stop's block shows (what the act will reveal), also as it will be.
+ */
+export function placeCaption(focus: Rect | null, content: Rect | null) {
   if (typeof document === "undefined") return;
+  lastFocus = focus;
+  lastContent = content;
   const cap = document.querySelector<HTMLElement>(".g-caption");
   if (!cap) return;
-  const f0 = focusRect();
-  if (!f0) {
-    cap.dataset.slot = "bottom";
+  if (!focus && !content) {
+    cap.dataset.slot = "bl";
     return;
   }
-  const f = {
-    x: f0.x - (f0.w * (scale - 1)) / 2,
-    y: f0.y - (f0.h * (scale - 1)) / 2,
-    w: f0.w * scale,
-    h: f0.h * scale,
-  };
-  let best: string = "bottom";
-  let bestArea = Infinity;
+  let best: string = SLOTS[0];
+  let bestScore = Infinity;
   for (const slot of SLOTS) {
     cap.dataset.slot = slot;
     const r = cap.getBoundingClientRect();
-    const ox = Math.max(0, Math.min(r.right, f.x + f.w) - Math.max(r.left, f.x));
-    const oy = Math.max(0, Math.min(r.bottom, f.y + f.h) - Math.max(r.top, f.y));
-    const area = ox * oy;
-    if (area < bestArea - 1) {
+    // covering the focus element costs far more than covering the rest of the stop
+    const score = overlap(r, focus) * 20 + overlap(r, content);
+    if (score < bestScore - 1) {
       best = slot;
-      bestArea = area;
+      bestScore = score;
     }
-    if (area === 0) break;
+    if (score === 0) break;
   }
   cap.dataset.slot = best;
+}
+
+/** The window changed size: place again from the same stop. */
+export function placeAgain() {
+  placeCaption(lastFocus, lastContent);
 }

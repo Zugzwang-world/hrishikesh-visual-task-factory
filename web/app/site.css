@@ -34,11 +34,11 @@
   --ground: #0b0d12;
   --ground-2: #161a22;
   --ground-3: #1e232d;
-  --scrim: rgba(11, 13, 18, 0.82);
+  --scrim: rgba(11, 13, 18, 0.93);
   --ink: #f2efe8;
   --ink-2: #d6d2ca;
   --ink-muted: #a7aebb;
-  --ink-faint: #6b7280;
+  --ink-faint: #8a919e;
   --hairline: #2a303c;
   --hairline-2: #3a4252;
   /* the one interactive accent: neither blue nor orange nor ochre, which carry meaning */
@@ -63,7 +63,7 @@
   --fs-text-l: clamp(1.15rem, 1.5vw, 1.5rem);
   --fs-text-m: 1.05rem;
   --fs-text-s: 0.92rem;
-  --fs-meta: 0.78rem;
+  --fs-meta: 0.8rem;
   /* space */
   --s-8: 8px;
   --s-16: 16px;
@@ -160,7 +160,9 @@ button {
   font-size: var(--fs-meta);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: linear-gradient(to bottom, rgba(11, 13, 18, 0.9), rgba(11, 13, 18, 0));
+  background: rgba(11, 13, 18, 0.94);
+  border-bottom: 1px solid var(--hairline);
+  backdrop-filter: blur(10px);
   pointer-events: none;
 }
 .chrome > * {
@@ -350,7 +352,7 @@ button {
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   padding: var(--s-24);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(10px);
 }
 .card {
   display: grid;
@@ -371,7 +373,7 @@ button {
   font-size: var(--fs-meta);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   padding-top: 2px;
 }
 .card dd {

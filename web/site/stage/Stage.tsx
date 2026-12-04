@@ -5,6 +5,7 @@
 // through `stage` (api.ts). If WebGL fails, the scene's own picture stays in its place.
 
 import { useEffect, useRef, useState } from "react";
+import { now } from "../engine/clock";
 import { getState, registerAction, setState, useSite } from "../engine/store";
 import { CHAPTERS } from "../engine/words";
 import type { ShotName } from "../engine/types";
@@ -22,6 +23,14 @@ const CHAPTER_SCENE: Record<number, SceneRef> = {
   0: HOME,
   1: HOME,
   2: HOME,
+  // the factory: the first of the three scenes whose settle is replayed
+  3: { pack: "data", sceneId: "scene_0014" },
+  4: HOME,
+  5: HOME,
+  6: HOME,
+  // the real table's as-placed twin
+  7: { pack: "data_real", sceneId: "hero_0297_asplaced" },
+  8: HOME,
   9: HOME,
 };
 
@@ -106,6 +115,7 @@ export default function Stage() {
 
   // Follow the words.
   const last = useRef({ chapter: -1, stop: -1 });
+  const chapterStart = useRef(0);
   useEffect(() => {
     const w = worldRef.current;
     if (!w || !live) return;
@@ -113,6 +123,7 @@ export default function Stage() {
     last.current = { chapter, stop };
     if (prev.chapter === chapter && prev.stop === stop) return;
     const chapterChanged = prev.chapter !== chapter && prev.chapter !== -1;
+    if (chapterChanged) chapterStart.current = now();
     if (chapterChanged) {
       // every chapter starts from its own default state
       w.clear();
@@ -125,8 +136,10 @@ export default function Stage() {
     // the same shot on the next stop of a chapter holds the view (what the visitor turned stays)
     if (shot && !chapterChanged && shot === prevShot && prev.chapter === chapter) return;
     if (shot) follow(w, shot, false);
-    else {
-      // flat content in front: the stage recedes and drifts (any move on stage lights it again)
+    // (chapters start loading and framing a little before they arrive, so a use just before counts)
+    else if (w.lastUse() < chapterStart.current - 3000) {
+      // flat content in front: the stage recedes and drifts (any move on stage lights it again).
+      // A chapter that is using the stage (a shot, the lens, a replay) keeps it as it left it.
       void w.dim(DIM_BEHIND);
       w.drift();
     }
@@ -199,6 +212,10 @@ function stillStage(setStill: (s: string) => void): StageAPI {
     slide: done,
     clear: () => {},
     dim: done,
+    turn: done,
+    home: done,
+    inset: () => {},
+    drift: () => {},
   };
 }
 
