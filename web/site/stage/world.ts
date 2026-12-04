@@ -85,7 +85,9 @@ type Loaded = {
 
 // ---- camera states ----------------------------------------------------------------------------
 
-type CamState = { pos: THREE.Vector3; target: THREE.Vector3; quat: THREE.Quaternion; fov: number };
+/** shift: how far right (fraction of the viewport's width) the subject sits, so words can sit on
+ * calm space at the left. Eye shots keep 0: the picture must line up pixel for pixel. */
+type CamState = { pos: THREE.Vector3; target: THREE.Vector3; quat: THREE.Quaternion; fov: number; shift: number };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _m = new THREE.Matrix4();
@@ -247,7 +249,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     fog: false,
   });
   const lensCard = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lensMat);
-  lensCard.renderOrder = 50;
+  lensCard.renderOrder = 10; // over the scene, under the marks and lines
   lensCard.visible = false;
   const lensGroup = new THREE.Group();
   lensGroup.add(lensCard);
@@ -276,6 +278,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     target: new THREE.Vector3(0, 0.75, 0),
     quat: new THREE.Quaternion(),
     fov: 30,
+    shift: 0,
   };
   const invalidate = () => {
     dirty = true;
@@ -312,9 +315,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     camera.position.copy(camState.pos);
     camera.quaternion.copy(camState.quat);
     camera.fov = camState.fov;
+    const shift = w > h * 1.15 ? camState.shift : 0;
     if (insetRect && insetRect.w > 10 && insetRect.h > 10) {
       camera.aspect = insetRect.w / insetRect.h;
       camera.setViewOffset(insetRect.w, insetRect.h, -insetRect.x, -insetRect.y, w, h);
+    } else if (Math.abs(shift) > 1e-4) {
+      camera.aspect = w / Math.max(1, h);
+      camera.setViewOffset(w, h, -shift * w, 0, w, h);
     } else {
       camera.aspect = w / Math.max(1, h);
       camera.clearViewOffset();
@@ -513,6 +520,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       target: pos.clone().addScaledVector(f, t),
       quat: pose.quaternion.clone(),
       fov: pose.fov,
+      shift: 0,
     };
   }
 
@@ -522,10 +530,29 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     return sph(r.pose.position, pivot()).az;
   }
 
-  function orbitState(az: number, el: number, r: number, lift: number, fov: number): CamState {
-    const target = pivot().add(new THREE.Vector3(0, lift, 0));
+  function orbitState(az: number, el: number, r: number, lift: number, fov: number, shift = 0, at?: THREE.Vector3): CamState {
+    const target = (at ?? pivot()).clone().add(new THREE.Vector3(0, lift, 0));
     const pos = fromSph(target, r, az, el);
-    return { pos, target, quat: lookQuat(pos, target), fov };
+    return { pos, target, quat: lookQuat(pos, target), fov, shift };
+  }
+
+  /** The centre of what is marked or measured now, if anything. */
+  function subject(): THREE.Vector3 | null {
+    if (!cur) return null;
+    const pts: THREE.Vector3[] = [];
+    for (const m of lineSpecs) {
+      if (m.from === "gripper") pts.push(tipNow());
+      const o = cur.objects.get(m.toObject);
+      if (o) pts.push(objWorldBox(o).getCenter(new THREE.Vector3()));
+    }
+    for (const id of markIds) {
+      const o = cur.objects.get(id);
+      if (o) pts.push(objWorldBox(o).getCenter(new THREE.Vector3()));
+    }
+    if (!pts.length) return null;
+    const c = new THREE.Vector3();
+    pts.forEach((p) => c.add(p));
+    return c.multiplyScalar(1 / pts.length);
   }
 
   function shotState(name: ShotName, camId?: Camera): CamState {
@@ -536,25 +563,32 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       case "eye_gripper":
         return eyeState(camId ?? (name.slice(4) as Camera)) ?? orbitState(az0, 0.6, 1.4, 0, 34);
       case "pullback": {
+        // out of the robot's eye to a three-quarter view from its left, framing what is measured
         const from = lensCam ?? camId ?? "front";
         const r = cur?.rigs.get(from);
         const az = r ? sph(r.pose.position, pivot()).az : az0;
-        return orbitState(az + 0.78, 0.52, 1.55, 0.1, 32);
+        // (what is marked, or else the gripper's tip over the table: where a measure will start)
+        const tip = tipNow();
+        const sub = subject();
+        if (sub) return orbitState(az - 0.62, 0.5, 1.5, 0.02, 32, 0, sub);
+        const at = new THREE.Vector3(tip.x * 0.7, (cur?.tableY ?? 0.75) + 0.08, tip.z * 0.7);
+        return orbitState(az - 0.62, 0.55, 1.5, 0, 32, 0, at);
       }
       case "orbit":
-        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1, 0.08, 30);
+        return orbitState(sph(camState.pos, pivot()).az, 0.46, 2.1, 0.08, 30, camState.shift);
       case "top": {
         const target = pivot();
         const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
         const pos = target.clone().add(new THREE.Vector3(0, span * 1.75, 0.001));
-        return { pos, target, quat: lookQuat(pos, target), fov: 32 };
+        return { pos, target, quat: lookQuat(pos, target), fov: 32, shift: 0 };
       }
       case "cameras":
-        return orbitState(az0 + 0.95, 0.3, 3.9, 0.46, 30);
+        return orbitState(az0 + 0.95, 0.3, 3.9, 0.46, 30, 0.12);
       case "arrival":
       default: {
+        // the workcell in the right of the frame, calm dark space at the left for the words
         const span = Math.max(...(cur?.data.table?.size_xy ?? [1.2, 0.8]));
-        return orbitState(az0 + 0.62, 0.38, 2.25 * span + 0.05, 0.16, 30);
+        return orbitState(az0 + 0.62, 0.36, 2.55 * span + 0.1, 0.2, 30, 0.2);
       }
     }
   }
@@ -564,7 +598,9 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     camState.target.copy(s.target);
     camState.quat.copy(s.quat);
     camState.fov = s.fov;
+    camState.shift = s.shift;
     applyCamera();
+    hideActiveRig();
     updateLensCard();
   }
 
@@ -586,6 +622,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       target: camState.target.clone(),
       quat: camState.quat.clone(),
       fov: camState.fov,
+      shift: camState.shift,
     };
     const pv = pivot();
     const a = sph(start.pos, pv);
@@ -606,7 +643,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
             const pos = fromSph(pv, a.r + (b.r - a.r) * k, a.az + dAz * k, a.el + (b.el - a.el) * k);
             const target = start.target.clone().lerp(end.target, k);
             const q = lookQuat(pos, target).multiply(d0.clone().slerp(d1, k));
-            setCam({ pos, target, quat: q, fov: start.fov + (end.fov - start.fov) * k });
+            setCam({
+              pos,
+              target,
+              quat: q,
+              fov: start.fov + (end.fov - start.fov) * k,
+              shift: start.shift + (end.shift - start.shift) * k,
+            });
           }
           onK?.(k);
         },
@@ -627,7 +670,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     const w = (2 * Math.PI) / 70000; // one turn in 70 s
     orbitStop = onFrame((t) => {
       const pos = fromSph(pv, s0.r, s0.az + w * (t - t0), s0.el);
-      setCam({ pos, target: pv, quat: lookQuat(pos, pv), fov: camState.fov });
+      setCam({ pos, target: pv, quat: lookQuat(pos, pv), fov: camState.fov, shift: camState.shift });
     });
   }
 
@@ -743,13 +786,19 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     return new THREE.Vector3(c.x, below ? b.min.y : b.max.y, c.z);
   }
 
+  /** The object's own surfaces: not the outlines and rims drawn on it. */
+  function isSolid(d: THREE.Object3D): d is THREE.Mesh {
+    const m = d as THREE.Mesh & { isLineSegments2?: boolean };
+    return !!m.isMesh && !m.isLineSegments2 && !m.userData.vtfMark;
+  }
+
   function nearestPoint(o: ObjNode, p: THREE.Vector3): THREE.Vector3 {
     let best = new THREE.Vector3();
     let bd = Infinity;
     const v = new THREE.Vector3();
     o.node.traverse((d) => {
       const mesh = d as THREE.Mesh;
-      if (!mesh.isMesh) return;
+      if (!isSolid(mesh)) return;
       const pos = mesh.geometry.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
@@ -769,7 +818,17 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     return cur.tip.clone().add(gripperOffset);
   }
 
+  // ---- the camera the visitor looks through hides its own outline ----
+  function hideActiveRig() {
+    if (!cur) return;
+    for (const r of cur.rigs.values()) {
+      const c = r.pose.position.clone().add(r.group.position);
+      r.line.visible = c.distanceTo(camState.pos) > 0.03;
+    }
+  }
+
   // ---- marks ----
+  let markIds: string[] = [];
   let markItems: Array<{ mats: LineMaterial[]; els: HTMLElement[] }> = [];
   function clearMarks() {
     for (const c of [...marksGroup.children]) {
@@ -796,6 +855,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   function mark(marks: Mark[]) {
     clearMarks();
+    markIds = marks.map((m) => m.objectId);
+    setCamsLit(camsLit);
     if (!cur) return;
     for (const mk of marks) {
       const o = cur.objects.get(mk.objectId);
@@ -872,8 +933,8 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       }
       const b = nearestPoint(to, a);
       const color = ROLE_HEX[m.role];
-      const halo = fatLines([a, a.clone()], HALO, 6, 0.8, 30);
-      const line = fatLines([a, a.clone()], color, 3, 1, 31);
+      const halo = fatLines([a, a.clone()], HALO, 7, 0.7, 30);
+      const line = fatLines([a, a.clone()], color, 3.5, 1, 31);
       trackMat(halo.material);
       trackMat(line.material);
       const dotGeo = new THREE.SphereGeometry(0.0065, 16, 10);
@@ -890,7 +951,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       el.textContent = m.label ? `${m.label} · ${fmtCm(m.cm)}` : fmtCm(m.cm);
       el.style.opacity = "0";
       labels.appendChild(el);
-      const midp = a.clone().lerp(b, 0.5);
+      const midp = a.clone().lerp(b, 0.62); // nearer the object, so two lines' lengths never collide
       labelEls.push({ el, at: () => midp, mid: true });
       const set = (k: number) => {
         const e = a.clone().lerp(b, k);
@@ -1030,7 +1091,9 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     camsLit = k;
     if (!cur) return;
     for (const r of cur.rigs.values()) {
-      r.line.material.opacity = 0.22 + 0.73 * k;
+      // quiet while something is marked, unless the cameras are the subject
+      const rest = markIds.length || lineSpecs.length ? 0 : 0.22;
+      r.line.material.opacity = rest + (0.95 - rest) * k;
       r.line.material.linewidth = 1.2 + 0.8 * k;
       r.label.style.opacity = String(k);
     }
@@ -1055,6 +1118,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     if (drag.moved - Math.abs(dx) - Math.abs(dy) < 3) {
       // first real movement
       stopCamera();
+      lastShot = "drag";
       try {
         canvas.setPointerCapture(e.pointerId);
       } catch {}
@@ -1067,7 +1131,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
     const pos = fromSph(tgt, s.r, az, el);
     // the roll of an exact camera eases out as the visitor turns away from it
     const q = lookQuat(pos, tgt);
-    setCam({ pos, target: tgt, quat: q, fov: camState.fov });
+    setCam({ pos, target: tgt, quat: q, fov: camState.fov, shift: camState.shift * 0.9 });
     if (lensOpacity > 0) {
       lensOpacity = Math.max(0, lensOpacity - (Math.abs(dx) + Math.abs(dy)) / 140);
       if (lensOpacity === 0) lensCam = null;
@@ -1107,6 +1171,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       if (token !== loadToken || disposed) return;
       if (cur === l) return;
       clearMarks();
+      markIds = [];
       lineSpecs = [];
       clearLines();
       const hadLens = lensCam;
@@ -1128,17 +1193,22 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
     async shot(name, opts) {
       if (!cur) return;
+      lastShot = name;
+      // marks and lines set in the same moment are framed by this move
+      if (name === "pullback") await null;
       const end = shotState(name, opts?.camera);
       const dur = opts?.dur ?? DUR.camera;
       if (name === "cameras") world.cameras(true);
       await moveTo(end, dur);
       if (name === "orbit") startOrbit();
+      if (name === "pullback") await reframe();
     },
 
     async lens(open, opts) {
       if (!cur) return;
       const dur = opts?.dur ?? DUR.camera;
       if (!open) {
+        lastShot = "eye";
         const camId = opts?.camera ?? lensCam ?? "front";
         await lensTexture(camId);
         const was = lensCam === camId ? lensOpacity : 0;
@@ -1153,8 +1223,11 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
           updateLensCard();
         });
       } else {
+        lastShot = "pullback";
+        await null; // marks and lines set in the same moment are framed by this move
         const from = lensCam ?? opts?.camera ?? "front";
         lensCam = from;
+        pullFrom = from;
         const was = lensOpacity;
         const end = shotState("pullback", from);
         await moveTo(end, dur, (k) => {
@@ -1165,16 +1238,20 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
         lensOpacity = 0;
         lensCam = null;
         updateLensCard();
+        await reframe();
       }
     },
 
     mark(marks) {
       mark(marks);
+      wantReframe();
     },
 
     measure(lines) {
       lineSpecs = lines;
       drawLines(true);
+      setCamsLit(camsLit);
+      wantReframe();
     },
 
     async travel(objectId, opts) {
@@ -1248,6 +1325,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
     clear() {
       clearMarks();
+      markIds = [];
       lineSpecs = [];
       clearLines();
       invalidate();
@@ -1272,12 +1350,16 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
     async turn(deg = 40, opts) {
       if (!cur) return;
+      lastShot = "turn";
       const tgt = camState.target.clone();
       const s = sph(camState.pos, tgt);
-      const rad = THREE.MathUtils.degToRad(deg);
+      // turn away from the robot's own eye, so the turn always reveals something new
+      const away = angDelta(frontAz(), sph(camState.pos, pivot()).az);
+      const rad = THREE.MathUtils.degToRad(deg) * (away > 0.05 ? 1 : -1);
       const was = lensOpacity;
+      const sh = camState.shift;
       const endPos = fromSph(tgt, s.r * 1.08, s.az + rad, Math.min(1.3, s.el + 0.12));
-      const end: CamState = { pos: endPos, target: tgt, quat: lookQuat(endPos, tgt), fov: camState.fov };
+      const end: CamState = { pos: endPos, target: tgt, quat: lookQuat(endPos, tgt), fov: camState.fov, shift: sh };
       // the turn arcs about the scene's centre, not the table's, so the subject stays put
       stopCamera();
       const start = { pos: camState.pos.clone(), quat: camState.quat.clone(), fov: camState.fov };
@@ -1289,7 +1371,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
           onUpdate: (k) => {
             const pos = fromSph(tgt, s.r * (1 + 0.08 * k), s.az + rad * k, s.el + (Math.min(1.3, s.el + 0.12) - s.el) * k);
             const q = lookQuat(pos, tgt).multiply(d0.clone().slerp(new THREE.Quaternion(), k));
-            setCam({ pos, target: tgt, quat: q, fov: start.fov });
+            setCam({ pos, target: tgt, quat: q, fov: start.fov, shift: sh });
             if (was > 0) {
               lensOpacity = was * (1 - THREE.MathUtils.clamp(k / 0.5, 0, 1));
               updateLensCard();
@@ -1354,6 +1436,22 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
   };
 
   let camInit = false;
+  let lastShot: string | null = null;
+  let pullFrom: Camera = "front";
+  let reframePending = false;
+  /** Marks or lines arrived after a pull-back: frame them, in one short calm move. */
+  function wantReframe() {
+    if (lastShot !== "pullback") return;
+    reframePending = true;
+    if (!camCancel.fn) void reframe();
+  }
+  async function reframe() {
+    if (!reframePending || lastShot !== "pullback") return;
+    reframePending = false;
+    const end = shotState("pullback", pullFrom);
+    if (end.pos.distanceTo(camState.pos) < 0.01) return;
+    await moveTo(end, DUR.move);
+  }
   resize();
   setCam(camState);
   return world;
