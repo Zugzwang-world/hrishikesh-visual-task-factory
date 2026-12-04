@@ -4,7 +4,7 @@ The storyline for the demo video and the 20 Dec live demo, plus the assets to co
 
 **The current story is [docs/DEMO_STORY.md](../DEMO_STORY.md)** (founder, 25 Nov): the founder on camera at the desk with the physical set, the 2D-shortcut trap, the factory, two endings for the real photos. The demo pack built from it (brief VTF-09):
 
-- **Slides:** [docs/slides/vtf_slides.pptx](../slides/vtf_slides.pptx) and [.pdf](../slides/vtf_slides.pdf), 12 slides on the organizers' template plus its thank-you card. Build: `uv run scripts/build_slides.py`, render check: `uv run scripts/render_slides.py`.
+- **Slides:** [docs/slides/vtf_deck.pdf](../slides/vtf_deck.pdf) (VTF-13: one PDF on the template; the .pptx is retired), 12 slides on the organizers' template plus its thank-you card. Build: `uv run scripts/build_slides.py`, render check: `uv run scripts/render_slides.py`.
 - **Video kit:** [script.md](../video/script.md) (exact lines), [shot_list.md](../video/shot_list.md) and [.pdf](../video/shot_list.pdf), captions, all from [edit.yaml](../video/edit.yaml) (`uv run scripts/video_kit.py docs`); screen segments in docs/video/segments/ (`scripts/record_screens/`); assembly `scripts/make_video.sh` (proof: `--placeholders`).
 - **Media pack:** [docs/media/pack/](../media/pack/).
 - **Form text:** [docs/submission.md](../submission.md). **Judge Q&A:** [docs/QA.md](../QA.md).
