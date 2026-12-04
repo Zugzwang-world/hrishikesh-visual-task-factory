@@ -57,6 +57,7 @@ export default function Stage() {
         await w.load(first);
         if (cancelled) return;
         setStage(withStill(w, setStill));
+        (window as unknown as { __stage?: World }).__stage = w; // for checks and the recorder
         setLive(true);
         const shot = CHAPTERS[s.chapter]?.stops[s.stop]?.shot;
         if (shot && shot !== "arrival") follow(w, shot, true);
