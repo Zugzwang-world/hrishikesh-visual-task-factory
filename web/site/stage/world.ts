@@ -171,18 +171,10 @@ const CAMERA_WORD: Record<string, string> = { front: "front", overhead: "overhea
 // ---- the world ----------------------------------------------------------------------------------
 
 export type World = StageAPI & {
-  /** Turn the scene about its centre on the clock (chapter 1's turn); opens the picture if shut. */
-  turn(deg?: number, opts?: { dur?: number }): Promise<void>;
-  /** Put the gripper and every object back where the scene file has them. */
-  home(opts?: { dur?: number }): Promise<void>;
-  /** Frame the stage's subject inside a rectangle of the viewport (px), or the whole of it. */
-  inset(rect: { x: number; y: number; w: number; h: number } | null): void;
   /** The scene on stage now. */
   readonly current: SceneRef | null;
-  /** The picture the lens shows now (for the fallback still). */
+  /** Film mode renders at a pixel ratio of 2, so a zoomed stage stays sharp. */
   setFilm(on: boolean): void;
-  /** Let the camera drift in a slow orbit from where it is (behind flat content). */
-  drift(): void;
   onDrag(f: () => void): void;
   dispose(): void;
 };
