@@ -219,7 +219,7 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
 .g-caption[data-compact] .g-keys,
 .g-caption[data-compact] .g-rail-row,
 .g-caption[data-compact] .g-grow,
-.g-caption[data-compact] .g-link {
+.g-caption[data-compact] .g-link:not([data-focus="guide.hood"]) {
   display: none;
 }
 .g-caption[data-compact] .g-say {
@@ -231,6 +231,17 @@ html.g-invite-pending .chrome-switch:not(.on) .dot {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+@media (max-width: 720px) {
+  /* on a phone the folded caption keeps its whole sentence, with next and back under it */
+  .g-caption[data-compact] {
+    display: block;
+  }
+  .g-caption[data-compact] .g-say {
+    display: block;
+    overflow: visible;
+    margin-bottom: 8px;
+  }
 }
 .g-caption[data-compact] .g-row {
   flex: 0 0 auto;

@@ -285,7 +285,10 @@ export function reveal(s: Stop | undefined, opts: { still?: boolean } = {}) {
   const block = blockEl(s);
   if (!block) return;
   revealed = s.id;
-  liftTo(contentOf(block));
+  // On a stop over the 3D scene the result is in the scene itself: the dim lifts completely,
+  // with no box cut through the scene. Elsewhere the cut-out widens to the whole stop.
+  if (s.shot) focusOn(null);
+  else liftTo(contentOf(block));
   if (!opts.still && !fitsWhole && zoomOf(block) > 1.001) void unzoom({ dur: DUR.move });
 }
 
