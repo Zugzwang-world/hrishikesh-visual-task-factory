@@ -178,6 +178,8 @@ export type World = StageAPI & {
   /** Film mode renders at a pixel ratio of 2, so a zoomed stage stays sharp. */
   setFilm(on: boolean): void;
   onDrag(f: () => void): void;
+  /** WebGL went away (a lost context): the caller shows the still in its place. */
+  onLost(f: () => void): void;
   dispose(): void;
 };
 
@@ -599,7 +601,7 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
       case "arrival":
       default:
         // the workcell in the right of the frame, calm dark space at the left for the words
-        return orbitState(az0 - 0.6, 0.34, 2.55 * span + 0.1, 0.2 * f, 30, 0.2);
+        return orbitState(az0 - 0.6, 0.36, 2.85 * span + 0.1, 0.16 * f, 30, 0.27);
     }
   }
 
@@ -1307,6 +1309,13 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
   // ---- the render loop: draws only when something changed ----
   let frame = 0;
+  let lostCb: (() => void) | null = null;
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    liveFlag = false;
+    lostCb?.();
+  };
+  canvas.addEventListener("webglcontextlost", onLost);
   // the page scrolling moves the panels over the labels: place them again (no new render needed)
   let labelsDirty = false;
   const onScroll = () => {
@@ -1699,6 +1708,10 @@ export function createWorld(host: HTMLElement, labels: HTMLElement, veil: HTMLEl
 
     onDrag(f) {
       dragCb = f;
+    },
+
+    onLost(f) {
+      lostCb = f;
     },
 
     dispose() {

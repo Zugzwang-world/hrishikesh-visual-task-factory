@@ -5,7 +5,7 @@
 // through `stage` (api.ts). If WebGL fails, the scene's own picture stays in its place.
 
 import { useEffect, useRef, useState } from "react";
-import { now } from "../engine/clock";
+import { DUR, now, tween } from "../engine/clock";
 import { getState, registerAction, setState, useSite } from "../engine/store";
 import { CHAPTERS } from "../engine/words";
 import type { ShotName } from "../engine/types";
@@ -45,6 +45,24 @@ export default function Stage() {
   const worldRef = useRef<World | null>(null);
   const [live, setLive] = useState(false);
   const [still, setStill] = useState(stillFor(HOME));
+  const stillRef = useRef<HTMLImageElement>(null);
+  // the still gives way to the live scene on the clock (and comes back if WebGL is lost)
+  useEffect(() => {
+    const img = stillRef.current;
+    if (!img) return;
+    const from = parseFloat(img.style.opacity || "0.55");
+    const to = live ? 0 : 0.55;
+    img.style.visibility = "visible";
+    return tween({
+      dur: DUR.move,
+      onUpdate: (k) => {
+        img.style.opacity = String(from + (to - from) * k);
+      },
+      onDone: () => {
+        if (live) img.style.visibility = "hidden";
+      },
+    });
+  }, [live]);
   const chapter = useSite((s) => s.chapter);
   const stop = useSite((s) => s.stop);
   const film = useSite((s) => s.film);
@@ -65,6 +83,7 @@ export default function Stage() {
           // the visitor turned the scene themselves
           setState((s) => ({ controls: { ...s.controls, "ch1.turn": true } }));
         });
+        w.onLost(() => setLive(false));
         w.setFilm(getState().film);
         const s = getState();
         const first = CHAPTER_SCENE[s.chapter] ?? HOME;
@@ -151,6 +170,7 @@ export default function Stage() {
       {/* the scene's own picture: under the canvas while it loads, and in its place if WebGL fails */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={stillRef}
         src={still}
         alt=""
         style={{
@@ -159,8 +179,7 @@ export default function Stage() {
           width: "100%",
           height: "100%",
           objectFit: "cover",
-          opacity: live ? 0 : 0.55,
-          visibility: live ? "hidden" : "visible",
+          opacity: 0.55,
         }}
       />
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
