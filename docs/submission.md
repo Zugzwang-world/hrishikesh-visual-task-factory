@@ -40,13 +40,13 @@ https://github.com/Zugzwang-world/hrishikesh-visual-task-factory
 ### Demo Video Link
 
 ```text
-{{VIDEO_URL}}
+https://vtf-task-explorer.vercel.app/film/
 ```
 
 ### Upload your solution deck
 
 ```text
-docs/slides/vtf_deck.pdf (0.93 MB; the form takes a PDF of at most 5 MB)
+docs/slides/vtf_deck.pdf (0.94 MB; the form takes a PDF of at most 5 MB)
 ```
 
 <!--form:end-->
@@ -71,8 +71,8 @@ docs/slides/vtf_deck.pdf (0.93 MB; the form takes a PDF of at most 5 MB)
 | Findings | https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/findings.md |
 | Risk cards | https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/docs/reports/v1/risk_cards.md |
 | Setup instructions (README quickstart) | https://github.com/Zugzwang-world/hrishikesh-visual-task-factory#quickstart |
-| Demo video | <!--ph:VIDEO_URL-->{{VIDEO_URL}}<!--/ph--> |
-| Slides (organizers' template, PDF) | <!--ph:SLIDES_URL-->{{SLIDES_URL}}<!--/ph--> |
+| Demo video | <!--ph:VIDEO_URL-->https://vtf-task-explorer.vercel.app/film/<!--/ph--> |
+| Slides (organizers' template, PDF) | <!--ph:SLIDES_URL-->https://vtf-task-explorer.vercel.app/deck.pdf<!--/ph--> |
 
 The deck to upload is `docs/slides/vtf_deck.pdf` (the form's upload field, at most 5 MB); the same PDF is served at the slides link above and attached to the `v1.1-submission` release.
 
