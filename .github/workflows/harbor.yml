@@ -6,8 +6,6 @@ name: harbor
 # Harbor runs each task in Docker on this machine. No model is called. Started by hand: Actions,
 # harbor, Run workflow.
 on:
-  push:
-    branches: [worktree-agent-a817330cf520f6368]
   workflow_dispatch:
 
 permissions:
