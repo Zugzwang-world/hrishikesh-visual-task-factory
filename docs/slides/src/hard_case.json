@@ -1,0 +1,34 @@
+{
+ "task_id": "tba2157296b651fd3",
+ "scene_id": "scene_0048",
+ "camera": "overhead",
+ "question": "Which object is closest to the tip of the gripper?",
+ "truth": {
+  "name": "can",
+  "uv": [
+   0.5889,
+   0.5274
+  ],
+  "top_v": 0.4461,
+  "bottom_v": 0.6065
+ },
+ "shortcut": {
+  "name": "cube",
+  "uv": [
+   0.4142,
+   0.4738
+  ],
+  "top_v": 0.406,
+  "bottom_v": 0.5388
+ },
+ "tip_uv": [
+  0.3798,
+  0.5849
+ ],
+ "crop": [
+  153,
+  281,
+  788,
+  680
+ ]
+}

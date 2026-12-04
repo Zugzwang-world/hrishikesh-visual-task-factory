@@ -33,8 +33,13 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SRC = ROOT / "docs/slides/src"
-SITE = os.environ.get("VTF_SITE", "https://vtf-task-explorer.vercel.app").rstrip("/")  # a local build before a deploy
+SITE = os.environ.get("VTF_SITE", "https://vtf-task-explorer.vercel.app").rstrip(
+    "/"
+)  # a local build before a deploy
 NUMBERS = ROOT / "web/public/site/numbers.json"
+HARD_TASK = os.environ.get(
+    "VTF_DECK_HARD_TASK", "tba2157296b651fd3"
+)  # out/v1_hard, scene_0048, overhead: truth can, 2D answer cube
 
 
 def run_dir(rel: str) -> Path:
@@ -84,8 +89,24 @@ def renders() -> None:
 
     # 2. what the factory knows: the photo beside its object-index pass (each object its own colour)
     beauty = read_rgb_png(rdir / cam.beauty)
-    rng = np.random.default_rng(7)
-    palette = rng.integers(60, 235, size=(int(index.max()) + 1, 3)).astype(np.uint8)
+    # every object its own colour, from hues that are neither the deck's blue (the true answer)
+    # nor its orange (the flat-picture answer): greens, teals, purples, magentas, yellows
+    import colorsys
+
+    hues = [0.13, 0.22, 0.30, 0.38, 0.46, 0.75, 0.82, 0.90, 0.97]
+    n_ids = int(index.max()) + 1
+    palette = np.array(
+        [
+            [
+                round(255 * c)
+                for c in colorsys.hsv_to_rgb(
+                    hues[i % len(hues)], 0.55, 0.85 - 0.15 * ((i // len(hues)) % 2)
+                )
+            ]
+            for i in range(n_ids)
+        ],
+        dtype=np.uint8,
+    )
     palette[0] = (34, 38, 46)
     ids, counts = np.unique(index[index > 0], return_counts=True)
     palette[ids[np.argmax(counts)]] = (
@@ -108,8 +129,10 @@ def renders() -> None:
     # 4. the front view through the four camera-quality presets (vtf.camera, seed 0)
     raw = read_rgb_png(rdir / (cam.beauty_raw or cam.beauty))
     k = np.asarray(cam.K)
+    detail = (400, 240, 784, 528)  # a detail round the jug, unscaled, so the noise and blur show
     for level, make in PRESETS.items():
-        save(Image.fromarray(apply_to_beauty(raw, make(0), k)), f"dial_{level}.jpg", 420)
+        img = Image.fromarray(apply_to_beauty(raw, make(0), k)).crop(detail)
+        save(img, f"dial_{level}.jpg", 384, 92)
 
     # 5. the real photo of layout H1 and its as-placed twin, both cropped to the mat
     photo = Image.open(run_dir("out/twins_real/images/H1_front.png"))
@@ -119,14 +142,58 @@ def renders() -> None:
     save(photo.crop((0, 150, 1024, 735)), "real_photo.jpg", 700)
     save(twin.crop((110, 250, 880, 690)), "real_twin.jpg", 700)
 
-    # 6. one hunt-mode hard case (the README's sheet: every Claude model we tested took the 2D answer)
-    sheet = Image.open(ROOT / "docs/media/hunt_hard_cases.jpg")
-    sx = sheet.width / 700
-    save(
-        sheet.crop((round(469 * sx), round(35 * sx), round(693 * sx), round(190 * sx))),
-        "hard_case.jpg",
-        640,
+    # 6. one hunt-mode hard case. HARD_TASK: a nearest-to-the-gripper trap of the hunted split that
+    #    all three settings asked answered the 2D way, in a scene with no reach zone (a blue or orange
+    #    zone ring would read as the deck's colour code); outlined like the trap above and cropped
+    #    round the two objects to the slide's frame (1.59 : 1), with their positions in the crop
+    #    saved so the deck can label them
+    hard = run_dir("out/v1_hard")
+    task = json.loads((hard / "tasks" / HARD_TASK / "task.json").read_text())
+    hdir = hard / "scenes" / task["scene_id"] / "render"
+    hman = read_manifest(hdir / RENDER_MANIFEST)
+    hscene = json.loads((hdir / "scene.settled.json").read_text())
+    hpass = {o["id"]: o["pass_index"] for o in hscene["objects"]}
+    by_name = {o["name"]: o["id"] for o in task["scene_objects"]}
+    hcam = hman.camera(task["camera_id"])
+    hrgb = read_rgb_png(hdir / hcam.beauty).copy()
+    hindex = np.array(Image.open(hdir / hcam.index))
+    h, w = hindex.shape
+    marks = {
+        "task_id": task["task_id"],
+        "scene_id": task["scene_id"],
+        "camera": task["camera_id"],
+        "question": task["question"],
+    }
+    centres = {}
+    for role, name, colour in (
+        ("truth", task["answer"], (42, 120, 214)),
+        ("shortcut", task["shortcut_answer"], (235, 104, 52)),
+    ):
+        mask = (hindex == hpass[by_name[name]]).astype(np.uint8)
+        ys, xs = np.nonzero(mask)
+        centres[role] = (name, float(xs.mean()), float(ys.mean()), float(ys.min()), float(ys.max()))
+        mask = cv2.dilate(mask, np.ones((7, 7), np.uint8))
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(hrgb, contours, -1, colour, 5, cv2.LINE_AA)
+    tip = next(
+        s["image_point"]
+        for s in task["gates"]["G1"]["evidence"]["trace"]
+        if s.get("step") == "gripper_tip"
     )
+    cx = sum(c[1] for c in centres.values()) / 2
+    cy = sum(c[2] for c in centres.values()) / 2
+    cw = round(0.62 * w)
+    ch = round(cw / 1.59)
+    x0 = int(min(max(0, cx - cw / 2), w - cw))
+    y0 = int(min(max(0, cy - ch / 2), h - ch))
+    for role, (name, x, y, top, bottom) in centres.items():
+        marks[role] = {"name": name, "uv": [round((x - x0) / cw, 4), round((y - y0) / ch, 4)],
+                       "top_v": round((top - y0) / ch, 4), "bottom_v": round((bottom - y0) / ch, 4)}  # fmt: skip
+    marks["tip_uv"] = [round((tip[0] - x0) / cw, 4), round((tip[1] - y0) / ch, 4)]
+    marks["crop"] = [x0, y0, x0 + cw, y0 + ch]
+    save(Image.fromarray(hrgb).crop((x0, y0, x0 + cw, y0 + ch)), "hard_case.jpg", 600, 86)
+    (SRC / "hard_case.json").write_text(json.dumps(marks, indent=1) + "\n")
+    print(f"{SRC / 'hard_case.json'}: {marks}")
 
 
 def screens() -> None:

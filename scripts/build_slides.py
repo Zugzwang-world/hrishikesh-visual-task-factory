@@ -82,6 +82,10 @@ OPP_DIFF = "Opportunity: How different is it from any of the other existing idea
 OPP_USP = "Opportunity: How will it be able to solve the problem? USP of the proposed solution"
 REQ = SECTIONS[8]
 
+# colours: blue is the true answer and orange the flat-picture answer, nothing else; data marks
+# that are neither are slate, grey or ink, and what is strong or done is green
+TRUTH, SHORT, INK, SLATE, PALE, GOOD = "#2A78D6", "#EB6834", "#0F1016", "#4A5466", "#C3CAD4", "#2E7D4F"
+
 # the guide's criteria, in its words
 C_IMPL, C_VALID, C_TASK = "Implementation & Repeatability", "Validity & Validation Evidence", "Task Quality & Novelty"
 C_T2_PROBLEM, C_T2_FIND = "Track 2: visual problem & impact", "Track 2: findings"
@@ -132,9 +136,13 @@ def make_t(tk: Tokens):
 
         def sub(m: re.Match) -> str:
             v = tk.text(m.group(1))
-            return ph(m.group(1)) if v is None else html.escape(v, quote=False)
+            if v is None:
+                return ph(m.group(1))
+            v = html.escape(v, quote=False)
+            return f'<span class="nw">{v}</span>' if len(v) <= 16 and " " in v else v  # keep "25 to 27" on one line
 
         s = TOK.sub(sub, s)
+        s = re.sub(r"(\d(?:</span>)?) (cm|min|GB|points|seconds|minutes)\b", "\\1&nbsp;\\2", s)  # a number keeps its unit
         s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
         s = re.sub(r"\^\^(.+?)\^\^", r'<span class="truth">\1</span>', s)
         s = re.sub(r"~~(.+?)~~", r'<span class="short">\1</span>', s)
@@ -207,8 +215,8 @@ def svg_open(w: int, h: int, cls: str = "") -> str:
 
 ARROW_DEFS = """<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#555B66"/></marker>
-<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M0,0 L10,5 L0,10 z" fill="#176EB8"/></marker></defs>"""
+<marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#0F1016"/></marker></defs>"""
 
 
 def chart_gap(tk: Tokens) -> str:
@@ -258,7 +266,7 @@ def chart_families(tk: Tokens, names: dict[str, str]) -> str:
         out.append(f'<text x="{x:.1f}" y="{h - 6}" text-anchor="middle" class="ax" data-small="1">{v}%</text>')
     for i, (name, v, fam) in enumerate(rows):
         y = i * row_h + 4
-        colour = "#176EB8" if fam in strong else "#0F1016" if fam in robot else "#C3CAD4"
+        colour = GOOD if fam in strong else INK if fam in robot else PALE
         weight = ' font-weight="600"' if fam in strong | robot else ""
         out.append(f'<text x="{lx}" y="{y + 15}" text-anchor="end" class="lab"{weight}>{html.escape(name)}</text>')
         out.append(f'<rect x="{bx}" y="{y + 2}" width="{bmax * v / 100:.1f}" height="{row_h - 9}" fill="{colour}" rx="2"/>')
@@ -267,29 +275,9 @@ def chart_families(tk: Tokens, names: dict[str, str]) -> str:
     return "".join(out)
 
 
-def chart_funnel(tk: Tokens) -> str:
-    steps = [("CANDIDATES", "candidate questions"), ("REACHED_GATES", "reached the checks"),
-             ("PASSED_GATES", "passed every check"), ("WITH_TWINS", "with twins whose answer changed"),
-             ("SHIPPED", "shipped in frozen v1")]  # fmt: skip
-    top = tk.value("CANDIDATES") or 1
-    w, bh, gap, bmax = 410, 40, 13, 165
-    h = len(steps) * (bh + gap)
-    out = [svg_open(w, h, "chart")]
-    for i, (key, label) in enumerate(steps):
-        v = tk.value(key) or 0
-        y = i * (bh + gap)
-        bw = max(40, bmax * v / top)
-        colour = "#0F1016" if key == "SHIPPED" else "#176EB8"
-        out.append(f'<rect x="0" y="{y}" width="{bw:.1f}" height="{bh}" fill="{colour}" rx="3"/>')
-        out.append(f'<text x="10" y="{y + 26}" class="fn">{html.escape(tk.text(key) or "")}</text>')
-        out.append(f'<text x="{bmax + 12}" y="{y + 26}" class="lab">{label}</text>')
-    out.append("</svg>")
-    return "".join(out)
-
-
 def chart_yield(tk: Tokens) -> str:
-    rows = [("Random scenes (v1)", tk.value("YIELD_V1"), "#C3CAD4", "YIELD_V1"),
-            ("Hunted scenes", tk.value("YIELD_HARD"), "#176EB8", "YIELD_HARD")]  # fmt: skip
+    rows = [("Random scenes (v1)", tk.value("YIELD_V1"), PALE, "YIELD_V1"),
+            ("Hunted scenes", tk.value("YIELD_HARD"), SLATE, "YIELD_HARD")]  # fmt: skip
     w, lx, bx, bmax, top = 420, 150, 160, 205, 5.0
     out = [svg_open(w, 112, "chart")]
     for i, (label, v, colour, key) in enumerate(rows):
@@ -302,25 +290,32 @@ def chart_yield(tk: Tokens) -> str:
 
 
 def chart_prediction(tk: Tokens) -> str:
+    """Per setting: the predicted interval (grey band) and prediction (tall slate tick), the observed
+    accuracy (ink dot, ringed white so a tick under it still shows), and both values written out."""
     rows = tk.value("HUNT_PREDICTION") or []
-    w, lx, ax0, ax1, lo, hi = 430, 92, 104, 418, 0, 80
-    rh = 44
-    h = rh * len(rows) + 30
+    w, lx, ax0, ax1, lo, hi = 430, 92, 102, 282, 0, 70
+    top, rh = 30, 40
+    h = top + rh * len(rows) + 22
+    cp, co = 330, 398  # the two value columns
 
     def X(v: float) -> float:
         return ax0 + (ax1 - ax0) * (v - lo) / (hi - lo)
 
     out = [svg_open(w, h, "chart")]
-    for v in range(lo, hi + 1, 20):
-        out.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="0" y2="{h - 22}" stroke="#E3E7ED"/>')
+    out.append(f'<text x="{cp}" y="14" text-anchor="middle" class="ax" data-small="1">predicted</text>')
+    out.append(f'<text x="{co}" y="14" text-anchor="middle" class="ax" data-small="1">observed</text>')
+    for v in (0, 20, 40, 60):
+        out.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top - 8}" y2="{h - 22}" stroke="#E3E7ED"/>')
         out.append(f'<text x="{X(v):.1f}" y="{h - 6}" text-anchor="middle" class="ax" data-small="1">{v}%</text>')
     for i, r in enumerate(rows):
-        y = i * rh + 18
+        y = top + i * rh + 12
         out.append(f'<text x="{lx}" y="{y + 5}" text-anchor="end" class="lab">{html.escape(r["label"])}</text>')
         c0, c1 = r["predicted_ci95"]
-        out.append(f'<rect x="{X(c0):.1f}" y="{y - 9}" width="{X(c1) - X(c0):.1f}" height="18" fill="#D6E6F5" rx="3"/>')
-        out.append(f'<line x1="{X(r["predicted"]):.1f}" x2="{X(r["predicted"]):.1f}" y1="{y - 9}" y2="{y + 9}" stroke="#176EB8" stroke-width="2.5"/>')
-        out.append(f'<circle cx="{X(r["observed"]):.1f}" cy="{y}" r="5.5" fill="#0F1016"/>')
+        out.append(f'<rect x="{X(c0):.1f}" y="{y - 8}" width="{X(c1) - X(c0):.1f}" height="16" fill="#D5DAE1" rx="3"/>')
+        out.append(f'<line x1="{X(r["predicted"]):.1f}" x2="{X(r["predicted"]):.1f}" y1="{y - 14}" y2="{y + 14}" stroke="{SLATE}" stroke-width="3"/>')
+        out.append(f'<circle cx="{X(r["observed"]):.1f}" cy="{y}" r="5" fill="{INK}" stroke="#fff" stroke-width="1.5"/>')
+        out.append(f'<text x="{cp}" y="{y + 6}" text-anchor="middle" class="val">{r["predicted"]}%</text>')
+        out.append(f'<text x="{co}" y="{y + 6}" text-anchor="middle" class="val" font-weight="600">{r["observed"]}%</text>')
     out.append("</svg>")
     return "".join(out)
 
@@ -328,14 +323,14 @@ def chart_prediction(tk: Tokens) -> str:
 def chart_costs(tk: Tokens) -> str:
     sweep = tk.value("DECK_SWEEP_COST") or {}
     rows = [(f"v1, {v['label']}", v["usd"]) for v in sweep.values()]
-    rows += [("Twins, every setting", tk.value("DECK_TWIN_COST")), ("Hunt split, three settings", tk.value("DECK_HUNT_COST"))]
+    rows += [("Twins, every setting", tk.value("DECK_TWIN_COST")), ("Hunted split, three settings", tk.value("DECK_HUNT_COST"))]
     top = max([v or 0 for _, v in rows] + [1])
     w, lx, bx, bmax, rh = 470, 214, 222, 176, 30
     out = [svg_open(w, rh * len(rows) + 4, "chart")]
     for i, (label, v) in enumerate(rows):
         y = i * rh
         out.append(f'<text x="{lx}" y="{y + 19}" text-anchor="end" class="lab">{html.escape(label)}</text>')
-        out.append(f'<rect x="{bx}" y="{y + 5}" width="{max(2, bmax * (v or 0) / top):.1f}" height="19" fill="#176EB8" rx="2"/>')
+        out.append(f'<rect x="{bx}" y="{y + 5}" width="{max(2, bmax * (v or 0) / top):.1f}" height="19" fill="{SLATE}" rx="2"/>')
         out.append(f'<text x="{bx + max(2, bmax * (v or 0) / top) + 7:.1f}" y="{y + 19}" class="val">${(v or 0):.2f}</text>')
     out.append("</svg>")
     return "".join(out)
@@ -386,6 +381,30 @@ class Deck:
   <div class="bar"></div>
 </section>""")
         self.meta.append({"page": n, "section": section, "kicker": kicker, "tag": tag, "title": plain(self.tk, title), "notes": notes})
+
+    def funnel(self) -> str:
+        """v1's funnel. The twins join from the side (they are added, never kept back), so it never
+        reads as the funnel growing; the last step says what the balance dropped."""
+        tk, t = self.tk, self.t
+        top = tk.value("CANDIDATES") or 1
+
+        def pct(key: str) -> float:
+            return 100 * (tk.value(key) or 0) / top
+
+        def row(bar: str, label: str, cls: str = "") -> str:
+            return f'<div class="frow {cls}"><div class="fbar">{bar}</div><div class="flab">{label}</div></div>'
+
+        def fill(key: str, colour: str) -> str:
+            return f'<span class="fb" style="width:{max(pct(key), 22):.1f}%;background:{colour}">{t("{{" + key + "}}")}</span>'
+
+        return '<div class="fun">' + "".join([
+            row(fill("CANDIDATES", SLATE), "candidate questions"),
+            row(fill("REACHED_GATES", SLATE), "reached the checks"),
+            row(fill("PASSED_GATES", SLATE), "passed the checks"),
+            row(f'<span class="fghost" style="width:{pct("PASSED_GATES"):.1f}%"></span><span class="fplus" style="width:{pct("TWIN_TASKS"):.1f}%"></span>',
+                t("**+{{TWIN_TASKS}} twin tasks** added: one object moved, and the answer changed"), "twin"),
+            row(fill("SHIPPED", INK), t("shipped, after {{HOOD_G5_DROPPED}} were dropped to balance the answers")),
+        ]) + "</div>"  # fmt: skip
 
     # ---- slides
 
@@ -444,7 +463,7 @@ class Deck:
   </div>
   <div class="side">
     <p class="lead">{t("All {{B_TRAP_TOOK_SHORTCUT}} Claude settings we tested answered ~~box~~.")}</p>
-    <p class="lead2">{t("In the flat picture the box looks nearest. In 3D the ^^jug^^ is: {{B_TRAP_TRUTH_CM}} cm from the gripper's tip, against {{B_TRAP_SHORTCUT_CM}} cm.")}</p>
+    <p class="lead2">{t("In the flat picture the box looks nearest. In 3D the ^^jug^^ is nearer: {{B_TRAP_TRUTH_CM}} cm from the gripper's tip, against {{B_TRAP_SHORTCUT_CM}} cm for the box.")}</p>
     <p class="lead2">A robot that trusts the picture grasps the wrong object.</p>
   </div>
 </div>"""
@@ -456,16 +475,16 @@ class Deck:
     def numbers(self) -> None:
         t = self.t
         tiles = [
-            ("{{SHIPPED}}", "tasks in frozen dataset v1, each answer computed from its 3D scene and proven by model-free checks", "#176EB8"),
-            ("{{GAP_ABOUT}} points", "lost by every Claude model we tested when the flat picture misleads", "#EB6834"),
-            ("{{WRONG_GRASP_RANGE}}", "wrong grasps in every hundred picks, for a robot that follows those answers", "#EB6834"),
-            ("{{HUNT_YIELD}}×", "as many traps per scene when the factory hunts for them, with the result predicted first", "#0F1016"),
+            ("", "{{SHIPPED}}", "tasks in frozen dataset v1, each answer computed from its 3D scene and proven by model-free checks", SLATE),
+            ("about", "{{GAP_ABOUT}} points", "lost by every Claude model we tested when the flat picture misleads", SHORT),
+            ("", "{{WRONG_GRASP_RANGE}}", "wrong grasps in every hundred picks, for a robot sent to pick the object nearest its gripper, acting on those answers", SHORT),
+            ("", "{{HUNT_YIELD}}×", "as many traps per scene when the factory hunts for them, with the result predicted first", INK),
         ]  # fmt: skip
-        cells = "".join(f'<div class="tile" style="border-color:{c}"><div class="big">{t(n)}</div><div class="what">{t(w)}</div></div>' for n, w, c in tiles)
+        cells = "".join(f'<div class="tile" style="border-color:{c}"><div class="big">{f"<span class=pre>{p}</span> " if p else ""}{t(n)}</div><div class="what">{t(w)}</div></div>' for p, n, w, c in tiles)
         body = f'<div class="tiles">{cells}</div><p class="note">Every number on these slides is read from the repository’s own files.</p>'
         self.content(1, SECTIONS[0], C_T2_FIND, "We built a factory of fresh 3D tests with proven answers", body,
                      blob("docs/reports/v1/findings.md") + " · " + blob("docs/reports/improvements/robot_cost.md") + " · " + blob("docs/reports/improvements/hunt.md"),
-                     "We didn't find one trick question; we built a factory that makes them, {{SHIPPED}} tasks in the frozen dataset. Every Claude model we tested loses about {{GAP_ABOUT}} points when the flat picture misleads, that is {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks, and the factory can hunt for {{HUNT_YIELD}} times as many such traps.")  # fmt: skip
+                     "We didn't find one trick question; we built a factory that makes them, {{SHIPPED}} tasks in the frozen dataset. Every Claude model we tested loses about {{GAP_ABOUT}} points when the flat picture misleads; for a robot sent to pick the object nearest its gripper, that is {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks. And the factory can hunt for {{HUNT_YIELD}} times as many such traps.")  # fmt: skip
 
     def differ(self) -> None:
         t = self.t
@@ -479,7 +498,8 @@ class Deck:
         trs = "".join(f"<tr><th>{h}</th><td>{t(x)}</td><td>{t(y)}</td></tr>" for h, x, y in rows)
         body = f"""<table class="cmp"><thead><tr><th></th><th>Most entries (2D)</th><th>This factory (3D robot workcell)</th></tr></thead><tbody>{trs}</tbody></table>
 <p class="note">Prior art, plainly: CLEVR rendered 3D toy shapes with program answers. We aim the idea at robots: real objects, robot cameras, robot questions, real photos.</p>"""
-        self.content(2, OPP_DIFF, C_TASK, "One dimension further than 2D entries", body, "",
+        self.content(2, OPP_DIFF, C_TASK, "One dimension further than 2D entries", body,
+                     blob("docs/TECHNICAL_EXPLANATION.md") + " · " + blob("docs/DEMO_STORY.md", "DEMO_STORY.md (the comparison)") + " · " + blob("spec/families.md", "families.md (how each answer is computed)"),
                      "Most entries generate flat images like charts and documents, where depth, distance and hiding can't be measured. We generate a 3D world we fully know, so every spatial answer is exact and checked twice without AI.")  # fmt: skip
 
     def usp(self) -> None:
@@ -489,21 +509,28 @@ class Deck:
             ("hard_case.jpg", "Failures on demand, predicted first", "It hunts for scenes that fool the flat picture: {{HUNT_YIELD}}× the traps, accuracy predicted before the first render."),
             ("real_photo.jpg", "Real photos with exact answers", "Real objects on a printed mat, photographed, and the scene rebuilt where they stand."),
         ]  # fmt: skip
-        cells = "".join(f'<div class="col3"><img src="{self.img[i]}" alt=""><h3>{t(h)}</h3><p>{t(p)}</p></div>' for i, h, p in cols)
+        # the hunted case's two outlines, labelled the way slide 2 labels the trap (docs/slides/src/hard_case.json)
+        hc = json.loads((SRC / "hard_case.json").read_text())
+        W, H = 280, 176
+        tr, sh, tip = hc["truth"], hc["shortcut"], hc["tip_uv"]
+        labels = (f'{svg_open(W, H, "ov")}<circle cx="{tip[0] * W:.1f}" cy="{tip[1] * H:.1f}" r="5" fill="#fff" stroke="{INK}" stroke-width="2"/></svg>'
+                  f'<div class="pill sm shortbg" data-small="1" style="right:{W - sh["uv"][0] * W - 6:.0f}px;top:{sh["top_v"] * H - 28:.0f}px">{html.escape(sh["name"])} · looks nearest</div>'
+                  f'<div class="pill sm truthbg" data-small="1" style="left:{tr["uv"][0] * W - 10:.0f}px;top:{tr["bottom_v"] * H + 6:.0f}px">{html.escape(tr["name"])} · the truth</div>')  # fmt: skip
+        cells = "".join(f'<div class="col3"><div class="pic">{f"<img src=\"{self.img[i]}\" alt=\"\">"}{labels if i == "hard_case.jpg" else ""}</div><h3>{t(h)}</h3><p>{t(p)}</p></div>' for i, h, p in cols)
         body = f'<div class="cols3">{cells}</div><p class="usp">The USP: a test no model can have memorised, with an answer key nobody has to trust.</p>'
         self.content(2, OPP_USP, C_TASK, "Three things only a 3D factory can do", body,
-                     "Left: what the camera sees, and what the factory knows (every object’s outline). Middle: a hunted trap every Claude model we tested got wrong. Right: the real photo.",
+                     "Left: what the camera sees, and what the factory knows (every object’s outline). Middle: a hunted trap that all three settings asked got wrong (" + html.escape(hc["task_id"]) + ", overhead camera). Right: the real photo.",
                      "Three things only a 3D factory can do: exact truth with no AI in the answer path, failures on demand with the result predicted first, and real photos with exact answers. That makes a test no model can have memorised, with an answer key nobody has to trust.")  # fmt: skip
 
     def proven(self) -> None:
         t = self.t
         checks = "".join(f"<li>{html.escape(c)}</li>" for c in self.checks)
         body = f"""<div class="proven">
-  <div class="left"><p class="cap">From candidate questions to shipped tasks; every drop logged with its reason</p>{chart_funnel(self.tk)}</div>
+  <div class="left"><p class="cap">From candidate questions to shipped tasks; every drop logged with its reason</p>{self.funnel()}</div>
   <div class="right">
     <p class="cap">Checks on every task, none of them an AI</p><ol class="checks">{checks}</ol>
-    <div class="res"><b>Validation matrix.</b> {t("An agent that answers nothing scores nothing; the answer key scores full marks: on every family of {{MATRIX_SETS}} sets, {{MATRIX_TASKS}} tasks.")}</div>
-    <div class="res"><b>Mutation testing.</b> {t("{{MUT_CAUGHT}} of {{MUT_MADE}} deliberately broken answers, tasks and programs caught; {{MUT_SURVIVORS}} survivors, each named.")}</div>
+    <div class="res"><b>Validation matrix.</b> {t("Answering nothing scores nothing and the answer key scores full marks, on every kind of question in all {{MATRIX_SETS}} sets ({{MATRIX_TASKS}} tasks): v1, the hunted split, the real photo, its render, the quickstart.")}</div>
+    <div class="res"><b>Mutation testing.</b> {t("{{MUT_CAUGHT}} of {{MUT_MADE}} deliberately broken answers, tasks and programs caught; the {{MUT_SURVIVORS}} survivors are named in the report.")}</div>
   </div>
 </div>"""
         self.content(3, SECTIONS[2], C_VALID, "Every answer is proven twice, with no AI in the checking", body,
@@ -531,28 +558,28 @@ class Deck:
 <div class="hunt">
   <div class="left">
     <p class="cap">Trap tasks per rendered scene</p>{chart_yield(self.tk)}
-    <p class="body2">{t("No model’s answer is read to choose a scene. On the hunted nearest-to-the-gripper traps, the models are right only {{HUNT_NTG_RANGE}} of the time.")}</p>
+    <p class="body2">{t("No model’s answer is read to choose a scene. On the nearest-to-the-gripper traps alone, the models are right only {{HUNT_NTG_RANGE}} of the time.")}</p>
   </div>
   <div class="right">
-    <p class="cap">Trap accuracy <span class="key k1"></span>interval <span class="key k2"></span>predicted <span class="key k3"></span>observed</p>
+    <p class="cap">Accuracy on the hunted traps, all kinds <span class="key k1"></span>predicted interval</p>
     {chart_prediction(self.tk)}
-    <p class="body2">{t("Prediction committed at {{PREDICTION_COMMITTED}} on {{HUNT_DATE}}, {{HOOD_PREDICTION_LEAD_S}} seconds before the first render batch. All {{HUNT_SETTINGS}} settings landed inside it.")}</p>
+    <p class="body2">{t("The hunted split was asked of {{HUNT_SETTINGS}} of the {{V1_SETTINGS}} Claude settings. Prediction committed at {{PREDICTION_COMMITTED}} on {{HUNT_DATE}}, {{HOOD_PREDICTION_LEAD_S}} seconds before the first render batch; each setting landed inside it.")}</p>
   </div>
 </div>"""
         self.content(3, SECTIONS[2], C_TASK, "It hunts for failures, and we predicted the result first", body,
                      blob("docs/reports/improvements/hunt.md") + " · prediction: " + blob("docs/reports/improvements/hunt_prediction.json", "hunt_prediction.json") + " (commit " + html.escape(self.tk.text("HOOD_PREDICTION_COMMIT") or "") + ")",
-                     "Hunt mode screened {{HUNT_CANDIDATES}} candidate scenes by geometry alone and kept the {{HUNT_KEPT}} richest in traps, {{HUNT_YIELD}} times as many per scene as random. We committed our prediction of each model's accuracy before the first render, and all {{HUNT_SETTINGS}} settings landed inside it.")  # fmt: skip
+                     "Hunt mode screened {{HUNT_CANDIDATES}} candidate scenes by geometry alone and kept the {{HUNT_KEPT}} richest in traps, {{HUNT_YIELD}} times as many per scene as random. We committed our prediction of each model's accuracy before the first render, and each of the {{HUNT_SETTINGS}} settings we asked landed inside it.")  # fmt: skip
 
     def real(self) -> None:
         t, i = self.t, self.img
         body = f"""<div class="real">
   <div class="left"><div class="pair">
     <figure><img src="{i['real_photo.jpg']}" alt=""><figcaption>The phone photo</figcaption></figure>
-    <figure><img src="{i['real_twin.jpg']}" alt=""><figcaption>Its twin, rebuilt as placed</figcaption></figure></div>
+    <figure><img src="{i['real_twin.jpg']}" alt=""><figcaption>Its 3D copy, rebuilt as placed</figcaption></figure></div>
     <p class="body2">Real objects on a printed mat. Its markers place the camera; each object is measured where it really stands, so the photo has exact answers.</p></div>
   <div class="right">
     <div class="big">{t("{{REAL_PHOTO_RIGHT}}")}</div><p class="what">{t("answers right on the photo, across the Claude settings we tested ({{REAL_RENDER_RIGHT}} on its renders)")}</p>
-    <div class="refused"><b>The refused question.</b> {t("The real tape is {{REAL_TAPE}} cm, the gap {{REAL_GAP}} cm: {{REAL_SPARE}} cm to spare, short of the {{REAL_YES_NEEDS}} cm a clear yes needs. So the factory does not ask it.")}</div>
+    <div class="refused"><b>The refused question.</b> {t("The real tape is {{REAL_TAPE}} cm and the gap {{REAL_GAP}} cm: {{REAL_SPARE}} cm to spare, short of the {{REAL_YES_NEEDS}} cm a clear yes needs, so the factory refuses the question.")}</div>
   </div>
 </div>"""
         self.content(3, SECTIONS[2], C_TASK, "It holds on a real table, and says so when it can’t be sure", body,
@@ -618,19 +645,19 @@ class Deck:
             box(136, ya, 124, h, "Sampler", "seeded; vtf.scene", "{{V1_GENERATED}} scenes; {{V1_SCENES}} in v1"),
             box(284, ya, 142, h, "Scene file", "scene.json: every object, pose, camera. The truth", hot=True),
             box(452, ya, 198, h, "Blender 5.3, own process", "settle; image, object index, depth and masks per camera", "{{HOOD_SCENES_VALIDATED}} scenes validated"),
-            box(452, yb, 198, h, "Typed programs", "{{FAMILIES}} families; the answer from the scene file (G1)", "{{CANDIDATES}} candidate questions"),
-            box(712, ya, 172, h, "Gates G2 to G7", "model-free; a second computation from the pixels", "{{HOOD_DROPS_LOGGED}} drops, each with its reason"),
-            box(712, yc, 172, h, "Task package", "image, question, answer, evidence; ID a content hash", "{{SHIPPED}} tasks"),
+            box(452, yb, 198, h, "Typed programs (G1)", "{{FAMILIES}} families; G1: the answer is the program’s output on the scene file", "{{CANDIDATES}} candidate questions"),
+            box(712, ya, 172, h, "Gates G2, G3, G4, G7", "model-free: pixels agree, visible, one clear answer, same every time", "{{PASSED_GATES}} pass"),
+            box(712, yc, 172, h, "Task package", "plus G6 twins, then G5 balance; ID a content hash", "{{SHIPPED}} tasks"),
             box(452, yc, 198, h, "Eval harness", "adapters, reply cache, typed scorer", "{{V1_SETTINGS}} settings × {{TASKS_PER_MODEL}} tasks"),
             box(136, yc, 290, h, "Findings · Explorer · dataset", "report with intervals, risk cards, the 3D Explorer, Hugging Face"),
         ]  # fmt: skip
         L = '<line x1="{0}" y1="{1}" x2="{2}" y2="{3}" stroke="{4}" stroke-width="2" marker-end="url(#{5})"/>'
-        g, b = ("#555B66", "ah"), ("#176EB8", "ahb")
+        g, b = ("#555B66", "ah"), (INK, "ahk")
         lines = [
             L.format(113, 45, 132, 45, *g),
             L.format(261, 45, 280, 45, *g),
             L.format(427, 45, 448, 45, *b),
-            f'<path d="M355,{ya + h + 1} V{yb + 45} H448" fill="none" stroke="#176EB8" stroke-width="2" marker-end="url(#ahb)"/>',
+            f'<path d="M355,{ya + h + 1} V{yb + 45} H448" fill="none" stroke="{INK}" stroke-width="2" marker-end="url(#ahk)"/>',
             L.format(651, 45, 708, 45, *g),
             f'<path d="M651,{yb + 45} H684 V72 H708" fill="none" stroke="#555B66" stroke-width="2" marker-end="url(#ah)"/>',
             L.format(798, ya + h + 1, 798, yc - 4, *g),
@@ -640,7 +667,7 @@ class Deck:
         svg = f'{svg_open(884, yc + h, "ov")}{ARROW_DEFS}{"".join(lines)}<text x="806" y="{yb + 50}" class="pass" data-small="1">pass</text></svg>'
         body = f'<div class="arch">{svg}{"".join(boxes)}</div>'
         self.content(6, SECTIONS[5], C_IMPL, "The scene file is the truth: image and answer both come from it", body,
-                     "The core package never imports Blender: they talk only through files. Every draw is seeded, so a task ID is a content hash. " + blob("docs/ARCHITECTURE.md"),
+                     "G8 checks real photos against their layout. The core never imports Blender; they talk through files. Every draw is seeded. " + blob("docs/ARCHITECTURE.md"),
                      "The scene file is the truth: Blender draws it, programs ask and answer from it, and the gates compare the two without any model. The core never imports Blender and every draw is seeded, so a task ID is a content hash.")  # fmt: skip
 
     def technologies(self) -> None:
@@ -667,7 +694,8 @@ class Deck:
     <ul class="plain"><li>{t("One laptop (an Apple M4 Mac): fresh clone to verified tasks in {{DECK_QUICKSTART_TIME}}.")}</li>
     <li>{t("GitHub’s free machines rerun it in about {{DECK_RERUN_MIN}} minutes on {{DECK_RERUN_CORES}} CPU cores.")}</li>{docker}</ul></div>
   <div class="right"><p class="cap">To evaluate: model calls, from the repository’s records</p>{chart_costs(self.tk)}
-    <p class="body2">{t("Per task: Opus 5.5 {{DECK_PER_TASK_OPUS}}, Haiku 5.5 {{DECK_PER_TASK_HAIKU}} (batched, half price). The v1 sweep, four settings on the same tasks: {{DECK_SWEEP_TOTAL}}.")}</p></div>
+    <p class="body2">{t("v1: each setting answered the same {{TASKS_PER_MODEL}} tasks, {{DECK_SWEEP_TOTAL}} in all, batched at half price except most of Sonnet’s, sent at the standard price.")}</p>
+    <p class="body2">{t("The hunted split, batched, per task: Opus 5.5 {{DECK_PER_TASK_OPUS}}, Haiku 5.5 {{DECK_PER_TASK_HAIKU}}; its {{HUNT_SHIPPED}} tasks cost {{DECK_HUNT_COST}} for all three settings.")}</p></div>
 </div>"""
         self.content(8, SECTIONS[7], C_IMPL, "Free to generate, cheap to evaluate", body,
                      blob("docs/EVAL_PROTOCOL.md", "EVAL_PROTOCOL.md (costs)") + " · " + blob("docs/reports/v1/findings.json", "findings.json (twin_flip.cost)") + " · " + blob("docs/reports/improvements/hunt.json", "hunt.json (answers.plan)") + " · " + blob("docs/reports/quickstart_check.md", "quickstart_check.md"),
@@ -679,28 +707,28 @@ class Deck:
   <div class="left"><p class="cap"><span class="key kb"></span>the picture agrees with the truth <span class="key ko"></span>the picture misleads</p>{chart_gap(self.tk)}</div>
   <div class="right">
     <p class="lead2">{t("**Thinking harder doesn’t close it.** Opus at its highest effort moves the gap by {{XHIGH_GAP_POINTS}} points ({{XHIGH_GAP_CI}}).")}</p>
-    <p class="lead2">{t("**It is the picture.** On the traps, {{DECK_TRAP_TO_IMAGE}} wrong grasps go to the object nearest in the picture; chance would give about {{DECK_TRAP_CHANCE}}.")}</p>
-    <p class="lead2">{t("**For a robot:** {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks, up to {{WRONG_GRASP_TRAPS_MAX}} on the traps.")}</p>
+    <p class="lead2">{t("**For a robot** sent to pick the object nearest its gripper, acting on these answers: {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks, and {{WRONG_GRASP_TRAPS_RANGE}} in every hundred on the traps.")}</p>
+    <p class="lead2">{t("**It is the picture.** Counting the four settings together, {{DECK_TRAP_TO_IMAGE}} of those wrong grasps on the traps go to the object nearest in the picture; chance would give about {{DECK_TRAP_CHANCE}}.")}</p>
   </div>
 </div>"""
         self.content(9, REQ + " · Model evaluation", C_T2_FIND, "Every Claude model we tested loses about {{GAP_ABOUT}} points when the flat picture misleads", body,
-                     t("Same {{TASKS_PER_MODEL}} tasks for every setting, {{CONFLICT_TASKS}} of them where the picture misleads; intervals from a bootstrap over whole scenes. ") + blob("docs/reports/v1/findings.md") + " · " + blob("docs/reports/improvements/robot_cost.md"),
-                     "On the same {{TASKS_PER_MODEL}} tasks, every Claude model we tested is about {{GAP_ABOUT}} points less accurate when the flat picture misleads, and thinking harder moves the gap by {{XHIGH_GAP_POINTS}} points. For a robot that is {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks.")  # fmt: skip
+                     t("Same {{TASKS_PER_MODEL}} tasks per setting, {{CONFLICT_TASKS}} where the picture misleads; bootstrap intervals over scenes. ") + blob("docs/reports/v1/findings.md", "findings.md") + " · " + blob("docs/reports/improvements/robot_cost.md", "robot_cost.md"),
+                     "On the same {{TASKS_PER_MODEL}} tasks, every Claude model we tested is about {{GAP_ABOUT}} points less accurate when the flat picture misleads, and thinking harder moves the gap by {{XHIGH_GAP_POINTS}} points. For a robot sent to pick the object nearest its gripper, that is {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks.")  # fmt: skip
 
     def strengths(self) -> None:
         t = self.t
         body = f"""<div class="sw">
   <div class="left"><p class="cap">Opus 5.5: right answers by kind of question</p>{chart_families(self.tk, self.kinds)}</div>
   <div class="right">
-    <p class="lead2">{t("**Strong:** which is in front {{DECK_OPUS_FRONT_TO_BACK}}, counting {{DECK_OPUS_COUNT}}.")}</p>
+    <p class="lead2"><b class="good">Strong:</b> {t("which is in front {{DECK_OPUS_FRONT_TO_BACK}}, counting {{DECK_OPUS_COUNT}}.")}</p>
     <p class="lead2">{t("**Weak where a robot needs it:** nearest to the gripper {{DECK_OPUS_NEAREST_TO_GRIPPER}}, distance {{DECK_OPUS_DISTANCE}}, hidden objects {{DECK_OPUS_OCCLUSION}}.")}</p>
-    <p class="lead2">{t("**They don’t track the scene:** move one object and ask again, and both answers are right only {{TWIN_BOTH_SPAN}} of the time. A person answering blind did better: {{AUDIT_HUMAN}} against {{AUDIT_MODELS_SPAN}}.")}</p>
+    <p class="lead2">{t("**They don’t track the scene:** move one object and ask again, and both answers are right only {{TWIN_BOTH_SPAN}} of the time. A person shown the same pictures, who never saw the answers, did better: {{AUDIT_HUMAN}} against {{AUDIT_MODELS_SPAN}}.")}</p>
     <p class="limits">Limits, said once: Claude models only; one real photo; one person’s audit.</p>
   </div>
 </div>"""
         self.content(9, REQ + " · Strengths and weaknesses", C_T2_FIND, "Strong on what is in front, weak where a robot needs it most", body,
                      blob("docs/reports/v1/findings.md") + " · " + blob("docs/reports/v1/human_vs_models.md") + " · " + blob("docs/reports/v1/risk_cards.md"),
-                     "The models are strong on which object is in front and on counting, and weakest on what a robot needs most: nearest to the gripper, distance and hidden objects. Our limits, plainly: we tested Claude models only, on one real photo, with one person's blind audit.")  # fmt: skip
+                     "The models are strong on which object is in front and on counting, and weakest on what a robot needs most: nearest to the gripper, distance and hidden objects. Our limits, plainly: we tested Claude models only, on one real photo, with one person's audit, done without seeing the answers.")  # fmt: skip
 
     def repeatable(self) -> None:
         t, tk = self.t, self.tk
@@ -713,12 +741,16 @@ class Deck:
                 url = tk.text(key)
                 return a(url, label) if url else ph(key)
 
-            docker_runs = (f'<li>{t("Docker’s check: {{DOCKER_CHECK_MIN}} min, with networking off")} ({run("DOCKER_CHECK_URL", "the run")}); '
-                           f'{t("the full run: {{DOCKER_FULL_MIN}} min")} ({run("DOCKER_FULL_URL", "the run")}); {t("image {{DOCKER_IMAGE_GB}} GB.")}</li>')  # fmt: skip
+            if tk.text("DOCKER_CHECK_URL") and tk.text("DOCKER_CHECK_URL") == tk.text("DOCKER_FULL_URL"):  # one run did both
+                docker_runs = (f'<li>{t("Docker: the check in {{DOCKER_CHECK_MIN}} min with networking off, the full run in {{DOCKER_FULL_MIN}} min, image {{DOCKER_IMAGE_GB}} GB")} '
+                               f'({run("DOCKER_CHECK_URL", "both in one GitHub run")}).</li>')  # fmt: skip
+            else:
+                docker_runs = (f'<li>{t("Docker: the check in {{DOCKER_CHECK_MIN}} min with networking off")} ({run("DOCKER_CHECK_URL", "its run")}), '
+                               f'{t("the full run in {{DOCKER_FULL_MIN}} min")} ({run("DOCKER_FULL_URL", "its run")}); {t("image {{DOCKER_IMAGE_GB}} GB.")}</li>')  # fmt: skip
         body = f"""<div class="rep">
   <div class="left"><div class="term"><div class="cm" data-small="1"># on a Mac or Linux, with uv and Blender</div><div>uv run vtf quickstart</div>{dock_cmd}</div>
     <ul class="plain"><li>{t("Our Mac: fresh clone to verified tasks in {{DECK_QUICKSTART_TIME}}.")}</li>
-    <li>{t("GitHub’s machine: about {{DECK_RERUN_MIN}} min, no key.")} {a(tk.text("DECK_RERUN_URL") or REPO, "The rerun")}</li>{docker_runs}
+    <li>{t("GitHub’s machine: about {{DECK_RERUN_MIN}} min, no key")} ({a(tk.text("DECK_RERUN_URL") or REPO, "the run")}).</li>{docker_runs}
     <li>{t("{{TESTS_PASSED}} tests pass.")}</li></ul></div>
   <div class="right"><p class="cap">GitHub’s Linux machine against our Mac, same command</p>
     <table class="match"><tbody>{trs}</tbody></table>
@@ -730,7 +762,7 @@ class Deck:
                      "One command runs the whole factory on a laptop" + (", GitHub's machines rerun it with identical tasks and answers, and two Docker commands run it on any machine." if self.docker else ", and GitHub's machines rerun it with identical tasks and answers.") + " Scene files, settled scenes, task IDs and answers match exactly between our Mac and GitHub.")  # fmt: skip
 
     def guide(self) -> None:
-        tick = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#176EB8"/><path d="M4.6,9.4 L7.6,12.3 L13.4,5.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        tick = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#2E7D4F"/><path d="M4.6,9.4 L7.6,12.3 L13.4,5.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         deliver = [
             ("Runnable source code", a(REPO + "#readme", "the repository and its README")),
             ("Sample outputs", a(SITE + "/explore/", "the Explorer") + " · " + a(HF, "the dataset")),
@@ -750,7 +782,7 @@ class Deck:
         body = f"""<div class="guide">
   <div class="c1"><p class="cap">The five things to submit</p><ul class="ticks">{li}</ul></div>
   <div class="c2"><p class="cap">How you judge</p><ul class="ticks">{lc}</ul></div>
-  <div class="c3">{a(SITE + "/judges/", qr_svg(SITE + "/judges/", 150))}<p class="qrcap" data-small="1">{a(SITE + "/judges/", "vtf-task-explorer.vercel.app<br>/judges/")}</p><p class="body2">Each row: our answer, its proof, and how to check it yourself.</p></div>
+  <div class="c3">{a(SITE + "/judges/", qr_svg(SITE + "/judges/", 150))}<p class="qrcap" data-small="1">{a(SITE + "/judges/", "vtf-task-explorer.vercel.app/judges/")}</p><p class="body2">Each row: our answer, its proof, and how to check it yourself.</p></div>
 </div>"""
         self.content(9, REQ + " · The guide, ticked", "All three criteria", "Everything your guide asks for, in one place", body,
                      "Repository: " + a(REPO, "github.com/Zugzwang-world/hrishikesh-visual-task-factory"),
@@ -781,12 +813,13 @@ def svg_arrow() -> str:
 CSS = """
 @page { size: 10in 5.625in; margin: 0; }
 :root { --ink:#0F1016; --grey:#555B66; --mute:#8A919C; --line:#D9DEE5; --light:#F2F4F7; --blue:#176EB8; --orange:#DC8335;
-        --truth:#2A78D6; --short:#EB6834; --ph:#D93B00; }
+        --truth:#2A78D6; --short:#EB6834; --ph:#D93B00; --slate:#4A5466; --good:#2E7D4F; --pale:#C3CAD4; }
 * { box-sizing: border-box; }
 html, body { margin:0; padding:0; background:#fff; }
 body { font-family:"League Spartan"; font-weight:400; color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 a { color:var(--blue); text-decoration:none; }
 b { font-weight:600; }
+b.good { color:var(--good); }
 .page { position:relative; width:960px; height:540px; overflow:hidden; break-after:page; page-break-after:always; background:#fff; }
 .page:last-child { break-after:auto; page-break-after:auto; }
 .full { position:absolute; left:0; top:0; width:960px; height:540px; }
@@ -796,11 +829,13 @@ b { font-weight:600; }
 .top { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:20px; }
 .kick { font-weight:600; font-size:14.67px; color:var(--blue); line-height:1.1; }
 .tag { flex:none; font-weight:600; font-size:12px; color:var(--grey); border:1px solid var(--line); background:var(--light); border-radius:10px; padding:3px 9px 1px; line-height:1.2; white-space:nowrap; }
-.title { font-weight:500; font-size:31px; line-height:1.06; margin:6px 0 0; letter-spacing:-0.2px; }
+.title { font-weight:500; font-size:31px; line-height:1.06; margin:6px 0 0; letter-spacing:-0.2px; text-wrap:balance; }
+p, li, .res, .refused, .what, .flab, .abox p, .abox .cnt, .step p, td, .foot .src { text-wrap:pretty; }
 .body { flex:1; position:relative; margin-top:12px; min-height:0; }
 .foot { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; font-size:12px; color:var(--grey); line-height:1.25; margin-top:4px; }
 .foot .pno { color:var(--mute); }
 .ph { color:var(--ph); font-weight:600; white-space:nowrap; }
+.nw { white-space:nowrap; }
 .truth { color:var(--truth); font-weight:600; }
 .short { color:var(--short); font-weight:600; }
 .cap { font-weight:600; font-size:16px; color:var(--grey); margin:0 0 8px; line-height:1.2; }
@@ -812,10 +847,10 @@ b { font-weight:600; }
 .what { font-size:17px; line-height:1.3; margin:6px 0 0; color:var(--ink); }
 ul.plain { list-style:none; padding:0; margin:12px 0 0; }
 ul.plain li { font-size:16px; line-height:1.3; margin:0 0 8px; padding-left:14px; position:relative; }
-ul.plain li::before { content:"•"; position:absolute; left:0; color:var(--blue); }
+ul.plain li::before { content:"•"; position:absolute; left:0; color:var(--slate); }
 .key { display:inline-block; width:12px; height:12px; border-radius:2px; margin:0 5px -1px 8px; }
 .key.kb { background:var(--truth); margin-left:0; } .key.ko { background:var(--short); }
-.key.k1 { background:#D6E6F5; } .key.k2 { background:var(--blue); width:3px; } .key.k3 { background:var(--ink); border-radius:6px; }
+.key.k1 { background:#D5DAE1; }
 svg.chart text { font-family:"League Spartan"; fill:var(--ink); }
 svg.chart .ax { font-size:12.5px; fill:var(--grey); }
 svg.chart .lab { font-size:16px; }
@@ -845,8 +880,9 @@ svg.ov { position:absolute; left:0; top:0; pointer-events:none; }
 
 /* 3: numbers */
 .tiles { display:grid; grid-template-columns:1fr 1fr; gap:16px 22px; margin-top:4px; }
-.tile { border-left:6px solid var(--blue); background:var(--light); border-radius:4px; padding:14px 18px 14px; }
+.tile { border-left:6px solid var(--slate); background:var(--light); border-radius:4px; padding:14px 18px 14px; }
 .tile .big { font-size:50px; }
+.tile .big .pre { font-size:26px; font-weight:500; letter-spacing:0; }
 .tile .what { font-size:17px; }
 
 /* 4: comparison */
@@ -855,22 +891,33 @@ table.cmp th, table.cmp td { text-align:left; vertical-align:middle; padding:7px
 table.cmp thead th { font-weight:600; font-size:16px; color:#fff; background:var(--ink); border:none; }
 table.cmp tbody th { font-weight:600; width:118px; color:var(--ink); }
 table.cmp tbody td:nth-child(2) { color:var(--grey); width:330px; }
-table.cmp tbody td:nth-child(3) { background:#EAF2FB; font-weight:500; }
+table.cmp tbody td:nth-child(3) { background:#EEF0F3; font-weight:500; }
 
 /* 5: three things */
 .cols3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
 .col3 img { width:100%; height:176px; object-fit:cover; border-radius:5px; display:block; }
-.col3 h3 { font-weight:600; font-size:19px; margin:10px 0 4px; line-height:1.15; }
+.col3 h3 { font-weight:600; font-size:19px; margin:10px 0 4px; line-height:1.15; min-height:2.3em; }
+.col3 .pic { position:relative; width:100%; height:176px; border-radius:5px; overflow:hidden; }
+.col3 .pic img { border-radius:0; }
+.pill.sm { font-size:13.5px; padding:3px 7px 1px; border-radius:5px; }
 .col3 p { font-size:16px; line-height:1.3; margin:0; color:var(--ink); }
-.usp { font-weight:500; font-size:20px; margin:14px 0 0; color:var(--blue); }
+.usp { font-weight:600; font-size:20px; margin:12px 0 0; color:var(--ink); }
 
 /* 6: proven */
 .proven { display:flex; gap:30px; height:100%; }
 .proven .left { flex:none; width:410px; }
 .proven .right { flex:1; }
+.fun { display:flex; flex-direction:column; gap:9px; }
+.frow { display:flex; align-items:center; gap:12px; min-height:40px; }
+.fbar { flex:none; width:170px; height:40px; position:relative; display:flex; }
+.fb { display:flex; align-items:center; height:40px; padding-left:10px; border-radius:3px; color:#fff; font-weight:600; font-size:17px; white-space:nowrap; }
+.fghost { height:40px; border:1.5px dashed var(--pale); border-right:none; border-radius:3px 0 0 3px; }
+.fplus { height:40px; min-width:10px; background:var(--slate); border-radius:0 3px 3px 0; }
+.flab { font-size:16px; line-height:1.22; }
+.frow.twin .flab { color:var(--ink); }
 ol.checks { margin:0 0 6px; padding-left:22px; }
-ol.checks li { font-size:16px; line-height:1.24; margin:0 0 2px; }
-.res { font-size:16px; line-height:1.28; background:var(--light); border-left:4px solid var(--blue); padding:6px 10px 4px; margin-top:7px; border-radius:3px; }
+ol.checks li { font-size:16px; line-height:1.2; margin:0 0 1px; }
+.res { font-size:16px; line-height:1.28; background:var(--light); border-left:4px solid var(--slate); padding:5px 10px 3px; margin-top:6px; border-radius:3px; }
 
 /* 7: variation */
 .var { display:flex; gap:26px; }
@@ -901,13 +948,13 @@ ul.kinds li { font-size:16px; line-height:1.1; background:var(--light); border-r
 .pair img { width:290px; height:200px; object-fit:cover; border-radius:5px; display:block; }
 .pair figcaption { font-size:16px; color:var(--grey); margin-top:3px; }
 .real .big { font-size:52px; }
-.refused { margin-top:16px; font-size:16px; line-height:1.3; background:var(--light); border-left:4px solid var(--orange); padding:8px 12px 6px; border-radius:3px; }
+.refused { margin-top:16px; font-size:16px; line-height:1.3; background:var(--light); border-left:4px solid var(--slate); padding:8px 12px 6px; border-radius:3px; }
 
 /* 10: flow */
 .flow { position:relative; display:grid; grid-template-columns:repeat(4,1fr); column-gap:30px; row-gap:46px; }
-.step { position:relative; height:122px; background:var(--light); border-radius:6px; padding:10px 12px 8px; border-top:4px solid var(--blue); }
-.step.hot { background:#EAF2FB; }
-.step .sn { position:absolute; right:10px; top:6px; font-weight:600; font-size:16px; color:var(--blue); }
+.step { position:relative; height:122px; background:var(--light); border-radius:6px; padding:10px 12px 8px; border-top:4px solid var(--slate); }
+.step.hot { background:#E6E9EE; }
+.step .sn { position:absolute; right:10px; top:6px; font-weight:600; font-size:16px; color:var(--slate); }
 .step h3 { font-weight:600; font-size:18px; margin:0 0 4px; line-height:1.1; padding-right:16px; }
 .step p { font-size:16px; line-height:1.22; margin:0; }
 
@@ -915,7 +962,7 @@ ul.kinds li { font-size:16px; line-height:1.1; background:var(--light); border-r
 .screens { display:flex; gap:24px; }
 .screens .grid { flex:none; display:grid; grid-template-columns:276px 276px; gap:8px 14px; }
 .screens figure { margin:0; }
-.screens img { width:276px; height:155px; object-fit:cover; object-position:top; border-radius:4px; border:1px solid var(--line); display:block; }
+.screens img { width:276px; height:148px; object-fit:cover; object-position:top; border-radius:4px; border:1px solid var(--line); display:block; }
 .screens figcaption { font-size:16px; font-weight:600; margin-top:3px; line-height:1.2; white-space:nowrap; }
 ul.links li { font-size:16px; margin-bottom:6px; }
 .screens .side { flex:1; padding-top:4px; }
@@ -924,13 +971,13 @@ ul.links li { font-size:16px; margin-bottom:6px; }
 .arch { position:relative; width:884px; height:326px; }
 svg.ov text.pass { font-family:"League Spartan"; font-size:13px; fill:#555B66; }
 .abox { position:absolute; background:var(--light); border:1px solid var(--line); border-radius:6px; padding:7px 9px 5px; }
-.abox.hot { background:#EAF2FB; border:2px solid var(--blue); }
+.abox.hot { background:#E6E9EE; border:2px solid var(--ink); }
 .abox h3 { font-weight:600; font-size:16px; margin:0; line-height:1.1; }
 .abox p { font-size:13px; margin:2px 0 0; line-height:1.15; color:var(--grey); }
 .abox .cnt { font-size:12.5px; font-weight:600; color:var(--blue); margin-top:3px; line-height:1.15; }
 
 /* 13: technologies */
-table.tech th, table.tech td { text-align:left; vertical-align:top; padding:7px 10px 5px; font-size:16px; line-height:1.22; border-bottom:1px solid var(--line); }
+table.tech th, table.tech td { text-align:left; vertical-align:top; padding:6px 10px 4px; font-size:16px; line-height:1.22; border-bottom:1px solid var(--line); }
 table.tech thead th { color:#fff; background:var(--ink); font-weight:600; border:none; }
 table.tech tbody th { font-weight:600; width:160px; }
 table.tech tbody td:nth-child(2) { width:350px; }
@@ -939,7 +986,7 @@ table.tech tbody td:nth-child(3) { color:var(--grey); }
 /* 14: cost */
 .cost { display:flex; gap:30px; }
 .cost .left { flex:none; width:350px; background:var(--light); border-radius:6px; padding:14px 18px; }
-.cost .left .big { font-size:46px; color:var(--blue); }
+.cost .left .big { font-size:46px; color:var(--ink); }
 .cost .right { flex:1; }
 
 /* 15, 16: findings */
@@ -948,7 +995,7 @@ table.tech tbody td:nth-child(3) { color:var(--grey); }
 .sw .left { flex:none; width:540px; }
 .eval .right, .sw .right { flex:1; padding-top:4px; }
 .sw .lead2, .eval .lead2 { font-size:17px; }
-.limits { font-size:16px; font-weight:600; color:var(--grey); border-top:1px solid var(--line); padding-top:8px; margin:6px 0 0; }
+.limits { font-size:16px; font-weight:600; line-height:1.3; color:var(--grey); border-top:1px solid var(--line); padding-top:10px; margin:10px 0 0; }
 
 /* 17: repeatable */
 .rep { display:flex; gap:28px; }
@@ -957,16 +1004,16 @@ table.tech tbody td:nth-child(3) { color:var(--grey); }
 .term { background:#14171F; color:#E6E9EF; border-radius:6px; padding:12px 16px 10px; font-family:"Geist Mono"; font-size:16px; line-height:1.45; }
 .term .cm { color:#8A93A3; font-size:13px; }
 table.match td { font-size:16px; padding:7px 8px 5px; border-bottom:1px solid var(--line); }
-table.match td.ok { color:var(--blue); font-weight:600; }
+table.match td.ok { color:var(--good); font-weight:600; }
 table.match td.diff { color:var(--ink); font-weight:600; }
 
 /* 18: the guide */
 .guide { display:flex; gap:22px; }
-.guide .c1 { flex:none; width:340px; } .guide .c2 { flex:none; width:300px; } .guide .c3 { flex:1; text-align:center; }
+.guide .c1 { flex:none; width:320px; } .guide .c2 { flex:none; width:290px; } .guide .c3 { flex:1; text-align:center; }
 ul.ticks { list-style:none; padding:0; margin:0; }
 ul.ticks li { display:flex; gap:9px; align-items:flex-start; font-size:16px; line-height:1.22; margin:0 0 9px; }
 ul.ticks li svg { flex:none; margin-top:1px; }
-.qrcap { font-size:13px; font-weight:600; margin:6px 0 0; line-height:1.25; }
+.qrcap { font-size:12.5px; font-weight:600; margin:6px 0 0; line-height:1.25; white-space:nowrap; }
 """
 
 

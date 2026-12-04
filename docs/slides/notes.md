@@ -16,7 +16,7 @@ A robot asks which object is nearest its gripper; in the picture the box looks n
 
 *Brief about the Idea*
 
-We didn't find one trick question; we built a factory that makes them, 3,181 tasks in the frozen dataset. Every Claude model we tested loses about 25 points when the flat picture misleads, that is 25 to 27 wrong grasps in every hundred picks, and the factory can hunt for 3.4 times as many such traps.
+We didn't find one trick question; we built a factory that makes them, 3,181 tasks in the frozen dataset. Every Claude model we tested loses about 25 points when the flat picture misleads; for a robot sent to pick the object nearest its gripper, that is 25 to 27 wrong grasps in every hundred picks. And the factory can hunt for 3.4 times as many such traps.
 
 ## 4. One dimension further than 2D entries
 
@@ -46,7 +46,7 @@ The variation changes what is tested: 12 kinds of question, 3 robot cameras, clu
 
 *List of features offered by the solution*
 
-Hunt mode screened 1,844 candidate scenes by geometry alone and kept the 120 richest in traps, 3.4 times as many per scene as random. We committed our prediction of each model's accuracy before the first render, and all three settings landed inside it.
+Hunt mode screened 1,844 candidate scenes by geometry alone and kept the 120 richest in traps, 3.4 times as many per scene as random. We committed our prediction of each model's accuracy before the first render, and each of the three settings we asked landed inside it.
 
 ## 9. It holds on a real table, and says so when it can’t be sure
 
@@ -88,13 +88,13 @@ Generating tasks needs no API key: one laptop goes from a fresh clone to verifie
 
 *Add as per the requirements of the hackathon · Model evaluation*
 
-On the same 1,567 tasks, every Claude model we tested is about 25 points less accurate when the flat picture misleads, and thinking harder moves the gap by 0 points. For a robot that is 25 to 27 wrong grasps in every hundred picks.
+On the same 1,567 tasks, every Claude model we tested is about 25 points less accurate when the flat picture misleads, and thinking harder moves the gap by 0 points. For a robot sent to pick the object nearest its gripper, that is 25 to 27 wrong grasps in every hundred picks.
 
 ## 16. Strong on what is in front, weak where a robot needs it most
 
 *Add as per the requirements of the hackathon · Strengths and weaknesses*
 
-The models are strong on which object is in front and on counting, and weakest on what a robot needs most: nearest to the gripper, distance and hidden objects. Our limits, plainly: we tested Claude models only, on one real photo, with one person's blind audit.
+The models are strong on which object is in front and on counting, and weakest on what a robot needs most: nearest to the gripper, distance and hidden objects. Our limits, plainly: we tested Claude models only, on one real photo, with one person's audit, done without seeing the answers.
 
 ## 17. One command, on our Mac, on GitHub’s machine, or in your Docker
 
