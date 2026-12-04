@@ -171,6 +171,32 @@ def real_plan() -> dict[str, dict[str, Any]]:
         REAL,
         "tape_question.yes_needs_spare_cm",
     )
+    # the planned trap's objects: TAPE_Q in scripts/real_h1.py ("room for the tape between a and b")
+    src = (ROOT / "scripts/real_h1.py").read_text()
+    ids = dict(
+        zip(
+            re.search(r"^TAPE, BOTTLE, ONION, KIWI, LIME = (.+)$", src, re.M)
+            .group(1)
+            .replace('"', "")
+            .split(", "),
+            ["TAPE", "BOTTLE", "ONION", "KIWI", "LIME"],
+            strict=True,
+        )
+    )
+    names = {v: k for k, v in ids.items()}
+    m = re.search(
+        r'TAPE_Q = \{"program": "(\w+)", "params": \{"a": (\w+), "b": (\w+), "item": (\w+)\}\}', src
+    )
+    assert m, "scripts/real_h1.py: TAPE_Q not found"
+    pair = {
+        "program": m.group(1),
+        "a": names[m.group(2)],
+        "b": names[m.group(3)],
+        "item": names[m.group(4)],
+    }
+    out["REAL_TRAP_PAIR"] = e(
+        pair, "", "scripts/real_h1.py", "TAPE_Q.params (object ids from the constants)"
+    )
     return out
 
 
