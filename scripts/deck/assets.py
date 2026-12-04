@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -32,7 +33,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SRC = ROOT / "docs/slides/src"
-SITE = "https://vtf-task-explorer.vercel.app"
+SITE = os.environ.get("VTF_SITE", "https://vtf-task-explorer.vercel.app").rstrip("/")  # a local build before a deploy
 NUMBERS = ROOT / "web/public/site/numbers.json"
 
 

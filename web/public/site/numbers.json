@@ -3448,6 +3448,12 @@
   "source": "docs/reports/v1/findings.json",
   "key": "tasks_common"
  },
+ "TESTS_PASSED": {
+  "value": 381,
+  "text": "381",
+  "source": "docs/reports/lock/gate.json",
+  "key": "tests.passed"
+ },
  "TWIN_BOTH_SPAN": {
   "value": "34 to 52%",
   "text": "34 to 52%",
