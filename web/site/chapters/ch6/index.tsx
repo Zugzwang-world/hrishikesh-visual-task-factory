@@ -189,6 +189,9 @@ function PredictStop({ focus, replay, card }: { focus: string; replay: string; c
   const p = usePlay(runs, OPEN_MS);
   const rows = entry<Pred[]>("HUNT_PREDICTION") ?? [];
   const seal = 1 - seg(p, 0, 0.16);
+  // the scale runs from nothing to just past the largest value on it
+  const hi = Math.ceil((Math.max(0, ...rows.flatMap((r) => [...r.predicted_ci95, r.observed])) + 8) / 10) * 10;
+  const at = (v: number) => `${(100 * v) / hi}%`;
   return (
     <div className="c-panel c6p" data-focus={focus}>
       <p className="c-replay">{replay}</p>
@@ -215,10 +218,19 @@ function PredictStop({ focus, replay, card }: { focus: string; replay: string; c
                 <span className="c6p-scale">
                   <span
                     className="c6p-band"
-                    style={{ left: `${r.predicted_ci95[0]}%`, width: `${r.predicted_ci95[1] - r.predicted_ci95[0]}%` }}
+                    style={{ left: at(r.predicted_ci95[0]), width: at(r.predicted_ci95[1] - r.predicted_ci95[0]) }}
                   />
-                  <span className="c6p-pred" style={{ left: `${r.predicted}%` }} />
-                  <span className="c6p-meas" style={{ left: `${r.observed}%`, opacity: b, transform: `translate(-50%, -50%) scale(${0.4 + 0.6 * b})` }} />
+                  <span className="c6p-pred" style={{ left: at(r.predicted) }} />
+                  <span
+                    className="c6p-meas"
+                    style={{ left: at(r.observed), opacity: b, transform: `translate(-50%, -50%) scale(${0.4 + 0.6 * b})` }}
+                  />
+                  {i === rows.length - 1 ? (
+                    <>
+                      <span className="c6p-end lo">0%</span>
+                      <span className="c6p-end hi">{hi}%</span>
+                    </>
+                  ) : null}
                 </span>
                 <span className="c6p-vals number">
                   <span>
