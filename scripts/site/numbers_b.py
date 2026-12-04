@@ -61,6 +61,8 @@ def choices(scene: dict[str, Any], task: dict[str, Any], n: int = N_CHOICES) -> 
     order fixed by the task id. An object is named by its kind, or by colour and kind when the
     kind repeats in the scene (as the questions name them)."""
     tid = task["task_id"]
+    if task["answer_type"] == "bool":
+        return sorted(["yes", "no"], key=lambda w: hkey(tid, w))
     truth, short = answer_word(task["answer"]), answer_word(task.get("shortcut_answer"))
     taken = set(task.get("truth_object_ids") or []) | set(task.get("shortcut_object_ids") or [])
     cats: dict[str, int] = {}
@@ -174,11 +176,30 @@ def ch2() -> dict[str, dict[str, Any]]:
         if g["family"] not in kinds:
             kinds.add(g["family"])
             picked.append(g)
-    for g in pool:
+    # The card promises one of each kind. When the gallery has fewer than five unflagged kinds,
+    # the rest come from the pack's other scenes, in index order: the first unflagged trap (the
+    # picture misleads) of a kind not yet used, with an object answer and every setting's record.
+    idx = load(f"{PACK}/index.json")
+    for s in idx["scenes"]:
         if len(picked) >= 5:
             break
-        if g not in picked:
-            picked.append(g)
+        if s["scene_id"] == TRAP_SCENE:
+            continue
+        for t in load(f"{PACK}/{s['scene_id']}/scene.json")["tasks"]:
+            if len(picked) >= 5:
+                break
+            if (
+                t["family"] in kinds
+                or t["task_id"] in bad
+                or not t.get("shortcut_conflict")
+                or t["answer_type"] not in ("object", "bool")
+                or len(t.get("models", [])) < len(SETTINGS)
+            ):
+                continue
+            kinds.add(t["family"])
+            picked.append(
+                {"scene_id": s["scene_id"], "task_id": t["task_id"], "family": t["family"]}
+            )
     picked = picked[:5]
     cards = []
     for g in picked:

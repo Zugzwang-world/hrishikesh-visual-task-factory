@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import type { ChapterWords } from "../../engine/types";
 import { fill, t, SITE } from "../../engine/words";
-import { registerAction, useControl } from "../../engine/store";
+import { registerAction, touched, useControl } from "../../engine/store";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { stage } from "../../stage/api";
 import { cw, seg, tok, useAt, usePicture, ShortcutTag, TruthTag, type TaskCard } from "../ch0/kit";
@@ -193,7 +193,7 @@ export default function Ch2({ words }: { words: ChapterWords }) {
     void bars.play();
   };
   useEffect(() => {
-    if (g && atGap) grow({ agree: g.agree, conflict: g.conflict });
+    if (g && (atGap || touched("ch2.model") || touched("ch2.think"))) grow({ agree: g.agree, conflict: g.conflict });
   }, [setting, atGap]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = {
     agree: from.current.agree + (to.current.agree - from.current.agree) * bars.k,
@@ -269,7 +269,9 @@ export default function Ch2({ words }: { words: ChapterWords }) {
                 <div className="b-bartrack">
                   <div className="b-bar" style={{ width: `${r.v}%` }} />
                 </div>
-                <span className="number b-val">{bars.k >= 1 && r.final !== undefined ? `${r.final}%` : `${Math.round(r.v)}%`}</span>
+                <span className="number b-val">
+                  {bars.k >= 1 && r.final !== undefined && to.current.agree > 0 ? `${r.final}%` : " "}
+                </span>
               </div>
             ))}
           </div>
