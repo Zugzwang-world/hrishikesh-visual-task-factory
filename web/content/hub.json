@@ -1,11 +1,13 @@
 {
   "title": "For judges",
-  "line": "Every ask, our answer, and its proof.",
+  "line": "The organizers' guide, ticked. Each row: what we did, its proof, and how to check it yourself.",
   "blob": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/blob/main/",
   "links": {
     "site": "https://vtf-task-explorer.vercel.app",
+    "guide": "https://docs.google.com/document/d/1dk_C057AJFQsL5UzmNZ1YoQB7AWSml7go0NUrX-UrCM/edit",
     "repo": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory",
     "release": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/releases/tag/v1.0-submission",
+    "ci": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/ci.yml",
     "rerun_workflow": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml",
     "rerun": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
     "dataset": "https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory",
@@ -15,20 +17,431 @@
     "explore_gallery": "/explore/?view=gallery",
     "explore_hard": "/explore/?pack=hard&view=gallery",
     "explore_real": "/explore/?pack=real",
-    "quickstart": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory#quickstart"
-  },
-  "path": {
-    "title": "Three steps",
-    "steps": [
-      { "n": "1", "label": "Take the tour", "note": "Ten short chapters. The right-arrow key runs it.", "href": "/?guide=1" },
-      { "n": "2", "label": "Open the Explorer and turn a scene", "note": "The trap from chapter 1, in 3D, with every model's answer.", "href": "link:explore_scene" },
-      { "n": "3", "label": "Run one command", "note": "It rebuilds the scenes, the tasks and the answers from a seed.", "href": "#run" }
-    ]
+    "quickstart": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory#quickstart",
+    "film": "/film/",
+    "deck": "/deck.pdf",
+    "tour": "/?guide=1"
   },
   "show": "Show me",
   "proof": "Proof",
+  "page": {
+    "quick": [
+      { "label": "The organizers' guide", "href": "link:guide" },
+      { "label": "The film", "href": "link:film" },
+      { "label": "The deck (PDF)", "href": "link:deck" },
+      { "label": "The repository", "href": "link:repo" },
+      { "label": "The whole system", "href": "hood:map" }
+    ],
+    "toc": ["Ways to check us", "Five to submit", "Track 2", "How you judge", "Challenge statement", "Kickoff criteria", "By hand"],
+    "done": "Done",
+    "partly": "Partly",
+    "waiting": "Numbers still to come:",
+    "mine": "Checked by you",
+    "tally": "{n} of {of} rows checked by you",
+    "tally_note": "Tick a row once you have checked it. The ticks stay in this browser only.",
+    "clear": "Clear my ticks",
+    "check": "Check it",
+    "check_open": "Hide",
+    "copy": "Copy",
+    "copied": "Copied",
+    "expect": "Expect",
+    "last_lines": "The last lines, from a real run",
+    "commands": "Commands and last lines",
+    "or": "or"
+  },
+  "ways": {
+    "id": "ways",
+    "title": "Ways to check us",
+    "cards": [
+      {
+        "id": "W1",
+        "label": "Watch",
+        "time": "{{FILM_LENGTH}}",
+        "time_note": "the film; the tour at your own pace",
+        "body": "The guided tour, or the narrated film of it. Nothing to install.",
+        "links": [
+          { "label": "Take the tour", "href": "link:tour" },
+          { "label": "Play the film", "href": "link:film" }
+        ]
+      },
+      {
+        "id": "W2",
+        "needs": "DOCKER_CHECK_URL",
+        "label": "Docker: the short check",
+        "time": "{{DOCKER_CHECK_MIN}} min",
+        "time_note": "after a {{SITE_DOCKER_BUILD_MIN}} min build, on GitHub's 4-core machine",
+        "body": "Docker and nothing else. No key, no network while it runs, one PASS or FAIL at the end.",
+        "cmd": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\ndocker build -t vtf .\ndocker run --rm vtf",
+        "tails": ["DOCKER_CHECK_TAIL"],
+        "tail_from": "The green run on GitHub, {{SITE_DOCKER_DATE}}",
+        "links": [{ "label": "The run's public log", "href": "token:DOCKER_CHECK_URL" }]
+      },
+      {
+        "id": "W3",
+        "label": "The full run",
+        "time": "{{DECK_QUICKSTART_TIME}}",
+        "time_note": "on a Mac with its GPU; {{DECK_RERUN_MIN}} min on {{DECK_RERUN_CORES}} CPU cores",
+        "body": "With uv and Blender: every scene, image, question, check and score, then a rebuild from the seeds, compared.",
+        "cmd_token": "QUICKSTART_COMMAND",
+        "cmd_more": "uv run vtf verify out/quick --sample 2",
+        "alt": {
+          "needs": "DOCKER_FULL_URL",
+          "text": "Or in Docker: docker run --rm vtf full, {{DOCKER_FULL_MIN}} min on GitHub's machine.",
+          "href": "token:DOCKER_FULL_URL",
+          "label": "Its log"
+        },
+        "tails": ["TAIL_QUICKSTART", "TAIL_VERIFY"],
+        "tail_from": "GitHub's {{TAIL_RUN_MACHINE}} machine, {{TAIL_RUN_DATE}}",
+        "links": [
+          { "label": "README quickstart", "href": "link:quickstart" },
+          { "label": "On a fresh clone", "href": "docs/reports/quickstart_check.md" }
+        ]
+      },
+      {
+        "id": "W4",
+        "label": "No machine at all",
+        "time": "{{DECK_RERUN_MIN}} min",
+        "time_note": "on GitHub's machine, from your fork",
+        "body": "GitHub reruns the quickstart and verify, and compares them with our Mac.",
+        "steps": [
+          { "text": "Fork the repository; in your fork, open Actions and enable workflows.", "href": "link:repo" },
+          { "text": "Choose \"rerun\" and press Run workflow." }
+        ],
+        "tails": ["TAIL_RERUN"],
+        "tail_from": "The green run on the v1.0 tag, {{TAIL_RUN_DATE}}",
+        "links": [
+          { "label": "The green run", "href": "link:rerun" },
+          { "label": "The workflow", "href": "link:rerun_workflow" }
+        ]
+      }
+    ],
+    "reel": {
+      "title": "Watch the pipeline run",
+      "label": "Replay",
+      "caption": "A replay of a real run, not the film: {{REEL_WHAT}}, on {{REEL_DATE}}. {{REEL_MACHINE}}. {{REEL_REAL}} of real time, sped up {{REEL_SPEED}} times into {{REEL_SECONDS}}, from the run's own log. Silent.",
+      "link": "The run's public log"
+    }
+  },
+  "submit": {
+    "id": "submit",
+    "title": "The five things to submit",
+    "rows": [
+      {
+        "id": "S1",
+        "item": "Runnable source code",
+        "answer": "A public repository whose README opens with the setup and the commands. With uv and Blender, one command rebuilds everything from a seed.",
+        "variants": [
+          {
+            "needs": ["DOCKER_CHECK_URL"],
+            "answer": "A public repository whose README opens with the setup and the commands. Two Docker commands, or one with uv and Blender, rebuild everything from a seed.",
+            "check": { "cmd": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\ndocker build -t vtf .\ndocker run --rm vtf", "expect": "PASS on the last line" }
+          }
+        ],
+        "show": [8],
+        "proof": [
+          { "label": "Repository", "href": "link:repo" },
+          { "label": "README", "href": "link:quickstart" },
+          { "label": "quickstart_check.md", "href": "docs/reports/quickstart_check.md" }
+        ],
+        "check": { "cmd_token": "QUICKSTART_COMMAND", "expect": "vtf quickstart: done, with fake-oracle 100%" }
+      },
+      {
+        "id": "S2",
+        "item": "Sample outputs",
+        "answer": "{{SHIPPED}} frozen tasks on Hugging Face, browsable in the Explorer and summed up in the dataset report, with every model's answers and the findings.",
+        "show": [3],
+        "proof": [
+          { "label": "Dataset", "href": "link:dataset" },
+          { "label": "Report", "href": "link:report" },
+          { "label": "Explorer", "href": "link:explore" },
+          { "label": "findings.md", "href": "docs/reports/v1/findings.md" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open a scene in the Explorer.", "href": "link:explore_scene" },
+            { "text": "Its {{CAMERAS}} camera pictures, its questions, each proven answer and every model's reply are on one screen." }
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "item": "Validation evidence",
+        "answer": "One page under the guide's headings: test logs, execution metrics, failure cases, manual fixes, mutation testing and the validation matrix.",
+        "show": [4],
+        "proof": [
+          { "label": "VALIDATION_EVIDENCE.md", "href": "docs/VALIDATION_EVIDENCE.md" },
+          { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" }
+        ],
+        "check": { "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }
+      },
+      {
+        "id": "S4",
+        "item": "Technical explanation",
+        "answer": "Design decisions, core assumptions, reused components, model choices and task variation, each linked to its detail. The tools and models are declared there.",
+        "proof": [
+          { "label": "TECHNICAL_EXPLANATION.md", "href": "docs/TECHNICAL_EXPLANATION.md" },
+          { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
+          { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the technical explanation: the guide's headings, each with its links.", "href": "docs/TECHNICAL_EXPLANATION.md" },
+            { "text": "Or open the whole system: every diagram uses our real numbers.", "href": "hood:map" }
+          ]
+        }
+      },
+      {
+        "id": "S5",
+        "item": "Walkthrough demo",
+        "answer": "A {{FILM_LENGTH}} narrated film of the guided tour, and, above, a silent replay of a real run of the pipeline.",
+        "show": [0],
+        "proof": [
+          { "label": "The film", "href": "link:film" },
+          { "label": "The tour", "href": "link:tour" },
+          { "label": "WALKTHROUGH.md", "href": "docs/WALKTHROUGH.md" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Play the film.", "href": "link:film" },
+            { "text": "Or take the tour: the right-arrow key runs it.", "href": "link:tour" }
+          ]
+        }
+      }
+    ]
+  },
+  "track": {
+    "id": "track",
+    "title": "Track 2: Visual Problem & Model Evaluation",
+    "rows": [
+      {
+        "id": "T1",
+        "item": "Our own image family",
+        "answer": "Photoreal 3D robot workcells rendered in Blender: {{ASSETS_TOTAL}} everyday objects, physics-settled, seen by {{CAMERAS}} robot cameras. No AI image generator.",
+        "show": [3],
+        "proof": [
+          { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
+          { "label": "Gallery", "href": "link:explore_gallery" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the gallery.", "href": "link:explore_gallery" },
+            { "text": "Open any scene and turn it in 3D; its {{CAMERAS}} camera pictures are beside it." }
+          ]
+        }
+      },
+      {
+        "id": "T2",
+        "item": "A visual problem with practical impact",
+        "answer": "A robot picks what to grasp by asking a vision model what it sees, so a mistake about space is a wrong grasp: {{WRONG_GRASP_RANGE}} in every hundred picks.",
+        "show": [1, 2],
+        "proof": [
+          { "label": "robot_cost.md", "href": "docs/reports/improvements/robot_cost.md" },
+          { "label": "README", "href": "link:quickstart" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the trap in the Explorer.", "href": "link:explore_scene" },
+            { "text": "In the picture the box looks nearest the gripper; in 3D the jug is. Every Claude model we tested chose the box." }
+          ]
+        }
+      },
+      {
+        "id": "T3",
+        "item": "The pipeline",
+        "answer": "Recipe and seed, scene file, physics and render, questions answered from the scene, {{GATES_ON_TASKS}} model-free checks, task package. Every step is a program.",
+        "show": [3],
+        "proof": [
+          { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
+          { "label": "The whole system", "href": "hood:map" }
+        ],
+        "check": { "cmd_token": "QUICKSTART_COMMAND", "expect": "vtf quickstart: done, with fake-oracle 100%" }
+      },
+      {
+        "id": "T4",
+        "item": "The task outputs",
+        "answer": "{{SHIPPED}} tasks in {{FAMILIES}} kinds of question. Each task is a folder: its image, the question, the proven answer and the evidence of every check.",
+        "show": [3],
+        "proof": [
+          { "label": "Dataset", "href": "link:dataset" },
+          { "label": "families.md", "href": "spec/families.md" },
+          { "label": "Coverage", "href": "/report/#coverage" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Run the quickstart (the full run, above)." },
+            { "text": "Open any out/quick/tasks/<task id>/task.json, beside its image.png." }
+          ]
+        }
+      },
+      {
+        "id": "T5",
+        "item": "Findings: strengths and weaknesses",
+        "answer": "Strong: Opus 5.5 is right {{DECK_OPUS_FRONT_TO_BACK}} on which is in front, {{DECK_OPUS_COUNT}} on counting. Weak: nearest to the gripper {{DECK_OPUS_NEAREST_TO_GRIPPER}}, distance {{DECK_OPUS_DISTANCE}}, hidden objects {{DECK_OPUS_OCCLUSION}}. Every model loses about {{GAP_ABOUT}} points when the flat picture misleads.",
+        "show": [2, 5],
+        "proof": [
+          { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
+          { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" },
+          { "label": "By model", "href": "/report/#models" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the dataset report's model accuracy.", "href": "/report/#models" },
+            { "text": "Accuracy by model and by kind of question, with intervals; the flat-picture traps follow it." }
+          ]
+        }
+      }
+    ]
+  },
+  "judge": {
+    "id": "judge",
+    "title": "How you judge",
+    "groups": [
+      {
+        "name": "Implementation & Repeatability",
+        "ask": "A standardized Docker run; a reliable automated pipeline over manual corrections.",
+        "rows": [
+          {
+            "id": "I1",
+            "needs": "DOCKER_CHECK_URL",
+            "item": "The Docker run",
+            "status": "partly",
+            "missing": "The full run in Docker is not green; the short check is.",
+            "answer": "From a fresh clone, two commands build and run the factory with no key and no network, ending in one PASS or FAIL. The short check is green on GitHub's machine in {{DOCKER_CHECK_MIN}} min.",
+            "variants": [
+              {
+                "needs": ["DOCKER_FULL_URL"],
+                "status": "done",
+                "answer": "From a fresh clone, two commands build and run the factory with no key and no network, ending in one PASS or FAIL. Green on GitHub's machine: the short check in {{DOCKER_CHECK_MIN}} min, the full run in {{DOCKER_FULL_MIN}} min."
+              }
+            ],
+            "show": [8],
+            "proof": [
+              { "label": "Short check", "href": "token:DOCKER_CHECK_URL" },
+              { "label": "Full run", "href": "token:DOCKER_FULL_URL", "needs": "DOCKER_FULL_URL" },
+              { "label": "docker.md", "href": "docs/reports/docker.md" }
+            ],
+            "check": { "cmd": "git clone https://github.com/Zugzwang-world/hrishikesh-visual-task-factory.git\ncd hrishikesh-visual-task-factory\ndocker build -t vtf .\ndocker run --rm vtf", "expect": "PASS on the last line" }
+          },
+          {
+            "id": "I2",
+            "item": "Repeatable on another machine",
+            "answer": "GitHub's Linux machine reran the README quickstart on the v1.0 tag and matched our Mac's scene files, settled scenes, task IDs and answers. Masks and depth differ in their pixels, as documented.",
+            "show": [8],
+            "proof": [
+              { "label": "The green run", "href": "link:rerun" },
+              { "label": "rerun.md", "href": "docs/reports/improvements/rerun.md" },
+              { "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" }
+            ],
+            "check": {
+              "steps": [
+                { "text": "Fork the repository; in your fork, open Actions and enable workflows.", "href": "link:repo" },
+                { "text": "Choose \"rerun\" and press Run workflow. Its summary compares the run with our Mac." }
+              ]
+            }
+          },
+          {
+            "id": "I3",
+            "item": "A pipeline, not manual fixes",
+            "answer": "One command makes the scenes, pictures, questions, answers and checks. No answer was ever typed or corrected by hand; what we did by hand is listed at the end of this page.",
+            "show": [3],
+            "proof": [
+              { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
+              { "label": "Manual fixes", "href": "docs/VALIDATION_EVIDENCE.md#documented-manual-fixes" },
+              { "label": "By hand", "href": "#notes" }
+            ],
+            "check": { "cmd": "uv run vtf verify out/quick --sample 2", "expect": "verify: truth ALL MATCH, after the quickstart" }
+          }
+        ]
+      },
+      {
+        "name": "Validity & Validation Evidence",
+        "ask": "Adherence to the validation matrix; the integrity of the test suite.",
+        "rows": [
+          {
+            "id": "I4",
+            "item": "The validation matrix",
+            "answer": "On the real scorer, an agent that answers nothing scores 0 and the true answer scores 1, on every family, in {{MATRIX_SETS}} sets ({{MATRIX_TASKS}} tasks). With no image a model scores {{BLIND_NO_IMAGE}}, under the {{BLIND_PRIOR}} of a guess.",
+            "show": [4],
+            "proof": [
+              { "label": "validation_matrix.md", "href": "docs/reports/validation_matrix.md" },
+              { "label": "Vision necessity", "href": "/report/#g5" }
+            ],
+            "check": { "cmd": "uv run python scripts/proof/matrix.py out/quick", "expect": "nop 0 and oracle 1 on every family, after the quickstart (it exits 1 otherwise)" }
+          },
+          {
+            "id": "I5",
+            "item": "Test suite integrity",
+            "answer": "Mutation testing: we broke answers, tasks and question programs on purpose, and {{MUT_CAUGHT}} of {{MUT_MADE}} broken versions were caught; every survivor is named. {{TESTS_PASSED}} tests pass, and CI runs them on every push.",
+            "show": [4],
+            "proof": [
+              { "label": "mutation.md", "href": "docs/reports/mutation.md", "needs": "MUT_MADE" },
+              { "label": "CI", "href": "link:ci" },
+              { "label": "Mutation testing", "href": "docs/VALIDATION_EVIDENCE.md#mutation-testing" }
+            ],
+            "check": { "cmd": "uv run pytest -q", "expect": "{{TESTS_PASSED}} passed" }
+          }
+        ]
+      },
+      {
+        "name": "Task Quality & Novelty",
+        "ask": "Realism, clear requirements, meaningful variation.",
+        "rows": [
+          {
+            "id": "I6",
+            "item": "Realism",
+            "answer": "Scanned everyday objects settled by physics, {{V1_LIGHTING}} lighting setups and {{V1_QUALITY}} camera qualities; one real photo rebuilt as a 3D twin, where the models were right {{REAL_PHOTO_RIGHT}} on the photo and {{REAL_RENDER_RIGHT}} on its render.",
+            "show": [3, 7],
+            "proof": [
+              { "label": "real_h1.md", "href": "docs/twins/real_h1.md" },
+              { "label": "The real photo", "href": "link:explore_real" }
+            ],
+            "check": {
+              "steps": [
+                { "text": "Open the real photo in the Explorer.", "href": "link:explore_real" },
+                { "text": "Turn its 3D twin beside the phone photo it was rebuilt from." }
+              ]
+            }
+          },
+          {
+            "id": "I7",
+            "item": "Clear requirements",
+            "answer": "Every task states its question, its camera and the exact answer format; the scorer documents what counts as right, and a fake oracle proves the key and the checker agree.",
+            "show": [4],
+            "proof": [
+              { "label": "families.md", "href": "spec/families.md" },
+              { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" }
+            ],
+            "check": {
+              "steps": [
+                { "text": "Read the {{FAMILIES}} kinds of question and their answer formats.", "href": "spec/families.md" },
+                { "text": "Then open any task in the Explorer: the question reads the same.", "href": "link:explore_scene" }
+              ]
+            }
+          },
+          {
+            "id": "I8",
+            "item": "Meaningful variation",
+            "answer": "{{FAMILIES}} kinds of question, {{CAMERAS}} cameras, {{DECK_OBJECTS_RANGE}} objects a table, and dials for hidden evidence, camera quality and clutter, each measured on every model setting.",
+            "show": [3, 5],
+            "proof": [
+              { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
+              { "label": "v1.yaml", "href": "recipes/v1.yaml" },
+              { "label": "Coverage", "href": "/report/#coverage" }
+            ],
+            "check": {
+              "steps": [
+                { "text": "Turn the dials in chapter 5 of the tour.", "href": "/?guide=1#ch5" },
+                { "text": "Each dial changes the real picture, and each model's measured curve moves with it." }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
   "asks": {
-    "title": "What you asked for",
+    "id": "asks",
+    "title": "The challenge statement",
     "rows": [
       {
         "id": "C01",
@@ -39,7 +452,13 @@
           { "label": "README", "href": "README.md" },
           { "label": "robot_cost.md", "href": "docs/reports/improvements/robot_cost.md" },
           { "label": "real_h1.md", "href": "docs/twins/real_h1.md" }
-        ]
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the trap in the Explorer.", "href": "link:explore_scene" },
+            { "text": "Every model's answer is beside the proven one." }
+          ]
+        }
       },
       {
         "id": "C02",
@@ -50,7 +469,8 @@
           { "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" },
           { "label": "rerun.md", "href": "docs/reports/improvements/rerun.md" },
           { "label": "hunt.md", "href": "docs/reports/improvements/hunt.md" }
-        ]
+        ],
+        "check": { "cmd_token": "QUICKSTART_COMMAND", "expect": "vtf quickstart: done, with fake-oracle 100%" }
       },
       {
         "id": "C04",
@@ -60,8 +480,14 @@
         "proof": [
           { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" },
           { "label": "families.md", "href": "spec/families.md" },
-          { "label": "Dataset report", "href": "link:report" }
-        ]
+          { "label": "Vision necessity", "href": "/report/#g5" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the dataset report's vision necessity.", "href": "/report/#g5" },
+            { "text": "The scores with no image and with the commonest answer are there, by family." }
+          ]
+        }
       },
       {
         "id": "C06",
@@ -70,8 +496,10 @@
         "show": [4],
         "proof": [
           { "label": "VALIDATION.md", "href": "docs/VALIDATION.md" },
-          { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" }
-        ]
+          { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" },
+          { "label": "What was thrown away", "href": "/report/#rejections" }
+        ],
+        "check": { "cmd": "uv run vtf verify out/quick --sample 2", "expect": "verify: truth ALL MATCH, after the quickstart" }
       },
       {
         "id": "C08",
@@ -81,12 +509,19 @@
         "proof": [
           { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
           { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" }
-        ]
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the dataset report's findings.", "href": "/report/#findings" },
+            { "text": "Each model's accuracy where the flat picture agrees with 3D and where it misleads." }
+          ]
+        }
       }
     ]
   },
   "criteria": {
-    "title": "How you score it",
+    "id": "kickoff",
+    "title": "The five criteria from the kickoff session",
     "rows": [
       {
         "id": "J1",
@@ -98,8 +533,9 @@
           { "label": "quickstart_check.md", "href": "docs/reports/quickstart_check.md" },
           { "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" },
           { "label": "rerun.md", "href": "docs/reports/improvements/rerun.md" },
-          { "label": "The rerun on GitHub", "href": "link:rerun" }
-        ]
+          { "label": "The rerun", "href": "link:rerun" }
+        ],
+        "check": { "cmd_token": "QUICKSTART_COMMAND", "expect": "vtf quickstart: done, with fake-oracle 100%" }
       },
       {
         "id": "J2",
@@ -112,7 +548,13 @@
           { "label": "human_vs_models.md", "href": "docs/reports/v1/human_vs_models.md" },
           { "label": "audit_robustness.md", "href": "docs/reports/v1/audit_robustness.md" },
           { "label": "real_h1.md", "href": "docs/twins/real_h1.md" }
-        ]
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the dataset report's gate pass rates.", "href": "/report/#gates" },
+            { "text": "Each check's passes and the reason for every reject follow it." }
+          ]
+        }
       },
       {
         "id": "J3",
@@ -123,8 +565,14 @@
         "proof": [
           { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
           { "label": "families.md", "href": "spec/families.md" },
-          { "label": "Dataset report", "href": "link:report" }
-        ]
+          { "label": "Coverage", "href": "/report/#coverage" }
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the dataset report's coverage.", "href": "/report/#coverage" },
+            { "text": "Tasks by kind of question, camera and setting." }
+          ]
+        }
       },
       {
         "id": "J4",
@@ -137,7 +585,13 @@
           { "label": "hunt.md", "href": "docs/reports/improvements/hunt.md" },
           { "label": "findings.md", "href": "docs/reports/v1/findings.md" },
           { "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" }
-        ]
+        ],
+        "check": {
+          "steps": [
+            { "text": "Open the hard cases the hunt found.", "href": "link:explore_hard" },
+            { "text": "Every model we tested gave each one the flat-picture answer." }
+          ]
+        }
       },
       {
         "id": "J5",
@@ -150,29 +604,18 @@
           { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" },
           { "label": "QA.md", "href": "docs/QA.md" },
           { "label": "Explorer", "href": "link:explore" }
-        ]
+        ],
+        "check": {
+          "steps": [
+            { "text": "Take the tour.", "href": "link:tour" },
+            { "text": "Chapter 2 sends the robot to grasp, a hundred times." }
+          ]
+        }
       }
     ]
   },
-  "submit": {
-    "title": "Everything to submit, linked",
-    "rows": [
-      { "item": "Source code", "links": [{ "label": "GitHub repository", "href": "link:repo" }] },
-      { "item": "Setup instructions", "links": [{ "label": "README quickstart", "href": "link:quickstart" }, { "label": "quickstart_check.md", "href": "docs/reports/quickstart_check.md" }] },
-      { "item": "Sample outputs", "links": [{ "label": "Dataset on Hugging Face", "href": "link:dataset" }, { "label": "Dataset report", "href": "link:report" }, { "label": "Explorer", "href": "link:explore" }] },
-      { "item": "Validation evidence", "links": [{ "label": "VALIDATION.md", "href": "docs/VALIDATION.md" }, { "label": "human_vs_models.md", "href": "docs/reports/v1/human_vs_models.md" }] },
-      { "item": "Technical explanation", "links": [{ "label": "ARCHITECTURE.md", "href": "docs/ARCHITECTURE.md" }, { "label": "WALKTHROUGH.md", "href": "docs/WALKTHROUGH.md" }, { "label": "EVAL_PROTOCOL.md", "href": "docs/EVAL_PROTOCOL.md" }] },
-      { "item": "Working prototype", "links": [{ "label": "This site", "href": "link:site" }, { "label": "Explorer", "href": "link:explore" }] },
-      { "item": "Findings", "links": [{ "label": "findings.md", "href": "docs/reports/v1/findings.md" }, { "label": "risk_cards.md", "href": "docs/reports/v1/risk_cards.md" }] },
-      { "item": "The frozen release", "links": [{ "label": "v1.0-submission", "href": "link:release" }] },
-      { "item": "The rerun", "links": [{ "label": "Rerun workflow", "href": "link:rerun_workflow" }, { "label": "Green on the tag", "href": "link:rerun" }] },
-      { "item": "Judge Q&A", "links": [{ "label": "QA.md", "href": "docs/QA.md" }] },
-      { "item": "Form text and technologies", "links": [{ "label": "submission.md", "href": "docs/submission.md" }] },
-      { "item": "Demo video", "token": "SUBMIT_VIDEO_URL", "links": [{ "label": "Watch", "href": "token:SUBMIT_VIDEO_URL" }] },
-      { "item": "Slides", "token": "SUBMIT_SLIDES_URL", "links": [{ "label": "Open", "href": "token:SUBMIT_SLIDES_URL" }] }
-    ]
-  },
   "notes": {
+    "id": "notes",
     "title": "What we did by hand, and what to know",
     "rows": [
       {
@@ -196,15 +639,45 @@
         "links": [{ "label": "verify_showcase.md", "href": "docs/reports/v1/verify_showcase.md" }]
       },
       {
+        "text": "The film tours this site; it is not a recording of the pipeline. The replay at the top is: a real run's own log, sped up.",
+        "links": [{ "label": "The film", "href": "link:film" }]
+      },
+      {
+        "needs": "DOCKER_CHECK_URL",
+        "text": "Docker was built and run only on GitHub's machines, never on our Mac. On Apple Silicon the image runs emulated, several times slower.",
+        "links": [{ "label": "docker.md", "href": "docs/reports/docker.md" }]
+      },
+      {
+        "needs": "MUT_MADE",
+        "text": "Mutation testing names every broken version our tests and checks let through ({{MUT_SURVIVORS}}), with what each one means.",
+        "links": [{ "label": "mutation.md", "href": "docs/reports/mutation.md" }]
+      },
+      {
         "text": "Limits: Claude models only, one real photo, one domain (the robot workcell).",
         "links": [{ "label": "QA.md, the limits", "href": "docs/QA.md" }, { "label": "real_h1.md", "href": "docs/twins/real_h1.md" }]
       }
     ]
   },
-  "run": {
-    "title": "Run one command",
-    "note": "Needs uv and Blender. No API key needed.",
-    "copy": "Copy",
-    "copied": "Copied"
+  "film": {
+    "title": "The film",
+    "line": "A narrated tour of this site, {{FILM_LENGTH}} long: the problem, the factory, the proof and how to rerun it.",
+    "caption": "The film we submitted, re-encoded for the web only for size ({{FILM_WEB_MB}} from {{FILM_SOURCE_MB}}): the same frames, narration and subtitles.",
+    "youtube": "Watch it on YouTube",
+    "links": [
+      { "label": "Take the tour yourself", "href": "link:tour" },
+      { "label": "For judges", "href": "/judges/" },
+      { "label": "The deck (PDF)", "href": "link:deck" },
+      { "label": "The Explorer", "href": "link:explore" }
+    ]
+  },
+  "compact": {
+    "ways": "Ways to check us",
+    "submit": "The five things to submit",
+    "ways_rows": [
+      { "label": "Watch the film", "time": "{{FILM_LENGTH}}", "href": "link:film" },
+      { "label": "Docker, the short check", "time": "{{DOCKER_CHECK_MIN}} min", "href": "/judges/#ways", "needs": "DOCKER_CHECK_URL" },
+      { "label": "The full run, on a Mac", "time": "{{DECK_QUICKSTART_TIME}}", "href": "/judges/#ways" },
+      { "label": "No machine: rerun it on GitHub", "time": "{{DECK_RERUN_MIN}} min", "href": "/judges/#ways" }
+    ]
   }
 }

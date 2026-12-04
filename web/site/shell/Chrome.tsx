@@ -6,7 +6,7 @@ import { SITE } from "../engine/words";
 import { getState, openHood, setState, useSite } from "../engine/store";
 import { CHAPTERS } from "../engine/words";
 
-export default function Chrome({ page = "story" }: { page?: "story" | "judges" }) {
+export default function Chrome({ page = "story" }: { page?: "story" | "judges" | "film" }) {
   const guide = useSite((s) => s.guide);
   const chapter = useSite((s) => s.chapter);
   const hoodId = CHAPTERS[chapter]?.hood ?? "map";

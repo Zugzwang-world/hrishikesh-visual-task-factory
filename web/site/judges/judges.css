@@ -1,0 +1,586 @@
+/* /judges/ and /film/ (VTF-13 lane D). Reads the site's tokens (app/site.css); every class starts
+   with jg- or fm-. Dense on purpose: a judge should see the whole checklist in about two screens.
+   No CSS transitions or animations (the site moves only on its own clock). */
+
+.jg {
+  max-width: none;
+}
+.judges.judges-wide {
+  max-width: 1440px;
+  padding-top: calc(var(--chrome-h) + var(--s-32));
+}
+
+/* ---- header: title, quick links, the judge's own tally ---- */
+.jg-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--s-32);
+  align-items: end;
+  margin-bottom: var(--s-24);
+}
+.jg-head .display {
+  font-size: var(--fs-display-l);
+}
+.jg-head .line {
+  margin-top: var(--s-16);
+  font-size: var(--fs-text-m);
+  max-width: 40em;
+}
+.jg-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: var(--s-16);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+}
+.jg-tally {
+  border: 1px solid var(--hairline-2);
+  background: var(--ground-2);
+  padding: 14px 16px;
+}
+.jg-tally p {
+  margin: 0;
+}
+.jg-tally-n {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--accent-ink);
+}
+.jg-tally-t {
+  margin-top: 6px !important;
+  font-size: var(--fs-text-s);
+  color: var(--ink);
+}
+.jg-tally-note {
+  font-size: var(--fs-meta);
+  color: var(--ink-muted);
+  margin-top: 4px !important;
+}
+.jg-tally .jg-linkbtn {
+  margin-top: 6px;
+}
+
+/* ---- the section list, kept in view ---- */
+.jg-toc {
+  position: sticky;
+  top: var(--chrome-h);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 10px 0;
+  margin-bottom: var(--s-8);
+  background: rgba(11, 13, 18, 0.96);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.03em;
+}
+.jg-toc a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.jg-toc a:hover {
+  color: var(--ink);
+}
+.jg-toc .number {
+  color: var(--accent-ink);
+}
+
+/* ---- sections ---- */
+.jg-sec {
+  margin-top: 28px;
+  scroll-margin-top: calc(var(--chrome-h) + 56px);
+}
+.jg-h {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline-2);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.jg-h-n {
+  font-size: 1rem;
+  color: var(--accent-ink);
+}
+.jg-h-tally {
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  color: var(--ink-muted);
+}
+.jg-group {
+  margin-top: 4px;
+}
+.jg-group-h {
+  margin: 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.jg-group-ask {
+  margin-left: 8px;
+  font-family: var(--font-text);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.jg-k {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ---- rows: tick, mark, item, answer, proof, check ---- */
+.jg-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jg-row {
+  display: grid;
+  grid-template-columns: 20px 58px minmax(150px, 0.75fr) minmax(0, 2.75fr) minmax(200px, 1.25fr) 70px;
+  grid-template-areas:
+    "tick mark item answer proof btn"
+    ".    .    chk  chk    chk   chk";
+  column-gap: 14px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--hairline);
+  scroll-margin-top: calc(var(--chrome-h) + 56px);
+}
+.jg-row.is-mine {
+  background: linear-gradient(90deg, var(--accent-soft), transparent 40%);
+}
+.jg-tick {
+  grid-area: tick;
+  position: relative;
+  align-self: start;
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+.jg-tick input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.jg-box {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--ink-faint);
+  border-radius: 3px;
+  background: transparent;
+}
+.jg-tick input:checked + .jg-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.jg-tick input:checked + .jg-box::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 9px;
+  margin: 2px 0 0 5.5px;
+  border: solid var(--ground);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.jg-tick input:focus-visible + .jg-box {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.jg-mark {
+  grid-area: mark;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.jg-mark.done {
+  color: var(--right);
+}
+.jg-mark.partly {
+  color: var(--ink-2);
+}
+.jg-mark-i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.jg-mark.done .jg-mark-i {
+  background: var(--right);
+}
+.jg-mark.partly .jg-mark-i {
+  border: 1.5px solid var(--ink-2);
+  background: linear-gradient(90deg, var(--ink-2) 50%, transparent 50%);
+}
+.jg-item {
+  grid-area: item;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.jg-weight {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--accent-ink);
+}
+.jg-answer {
+  grid-area: answer;
+  margin: 0;
+  font-size: var(--fs-text-s);
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.jg-missing {
+  color: var(--ink);
+  font-style: italic;
+}
+.jg-proof {
+  grid-area: proof;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+.jg-show {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+  font-weight: 500;
+}
+.jg-plink {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.jg-check-btn {
+  grid-area: btn;
+  justify-self: end;
+  align-self: start;
+  padding: 4px 9px;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.jg-check-btn:hover,
+.jg-check-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.jg-check {
+  grid-area: chk;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--accent);
+  background: var(--ground-2);
+}
+
+/* ---- commands, steps, last lines ---- */
+.jg-cmd {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.jg-cmd pre,
+.jg-tail {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: var(--ground);
+  border: 1px solid var(--hairline-2);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.jg-cmd pre,
+.jg-tail {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.jg-tail {
+  color: var(--ink-2);
+}
+.jg-tail + .jg-tail {
+  margin-top: 8px;
+}
+.jg-copy {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius);
+  background: var(--ground-3);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.jg-copy:hover {
+  border-color: var(--ink-muted);
+}
+.jg-steps {
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: var(--fs-text-s);
+  color: var(--ink-2);
+}
+.jg-steps li + li {
+  margin-top: 4px;
+}
+.jg-expect {
+  margin: 8px 0 0;
+  font-size: var(--fs-text-s);
+  color: var(--ink-2);
+}
+.jg-expect .jg-k {
+  display: inline;
+  margin-right: 6px;
+}
+.jg-alt {
+  margin: 10px 0 0;
+  font-size: var(--fs-text-s);
+  color: var(--ink-2);
+}
+.jg-linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-2);
+  text-underline-offset: 3px;
+}
+.jg-linkbtn:hover {
+  text-decoration-color: var(--accent-ink);
+}
+
+/* ---- 1: ways to check us, and the replay ---- */
+.jg-ways-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-24);
+  margin-top: var(--s-16);
+  align-items: start;
+}
+.jg-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.jg-ways.n3 > :last-child {
+  grid-column: span 2;
+}
+.jg-way {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline-2);
+  background: var(--ground-2);
+}
+.jg-way.is-open {
+  border-color: var(--accent);
+}
+.jg-way p,
+.jg-way h3 {
+  margin: 0;
+}
+.jg-way-time {
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.jg-way-note {
+  margin-top: 2px !important;
+  font-size: var(--fs-meta);
+  color: var(--ink-muted);
+}
+.jg-way-label {
+  margin-top: 10px !important;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.jg-way-body {
+  margin-top: 4px !important;
+  font-size: var(--fs-text-s);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.jg-way-links {
+  margin-top: auto !important;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--fs-meta);
+}
+.jg-way-more {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+.jg-way-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--s-24);
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  background: var(--ground-2);
+}
+.jg-reel {
+  margin: 0;
+}
+.jg-reel video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #0b0e13;
+  border: 1px solid var(--hairline-2);
+}
+.jg-reel figcaption {
+  margin-top: 8px;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.jg-reel-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---- 7: notes ---- */
+.jg-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jg-notes li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-text-s);
+  color: var(--ink-2);
+}
+.jg-notes .jg-plink {
+  margin-left: 8px;
+}
+
+/* ---- narrower screens ---- */
+@media (max-width: 1100px) {
+  .jg-ways-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .jg-head {
+    grid-template-columns: 1fr;
+    gap: var(--s-16);
+  }
+  .jg-row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tick item   mark"
+      ".    answer answer"
+      ".    proof  btn"
+      ".    chk    chk";
+    row-gap: 4px;
+  }
+  .jg-way-detail {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .jg-ways {
+    grid-template-columns: 1fr;
+  }
+  .jg-ways.n3 > :last-child {
+    grid-column: auto;
+  }
+  .jg-cmd {
+    flex-direction: column;
+  }
+  .jg-h {
+    font-size: 1.3rem;
+  }
+}
+
+/* ---- /film/ ---- */
+.fm {
+  max-width: 1180px;
+}
+.fm-head .display {
+  font-size: var(--fs-display-l);
+}
+.fm-head .line {
+  margin-top: var(--s-16);
+}
+.fm-video {
+  margin: var(--s-32) 0 0;
+}
+.fm-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid var(--hairline-2);
+}
+.fm-video figcaption {
+  margin-top: 10px;
+  font-size: var(--fs-text-s);
+  color: var(--ink-muted);
+}
+.fm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: var(--s-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
