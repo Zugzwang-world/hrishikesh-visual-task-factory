@@ -134,13 +134,12 @@ def stage_voices(opening: str) -> dict:
         log(f"{name}: {span:.2f} s of speech, {wpm:.0f} wpm, peak {peak} dBFS")
     ok = [r for r in rows if not r["clipped"]] or rows
     best = min(ok, key=lambda r: (r["distance_wpm"], r["peak_dbfs"]))
-    # The chosen voice's speed setting brings its measured pace to the middle of the range (0.7 to 1.2 allowed).
-    speed = round(min(1.2, max(0.7, sum(PACE) / 2 / best["wpm"])), 2) if best["wpm"] else 1.0
-    settings = {"speed": speed} if abs(speed - 1.0) >= 0.02 else {}
-    choice = {"chosen": best["name"], "voice_id": best["voice_id"], "model": best["model"], "settings": settings,
+    # Tried once on this line: voice_settings.speed 0.87 on eleven_v4 gave 179.7 wpm against 177.7 at the
+    # default, so v4 ignores it; the voice ships at its own pace with the model's default settings.
+    choice = {"chosen": best["name"], "voice_id": best["voice_id"], "model": best["model"], "settings": SETTINGS,
               "rule": "nearest 150 to 160 words a minute over the speech span (silence trimmed at -45 dB), "
-                      "no clipping (peak below -0.1 dBFS); then the voice's speed setting scales its measured "
-                      "pace to 155 words a minute; nobody has listened",
+                      "no clipping (peak below -0.1 dBFS); nobody has listened",
+              "speed_test": {"setting": {"speed": 0.87}, "wpm": 179.7, "result": "ignored by eleven_v4; not used"},
               "line": opening, "auditions": rows}  # fmt: skip
     VOICE_JSON.write_text(json.dumps(choice, indent=1))
     log(f"voice: {best['name']} ({best['wpm']} wpm, peak {best['peak_dbfs']} dBFS) -> {VOICE_JSON}")
@@ -172,6 +171,13 @@ def stage_narrate(stops: list[story.Stop]) -> list[dict]:
     for s in stops:
         p = clip_path(s, choice)
         if p.is_file() and p.stat().st_size > 0:
+            continue
+        aud = AUD / f"{choice['chosen'].lower()}.mp3"
+        if not choice.get("settings") and s.voice == choice.get("line") and aud.is_file():
+            shutil.copyfile(
+                aud, p
+            )  # the audition is this very clip: same text, voice, model, settings
+            log(f"{s.id}: reused the audition")
             continue
         _, used = eleven.paid_used("narration")
         if used + len(s.voice) > cap:
