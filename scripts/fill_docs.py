@@ -7,7 +7,8 @@ A span is `<!--n:KEY-->text<!--/n-->`: invisible when rendered, so the reader se
 KEY is a token of web/public/site/numbers.json (scripts/site_data.py builds it from the report
 files, and every entry names its file and key), so a number in a document is the same number the
 site, the deck and the form show. A token that does not exist yet renders as {{KEY}}, and --check
-fails until it does. Scans README.md and every Markdown file under docs/.
+fails until it does. Scans README.md and every Markdown file under docs/, except docs/briefs/
+and docs/thinking-partner/ (they quote the syntax).
 """
 
 from __future__ import annotations
@@ -24,7 +25,13 @@ SPAN = re.compile(r"<!--n:([A-Z0-9_]+)-->(.*?)<!--/n-->", re.S)
 
 
 def files() -> list[Path]:
-    return [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
+    skip = ("docs/briefs/", "docs/thinking-partner/")
+    docs = [
+        p
+        for p in sorted((ROOT / "docs").rglob("*.md"))
+        if not p.relative_to(ROOT).as_posix().startswith(skip)
+    ]
+    return [ROOT / "README.md", *docs]
 
 
 def main() -> None:

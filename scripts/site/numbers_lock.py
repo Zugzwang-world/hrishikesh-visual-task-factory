@@ -133,7 +133,7 @@ def entries() -> dict[str, dict[str, Any]]:
             len(sets), WORDS.get(len(sets), str(len(sets))), MATRIX, "sets (count)"
         )
         if tasks:
-            n["MATRIX_TASKS"] = e(tasks, f"{tasks:,}", MATRIX, "sets.<set>.n (sum)")
+            n["MATRIX_TASKS"] = e(tasks, f"{tasks:,}", MATRIX, "sets.<set>.tasks (sum)")
 
     mu = load(MUTATION)
     if mu:

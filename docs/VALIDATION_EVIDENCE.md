@@ -35,7 +35,7 @@ What we did by hand, all disclosed (the same list is on the [judges' page](https
 
 ## Mutation testing
 
-The guide asks for proof that the tests catch deliberately broken implementations. We broke three things on copies, with no render and no model call: answers (against the scorer), tasks (against the gates) and the question programs (against the tests and the second computation). <!--n:MUT_CAUGHT-->{{MUT_CAUGHT}}<!--/n--> of <!--n:MUT_MADE-->{{MUT_MADE}}<!--/n--> mutants were caught; every survivor is named, with what it means, in [mutation.md](reports/mutation.md) ([mutation.json](reports/mutation.json)). The two faults the founder's audit found in v1 are listed there too, as real mutants the gates of the time let through, now covered by tests.
+The guide asks for proof that the tests catch deliberately broken implementations. We broke three things on copies, with no render and no model call: answers (against the scorer), tasks (against the gates) and the question programs (against the tests and the second computation). <!--n:MUT_CAUGHT-->67,787<!--/n--> of <!--n:MUT_MADE-->67,822<!--/n--> mutants were caught; every survivor is named, with what it means, in [mutation.md](reports/mutation.md) ([mutation.json](reports/mutation.json)). The two faults the founder's audit found in v1 are listed there too, as real mutants the gates of the time let through, now covered by tests.
 
 ## The validation matrix
 

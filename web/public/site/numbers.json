@@ -2886,7 +2886,25 @@
   "value": 4370,
   "text": "4,370",
   "source": "docs/reports/validation_matrix.json",
-  "key": "sets.<set>.n (sum)"
+  "key": "sets.<set>.tasks (sum)"
+ },
+ "MUT_CAUGHT": {
+  "value": 67787,
+  "text": "67,787",
+  "source": "docs/reports/mutation.json",
+  "key": "total.caught"
+ },
+ "MUT_MADE": {
+  "value": 67822,
+  "text": "67,822",
+  "source": "docs/reports/mutation.json",
+  "key": "total.made"
+ },
+ "MUT_SURVIVORS": {
+  "value": 35,
+  "text": "35",
+  "source": "docs/reports/mutation.json",
+  "key": "total.made - total.caught"
  },
  "PASSED_GATES": {
   "value": 3475,
