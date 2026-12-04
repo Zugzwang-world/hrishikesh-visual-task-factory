@@ -1,6 +1,6 @@
 "use client";
 // `h6`: `vtf hunt` end to end. The pipeline builds left to right (screen before rendering), then
-// the prediction's clock: written, committed, first batch sent; then each setting's predicted
+// the prediction's clock: written, committed, first render batch; then each setting's predicted
 // interval, with the observed accuracy placed on it only after the prediction is drawn.
 
 import { entry, fill } from "../../engine/words";
@@ -44,7 +44,7 @@ export default function H6({ run }: { run: number }) {
   const marks = [
     { at: made, label: "prediction written", time: "{{HOOD_PREDICTION_MADE}}" },
     { at: committed, label: "committed {{HOOD_PREDICTION_COMMIT}}", time: "{{PREDICTION_COMMITTED}}" },
-    { at: first, label: "first batch sent", time: "{{PREDICTION_FIRST_BATCH}}" },
+    { at: first, label: "first render batch", time: "{{PREDICTION_FIRST_BATCH}}" },
   ];
   const kAxis = seg(t, CLOCK_AT, 900);
   const px = (p: number) => 250 + p * 9;
