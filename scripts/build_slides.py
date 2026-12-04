@@ -391,8 +391,8 @@ class Deck:
 
     def build(self) -> str:
         self.img.update(template_images())
-        for name, w in (("trap_front.jpg", 440), ("known_front.jpg", 280), ("hard_case.jpg", 280), ("real_photo.jpg", 300),
-                        ("real_twin.jpg", 300), ("cam_overhead.jpg", 172), ("cam_front.jpg", 172), ("cam_gripper.jpg", 172),
+        for name, w in (("trap_front.jpg", 440), ("known_front.jpg", 280), ("hard_case.jpg", 280), ("real_photo.jpg", 350),
+                        ("real_twin.jpg", 350), ("cam_overhead.jpg", 172), ("cam_front.jpg", 172), ("cam_gripper.jpg", 172),
                         ("dial_clean.jpg", 126), ("dial_mild.jpg", 126), ("dial_harsh.jpg", 126), ("dial_cctv.jpg", 126),
                         ("screen_explore.jpg", 276), ("screen_judges.jpg", 276), ("screen_report.jpg", 276)):  # fmt: skip
             self.img[name] = prep(SRC / name, name, w)
@@ -894,11 +894,11 @@ ul.kinds li { font-size:16px; line-height:1.1; background:var(--light); border-r
 
 /* 9: real */
 .real { display:flex; gap:26px; }
-.real .left { flex:none; width:560px; }
+.real .left { flex:none; width:592px; }
 .real .right { flex:1; }
 .pair { display:flex; gap:12px; }
 .pair figure { margin:0; }
-.pair img { width:274px; height:157px; object-fit:cover; border-radius:5px; display:block; }
+.pair img { width:290px; height:200px; object-fit:cover; border-radius:5px; display:block; }
 .pair figcaption { font-size:16px; color:var(--grey); margin-top:3px; }
 .real .big { font-size:52px; }
 .refused { margin-top:16px; font-size:16px; line-height:1.3; background:var(--light); border-left:4px solid var(--orange); padding:8px 12px 6px; border-radius:3px; }
