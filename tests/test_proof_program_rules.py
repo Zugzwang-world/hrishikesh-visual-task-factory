@@ -41,12 +41,12 @@ def obj(i: int, category: str, size, x: float, y: float, colour: str, z: float |
     )  # fmt: skip
 
 
-def scene(objects) -> SceneSpec:
+def scene(objects, cameras=(OVERHEAD,), grid: float | None = None) -> SceneSpec:
     return SceneSpec(
         meta=SceneMeta(scene_id="scene_9001", generator_version="test", seed=0,
                        recipe_hash="0" * 64, settled=True),
-        table=Table(size_xy=(1.0, 0.7), height=TOP), objects=list(objects),
-        gripper=build_gripper(Pose(position=(0.3, 0.25, TOP + 0.35))), cameras=[OVERHEAD],
+        table=Table(size_xy=(1.0, 0.7), height=TOP, grid_cell_m=grid), objects=list(objects),
+        gripper=build_gripper(Pose(position=(0.3, 0.25, TOP + 0.35))), cameras=list(cameras),
         lighting=Lighting(hdri_id="studio_small_09"),
     )  # fmt: skip
 
@@ -120,3 +120,73 @@ def test_contents_allows_for_the_wall(monkeypatch: pytest.MonkeyPatch) -> None:
     apple = obj(1, "apple", 0.03, 0.09, 0.0, "red", z=TOP + 0.01 + 0.015)
     assert run_program("contents", {"container": "obj_00"}, scene([bowl, apple]),
                        "overhead").answer == []  # fmt: skip
+
+
+def test_count_color_in_leaves_out_the_container(monkeypatch: pytest.MonkeyPatch) -> None:
+    """'How many red objects are in the red tray?' counts what is in it, not the tray.
+    Kills count_attribute.container_counted."""
+    from vtf.core.assets import ContainerInfo
+
+    _container(monkeypatch, ContainerInfo(shape="rect", inner_size_xy=(0.2, 0.2),
+                                          floor_z_m=0.01, rim_z_m=0.05))  # fmt: skip
+    tray = obj(0, "tray", (0.24, 0.24, 0.05), 0.0, 0.0, "red")
+    apple = obj(1, "apple", 0.04, 0.0, 0.0, "red", z=TOP + 0.01 + 0.02)
+    params = {"color": "red", "container": "obj_00"}
+    assert run_program("count_color_in", params, scene([tray, apple]), "overhead").answer == 1
+
+
+def test_support_never_says_table_for_an_object_in_the_air() -> None:
+    """An object 4 cm above the table does not rest on it (the resting tolerance is 1 cm).
+    The program must refuse: today the refusal itself raises TypeError (the support finding in
+    test_proof_findings.py), so any refusal is accepted here. Kills support.tolerance_10cm."""
+    floating = obj(0, "box", 0.06, 0.1, 0.0, "red", z=TOP + 0.04 + 0.03)
+    try:
+        answer = run_program("support", {"a": "obj_00"}, scene([floating]), "overhead").answer
+    except (ProgramReject, TypeError):
+        answer = None
+    assert answer != "table"
+
+
+def test_free_space_yes_needs_room_for_the_items_largest_width() -> None:
+    """A 12 cm long, 3 cm wide item and a 10 cm gap: no clear yes (the rule asks for the item's
+    largest width plus 2 cm), so a near tie. Kills free_space.min_width."""
+    a = obj(0, "box", 0.06, -0.08, 0.0, "red")
+    b = obj(1, "box", 0.06, 0.08, 0.0, "blue")
+    item = obj(2, "stick", (0.12, 0.03, 0.03), 0.0, 0.25, "green")
+    params = {"item": "obj_02", "a": "obj_00", "b": "obj_01"}
+    with pytest.raises(ProgramReject):
+        run_program("room_between", params, scene([a, b, item], grid=0.01), "overhead")
+
+
+EYE_G = (0.0, 0.0, TOP + 0.25)
+GRIPPER = CameraSpec(id="gripper", rig="gripper", focal_mm=28.0, resolution=(480, 360),
+                     pose=Pose(position=EYE_G, rotation=look_at_camera_quat(
+                         EYE_G, (0.0, 0.0, TOP), (0.0, 1.0, 0.0))))  # fmt: skip
+
+
+def test_gripper_view_refuses_when_two_objects_share_the_centre() -> None:
+    """The 15 px disc at the gripper camera's centre must show one object only.
+    Kills gripper_view.disc_rule_ignored."""
+    left = obj(0, "box", (0.06, 0.08, 0.04), -0.0295, 0.0, "red")  # its edge 0.5 mm past centre
+    right = obj(1, "box", (0.06, 0.08, 0.04), 0.0335, 0.0, "blue")  # 3.5 mm away from it
+    with pytest.raises(ProgramReject) as rej:
+        run_program("gripper_center", {}, scene([left, right], cameras=[GRIPPER]), "gripper")
+    assert rej.value.reason == "disc_not_uniform"
+
+
+def test_gripper_view_looks_at_the_image_centre() -> None:
+    """A small box right under the gripper camera, alone: it is what the centre shows (a centre
+    taken with x and y swapped lands on the table). Kills gripper_view.axes_swapped."""
+    box = obj(0, "box", 0.04, 0.0, 0.0, "red")
+    result = run_program("gripper_center", {}, scene([box], cameras=[GRIPPER]), "gripper")
+    assert result.answer == "box"
+
+
+def test_distance_is_measured_along_the_table() -> None:
+    """Centres 30 cm apart on the table, one object 16 cm taller: the answer is 30.0 cm, not the
+    straight-line 31 cm. Kills distance.three_d."""
+    short = obj(0, "box", 0.04, -0.15, 0.0, "red")
+    tall = obj(1, "box", (0.04, 0.04, 0.20), 0.15, 0.0, "blue")
+    result = run_program("distance_cm", {"a": "obj_00", "b": "obj_01"},
+                         scene([short, tall], grid=0.01), "overhead")  # fmt: skip
+    assert result.answer == pytest.approx(30.0)
