@@ -335,7 +335,7 @@ def produce(mode: str, out: Path, n: int, verify_sample: int) -> int:
 def print_summary(s: dict[str, Any], path: Path) -> None:
     out = ["", "=" * 78, f"VTF judge's {s['mode']}: summary", "=" * 78]
     v = s["versions"]
-    out.append(f"Run       {s['run']} (seed {s["seed"]}, CPU, no API key, no network needed)")
+    out.append(f"Run       {s['run']} (seed {s['seed']}, CPU, no API key, no network needed)")
     out.append(
         f"Code      {v['commit'][:12]}, programs {v['programs']}, validate {v['validate']}, "
         f"{v['blender']}"
