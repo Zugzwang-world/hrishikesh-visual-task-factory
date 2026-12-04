@@ -111,6 +111,10 @@
     "r_clutter": "Clutter",
     "r_lighting": "Light",
     "r_stacks": "Objects stacked",
-    "r_containers": "Containers"
+    "r_containers": "Containers",
+    "r_list": "On the table",
+    "made": "A new scene, from its own seed.",
+    "drag": "Drag",
+    "open": "Open"
   }
 }

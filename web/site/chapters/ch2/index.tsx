@@ -63,7 +63,7 @@ function Picks({ n, k, label }: { n: number; k: number; label: string }) {
         ))}
       </div>
       <p className="b-picks-n">
-        <span className="number">{k > 0 ? wrong : " "}</span> <span className="muted">{label}</span>
+        <span className="b-picks-model">{label}</span> <span className="number">{k > 0 ? wrong : "\u00a0"}</span>
       </p>
     </div>
   );
@@ -161,6 +161,12 @@ function YouAgainst({ words }: { words: ChapterWords }) {
               </div>
               {answered ? (
                 <>
+                  <div className="b-you-next">
+                    <p className="b-verdict">{pick === task.truth ? t(2, "you_right") : t(2, "you_wrong")}</p>
+                    <button type="button" className="btn btn-primary" onClick={() => setSt({ ...st, i: st.i + 1 })}>
+                      {t(2, "next_trap")}
+                    </button>
+                  </div>
                   <ul className="b-chips b-chips-4">
                     {task.models.map((m, i) => {
                       const k = seg(reveal.k, i * 0.15, i * 0.15 + 0.4);
@@ -174,9 +180,6 @@ function YouAgainst({ words }: { words: ChapterWords }) {
                       );
                     })}
                   </ul>
-                  <button type="button" className="btn b-replay" onClick={() => setSt({ ...st, i: st.i + 1 })}>
-                    {t(2, "next_trap")}
-                  </button>
                 </>
               ) : null}
             </div>
@@ -324,14 +327,25 @@ export default function Ch2({ words }: { words: ChapterWords }) {
 
       <StopBlock id="ch2.cost">
         <div className="b-side b-cost" data-focus="ch2.send" ref={costPanel}>
-          <button type="button" className="btn btn-primary" onClick={() => void send()}>
+          <button type="button" className="btn btn-primary b-send" onClick={() => void send()}>
             {fill(sendW.label)}
           </button>
-          <p className="b-setting">{gr?.label}</p>
           {gr ? (
             <div className="b-picks2" style={{ opacity: picks.k > 0 ? 1 : 0 }}>
-              <Picks n={gr.all} k={seg(picks.k, 0, 0.5)} label={t(2, "picks")} />
-              <Picks n={gr.trap} k={seg(picks.k, 0.5, 1)} label={t(2, "picks_traps")} />
+              {[
+                { range: fill("{{WRONG_GRASP_RANGE}}"), label: t(2, "picks"), n: gr.all, k: seg(picks.k, 0, 0.45) },
+                { range: fill("{{WRONG_GRASP_TRAPS_RANGE}}"), label: t(2, "picks_traps"), n: gr.trap, k: seg(picks.k, 0.45, 0.9) },
+              ].map((p) => (
+                <div key={p.label} className="b-pickcol">
+                  <p className="b-range">
+                    <span className="number" style={{ opacity: seg(picks.k, 0.9, 1) }}>
+                      {p.range}
+                    </span>{" "}
+                    <span className="muted">{p.label}</span>
+                  </p>
+                  <Picks n={p.n} k={p.k} label={gr.label} />
+                </div>
+              ))}
             </div>
           ) : null}
           <ControlCard card={sendW.card} focus="ch2.send" />

@@ -788,3 +788,40 @@
   font-size: var(--fs-text-m);
   color: var(--ink-2);
 }
+
+/* send the robot: room under the button; the range across the models heads each grid, and the
+   grid itself is the chosen model, named */
+.b-send {
+  margin-bottom: var(--s-24);
+}
+.b-range {
+  margin: 0 0 var(--s-8);
+  min-height: 3.2em;
+}
+.b-range .number {
+  font-size: var(--fs-text-l);
+  color: var(--wrong);
+  margin-right: 4px;
+}
+.b-picks-n {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.b-picks-n .number {
+  font-size: var(--fs-text-l);
+}
+.b-picks-model {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
+}
+.b-you-next {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  margin: var(--s-16) 0 0;
+}
+.b-you-next .b-verdict {
+  margin: 0;
+}

@@ -88,6 +88,8 @@
     "score": "Your score beside the models'",
     "start": "Start",
     "next_trap": "Next trap",
-    "of": "of"
+    "of": "of",
+    "you_right": "Right.",
+    "you_wrong": "Wrong."
   }
 }
