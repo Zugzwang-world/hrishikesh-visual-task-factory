@@ -1,0 +1,131 @@
+name: docker
+
+# Build the Dockerfile on a GitHub machine exactly as a judge would (`docker build -t vtf .`),
+# then run the image's modes with networking off: `check` (the default) and `tests` in one job,
+# `full` (the README quickstart, as rerun.yml runs it) in another. Each job builds the image
+# from nothing, so the build time is a fresh clone's. Started by hand: Actions, docker, Run
+# workflow. Results: the job summaries, and the logs and summary JSON as artifacts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [worktree-agent-ac1f51e6f85e9aad9] # development only: remove at merge
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Machine
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1; docker version --format 'Docker {{.Server.Version}}'
+
+      - name: docker build -t vtf .
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          docker build --progress=plain --build-arg VTF_COMMIT="$GITHUB_SHA" -t vtf . 2>&1 | tee build.log
+          echo "{\"build_seconds\": $(( $(date +%s) - start )), \"image_bytes\": $(docker image inspect vtf --format '{{.Size}}')}" > docker_build.json
+          cat docker_build.json
+
+      - name: docker run --rm --network none vtf (check)
+        run: |
+          set -o pipefail
+          mkdir -p out
+          start=$(date +%s)
+          docker run --rm --network none -v "$PWD/out:/vtf/out" vtf check --out out/docker/check 2>&1 | tee check.log
+          echo "{\"run_seconds\": $(( $(date +%s) - start ))}" > docker_check_time.json
+
+      - name: docker run --rm --network none vtf tests
+        if: always()
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          docker run --rm --network none -v "$PWD/out:/vtf/out" vtf tests --out out/docker/tests 2>&1 | tee tests.log
+          echo "{\"run_seconds\": $(( $(date +%s) - start ))}" > docker_tests_time.json
+
+      - name: docker run --rm --network none vtf mutation (report only)
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          docker run --rm --network none -v "$PWD/out:/vtf/out" vtf mutation --run out/docker/check --out out/docker/mutation 2>&1 | tee mutation.log
+
+      - name: Job summary
+        if: always()
+        continue-on-error: true
+        run: python3 scripts/docker/ci_summary.py check >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs and summaries
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-check
+          if-no-files-found: warn
+          path: |
+            build.log
+            check.log
+            tests.log
+            mutation.log
+            docker_*.json
+            out/docker/check/judge/
+            out/docker/check/quickstart.json
+            out/docker/check/validate_report.json
+            out/docker/check/manifest.jsonl
+            out/docker/check/rejected.jsonl
+            out/docker/check/verify/verify_report.json
+            out/docker/tests/judge/
+            out/docker/mutation/judge/
+
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Machine
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1; docker version --format 'Docker {{.Server.Version}}'
+
+      - name: docker build -t vtf .
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          docker build --progress=plain --build-arg VTF_COMMIT="$GITHUB_SHA" -t vtf . 2>&1 | tee build.log
+          echo "{\"build_seconds\": $(( $(date +%s) - start )), \"image_bytes\": $(docker image inspect vtf --format '{{.Size}}')}" > docker_build.json
+          cat docker_build.json
+
+      - name: docker run --rm --network none vtf full
+        run: |
+          set -o pipefail
+          mkdir -p out
+          start=$(date +%s)
+          docker run --rm --network none -v "$PWD/out:/vtf/out" vtf full --out out/docker/full 2>&1 | tee full.log
+          echo "{\"run_seconds\": $(( $(date +%s) - start ))}" > docker_full_time.json
+
+      - name: Job summary
+        if: always()
+        continue-on-error: true
+        run: python3 scripts/docker/ci_summary.py full >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs and summaries
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-full
+          if-no-files-found: warn
+          path: |
+            build.log
+            full.log
+            docker_*.json
+            out/docker/full/judge/
+            out/docker/full/quickstart.json
+            out/docker/full/validate_report.json
+            out/docker/full/manifest.jsonl
+            out/docker/full/rejected.jsonl
+            out/docker/full/verify/verify_report.json
+            out/docker/full/report/contact_sheet.png

@@ -1,0 +1,30 @@
+# Keep the build context small: code, recipes, specs, tests and the small docs only.
+.git
+.github
+.claude
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.hypothesis
+.env
+.env.*
+.DS_Store
+
+# Generated output and caches (the image fetches its own assets)
+out
+renders
+assets/cache
+
+# The website and media packs
+web/node_modules
+web/.next
+web/.vercel
+docs/media
+docs/slides
+docs/video
+twins/inbox
+video/inbox
+**/*.mp4
+**/*.mov
