@@ -177,7 +177,8 @@ export default function Ch2({ words }: { words: ChapterWords }) {
   const [sent, setSent] = useControl<number>("ch2.send", 0);
   const setting = effective(model, think);
   const g = gaps.find((x) => x.setting === setting);
-  const gr = grasps.find((x) => x.setting === setting);
+  // the robot's cost follows the chosen model at its standard setting (think harder belongs to the gap alone)
+  const gr = grasps.find((x) => x.setting === model);
 
   // the two bars move from where they were to the chosen setting's values, on the clock
   const bars = usePicture(900);
