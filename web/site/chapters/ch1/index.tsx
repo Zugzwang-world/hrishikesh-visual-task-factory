@@ -3,7 +3,7 @@
 // scene_0103, front camera, task t08138724d906efd6, read through numbers.json (B_TRAP and the two
 // lengths from the program's own trace; scripts/site/numbers_b.py). Nothing is recomputed here.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { tween, DUR } from "../../engine/clock";
 import type { ChapterWords } from "../../engine/types";
 import { fill, num, t, SITE } from "../../engine/words";
@@ -22,13 +22,13 @@ function verdict(pick: string, c: TaskCard): string {
 }
 
 /** The robot's picture with the two marks; after a pick the marks name the truth and the shortcut. */
-function Photo({ c, show, lines }: { c: TaskCard; show: number; lines: number }) {
+function Photo({ c, show, lines, boxRef }: { c: TaskCard; show: number; lines: number; boxRef?: Ref<HTMLElement> }) {
   const [w, h] = c.image_size ?? [1024, 768];
   const tip = c.tip_uv;
   const truthCm = num("B_TRAP_TRUTH_CM");
   const shortCm = num("B_TRAP_SHORTCUT_CM");
   return (
-    <figure className="b-photo">
+    <figure className="b-photo" ref={boxRef}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={c.image} alt={c.question} width={w} height={h} />
       <svg viewBox={`0 0 ${w} ${h}`} className="b-photo-over" aria-hidden="true">
@@ -177,18 +177,13 @@ export default function Ch1({ words }: { words: ChapterWords }) {
   // at the question the robot's picture comes first, bright; the answers arrive after it
   const intro = usePicture(1600);
   const [introRan, setIntroRan] = useState(false);
-  const askPhoto = useRef<HTMLDivElement>(null);
+  const askPhoto = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!atAsk) return;
-    // the stage's eye shot lines up with the robot's picture: frame it in the rectangle where the
-    // picture lands once the stop sits at the top of the view (where the guide puts it)
+    // the stage's eye shot lines up with the robot's picture: inset follows the photo's own box
+    // every frame, so the 3D eye view stays on the photo while the page scrolls
     const el = askPhoto.current;
-    const stop = el?.closest<HTMLElement>("[data-stop]");
-    if (el && stop && window.innerWidth >= 860) {
-      const r = el.getBoundingClientRect();
-      const s = stop.getBoundingClientRect();
-      stage.inset({ x: r.left, y: r.top - s.top, w: r.width, h: r.height });
-    } else stage.inset(null);
+    stage.inset(el && window.innerWidth >= 860 ? el : null);
     setIntroRan(true);
     void intro.play();
   }, [atAsk]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -229,8 +224,8 @@ export default function Ch1({ words }: { words: ChapterWords }) {
     <ChapterFrame words={words} className="b-ch1">
       <StopBlock id="ch1.ask">
         <div className="b-split" data-focus="ch1.pick">
-          <div ref={askPhoto} className="b-lens">
-            <Photo c={c} show={pick ? marks.k : 0} lines={0} />
+          <div className="b-lens b-ask-photo">
+            <Photo c={c} show={pick ? marks.k : 0} lines={0} boxRef={askPhoto} />
           </div>
           <div className="b-side" style={{ opacity: 0.2 + 0.8 * answersK }}>
             <p className="meta">{t(1, "question")}</p>
