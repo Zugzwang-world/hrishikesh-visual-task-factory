@@ -139,7 +139,8 @@ async def run() -> dict:
         failed: list[str] = []
         page.on("console", lambda m: errors.append(f"{page.url}: {m.text}") if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(f"{page.url}: {e}"))
-        page.on("requestfailed", lambda r: failed.append(f"{r.url} {r.failure}"))
+        # a fetch cancelled by leaving the page (net::ERR_ABORTED) is not a failure
+        page.on("requestfailed", lambda r: failed.append(f"{r.url} {r.failure}") if "ERR_ABORTED" not in str(r.failure) else None)
         page.on("response", lambda r: failed.append(f"{r.url} {r.status}") if r.status >= 400 else None)
 
         # 1 clean
