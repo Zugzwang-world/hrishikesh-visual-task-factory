@@ -51,15 +51,15 @@ From [the guide](https://docs.google.com/document/d/1dk_C057AJFQsL5UzmNZ1YoQB7AW
 | ID | The guide asks | Evidence | Done |
 | --- | --- | --- | --- |
 | G01 | Track 2: our own image family, and a visual problem with practical impact | [TECHNICAL_EXPLANATION.md](../TECHNICAL_EXPLANATION.md) (first paragraph); [robot_cost.md](../reports/improvements/robot_cost.md) | [x] |
-| G02 | Track 2: the pipeline, the task outputs, and findings on model strengths and weaknesses | [ARCHITECTURE.md](../ARCHITECTURE.md); the dataset on Hugging Face; [findings.md](../reports/v1/findings.md) and [risk_cards.md](../reports/v1/risk_cards.md); strengths named on the deck and the judges' page | [ ] |
-| G03 | Runnable source code: a clean repository with complete setup and execution instructions | README first screen and [Quickstart](../../README.md#quickstart); Docker (pending) | [ ] |
+| G02 | Track 2: the pipeline, the task outputs, and findings on model strengths and weaknesses | [ARCHITECTURE.md](../ARCHITECTURE.md); the dataset on Hugging Face; [findings.md](../reports/v1/findings.md) and [risk_cards.md](../reports/v1/risk_cards.md); strengths named on the deck (slide 16) and the judges' page | [x] |
+| G03 | Runnable source code: a clean repository with complete setup and execution instructions | README first screen and [Quickstart](../../README.md#quickstart): two Docker commands, or uv and Blender; [docker.md](../reports/docker.md) | [x] |
 | G04 | Sample outputs: generated tasks and model evaluation findings | README's deliverables table; Hugging Face; the dataset report; the Explorer | [x] |
-| G05 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | [VALIDATION_EVIDENCE.md](../VALIDATION_EVIDENCE.md) | [ ] |
-| G06 | Mutation testing (strongly recommended) | [mutation.md](../reports/mutation.md) (pending) | [ ] |
+| G05 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | [VALIDATION_EVIDENCE.md](../VALIDATION_EVIDENCE.md) | [x] |
+| G06 | Mutation testing (strongly recommended) | [mutation.md](../reports/mutation.md): 67,787 of 67,822 caught, every survivor named, three real faults found and pinned by tests | [x] |
 | G07 | Technical explanation: design decisions, core assumptions, reused components, model choices, task variation strategies | [TECHNICAL_EXPLANATION.md](../TECHNICAL_EXPLANATION.md) | [x] |
 | G08 | Walkthrough demo: a video showing the pipeline working end to end | The film (/film/, pending deploy); the replay of a real run on the judges' page (pending) | [ ] |
-| G09 | Criterion 1, Implementation & Repeatability: a standardized Docker environment; a reliable automated pipeline over manual corrections | Docker (pending); the rerun on GitHub | [ ] |
-| G10 | Criterion 2, Validity & Validation Evidence: the validation matrix; test suite integrity | [validation_matrix.md](../reports/validation_matrix.md) (pending); mutation testing (pending) | [ ] |
+| G09 | Criterion 1, Implementation & Repeatability: a standardized Docker environment; a reliable automated pipeline over manual corrections | [docker.md](../reports/docker.md): check and full green on GitHub with networking off; the rerun on GitHub; [harbor.md](../reports/harbor.md) | [x] |
+| G10 | Criterion 2, Validity & Validation Evidence: the validation matrix; test suite integrity | [validation_matrix.md](../reports/validation_matrix.md): nop 0 and oracle 1 on every family of five sets and inside Docker; [mutation.md](../reports/mutation.md) | [x] |
 | G11 | Criterion 3, Task Quality & Novelty: realism, clear requirements, meaningful variation | [TECHNICAL_EXPLANATION.md](../TECHNICAL_EXPLANATION.md#task-variation-strategies); the audit; the real photo | [x] |
 | G12 | Every tool and model declared in the technical documentation (Track 1's rule, kept anyway) | [TECHNICAL_EXPLANATION.md](../TECHNICAL_EXPLANATION.md), last line | [x] |
 | G13 | The form: brief and stack within 1,024 characters; the deck a PDF of at most 5 MB | [submission.md](../submission.md), `scripts/form_texts.py --check` (deck pending) | [ ] |

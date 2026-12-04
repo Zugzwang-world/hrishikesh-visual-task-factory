@@ -4,6 +4,7 @@
     uv run python scripts/fill_docs.py --check   # exit 1 if a span is stale or its token is missing
 
 A span is `<!--n:KEY-->text<!--/n-->`: invisible when rendered, so the reader sees only the text.
+A link whose address is a token is `<!--n:KEY|label-->[label](address)<!--/n-->`.
 KEY is a token of web/public/site/numbers.json (scripts/site_data.py builds it from the report
 files, and every entry names its file and key), so a number in a document is the same number the
 site, the deck and the form show. A token that does not exist yet renders as {{KEY}}, and --check
@@ -21,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NUMBERS = ROOT / "web/public/site/numbers.json"
-SPAN = re.compile(r"<!--n:([A-Z0-9_]+)-->(.*?)<!--/n-->", re.S)
+SPAN = re.compile(r"<!--n:([A-Z0-9_]+)(?:\|([^>]*?))?-->(.*?)<!--/n-->", re.S)
 
 
 def files() -> list[Path]:
@@ -47,10 +48,13 @@ def main() -> None:
             continue
 
         def sub(m: re.Match) -> str:
-            key = m.group(1)
+            key, label = m.group(1), m.group(2)
             if key not in texts:
                 missing.add(key)
-            return f"<!--n:{key}-->{texts.get(key, '{{' + key + '}}')}<!--/n-->"
+            value = texts.get(key, "{{" + key + "}}")
+            if label:  # a link whose address is the token
+                return f"<!--n:{key}|{label}-->[{label}]({value})<!--/n-->"
+            return f"<!--n:{key}-->{value}<!--/n-->"
 
         new, count = SPAN.subn(sub, text)
         total += count

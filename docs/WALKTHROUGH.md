@@ -42,4 +42,5 @@ A person does better on the same images, and the two bugs the audit found are di
 
 **10. Rerun it yourself.** [The rerun workflow on GitHub](https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/workflows/rerun.yml)\
 Fork the repository first, then press Run workflow in your fork: a GitHub Linux machine runs the quickstart with no API key and gets the same scene files, task IDs and answers as our Mac.\
-Or locally, `uv run vtf quickstart` ([README, Quickstart](../README.md#quickstart)): the factory is a program anyone can rerun, not a fixed dataset.
+Or locally, `uv run vtf quickstart` ([README, Quickstart](../README.md#quickstart)): the factory is a program anyone can rerun, not a fixed dataset.\
+Or in Docker, with nothing else installed: `docker build -t vtf .` then `docker run --rm vtf` runs a short check in about <!--n:DOCKER_CHECK_MIN-->12<!--/n--> minutes and ends with PASS or FAIL ([docker.md](reports/docker.md)).
