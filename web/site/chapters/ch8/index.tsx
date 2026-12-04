@@ -11,7 +11,7 @@ import { registerAction, useControl } from "../../engine/store";
 import { wait } from "../../engine/clock";
 import { ChapterFrame, ControlCard, StopBlock } from "../../shell/ChapterFrame";
 import { seg, slot, usePlay } from "../ch5/play";
-import { external, href } from "../ch9/links";
+import { external, has, href } from "../ch9/links";
 
 type Row = { truth: string; status: "match" | "differ"; n: number; of: number };
 const TICK_MS = 4200;
@@ -38,11 +38,31 @@ export default function Ch8({ words }: { words: ChapterWords }) {
   );
 }
 
+/** The Docker run's own count for a row, marked = or ≠ against our Mac (it may differ from the rerun's). */
+function DockerCell({ d, k }: { d?: Row; k: number }) {
+  return (
+    <span role="cell" className={`c8-cell number c8-dcell ${d?.status ?? ""}`}>
+      {d && k > 0 ? (
+        <span style={{ opacity: k }}>
+          <b>{d.status === "match" ? "=" : "≠"}</b>
+          {d.of}
+        </span>
+      ) : (
+        <span className="c8-empty" />
+      )}
+    </span>
+  );
+}
+
 function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
   const cmd = String(entry<string>("QUICKSTART_COMMAND") ?? "");
   const rows = [...(entry<Row[]>("RERUN_ROWS") ?? [])].sort(
     (a, b) => (a.status === "match" ? 0 : 1) - (b.status === "match" ? 0 : 1),
   );
+  // VTF-13: Docker appears only once its run is green (DOCKER_CHECK_URL exists only then)
+  const docker = has("DOCKER_CHECK_URL");
+  const drows = docker ? (entry<Row[]>("SITE_DOCKER_ROWS") ?? []) : [];
+  const drow = (truth: string) => drows.find((d) => d.truth === truth);
   const [runs, setRuns] = useControl<number>("ch8.copy", 0);
   const runsRef = useRef(runs);
   runsRef.current = runs;
@@ -93,13 +113,22 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
             {copied ? t(8, "copied") : ""}
           </span>
         </div>
+        {docker ? (
+          <div className="c8-docker">
+            <p className="c-note">{t(8, "docker.label")}</p>
+            <pre className="c8-pre">
+              <code>{t(8, "docker.cmd")}</code>
+            </pre>
+          </div>
+        ) : null}
       </div>
 
-      <div className="c8-table" role="table">
+      <div className={`c8-table${drows.length ? " has-docker" : ""}`} role="table">
         <div className="c8-row c8-head" role="row">
           <span role="columnheader" />
           <span role="columnheader">{t(8, "ours")}</span>
           <span role="columnheader">{t(8, "theirs")}</span>
+          {drows.length ? <span role="columnheader">{t(8, "docker")}</span> : null}
           <span role="columnheader" />
         </div>
         {rows.map((r, i) => {
@@ -122,6 +151,9 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
                   )}
                 </span>
               ))}
+              {drows.length ? (
+                <DockerCell d={drow(r.truth)} k={seg(p, a + 0.075, a + 0.135)} />
+              ) : null}
               <span role="cell" className={`c8-verdict ${r.status}`}>
                 {verdict > 0 ? (
                   <span style={{ opacity: verdict }}>
@@ -149,6 +181,7 @@ function RunStop({ focus, card }: { focus: string; card?: ControlWords }) {
             ["link.repo", "link:repo"],
             ["link.release", "link:release"],
             ["link.rerun", "link:rerun"],
+            ...(docker ? ([["link.docker", "token:DOCKER_CHECK_URL"]] as const) : []),
             ["link.dataset", "link:dataset"],
             ["link.report", "link:report"],
           ] as const

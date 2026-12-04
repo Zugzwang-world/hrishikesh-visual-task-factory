@@ -50,6 +50,7 @@
         "did": "Seven checks on every task, none of them an AI, and a log of every reject.",
         "solves": "Answers a judge can trust without trusting us."
       },
+      "broken": "We also broke answers, tasks and question programs on purpose, {{MUT_MADE}} ways; our checks and tests caught {{MUT_CAUGHT}} of them.",
       "checks": [
         "The answer is computed from the scene.",
         "It is computed again from the picture's own pixels, and both must agree.",

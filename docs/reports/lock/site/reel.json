@@ -1,0 +1,29 @@
+{
+ "reels": {
+  "rerun": {
+   "what": "the quickstart and verify, rerun on GitHub's machine on the v1.0 tag",
+   "run_url": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+   "machine": "GitHub's ubuntu-26.04 runner, 4 CPU cores",
+   "date": "3 Dec 2026",
+   "started": "2026-12-03T18:05:48.335798Z",
+   "real_seconds": 2954,
+   "speed": 82,
+   "video_seconds": 40.0,
+   "lines": 136,
+   "steps": [
+    "Quickstart (CPU, no API key)",
+    "Verify (re-sample and re-render 2 scenes on the CPU)",
+    "Mac against Linux (report only)"
+   ],
+   "command": "uv run vtf quickstart --device cpu",
+   "file": "/site/media/reel/rerun.mp4",
+   "poster": "/site/media/reel/rerun.jpg",
+   "bytes": 1865845,
+   "sha256": "968aff9592d964e3099ff9daa01d01b9afc07f3412bdeccd6ad5ccee2157459f",
+   "log_sha256": "e168d45ebeca47871d48526bb799cc0d627e334949436db30b50d8b342056654",
+   "made": "2026-12-04T19:29:01Z",
+   "how": "scripts/site/reel.py: the log's own timestamps, replayed in docs/video/pages/terminal.html by scripts/record_screens/record.py's terminal(), sped up by the factor shown; silent"
+  }
+ },
+ "show": "rerun"
+}

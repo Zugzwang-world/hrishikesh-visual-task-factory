@@ -16,3 +16,6 @@ public/report/
 
 # VTF-12: the site's generated media (scripts/site_data.py); numbers.json and film/timeline.json are committed
 public/site/media/
+
+# VTF-13: the deck at /deck.pdf, copied from docs/slides/vtf_deck.pdf by scripts/site/media_lock.py
+public/deck.pdf

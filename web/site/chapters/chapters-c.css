@@ -999,6 +999,32 @@
   border: 1.5px solid var(--ink-faint);
   vertical-align: middle;
 }
+/* VTF-13: Docker beside the quickstart and beside the rerun, once its run is green */
+.c8-docker {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--s-16);
+}
+.c8-docker .c-note {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.c8-docker .c8-pre {
+  flex: 1 1 260px;
+}
+.c8-table.has-docker .c8-row {
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.5fr);
+}
+.c8-dcell b {
+  display: inline-block;
+  width: 1.1em;
+  font-weight: 400;
+}
+.c8-dcell.match b {
+  color: var(--right);
+}
 .c8-links {
   list-style: none;
   display: flex;
@@ -1015,6 +1041,24 @@
   }
   .c8-verdict .muted {
     display: none;
+  }
+  /* with the Docker column a phone keeps the counts and the = / ≠ marks, not the verdict words */
+  .c8-table.has-docker .c8-row {
+    grid-template-columns: minmax(0, 1fr) 4rem 4rem 4rem 1.3rem;
+  }
+  .c8-table.has-docker .c8-head {
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+  .c8-table.has-docker .c8-cell {
+    font-size: 1rem;
+  }
+  .c8-table.has-docker .c8-verdict > span {
+    font-size: 0;
+  }
+  .c8-table.has-docker .c8-verdict b {
+    width: auto;
+    font-size: 1rem;
   }
 }
 
@@ -1201,6 +1245,54 @@
 }
 .hub-more {
   margin: var(--s-24) 0 0;
+}
+/* chapter 9's compact hub follows the judges' page (VTF-13): ways and the five things to submit */
+.hub-c-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-32);
+}
+.hub-c-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hub-c-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-16);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-text-m);
+}
+.hub-c-list a {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+.hub-c-time {
+  color: var(--ink-2);
+  font-size: var(--fs-text-s);
+  white-space: nowrap;
+}
+.hub-c-mark {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hub-c-mark.done {
+  color: var(--right);
+}
+.hub-c-mark.partly {
+  color: var(--ink-2);
+}
+@media (max-width: 760px) {
+  .hub-c-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-16);
+  }
 }
 .hub-more .c-btn {
   text-decoration: none;

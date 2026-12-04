@@ -16,7 +16,7 @@ export default function Ch9({ words }: { words: ChapterWords }) {
         <StopBlock key={s.id} id={s.id} className={s.id === "ch9.close" ? "c9-close-stop" : ""}>
           {s.id === "ch9.hub" ? (
             <div className="c-panel c9-hub" data-focus={s.focus}>
-              <Hub compact />
+              <Hub />
             </div>
           ) : (
             <div className="c9-close" data-focus={s.focus}>

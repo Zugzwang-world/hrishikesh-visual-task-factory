@@ -143,6 +143,13 @@ export default function H4({ run }: { run: number }) {
           </g>
         );
       })}
+      {/* VTF-13: mutation testing, the count of broken versions the tests and gates caught */}
+      <g {...rise(seg(t, GATES_AT + table.length * 200, 500))}>
+        <line x1={790} x2={1260} y1={412} y2={412} className="h4-rule" />
+        <text x={790} y={436} className="hood-axis">
+          {fill("MUTATION TESTING: {{MUT_CAUGHT}} OF {{MUT_MADE}} BROKEN VERSIONS CAUGHT")}
+        </text>
+      </g>
       <text x={20} y={478} className="hood-axis" opacity={seg(t, AUDIT_AT - 300, 400)}>
         THE AUDIT&apos;S LOOP
       </text>

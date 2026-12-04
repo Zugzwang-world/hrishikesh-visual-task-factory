@@ -5,7 +5,7 @@
     VTF_SITE=http://localhost:3100 uv run --with playwright==1.64.0 python scripts/site/check_site.py
 
 Checks, each PASS or FAIL in docs/reports/site/gate.json (and a line each on stdout):
- 1 clean      no console errors and no failed requests on /, /explore/, /judges/
+ 1 clean      no console errors and no failed requests on /, /explore/, /judges/, /film/
  2 journey    at 1440 x 900, the tour from the first stop to the last with the right arrow alone:
               every stop reached, its focus element on screen, its hood opens and closes
  3 old links  /?view=gallery, /?pack=hard&view=gallery, /?pack=real, /?scene=scene_0103&task=4 land
@@ -13,8 +13,11 @@ Checks, each PASS or FAIL in docs/reports/site/gate.json (and a line each on std
  4 surface    no technical word on any stop's visible text with the hood closed (word budgets reported)
  5 numbers    no bare figure in the words files or chapter components; every token resolves; every
               numbers.json entry names a source
- 6 links      every link on the hub and in chapter 8 answers
-Screens of each stop go to out/site/journey/ (not committed).
+ 6 links      every link on the judges' page answers, with every row's "check it yourself" and
+              every way's commands opened (VTF-13), and every link on /film/, in chapter 8 and in
+              chapter 9's compact hub; /deck.pdf and the videos and posters the pages play answer
+Screens of each stop go to out/site/journey/ (not committed). VTF_GATE_REPORT=<path> writes the
+report elsewhere (VTF-13 keeps its evidence in docs/reports/lock/site/).
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -34,7 +38,7 @@ SITE = os.environ.get("VTF_SITE", "http://localhost:3100").rstrip("/")
 WORDS = ROOT / "web/content/story"
 NUMBERS = ROOT / "web/public/site/numbers.json"
 SHOTS = ROOT / "out/site/journey"
-REPORT = ROOT / "docs/reports/site/gate.json"
+REPORT = Path(os.environ.get("VTF_GATE_REPORT", ROOT / "docs/reports/site/gate.json")).resolve()
 LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
 
 BANNED = [
@@ -185,7 +189,7 @@ async def run() -> dict:
         )
 
         # 1 clean
-        for path in ["/", "/explore/", "/judges/"]:
+        for path in ["/", "/explore/", "/judges/", "/film/"]:
             await page.goto(SITE + path, wait_until="networkidle")
             await page.wait_for_timeout(1500)
         out["clean"] = {
@@ -285,35 +289,67 @@ async def run() -> dict:
             "word_budgets": word_budgets(),
         }
 
-        # 6 links: the hub and chapter 8
+        # 6 links: the judges' page (every row's proof and, opened, every "check it yourself"
+        # and every way's commands), the film page, chapter 8 and chapter 9's compact hub;
+        # plus /deck.pdf and the media the pages play (video and poster addresses)
         links: dict[str, int | str] = {}
-        for path, scope in [("/judges/", "main"), ("/", '[data-chapter="8"]')]:
+        grab = """(scope) => { const q = (s) => Array.from(document.querySelectorAll(s));
+            return [...q(scope + ' a[href]').map(a => a.href),
+                    ...q(scope + ' video[src], ' + scope + ' video source[src]').map(v => v.src),
+                    ...q(scope + ' video[poster]').map(v => v.poster)].filter(Boolean) }"""
+        found: list[str] = [SITE + "/deck.pdf"]
+        for path, scope in [
+            ("/judges/", "main"),
+            ("/film/", "main"),
+            ("/", '[data-chapter="8"]'),
+            ("/", '[data-chapter="9"]'),
+        ]:
             await page.goto(SITE + path, wait_until="networkidle")
-            hrefs = await page.evaluate(
-                f"() => Array.from(document.querySelectorAll('{scope} a[href]')).map(a => a.href)"
-            )
-            for h in hrefs:
-                if h.startswith("mailto:") or h in links:
-                    continue
-                links[h] = status(h)
+            if path == "/judges/":
+                for b in await page.query_selector_all(".jg-check-btn"):
+                    await b.click()
+                found += await page.evaluate(grab, scope)
+                for i in range(len(await page.query_selector_all(".jg-way-more"))):
+                    await (await page.query_selector_all(".jg-way-more"))[i].click()
+                    found += await page.evaluate(grab, scope)
+            found += await page.evaluate(grab, scope)
+        for h in found:
+            if h.startswith("mailto:") or h in links:
+                continue
+            links[h] = status(h)
         dead = {k: v for k, v in links.items() if not (isinstance(v, int) and v < 400)}
-        out["links"] = {"pass": bool(links) and not dead, "checked": len(links), "dead": dead}
+        need = [SITE + "/deck.pdf", SITE + "/film/"]
+        missing_need = [u for u in need if u not in links]
+        out["links"] = {
+            "pass": bool(links) and not dead and not missing_need,
+            "checked": len(links),
+            "dead": dead,
+            "must_be_linked_or_checked": need,
+            "missing": missing_need,
+            "urls": {k: links[k] for k in sorted(links)},
+        }
         await browser.close()
     out["numbers"] = check_numbers()
     return out
 
 
-def status(url: str) -> int | str:
+def status(url: str, tries: int = 4) -> int | str:
+    """GET the address; GitHub's rate limit (429) and a busy server (503) are retried slowly."""
     req = urllib.request.Request(
         url, method="GET", headers={"User-Agent": "Mozilla/5.0 (site check)"}
     )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return r.status
-    except urllib.error.HTTPError as e:
-        return e.code
-    except Exception as e:  # noqa: BLE001
-        return f"error: {e}"
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and k < tries - 1:
+                time.sleep(5 * (k + 1))
+                continue
+            return e.code
+        except Exception as e:  # noqa: BLE001
+            return f"error: {e}"
+    return "error: retries exhausted"
 
 
 def main() -> None:

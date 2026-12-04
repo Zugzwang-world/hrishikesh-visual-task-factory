@@ -44,6 +44,10 @@
     "link.release": "The release",
     "link.rerun": "The rerun",
     "link.dataset": "The dataset",
-    "link.report": "The report"
+    "link.report": "The report",
+    "docker.label": "Or with Docker, and nothing else installed:",
+    "docker.cmd": "docker build -t vtf .\ndocker run --rm vtf",
+    "docker": "In Docker",
+    "link.docker": "The Docker run"
   }
 }

@@ -1860,6 +1860,36 @@
   "source": "docs/reports/v1/report_data.json",
   "key": "tiles.families"
  },
+ "FILM_LENGTH": {
+  "value": 177,
+  "text": "2 min 57 s",
+  "source": "web/public/site/film/timeline.json",
+  "key": "total (seconds)"
+ },
+ "FILM_SOURCE_MB": {
+  "value": 23.6,
+  "text": "23.6 MB",
+  "source": "docs/reports/lock/site/film_web.json",
+  "key": "source.bytes"
+ },
+ "FILM_WEB_MB": {
+  "value": 8.5,
+  "text": "8.5 MB",
+  "source": "docs/reports/lock/site/film_web.json",
+  "key": "web.mb"
+ },
+ "FILM_WEB_POSTER": {
+  "value": "/site/media/film/vtf_tour_web.jpg",
+  "text": "/site/media/film/vtf_tour_web.jpg",
+  "source": "docs/reports/lock/site/film_web.json",
+  "key": "web.poster"
+ },
+ "FILM_WEB_SRC": {
+  "value": "/site/media/film/vtf_tour_web.mp4",
+  "text": "/site/media/film/vtf_tour_web.mp4",
+  "source": "docs/reports/lock/site/film_web.json",
+  "key": "web.url"
+ },
  "GAP_ABOUT": {
   "value": 25,
   "text": "25",
@@ -3060,6 +3090,60 @@
   "source": "docs/reports/improvements/real_h1.json",
   "key": "tape_question.yes_needs_spare_cm"
  },
+ "REEL_DATE": {
+  "value": "2026-12-03",
+  "text": "3 Dec 2026",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.date"
+ },
+ "REEL_MACHINE": {
+  "value": "GitHub's ubuntu-26.04 runner, 4 CPU cores",
+  "text": "GitHub's ubuntu-26.04 runner, 4 CPU cores",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.machine"
+ },
+ "REEL_POSTER": {
+  "value": "/site/media/reel/rerun.jpg",
+  "text": "/site/media/reel/rerun.jpg",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.poster"
+ },
+ "REEL_REAL": {
+  "value": 2954,
+  "text": "49 min",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.real_seconds (minutes)"
+ },
+ "REEL_SECONDS": {
+  "value": 40.0,
+  "text": "40 s",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.video_seconds"
+ },
+ "REEL_SPEED": {
+  "value": 82,
+  "text": "82",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.speed"
+ },
+ "REEL_SRC": {
+  "value": "/site/media/reel/rerun.mp4",
+  "text": "/site/media/reel/rerun.mp4",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.file"
+ },
+ "REEL_URL": {
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.run_url"
+ },
+ "REEL_WHAT": {
+  "value": "the quickstart and verify, rerun on GitHub's machine on the v1.0 tag",
+  "text": "the quickstart and verify, rerun on GitHub's machine on the v1.0 tag",
+  "source": "docs/reports/lock/site/reel.json",
+  "key": "reels.rerun.what"
+ },
  "RERUN_IMAGES": {
   "value": 21,
   "text": "21",
@@ -3120,6 +3204,66 @@
   "text": "3,181",
   "source": "docs/reports/v1/FROZEN.json",
   "key": "tasks.manifest"
+ },
+ "SITE_DECK_MB": {
+  "value": 0.9,
+  "text": "0.9 MB",
+  "source": "docs/slides/vtf_deck.pdf",
+  "key": "file size"
+ },
+ "TAIL_QUICKSTART": {
+  "value": [
+   "vtf quickstart: done in 44.5 min",
+   "  7 scenes, 21 images, 92 tasks in 12 families (+11 twin tasks), 87 candidate questions rejected",
+   "  gate pass rates: G1 100%, G2 95%, G3 96%, G4 100%, G6 100%, G7 100%",
+   "  eval: fake-oracle 100% of 103",
+   "  steps (s): assets 11.2, generate+render+validate 2653.5, eval 0.1, report 2.9",
+   "  look at: out/quick/report/index.html, out/quick/report/contact_sheet.png, out/quick/tasks/<task_id>/task.json, out/quick/rejected.jsonl",
+   "  next: uv run vtf verify out/quick --sample 2   (re-sample, re-render, compare every hash)"
+  ],
+  "text": "vtf quickstart: done in 44.5 min\n  7 scenes, 21 images, 92 tasks in 12 families (+11 twin tasks), 87 candidate questions rejected\n  gate pass rates: G1 100%, G2 95%, G3 96%, G4 100%, G6 100%, G7 100%\n  eval: fake-oracle 100% of 103\n  steps (s): assets 11.2, generate+render+validate 2653.5, eval 0.1, report 2.9\n  look at: out/quick/report/index.html, out/quick/report/contact_sheet.png, out/quick/tasks/<task_id>/task.json, out/quick/rejected.jsonl\n  next: uv run vtf verify out/quick --sample 2   (re-sample, re-render, compare every hash)",
+  "source": "docs/reports/lock/site/tails.json",
+  "key": "quickstart.lines"
+ },
+ "TAIL_RERUN": {
+  "value": [
+   "Mac against this run (report only):",
+   "  scene files: MATCH (7 items)",
+   "  settled scenes: MATCH (7 items)",
+   "  masks and depth (decoded pixels): DIFFERENT (21 of 21 items, e.g. scene_0000/front, scene_0000/gripper, scene_0000/overhead, scene_0001/front, scene_0001/gripper)",
+   "  task IDs: MATCH (103 items)",
+   "  answers: MATCH (103 items)"
+  ],
+  "text": "Mac against this run (report only):\n  scene files: MATCH (7 items)\n  settled scenes: MATCH (7 items)\n  masks and depth (decoded pixels): DIFFERENT (21 of 21 items, e.g. scene_0000/front, scene_0000/gripper, scene_0000/overhead, scene_0001/front, scene_0001/gripper)\n  task IDs: MATCH (103 items)\n  answers: MATCH (103 items)",
+  "source": "docs/reports/lock/site/tails.json",
+  "key": "rerun.lines"
+ },
+ "TAIL_RUN_DATE": {
+  "value": "2026-12-03",
+  "text": "3 Dec 2026",
+  "source": "docs/reports/lock/site/tails.json",
+  "key": "quickstart.last_line_at"
+ },
+ "TAIL_RUN_MACHINE": {
+  "value": "ubuntu-26.04",
+  "text": "ubuntu-26.04",
+  "source": "docs/reports/lock/site/tails.json",
+  "key": "quickstart.machine"
+ },
+ "TAIL_RUN_URL": {
+  "value": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+  "text": "https://github.com/Zugzwang-world/hrishikesh-visual-task-factory/actions/runs/47169742699",
+  "source": "docs/reports/lock/site/tails.json",
+  "key": "quickstart.run_url"
+ },
+ "TAIL_VERIFY": {
+  "value": [
+   "verify: truth ALL MATCH (scene files, settled scenes, object index, depth, masks, answers, G7 hashes)",
+   "verify: images (rule C, near-exact): min beauty SSIM 0.999998; 0 of 4 below 0.999 (original on CPU, re-render on CPU)"
+  ],
+  "text": "verify: truth ALL MATCH (scene files, settled scenes, object index, depth, masks, answers, G7 hashes)\nverify: images (rule C, near-exact): min beauty SSIM 0.999998; 0 of 4 below 0.999 (original on CPU, re-render on CPU)",
+  "source": "docs/reports/lock/site/tails.json",
+  "key": "verify.lines"
  },
  "TASKS_PER_MODEL": {
   "value": 1567,
