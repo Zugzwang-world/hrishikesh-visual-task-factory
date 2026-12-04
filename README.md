@@ -1,6 +1,16 @@
 # Visual Task Factory: spatial questions a robot must get right
 
-**Start here: [the guided tour](https://vtf-task-explorer.vercel.app), then [the ten-stop walkthrough](docs/WALKTHROUGH.md).**
+**For judges, everything in one place: [vtf-task-explorer.vercel.app/judges](https://vtf-task-explorer.vercel.app/judges/)**: the organizers' guide, every row ticked, with its proof and a way to check it yourself. Start with [the guided tour](https://vtf-task-explorer.vercel.app) (two minutes) or [the film](https://vtf-task-explorer.vercel.app/film/).
+
+| The guide asks for | Where it is |
+| --- | --- |
+| Runnable source code | This repository: [Quickstart](#quickstart), one command with uv and Blender |
+| Sample outputs | [Dataset v1 on Hugging Face](https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory) (<!--n:SHIPPED-->3,181<!--/n--> tasks), the [dataset report](https://vtf-task-explorer.vercel.app/report/), the [Task Explorer](https://vtf-task-explorer.vercel.app/explore/), [findings](docs/reports/v1/findings.md) |
+| Validation evidence | [docs/VALIDATION_EVIDENCE.md](docs/VALIDATION_EVIDENCE.md): test logs, execution metrics, failure cases, manual fixes, mutation testing, the validation matrix |
+| Technical explanation | [docs/TECHNICAL_EXPLANATION.md](docs/TECHNICAL_EXPLANATION.md): design decisions, core assumptions, reused components, model choices, task variation |
+| Walkthrough demo | [The film](https://vtf-task-explorer.vercel.app/film/), [the guided tour](https://vtf-task-explorer.vercel.app), [the ten-stop walkthrough](docs/WALKTHROUGH.md) |
+
+Where things live: [the repository map](#repository).
 
 A factory that keeps producing new visual tasks for robot perception, each with an answer that is proved, not guessed. It builds photoreal 3D tabletop scenes in Blender, looks at them through a robot's front, overhead and gripper cameras, asks the questions a robot needs answered exactly (what is nearest the gripper, what is in front of what, what is hidden, what sits on or inside what, what is inside the reach zone, how many), computes every answer with a program run on the 3D scene file, checks it with eight model-free gates, and then measures where frontier vision models break.
 
@@ -49,7 +59,7 @@ Full report: [hunt.md](docs/reports/improvements/hunt.md). To try it in a few mi
 
 ## See it
 
-- **Task Explorer:** [vtf-task-explorer.vercel.app](https://vtf-task-explorer.vercel.app). Rotate the 3D scene, switch cameras, read each question with its true answer and every model's answer. The [conflict gallery](https://vtf-task-explorer.vercel.app/?view=gallery) shows 12 scenes where every model took the shortcut, with the true object in blue and the shortcut object in orange.
+- **Task Explorer:** [vtf-task-explorer.vercel.app/explore](https://vtf-task-explorer.vercel.app/explore/). Rotate the 3D scene, switch cameras, read each question with its true answer and every model's answer. The [conflict gallery](https://vtf-task-explorer.vercel.app/explore/?view=gallery) shows 12 scenes where every model took the shortcut, with the true object in blue and the shortcut object in orange.
 - **Dataset report:** [the live page](https://vtf-task-explorer.vercel.app/report/) (source: [docs/reports/v1/index.html](docs/reports/v1/index.html)): gate pass rates, rejection reasons, coverage by family, camera and difficulty, answer distributions, model accuracy.
 - **Dataset on Hugging Face:** [Hrishi1802/hrishikesh-visual-task-factory](https://huggingface.co/datasets/Hrishi1802/hrishikesh-visual-task-factory): 3,181 tasks with images, scene files, masks, depth, every gate's evidence and every model answer.
 - **How it was validated:** [docs/VALIDATION.md](docs/VALIDATION.md). **How models were run and scored:** [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md). **How it is built:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -82,7 +92,7 @@ flowchart LR
 | G5 Vision necessity | Balanced answers; prior-only and question-only baselines stay far below models with the image |
 | G6 Counterfactual twin | Move one object, re-render: the answer changes |
 | G7 Determinism | Same seed, same scene file and answer, byte for byte; masks and depth too, on one machine |
-| G8 Physical twin | Real objects placed by a generated layout and photographed (in progress) |
+| G8 Physical twin | Real objects placed by a generated layout and photographed; a photo passes only if every object sits where the layout says |
 
 ## Quickstart
 
@@ -131,8 +141,13 @@ The full pipeline step by step, a scale run and the evaluation commands are in [
 | `recipes/` | YAML recipes: `v1.yaml` (the dataset), `quick.yaml` (the quickstart) |
 | `assets/manifest.yaml` | 44 objects with real sizes, colours and container interiors |
 | `configs/models.yaml` | Model settings for the eval harness |
-| `docs/` | Validation, eval protocol, architecture, reports and findings |
-| `web/` | Task Explorer (Next.js and three.js) |
+| `docs/` | The judge-facing documents: [TECHNICAL_EXPLANATION.md](docs/TECHNICAL_EXPLANATION.md), [VALIDATION_EVIDENCE.md](docs/VALIDATION_EVIDENCE.md), [VALIDATION.md](docs/VALIDATION.md), [EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [WALKTHROUGH.md](docs/WALKTHROUGH.md), [QA.md](docs/QA.md) and [submission.md](docs/submission.md) |
+| `docs/reports/` | Every report with its numbers: v1's findings and freeze, the rerun, hunt mode, the robot's cost |
+| `docs/slides/` | The deck on the organizers' template (PDF) |
+| `docs/twins/`, `twins/` | The physical twins: the printed mat, layouts, the photo guide, and the real photo's results |
+| `scripts/` | Reports, findings, the site's numbers, the form texts |
+| `web/` | The guided site, the Task Explorer and the judges' page (Next.js and three.js) |
+| `.github/workflows/` | CI on every push, and the rerun on GitHub's machine |
 | `tests/` | `uv run pytest` |
 
-Limits, stated plainly: only Claude models have been evaluated so far. The founder's blind audit is done ([VALIDATION.md](docs/VALIDATION.md#founder-blind-audit)); the physical-twin photos (G8) are still to come. The audit found two bugs, fixed for new runs (programs 0.4.0, validate 0.3.0) and kept in frozen v1: 69 free-space tasks answer no although the item fits beside the object in the way, and 206 tasks need an object that is mostly outside the picture. Leaving them out, and every other repeated cause the audit found, does not change the headline ([audit_robustness.md](docs/reports/v1/audit_robustness.md)). Re-rendered images are near-exact, not byte-identical: SSIM 0.998 or above on the GPU, and two CPU renders differ by a few colour levels in under 0.01% of pixels. `vtf verify` also caught a renderer bug: in v1, an object already drawn by an earlier scene in the same Blender process kept the simplified material of that scene's 3D-viewer export, which can affect 248 of 261 scenes (answers, masks and depth unaffected; see [verify_showcase.md](docs/reports/v1/verify_showcase.md)).
+Limits, stated plainly: only Claude models have been evaluated so far. The founder's blind audit is one person's ([VALIDATION.md](docs/VALIDATION.md#founder-blind-audit)), and one real photo has been taken so far ([real_h1.md](docs/twins/real_h1.md)). The audit found two bugs, fixed for new runs (programs 0.4.0, validate 0.3.0) and kept in frozen v1: 69 free-space tasks answer no although the item fits beside the object in the way, and 206 tasks need an object that is mostly outside the picture. Leaving them out, and every other repeated cause the audit found, does not change the headline ([audit_robustness.md](docs/reports/v1/audit_robustness.md)). Re-rendered images are near-exact, not byte-identical: SSIM 0.998 or above on the GPU, and two CPU renders differ by a few colour levels in under 0.01% of pixels. `vtf verify` also caught a renderer bug: in v1, an object already drawn by an earlier scene in the same Blender process kept the simplified material of that scene's 3D-viewer export, which can affect 248 of 261 scenes (answers, masks and depth unaffected; see [verify_showcase.md](docs/reports/v1/verify_showcase.md)).
