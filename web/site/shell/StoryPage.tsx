@@ -20,7 +20,18 @@ export function stopY(chapter: number, stop: number): number {
     (id && document.querySelector<HTMLElement>(`[data-stop="${id}"]`)) ||
     document.querySelector<HTMLElement>(`[data-chapter="${chapter}"]`);
   if (!el) return 0;
-  return el.getBoundingClientRect().top + window.scrollY;
+  let y = el.getBoundingClientRect().top + window.scrollY;
+  // the stop's focus element must be in view: if it sits above the block (a chapter's head) or
+  // starts below the first screen, frame it instead, just under the chrome
+  const focus = CHAPTERS[chapter]?.stops[stop]?.focus;
+  const fe = focus ? document.querySelector<HTMLElement>(`[data-focus="${focus}"]`) : null;
+  if (fe) {
+    const r = fe.getBoundingClientRect();
+    const fy = r.top + window.scrollY;
+    const room = window.innerHeight * 0.85;
+    if (fy < y || fy + Math.min(r.height, room) > y + window.innerHeight) y = fy - 72;
+  }
+  return Math.max(0, y);
 }
 
 let moving = false;
