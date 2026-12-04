@@ -291,7 +291,7 @@ export default function Ch2({ words }: { words: ChapterWords }) {
       </StopBlock>
 
       <StopBlock id="ch2.cost">
-        <div className="b-side b-wide" data-focus="ch2.send">
+        <div className="b-side b-cost" data-focus="ch2.send">
           <button type="button" className="btn btn-primary" onClick={() => void send()}>
             {fill(sendW.label)}
           </button>

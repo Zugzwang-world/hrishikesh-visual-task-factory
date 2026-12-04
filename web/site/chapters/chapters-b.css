@@ -698,3 +698,56 @@
 .b-made.b-gone {
   visibility: hidden;
 }
+
+/* the pull-back panel keeps to the right edge so the 3D scene it gives way to stays in view */
+.b-pull-side {
+  max-width: 380px;
+  justify-self: end;
+}
+.b-pull-side .b-head {
+  font-size: var(--fs-text-l);
+}
+.b-pull-side .b-barrow {
+  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 5.5em;
+}
+@media (max-width: 860px) {
+  .b-pull-side {
+    max-width: none;
+    justify-self: stretch;
+  }
+}
+
+/* send the robot: a compact panel at the right edge, so the gripper travelling to the box stays in view */
+.b-cost {
+  align-self: flex-end;
+  max-width: 520px;
+}
+.b-cost .b-grid {
+  max-width: 190px;
+  gap: 3px;
+}
+.b-cost .b-picks2 {
+  gap: var(--s-24);
+}
+@media (max-width: 860px) {
+  .b-cost {
+    align-self: stretch;
+    max-width: none;
+  }
+}
+
+/* make a scene: the recipe card on the left, so the scene settling on the stage keeps the right */
+.b-split-rev {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.b-split-rev > .b-side {
+  order: -1;
+}
+@media (max-width: 860px) {
+  .b-split-rev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .b-split-rev > .b-side {
+    order: 0;
+  }
+}

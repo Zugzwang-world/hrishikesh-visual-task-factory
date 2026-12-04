@@ -234,7 +234,7 @@ export default function Ch1({ words }: { words: ChapterWords }) {
           <div className="b-lens" style={{ opacity: live ? 1 - lensK : 1 }} aria-hidden={live && lensK >= 1}>
             <Photo c={c} show={1} lines={lines.k} />
           </div>
-          <div className="b-side" data-focus="ch1.turn">
+          <div className="b-side b-pull-side" data-focus="ch1.turn">
             <p className="b-head">{fill(turnW.label)}</p>
             <p className="meta">{t(1, "measured")}</p>
             <div className="b-bars" data-focus="ch1.measure">
