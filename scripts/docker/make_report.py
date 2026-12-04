@@ -155,6 +155,33 @@ def mode_block(art: Path, mode: str) -> dict[str, Any]:
     }
 
 
+def truth_block(art: Path) -> dict[str, Any]:
+    s = load(art / "out" / "docker" / "truth" / "judge" / "summary.json") or {}
+    timing = load(art / "docker_truth_time.json") or {}
+    run_s = timing.get("run_seconds")
+    ds = s.get("dataset") or {}
+    v1 = s.get("v1_code") or {}
+    today = s.get("today") or {}
+    return {
+        "pass": s.get("pass"),
+        "network": "needed (Hugging Face and GitHub)",
+        "minutes": None if run_s is None else round(run_s / 60, 1),
+        "dataset_revision": ds.get("revision"),
+        "tasks": ds.get("tasks"),
+        "files": ds.get("files"),
+        "manifest_matches_frozen": ds.get("manifest_matches_frozen"),
+        "v1_commit": s.get("v1_commit"),
+        "v1_programs": v1.get("programs"),
+        "v1_scene_hashes_ok": v1.get("scene_hash_ok"),
+        "v1_task_ids_ok": v1.get("task_id_ok"),
+        "v1_answers_ok": v1.get("answer_ok"),
+        "today_programs": today.get("programs"),
+        "today_answers_same": today.get("answer_ok"),
+        "today_differs_by_family": s.get("today_differs_by_family"),
+        "tail": tail(art / "truth.log", 12),
+    }
+
+
 def tests_block(art: Path) -> dict[str, Any]:
     log = art / "tests.log"
     timing = load(art / "docker_tests_time.json") or {}
@@ -204,8 +231,8 @@ def main(argv: list[str] | None = None) -> int:
         job = meta["jobs"].get("check", {}).get("conclusion")
         doc["check"]["green"] = bool(doc["check"]["pass"]) and job == "success"
         doc["tests"] = tests_block(art)
-        mut = tail(art / "mutation.log", 5)
-        doc["mutation_in_image"] = mut
+        doc["mutation_in_image"] = {"tail": tail(art / "mutation.log", 5)}
+        doc["truth"] = truth_block(art)
     if args.full_run:
         meta = run_meta(args.full_run)
         art = fetch(args.full_run, "docker-full")

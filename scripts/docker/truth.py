@@ -6,9 +6,10 @@
 It is the one mode that needs the network, to fetch what it checks; nothing else is sent anywhere.
 
 1. From the Hugging Face dataset (Hrishi1802/hrishikesh-visual-task-factory, its current revision,
-   named in the output) it downloads only manifest.jsonl, FROZEN.json and, for each of the 3,181
-   tasks, its task.json and its scene's settled scene (261 scenes and 484 G6 twin scenes). No
-   image is needed: every answer is computed from the scene file.
+   named in the output) it downloads, file by file, only manifest.jsonl, FROZEN.json and, for
+   each of the 3,181 tasks, its task.json and its scene's settled scene (261 scenes and 484 G6
+   twin scenes). No image is needed: every answer is computed from the scene file. Hugging Face
+   rate-limits anonymous downloads; the mode waits as long as it is asked to.
 2. manifest.jsonl's SHA-256 must equal the one frozen in this repository
    (docs/reports/v1/FROZEN.json), so the files checked are the frozen ones.
 3. It fetches the code that made v1 from GitHub as a source archive: commit c3e8ae2 (programs
@@ -76,68 +77,24 @@ def _get(url: str, retries: int = 6) -> bytes:
     raise RuntimeError(f"could not fetch {url}: {err}")
 
 
+def _log(message: str) -> None:
+    print(message, flush=True)
+
+
 def settled_path(scene_id: str) -> str:
     top = "twins" if "_twin_" in scene_id else "scenes"
     return f"{top}/{scene_id}/render/scene.settled.json"
 
 
-SPARSE = [
-    "/manifest.jsonl",
-    "/FROZEN.json",
-    "/tasks/*/task.json",
-    "/scenes/*/render/scene.settled.json",
-    "/twins/*/render/scene.settled.json",
-]
-
-
-def _git_fetch(dest: Path, log) -> str | None:
-    """A shallow, blob-filtered, sparse clone of the dataset's git repository: a handful of
-    requests instead of one per file (anonymous Hugging Face downloads are rate limited).
-    Returns the revision, or None if git is missing or the clone fails."""
-    if not shutil.which("git"):
-        return None
-    env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1", GIT_TERMINAL_PROMPT="0")
-    url = f"https://huggingface.co/datasets/{HF_REPO}"
-    try:
-        for cmd in (
-            [
-                "git",
-                "clone",
-                "--depth",
-                "1",
-                "--filter=blob:none",
-                "--no-checkout",
-                "--quiet",
-                url,
-                str(dest),
-            ],
-            ["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone", *SPARSE],
-            ["git", "-C", str(dest), "checkout", "--quiet"],
-        ):
-            subprocess.run(cmd, env=env, check=True, timeout=1800)
-        rev = subprocess.run(
-            ["git", "-C", str(dest), "rev-parse", "HEAD"],
-            env=env,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except (subprocess.SubprocessError, OSError) as exc:
-        log(f"truth: git clone did not work ({type(exc).__name__}); downloading file by file")
-        shutil.rmtree(dest, ignore_errors=True)
-        return None
-    return rev
-
-
-def fetch_dataset(dest: Path, log=print) -> dict[str, Any]:
-    """The manifest, FROZEN.json, every task.json and every settled scene (no image)."""
+def fetch_dataset(dest: Path, log=None) -> dict[str, Any]:
+    """The manifest, FROZEN.json, every task.json and every settled scene (no image), file by
+    file at one pinned revision. Hugging Face refuses a partial git clone (tried: "could not fetch
+    ... from promisor remote") and rate-limits anonymous downloads, so _get waits out HTTP 429."""
+    log = log or _log
     t0 = time.monotonic()
-    rev = _git_fetch(dest, log)
-    how = "git (shallow, sparse)"
-    if rev is None:
-        info = json.loads(_get(HF_API))
-        rev = info.get("sha") or "main"
-        how = "file by file"
+    info = json.loads(_get(HF_API))
+    rev = info.get("sha") or "main"
+    how = "file by file"
     base = f"https://huggingface.co/datasets/{HF_REPO}/resolve/{rev}/"
     dest.mkdir(parents=True, exist_ok=True)
     for name in ("manifest.jsonl", "FROZEN.json"):
@@ -284,8 +241,9 @@ def recompute(root: Path, workers: int) -> dict[str, Any]:
 # the mode
 
 
-def truth(out: Path, workers: int | None = None, log=print) -> int:
+def truth(out: Path, workers: int | None = None, log=None) -> int:
     """Download, recompute with v1's code and with today's, print the summary; exit 0 or 1."""
+    log = log or _log
     workers = workers or max(1, min(4, os.cpu_count() or 1))
     out.mkdir(parents=True, exist_ok=True)
     jdir = out / "judge"

@@ -393,10 +393,15 @@ def print_summary(s: dict[str, Any], path: Path) -> None:
     vr = s.get("verify")
     if vr:
         for sid, r in (vr.get("scenes") or {}).items():
+            how = (
+                f"G6 twin of {sid.split('_twin_')[0]}, rebuilt from that scene's settled file "
+                "and the twin rule"
+                if "_twin_" in sid
+                else "rebuilt from its seed"
+            )
             out.append(
-                f"Verify    {sid}: rebuilt from its seed and re-rendered ({r['cameras']} "
-                f"camera(s), {r['tasks']} tasks): truth "
-                f"{'ALL MATCH' if r['truth_ok'] else 'DIFFERENT'}"
+                f"Verify    {sid} ({how}), re-rendered: {r['cameras']} camera(s), "
+                f"{r['tasks']} task(s): truth {'ALL MATCH' if r['truth_ok'] else 'DIFFERENT'}"
             )
         if vr.get("beauty_ssim_min") is not None:
             out.append(
