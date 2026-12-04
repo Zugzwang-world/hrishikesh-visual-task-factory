@@ -1253,6 +1253,21 @@
   "source": "docs/EVAL_PROTOCOL.md",
   "key": "'The sweep came to $…'"
  },
+ "DECK_TRAP_CHANCE": {
+  "value": 18,
+  "text": "18%",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "findings_section.text ('where chance would give about …%')"
+ },
+ "DECK_TRAP_TO_IMAGE": {
+  "value": [
+   64,
+   77
+  ],
+  "text": "64 of 77",
+  "source": "docs/reports/improvements/robot_cost.json",
+  "key": "findings_section.text ('… of … across the four settings go to the object nearest in the image')"
+ },
  "DECK_TWIN_ANSWERS": {
   "value": 1920,
   "text": "1,920",

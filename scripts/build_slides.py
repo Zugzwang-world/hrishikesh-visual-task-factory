@@ -557,7 +557,7 @@ class Deck:
 </div>"""
         self.content(3, SECTIONS[2], C_TASK, "It holds on a real table, and says so when it can’t be sure", body,
                      blob("docs/twins/real_h1.md") + " · in the Explorer: " + a(SITE + "/explore/?pack=real", "the real photo"),
-                     "We put real objects on a printed mat, photographed them and rebuilt the scene where they really stood, so the photo has exact answers; the models got {{REAL_PHOTO_RIGHT}} right on it. Where the real tape left too little room to be sure, the factory refused to ask, which is the point.")  # fmt: skip
+                     "We put real objects on a printed mat, photographed them and rebuilt the scene where they really stood, so the photo has exact answers; the Claude settings we tested got {{REAL_PHOTO_RIGHT}} answers right on it. Where the real tape left too little room to be sure, the factory refused to ask, which is the point.")  # fmt: skip
 
     def flow(self) -> None:
         t = self.t
@@ -657,7 +657,7 @@ class Deck:
 <p class="note"><b>Models evaluated:</b> Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 (effort high, and Opus also at xhigh). <b>Built with</b> Claude Code.</p>"""
         self.content(7, SECTIONS[6], C_IMPL, "What it is built with, and why", body,
                      blob("docs/TECHNICAL_EXPLANATION.md") + " · " + blob("docs/EVAL_PROTOCOL.md"),
-                     "Blender for photoreal, physics-settled scenes; Python with typed contracts for the truth and the checks; uv, Docker and GitHub Actions so it runs anywhere. We evaluated Claude Haiku, Sonnet and Opus 5.5, and built it with Claude Code.")  # fmt: skip
+                     "Blender for photoreal, physics-settled scenes; Python with typed contracts for the truth and the checks; " + ("uv, Docker and GitHub Actions" if self.docker else "uv and GitHub Actions") + " so it runs anywhere. We evaluated Claude Haiku, Sonnet and Opus 5.5, and built it with Claude Code.")  # fmt: skip
 
     def cost(self) -> None:
         t = self.t
@@ -679,7 +679,7 @@ class Deck:
   <div class="left"><p class="cap"><span class="key kb"></span>the picture agrees with the truth <span class="key ko"></span>the picture misleads</p>{chart_gap(self.tk)}</div>
   <div class="right">
     <p class="lead2">{t("**Thinking harder doesn’t close it.** Opus at its highest effort moves the gap by {{XHIGH_GAP_POINTS}} points ({{XHIGH_GAP_CI}}).")}</p>
-    <p class="lead2">{t("**It is the picture.** On nearest to the gripper, {{NEAREST_CAPTURE}}.")}</p>
+    <p class="lead2">{t("**It is the picture.** On the traps, {{DECK_TRAP_TO_IMAGE}} wrong grasps go to the object nearest in the picture; chance would give about {{DECK_TRAP_CHANCE}}.")}</p>
     <p class="lead2">{t("**For a robot:** {{WRONG_GRASP_RANGE}} wrong grasps in every hundred picks, up to {{WRONG_GRASP_TRAPS_MAX}} on the traps.")}</p>
   </div>
 </div>"""
@@ -727,7 +727,7 @@ class Deck:
         title = "One command, on our Mac, on GitHub’s machine, or in your Docker" if self.docker else "One command, on our Mac or on GitHub’s machine"
         self.content(9, REQ + " · Runnable source code", C_IMPL, title, body,
                      blob("docs/reports/improvements/rerun.md") + (" · " + blob("docs/reports/docker.md") if self.docker else "") + " · " + a(REPO + "#readme", "README quickstart"),
-                     "One command runs the whole factory on a laptop, GitHub's machines rerun it with identical tasks and answers, and two Docker commands run it on any machine. Scene files, settled scenes, task IDs and answers match exactly between our Mac and GitHub.")  # fmt: skip
+                     "One command runs the whole factory on a laptop" + (", GitHub's machines rerun it with identical tasks and answers, and two Docker commands run it on any machine." if self.docker else ", and GitHub's machines rerun it with identical tasks and answers.") + " Scene files, settled scenes, task IDs and answers match exactly between our Mac and GitHub.")  # fmt: skip
 
     def guide(self) -> None:
         tick = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#176EB8"/><path d="M4.6,9.4 L7.6,12.3 L13.4,5.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -1131,8 +1131,11 @@ def write_notes(deck: Deck) -> None:
              "with docs/slides/vtf_deck.pdf, from the same numbers; do not edit by hand.",
              ""]  # fmt: skip
     for m in deck.meta:
-        head = m["kicker"] if m["section"] in (0, 10) else f"{m['kicker']}: {m['title']}"
-        lines += [f"## {m['page']}. {head}", "", plain(deck.tk, m["notes"]), ""]
+        if m["section"] in (0, 10):
+            lines += [f"## {m['page']}. {m['kicker']}", ""]
+        else:
+            lines += [f"## {m['page']}. {m['title']}", "", f"*{m['kicker']}*", ""]
+        lines += [plain(deck.tk, m["notes"]), ""]
     NOTES.write_text("\n".join(lines), encoding="utf-8")
 
 

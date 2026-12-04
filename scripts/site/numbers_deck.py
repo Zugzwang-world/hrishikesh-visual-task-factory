@@ -23,6 +23,7 @@ QUICK = "docs/reports/quickstart_check.md"
 RERUN_MD = "docs/reports/improvements/rerun.md"
 RECIPE = "recipes/v1.yaml"
 ASSETS = "assets/manifest.yaml"
+ROBOT = "docs/reports/improvements/robot_cost.json"
 
 SETTINGS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5-5-xhigh"]
 LABELS = {
@@ -166,4 +167,24 @@ def entries() -> dict[str, dict[str, Any]]:
     )
     na = len(yaml.safe_load((ROOT / ASSETS).read_text())["assets"])
     n["DECK_ASSETS"] = e(na, str(na), ASSETS, "assets (count)")
+    # ---- the robot's wrong grasps on the traps go to the object nearest in the picture ----
+    text = load(ROBOT)["findings_section"]["text"]
+    m = re.search(
+        r"(\d+) of (\d+) across the four settings go to the object nearest in the image, where chance would give about (\d+)%",
+        text,
+    )
+    if not m:
+        raise SystemExit(f"numbers_deck: {ROBOT}: findings_section.text changed")
+    n["DECK_TRAP_TO_IMAGE"] = e(
+        [int(m.group(1)), int(m.group(2))],
+        f"{m.group(1)} of {m.group(2)}",
+        ROBOT,
+        "findings_section.text ('… of … across the four settings go to the object nearest in the image')",
+    )
+    n["DECK_TRAP_CHANCE"] = e(
+        int(m.group(3)),
+        f"{m.group(3)}%",
+        ROBOT,
+        "findings_section.text ('where chance would give about …%')",
+    )
     return n
