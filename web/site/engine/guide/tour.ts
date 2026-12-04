@@ -122,6 +122,14 @@ async function settleView(el: HTMLElement, z: number, instant?: boolean) {
   await settleRect(cy - h / 2, cy + h / 2, instant);
 }
 
+function visibleShare(el: HTMLElement): number {
+  const r = el.getBoundingClientRect();
+  if (r.height <= 0) return 1;
+  const a = safeArea();
+  const seen = Math.max(0, Math.min(r.bottom, a.bottom) - Math.max(r.top, a.top));
+  return seen / Math.min(r.height, a.bottom - a.top);
+}
+
 function isLarge(el: HTMLElement): boolean {
   const r = el.getBoundingClientRect();
   return r.width * r.height >= 0.4 * window.innerWidth * window.innerHeight;
@@ -213,9 +221,13 @@ export async function enterStop(p: Pos, opts: { instant?: boolean; reset?: boole
   const block = blockEl(s);
   // A stop whose focus is a whole block over the 3D stage (the arrival, the close): no cut-out
   // box through the scene and no zoom; the dim simply lifts.
-  if (el && s.shot && isLarge(el)) {
+  if (el && s.shot && (s.shot === "arrival" || isLarge(el))) {
     fitsWhole = true;
     focusOn(null, { instant: opts.instant });
+    // the view stays where the story put it (a picture there may sit exactly over the 3D
+    // scene) unless the focus is mostly out of view
+    if (visibleShare(el) < 0.6) await settleView(el, 1, opts.instant);
+    if (my !== seq) return;
     placeForStop(null, null, block, 1);
     await zoomTo(block, el, 1, { instant: opts.instant });
     if (my === seq) moving = false;

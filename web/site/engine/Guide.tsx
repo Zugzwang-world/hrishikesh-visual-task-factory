@@ -333,11 +333,39 @@ function Caption() {
   // The visitor did the stop's thing by hand: the dim lifts on the whole stop (nothing moves).
   const doneByHand = !!s?.act && touched(s.act.control) && !busy;
   useEffect(() => {
-    if (doneByHand && !isMoving()) {
-      reveal(s, { still: true });
-      void keepInView(s);
-    }
+    if (doneByHand && !isMoving()) reveal(s, { still: true });
   }, [doneByHand, s]);
+  // Any control the visitor changes inside this stop: what it produced is eased into view above
+  // the caption if it ran below it (the view never jumps, and never re-scrolls to the stop).
+  const controls = useSite((st) => st.controls);
+  const firstControls = useRef(controls);
+  useEffect(() => {
+    if (controls === firstControls.current) return;
+    if (!getUI().busy && !isMoving()) void keepInView(s);
+  }, [controls, s]);
+  // ...and the same when the stop's content grows by itself after a press (a next trap, a result)
+  useEffect(() => {
+    if (!s || typeof ResizeObserver === "undefined") return;
+    const block = document.querySelector<HTMLElement>(`[data-stop="${s.id}"]`);
+    if (!block) return;
+    let first = true;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const ro = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      if (t) clearTimeout(t);
+      t = setTimeout(() => {
+        if (!getUI().busy && !isMoving()) void keepInView(s);
+      }, 120);
+    });
+    Array.from(block.children).forEach((c) => ro.observe(c));
+    return () => {
+      if (t) clearTimeout(t);
+      ro.disconnect();
+    };
+  }, [s]);
 
   return (
     <div className="g-caption" ref={ref} role="region" aria-label={SITE["chrome.guide"]} aria-live="polite" data-focus="guide.caption">
