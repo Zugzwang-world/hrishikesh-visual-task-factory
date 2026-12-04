@@ -192,6 +192,60 @@ def test_distance_is_measured_along_the_table() -> None:
     assert result.answer == pytest.approx(30.0)
 
 
+def _look(cid: str, rig: str, eye, target, up) -> CameraSpec:
+    return CameraSpec(id=cid, rig=rig, focal_mm=28.0, resolution=(480, 360),
+                      pose=Pose(position=eye, rotation=look_at_camera_quat(eye, target, up)))
+
+
+def test_relation_right_is_the_cameras_right() -> None:
+    """'Right of the anchor' is the camera's right, not the world's x axis: with the camera
+    turned a quarter turn, the object to the image's right is the answer, and the one along
+    world x (straight up the image) is not even a candidate. Kills relation.world_frame."""
+    from vtf.programs.view import camera_right_xy
+
+    cam = _look("overhead", "overhead", (0.0, 0.0, TOP + 1.0), (0.0, 0.0, TOP), (1.0, 0.0, 0.0))
+    right = camera_right_xy(cam)
+    assert abs(right[0]) < 1e-6  # image right runs along world y in this camera
+    anchor = obj(0, "plate", 0.05, 0.0, 0.0, "blue")
+    on_right = obj(1, "cup", 0.05, 0.15 * right[0], 0.15 * right[1], "red")
+    along_x = obj(2, "can", 0.05, 0.15, 0.0, "green")
+    result = run_program("relation", {"anchor": "obj_00", "direction": "right"},
+                         scene([anchor, on_right, along_x], cameras=[cam]), "overhead")  # fmt: skip
+    assert result.answer == "cup"
+
+
+def test_occlusion_counts_only_what_the_occluder_visibly_covers() -> None:
+    """Seen from above, a board lies over a book and a tile, and a lid above the board hides the
+    tile and the board's end over it. Only the board's visible pixels hide anything: the answer
+    is the book. The board's full silhouette would also 'cover' the tile under the lid.
+    Kills occlusion.occluder_amodal."""
+    book = obj(0, "book", (0.10, 0.10, 0.02), -0.12, 0.0, "red")
+    tile = obj(1, "tile", (0.10, 0.10, 0.02), 0.10, 0.0, "blue")
+    board = obj(2, "board", (0.24, 0.06, 0.01), 0.02, 0.0, "green", z=TOP + 0.05)
+    lid = obj(3, "lid", (0.12, 0.12, 0.02), 0.10, 0.0, "yellow", z=TOP + 0.10)
+    result = run_program("occluded_by", {"occluder": "obj_02"},
+                         scene([book, tile, board, lid]), "overhead")  # fmt: skip
+    assert result.answer == "book"
+
+
+def test_reachability_is_decided_on_the_table_not_in_the_picture() -> None:
+    """A 20 cm pole stands 6 cm outside the reach zone, between the zone and a front camera: its
+    centre, 10 cm up, appears inside the zone's outline in the picture (17 px from the edge), but
+    on the table it is outside. The answer is no object. Kills reachability.image_inside."""
+    from vtf.core.scene import Zone
+
+    front = _look("front", "front", (0.0, -0.9 * math.cos(0.7), TOP + 0.9 * math.sin(0.7)),
+                  (0.0, 0.0, TOP), (0.0, 0.0, 1.0))  # fmt: skip
+    zone = Zone(id="zone_0", shape="circle", center_xy=(0.0, 0.12), radius=0.08,
+                color_name="green")  # fmt: skip
+    pole = obj(0, "pole", (0.04, 0.04, 0.20), 0.0, -0.02, "red")
+    s = scene([pole], cameras=[front]).model_copy(update={"zones": [zone]})
+    result = run_program("in_zone", {"zone": "zone_0"}, s, "front")
+    shortcut = next(t for t in result.trace if t.get("step") == "shortcut")
+    assert shortcut["object_ids"] == ["obj_00"]  # the picture puts it inside
+    assert result.answer == []
+
+
 def test_distance_refuses_objects_closer_than_8_cm() -> None:
     """Below 8 cm a distance question is refused (G4's floor too). The property test samples
     points that rarely fall that close, so a fault there could pass it.
