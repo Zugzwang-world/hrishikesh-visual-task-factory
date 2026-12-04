@@ -59,8 +59,8 @@ export const MAP: FlowSpec = {
       count: ["{{HUNT_CANDIDATES}} to {{HUNT_KEPT}} scenes"],
     },
     {
-      id: "twin", x: 400, y: 440, w: 175, h: 112, step: 18, tone: "side",
-      title: "Physical twin", sub: ["G8 placement check", "ArUco markers, pose", "as-placed twin"],
+      id: "twin", x: 400, y: 440, w: 175, h: 124, step: 18, tone: "side",
+      title: "Physical twin", sub: ["G8 placement check", "ArUco markers, pose", "as-placed twin"], count: ["{{HOOD_REAL_QUESTIONS}} tasks, one photo"],
     },
   ],
   edges: [
